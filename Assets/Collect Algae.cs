@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -18,9 +19,15 @@ public class CollectAlgae : MonoBehaviour
 
     private Transform playerTransform;
     private static CollectAlgae activeReader;
+    private static readonly HashSet<CollectAlgae> activeSamples = new HashSet<CollectAlgae>();
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
+
+    private void OnEnable()
+    {
+        activeSamples.Add(this);
+    }
 
     private void Start()
     {
@@ -69,11 +76,10 @@ public class CollectAlgae : MonoBehaviour
 
     private CollectAlgae FindNearestSample()
     {
-        CollectAlgae[] samples = FindObjectsOfType<CollectAlgae>();
         CollectAlgae nearest = null;
         float nearestDistance = float.MaxValue;
 
-        foreach (CollectAlgae sample in samples)
+        foreach (CollectAlgae sample in activeSamples)
         {
             if (sample == null) continue;
 
@@ -135,6 +141,8 @@ public class CollectAlgae : MonoBehaviour
 
     private void OnDisable()
     {
+        activeSamples.Remove(this);
+
         if (promptTextUI != null) promptTextUI.SetActive(false);
 
         if (activeReader == this)
