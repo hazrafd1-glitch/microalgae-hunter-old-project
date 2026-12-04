@@ -1,73 +1,146 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
+/// <summary>
+/// Handles one collectible microalgae sample. Only the closest sample can
+/// display the interaction prompt or respond to the interact key.
+/// </summary>
 public class CollectAlgae : MonoBehaviour
 {
+    [Header("UI")]
     public GameObject infoCardUI;
     public GameObject promptTextUI;
-    public float interactDistance = 3.5f; // Jarak pengesanan (meter)
+
+    [Header("Interaction")]
+    [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
-    private bool isReading = false;
+    private static CollectAlgae activeReader;
+    private float previousTimeScale = 1f;
+    private CursorLockMode previousCursorLock;
+    private bool previousCursorVisible;
 
-    void Start()
+    private void Start()
     {
-        // Cari pemain secara automatik melalui kamera utama
-        if (Camera.main != null)
-            playerTransform = Camera.main.transform;
+        CachePlayerCamera();
+        if (infoCardUI != null) infoCardUI.SetActive(false);
+        if (promptTextUI != null) promptTextUI.SetActive(false);
     }
 
-    void Update()
+    private void Update()
     {
         if (playerTransform == null)
         {
-            if (Camera.main != null) playerTransform = Camera.main.transform;
+            CachePlayerCamera();
+            if (playerTransform == null) return;
+        }
+
+        // The open card owns the interaction until it is closed.
+        if (activeReader != null)
+        {
+            if (activeReader == this && InteractPressed())
+                CloseInfoCard();
+            SetPromptVisible(false);
             return;
         }
 
-        // Kira jarak antara pemain dan bola sampel
-        float distance = Vector3.Distance(transform.position, playerTransform.position);
+        CollectAlgae nearest = FindNearestSample();
+        bool isNearest = nearest == this;
+        bool inRange = Vector3.Distance(transform.position, playerTransform.position) <= interactDistance;
+        bool canInteract = isNearest && inRange;
 
-        if (distance <= interactDistance)
+        SetPromptVisible(canInteract);
+
+        if (canInteract && InteractPressed())
+            OpenInfoCard();
+    }
+
+    private void CachePlayerCamera()
+    {
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
+            playerTransform = mainCamera.transform;
+    }
+
+    private CollectAlgae FindNearestSample()
+    {
+        CollectAlgae[] samples = FindObjectsOfType<CollectAlgae>();
+        CollectAlgae nearest = null;
+        float nearestDistance = float.MaxValue;
+
+        foreach (CollectAlgae sample in samples)
         {
-            // Tunjukkan teks "Press [E]" jika kad belum dibuka
-            if (promptTextUI != null && !isReading)
-                promptTextUI.SetActive(true);
+            if (sample == null) continue;
 
-            // Tekan E untuk buka atau tutup kad info
-            if (Input.GetKeyDown(KeyCode.E))
+            float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
+            if (distance <= sample.interactDistance && distance < nearestDistance)
             {
-                if (!isReading)
-                    OpenInfoCard();
-                else
-                    CloseInfoCard();
+                nearestDistance = distance;
+                nearest = sample;
             }
         }
-        else
-        {
-            // Sorokkan teks jika pemain berjalan jauh
-            if (promptTextUI != null && !isReading)
-                promptTextUI.SetActive(false);
-        }
+
+        return nearest;
+    }
+
+    private bool InteractPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+
+    private void SetPromptVisible(bool visible)
+    {
+        if (promptTextUI != null && promptTextUI.activeSelf != visible)
+            promptTextUI.SetActive(visible);
     }
 
     public void OpenInfoCard()
     {
-        isReading = true;
+        if (activeReader != null && activeReader != this) return;
+
+        activeReader = this;
+        previousTimeScale = Time.timeScale;
+        previousCursorLock = Cursor.lockState;
+        previousCursorVisible = Cursor.visible;
+
+        SetPromptVisible(false);
         if (infoCardUI != null) infoCardUI.SetActive(true);
-        if (promptTextUI != null) promptTextUI.SetActive(false);
 
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
+    // Can also be connected to the Info Card's Close button in the Inspector.
     public void CloseInfoCard()
     {
-        isReading = false;
-        if (infoCardUI != null) infoCardUI.SetActive(false);
+        if (activeReader != this) return;
 
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (infoCardUI != null) infoCardUI.SetActive(false);
+        activeReader = null;
+
+        Time.timeScale = previousTimeScale;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
+    }
+
+    private void OnDisable()
+    {
+        if (promptTextUI != null) promptTextUI.SetActive(false);
+
+        if (activeReader == this)
+        {
+            if (infoCardUI != null) infoCardUI.SetActive(false);
+            activeReader = null;
+            Time.timeScale = previousTimeScale;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+        }
     }
 }
