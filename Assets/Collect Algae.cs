@@ -30,6 +30,14 @@ public class CollectAlgae : MonoBehaviour
 
     private void OnEnable()
     {
+        // A fresh scene/session starts a fresh field survey.
+        if (activeSamples.Count == 0)
+        {
+            collectedCount = 0;
+            latestCollectionMessage = "";
+            latestCollectionMessageTime = 0f;
+        }
+
         if (!collected) activeSamples.Add(this);
     }
 
@@ -136,7 +144,10 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         collected = true;
         collectedCount++;
-        latestCollectionMessage = "SAMPLE SECURED: " + sampleName;
+        bool surveyComplete = collectedCount >= activeSamples.Count;
+        latestCollectionMessage = surveyComplete
+            ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
+            : "SAMPLE SECURED: " + sampleName;
         latestCollectionMessageTime = Time.unscaledTime;
 
         Time.timeScale = previousTimeScale;
@@ -178,8 +189,11 @@ public class CollectAlgae : MonoBehaviour
         panelStyle.normal.textColor = Color.white;
 
         float panelWidth = Mathf.Min(310f, Screen.width * 0.42f);
-        Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 48f);
-        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES", panelStyle);
+        Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 58f);
+        string objective = collectedCount >= totalSamples
+            ? "SURVEY COMPLETE  •  RETURN TO LAB"
+            : "OBJECTIVE  •  SECURE ALL FIELD SAMPLES";
+        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective, panelStyle);
 
         if (!string.IsNullOrEmpty(latestCollectionMessage) &&
             Time.unscaledTime - latestCollectionMessageTime < 3.5f)
