@@ -143,13 +143,29 @@ public class CollectAlgae : MonoBehaviour
         Cursor.lockState = previousCursorLock;
         Cursor.visible = previousCursorVisible;
 
-        // Remove this sample from the world after it has been logged.
-        gameObject.SetActive(false);
+        // Hide the specimen but keep this component alive for the shared field-log HUD.
+        foreach (Renderer sampleRenderer in GetComponentsInChildren<Renderer>())
+            sampleRenderer.enabled = false;
+        foreach (Collider sampleCollider in GetComponentsInChildren<Collider>())
+            sampleCollider.enabled = false;
+    }
+
+    private CollectAlgae GetHudOwner()
+    {
+        CollectAlgae owner = null;
+        foreach (CollectAlgae sample in activeSamples)
+        {
+            if (sample != null && (owner == null || sample.GetInstanceID() < owner.GetInstanceID()))
+                owner = sample;
+        }
+        return owner;
     }
 
     private void OnGUI()
     {
-        int totalSamples = collectedCount + activeSamples.Count;
+        if (GetHudOwner() != this) return;
+
+        int totalSamples = activeSamples.Count;
         if (totalSamples <= 0) return;
 
         GUIStyle panelStyle = new GUIStyle(GUI.skin.box)
