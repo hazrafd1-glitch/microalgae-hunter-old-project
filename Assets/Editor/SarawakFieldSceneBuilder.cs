@@ -36,6 +36,8 @@ public static class SarawakFieldSceneBuilder
         BuildTerrain();
         BuildWaterway();
         BuildResearchCamp();
+        BuildEcoLaboratory();
+        BuildForbiddenLaboratory();
         ScatterVegetation();
         BuildLighting();
 
@@ -146,6 +148,124 @@ public static class SarawakFieldSceneBuilder
         material.color = color;
         SaveMaterialAsset(material, objectName.Replace(" ", "") + ".mat");
         block.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+
+    private static void BuildEcoLaboratory()
+    {
+        GameObject lab = new GameObject("GREEN LAB - Sarawak Eco Research Centre");
+        Vector3 centre = new Vector3(92f, 0f, -105f);
+
+        CreateBlock(lab.transform, "GreenLab Foundation", centre + new Vector3(0f, 1f, 0f),
+            new Vector3(34f, 2f, 24f), new Color(0.25f, 0.34f, 0.29f));
+        CreateBlock(lab.transform, "GreenLab Glass Research Hall", centre + new Vector3(0f, 7f, 0f),
+            new Vector3(30f, 10f, 20f), new Color(0.36f, 0.67f, 0.57f));
+        CreateBlock(lab.transform, "GreenLab Living Roof", centre + new Vector3(0f, 12.4f, 0f),
+            new Vector3(34f, 0.8f, 24f), new Color(0.16f, 0.34f, 0.20f));
+        CreateBlock(lab.transform, "GreenLab Solar Array", centre + new Vector3(-13f, 13.2f, -3f),
+            new Vector3(8f, 0.25f, 12f), new Color(0.08f, 0.16f, 0.23f));
+        CreateBlock(lab.transform, "GreenLab Entrance", centre + new Vector3(0f, 2.5f, 12.2f),
+            new Vector3(8f, 5f, 0.5f), new Color(0.65f, 0.83f, 0.76f));
+
+        CreateSign(lab.transform, "GREEN LAB  |  SARAWAK ECO RESEARCH",
+            centre + new Vector3(0f, 5.8f, 12.7f), 2.0f, new Color(0.72f, 1f, 0.82f));
+
+        CreateTank(lab.transform, "Algae Photobioreactor A", centre + new Vector3(-9f, 3.2f, -2f),
+            new Color(0.15f, 0.85f, 0.48f), 2.2f);
+        CreateTank(lab.transform, "Algae Photobioreactor B", centre + new Vector3(0f, 3.2f, -2f),
+            new Color(0.18f, 0.72f, 0.82f), 2.2f);
+        CreateTank(lab.transform, "Algae Photobioreactor C", centre + new Vector3(9f, 3.2f, -2f),
+            new Color(0.55f, 0.85f, 0.25f), 2.2f);
+
+        CreateAreaLight("GreenLab Sustainable Lighting", centre + new Vector3(0f, 9f, -5f),
+            new Color(0.48f, 1f, 0.72f), 7f, 18f);
+    }
+
+    private static void BuildForbiddenLaboratory()
+    {
+        GameObject lab = new GameObject("RESTRICTED - Blackwater Bio Experiment Facility");
+        Vector3 centre = new Vector3(-145f, 0f, 170f);
+
+        CreateBlock(lab.transform, "Blackwater Concrete Base", centre + new Vector3(0f, 1f, 0f),
+            new Vector3(38f, 2f, 30f), new Color(0.16f, 0.18f, 0.18f));
+        CreateBlock(lab.transform, "Blackwater Main Facility", centre + new Vector3(0f, 7f, 0f),
+            new Vector3(34f, 12f, 26f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Roof", centre + new Vector3(0f, 13.2f, 0f),
+            new Vector3(38f, 0.8f, 30f), new Color(0.08f, 0.09f, 0.10f));
+        CreateBlock(lab.transform, "Restricted Security Door", centre + new Vector3(0f, 3f, 13.4f),
+            new Vector3(7f, 6f, 0.5f), new Color(0.28f, 0.12f, 0.10f));
+        CreateBlock(lab.transform, "Warning Stripe Left", centre + new Vector3(-12f, 1.4f, 15.1f),
+            new Vector3(5f, 0.35f, 0.4f), new Color(1f, 0.65f, 0.05f));
+        CreateBlock(lab.transform, "Warning Stripe Right", centre + new Vector3(12f, 1.4f, 15.1f),
+            new Vector3(5f, 0.35f, 0.4f), new Color(1f, 0.65f, 0.05f));
+
+        CreateSign(lab.transform, "BLACKWATER  |  RESTRICTED BIO-EXPERIMENTS",
+            centre + new Vector3(0f, 7f, 13.8f), 1.8f, new Color(1f, 0.25f, 0.16f));
+        CreateSign(lab.transform, "DANGER - UNAUTHORIZED ENTRY PROHIBITED",
+            centre + new Vector3(0f, 2f, 15.5f), 1.1f, new Color(1f, 0.72f, 0.16f));
+
+        CreateTank(lab.transform, "Mutated Algae Containment Tank 01",
+            centre + new Vector3(-10f, 3.8f, -5f), new Color(0.85f, 0.12f, 0.24f), 2.8f);
+        CreateTank(lab.transform, "Mutated Algae Containment Tank 02",
+            centre + new Vector3(0f, 3.8f, -5f), new Color(0.62f, 0.18f, 0.88f), 2.8f);
+        CreateTank(lab.transform, "Mutated Algae Containment Tank 03",
+            centre + new Vector3(10f, 3.8f, -5f), new Color(0.88f, 0.42f, 0.08f), 2.8f);
+
+        CreateBlock(lab.transform, "Underground Access Hatch",
+            centre + new Vector3(0f, 0.15f, -18f), new Vector3(8f, 0.3f, 6f),
+            new Color(0.09f, 0.10f, 0.11f));
+        CreateAreaLight("Blackwater Red Warning Light",
+            centre + new Vector3(0f, 10f, 14f), new Color(1f, 0.08f, 0.04f), 8f, 24f);
+    }
+
+    private static void CreateTank(Transform parent, string objectName, Vector3 position,
+        Color glowColor, float height)
+    {
+        GameObject tank = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        tank.name = objectName;
+        tank.transform.SetParent(parent);
+        tank.transform.position = position;
+        tank.transform.localScale = new Vector3(1.8f, height * 0.5f, 1.8f);
+
+        Material tankMaterial = new Material(Shader.Find("Standard"));
+        tankMaterial.name = objectName.Replace(" ", "") + "Material";
+        tankMaterial.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.72f);
+        tankMaterial.EnableKeyword("_EMISSION");
+        tankMaterial.SetColor("_EmissionColor", glowColor * 0.55f);
+        tankMaterial.SetFloat("_Mode", 3f);
+        tankMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        tankMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        tankMaterial.SetInt("_ZWrite", 0);
+        tankMaterial.renderQueue = 3000;
+        SaveMaterialAsset(tankMaterial, objectName.Replace(" ", "") + ".mat");
+        tank.GetComponent<Renderer>().sharedMaterial = tankMaterial;
+    }
+
+    private static void CreateSign(Transform parent, string message, Vector3 position,
+        float fontSize, Color color)
+    {
+        GameObject sign = new GameObject(message);
+        sign.transform.SetParent(parent);
+        sign.transform.position = position;
+        TextMesh text = sign.AddComponent<TextMesh>();
+        text.text = message;
+        text.fontSize = 48;
+        text.characterSize = fontSize * 0.1f;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.color = color;
+    }
+
+    private static void CreateAreaLight(string objectName, Vector3 position,
+        Color color, float intensity, float range)
+    {
+        GameObject lightObject = new GameObject(objectName);
+        lightObject.transform.position = position;
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = color;
+        light.intensity = intensity;
+        light.range = range;
     }
 
     private static void ScatterVegetation()
