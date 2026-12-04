@@ -70,6 +70,10 @@ public static class SarawakFieldSceneBuilder
             }
         }
         data.SetHeights(0, 0, heights);
+        string terrainDataPath = SceneFolder + "/SarawakTerrainData.asset";
+        if (AssetDatabase.LoadAssetAtPath<TerrainData>(terrainDataPath) != null)
+            AssetDatabase.DeleteAsset(terrainDataPath);
+        AssetDatabase.CreateAsset(data, terrainDataPath);
         Terrain terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
         terrain.name = "Sarawak Rainforest Terrain";
         terrain.transform.position = new Vector3(-300f, 0f, -300f);
@@ -83,6 +87,7 @@ public static class SarawakFieldSceneBuilder
         Material water = new Material(Shader.Find("Standard"));
         water.name = "Sarawak River Water";
         water.color = new Color(0.12f, 0.48f, 0.52f, 0.82f);
+        SaveMaterialAsset(water, "SarawakRiverWater.mat");
         water.SetFloat("_Mode", 3f);
         water.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
         water.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
@@ -139,6 +144,7 @@ public static class SarawakFieldSceneBuilder
         block.transform.localScale = scale;
         Material material = new Material(Shader.Find("Standard"));
         material.color = color;
+        SaveMaterialAsset(material, objectName.Replace(" ", "") + ".mat");
         block.GetComponent<Renderer>().sharedMaterial = material;
     }
 
@@ -198,6 +204,14 @@ public static class SarawakFieldSceneBuilder
         if (terrain == null) return 0f;
         Vector3 sample = new Vector3(x, 0f, z);
         return terrain.SampleHeight(sample) + terrain.transform.position.y;
+    }
+
+    private static void SaveMaterialAsset(Material material, string fileName)
+    {
+        string path = SceneFolder + "/" + fileName;
+        if (AssetDatabase.LoadAssetAtPath<Material>(path) != null)
+            AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(material, path);
     }
 
     private static void BuildLighting()
