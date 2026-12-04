@@ -19,6 +19,10 @@ public class EnemyHealth : MonoBehaviour
     private Color[] originalColors;
     private Coroutine hitFlashRoutine;
     private bool isDead;
+    [Header("Attack")]
+    [Min(0f)] public float attackDamage = 12f;
+    [Min(0.1f)] public float attackCooldown = 1.2f;
+    private float nextAttackTime;
 
     private void Awake()
     {
@@ -65,6 +69,15 @@ public class EnemyHealth : MonoBehaviour
                 targetPosition,
                 moveSpeed * Time.deltaTime
             );
+        }
+        else if (distance <= attackRange && Time.time >= nextAttackTime)
+        {
+            PlayerHealth playerHealth = player.GetComponentInParent<PlayerHealth>();
+            if (playerHealth == null)
+                playerHealth = player.gameObject.AddComponent<PlayerHealth>();
+
+            playerHealth.TakeDamage(attackDamage);
+            nextAttackTime = Time.time + attackCooldown;
         }
     }
 
