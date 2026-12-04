@@ -60,7 +60,7 @@ public class PlayerHealth : MonoBehaviour
             style.alignment = TextAnchor.MiddleCenter;
             style.fontSize = Mathf.Clamp(Screen.height / 22, 22, 42);
             style.fontStyle = FontStyle.Bold;
-            GUI.Label(new Rect(0f, Screen.height * 0.4f, Screen.width, 70f), "YOU WERE OVERRUN\\nRestart the level to try again", style);
+            GUI.Label(new Rect(0f, Screen.height * 0.4f, Screen.width, 70f), "YOU WERE OVERRUN\nRestart the level to try again", style);
         }
     }
 }
