@@ -86,10 +86,9 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildWaterway()
     {
-        Material water = new Material(Shader.Find("Standard"));
+        Material water = new Material(FindCompatibleShader());
         water.name = "Sarawak River Water";
         water.color = new Color(0.12f, 0.48f, 0.52f, 0.82f);
-        SaveMaterialAsset(water, "SarawakRiverWater.mat");
         water.SetFloat("_Mode", 3f);
         water.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
         water.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
@@ -98,6 +97,7 @@ public static class SarawakFieldSceneBuilder
         water.EnableKeyword("_ALPHABLEND_ON");
         water.DisableKeyword("_ALPHAPREMULTIPLY_ON");
         water.renderQueue = 3000;
+        SaveMaterialAsset(water, "SarawakRiverWater.mat");
 
         // A winding sequence of broad, shallow water sections forms a navigable river valley.
         Vector3[] positions = {
@@ -144,7 +144,7 @@ public static class SarawakFieldSceneBuilder
         block.transform.SetParent(parent);
         block.transform.position = position;
         block.transform.localScale = scale;
-        Material material = new Material(Shader.Find("Standard"));
+        Material material = new Material(FindCompatibleShader());
         material.color = color;
         SaveMaterialAsset(material, objectName.Replace(" ", "") + ".mat");
         block.GetComponent<Renderer>().sharedMaterial = material;
@@ -227,7 +227,7 @@ public static class SarawakFieldSceneBuilder
         tank.transform.position = position;
         tank.transform.localScale = new Vector3(1.8f, height * 0.5f, 1.8f);
 
-        Material tankMaterial = new Material(Shader.Find("Standard"));
+        Material tankMaterial = new Material(FindCompatibleShader());
         tankMaterial.name = objectName.Replace(" ", "") + "Material";
         tankMaterial.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.72f);
         tankMaterial.EnableKeyword("_EMISSION");
@@ -324,6 +324,14 @@ public static class SarawakFieldSceneBuilder
         if (terrain == null) return 0f;
         Vector3 sample = new Vector3(x, 0f, z);
         return terrain.SampleHeight(sample) + terrain.transform.position.y;
+    }
+
+    private static Shader FindCompatibleShader()
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("HDRP/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        return shader;
     }
 
     private static void SaveMaterialAsset(Material material, string fileName)
