@@ -51,7 +51,10 @@ public class CollectAlgae : MonoBehaviour
         bool inRange = Vector3.Distance(transform.position, playerTransform.position) <= interactDistance;
         bool canInteract = isNearest && inRange;
 
-        SetPromptVisible(canInteract);
+        // Only the nearest sample controls the shared prompt, preventing
+        // other sample components from hiding it later in the same frame.
+        if (isNearest || nearest == null)
+            SetPromptVisible(canInteract);
 
         if (canInteract && InteractPressed())
             OpenInfoCard();
