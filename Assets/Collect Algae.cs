@@ -5,8 +5,7 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Handles one collectible microalgae sample. Only the closest sample can
-/// display the interaction prompt or respond to the interact key.
+/// Handles one collectible microalgae sample and tracks field collection progress.
 /// </summary>
 public class CollectAlgae : MonoBehaviour
 {
@@ -14,19 +13,24 @@ public class CollectAlgae : MonoBehaviour
     public GameObject infoCardUI;
     public GameObject promptTextUI;
 
-    [Header("Interaction")]
+    [Header("Sample")]
+    public string sampleName = "Unknown Microalgae";
     [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
     private static CollectAlgae activeReader;
     private static readonly HashSet<CollectAlgae> activeSamples = new HashSet<CollectAlgae>();
+    private static int collectedCount;
+    private static string latestCollectionMessage = "";
+    private static float latestCollectionMessageTime;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
+    private bool collected;
 
     private void OnEnable()
     {
-        activeSamples.Add(this);
+        if (!collected) activeSamples.Add(this);
     }
 
     private void Start()
@@ -44,7 +48,6 @@ public class CollectAlgae : MonoBehaviour
             if (playerTransform == null) return;
         }
 
-        // The open card owns the interaction until it is closed.
         if (activeReader != null)
         {
             if (activeReader == this && InteractPressed())
@@ -58,8 +61,6 @@ public class CollectAlgae : MonoBehaviour
         bool inRange = Vector3.Distance(transform.position, playerTransform.position) <= interactDistance;
         bool canInteract = isNearest && inRange;
 
-        // Only the nearest sample controls the shared prompt, preventing
-        // other sample components from hiding it later in the same frame.
         if (isNearest || nearest == null)
             SetPromptVisible(canInteract);
 
@@ -81,7 +82,7 @@ public class CollectAlgae : MonoBehaviour
 
         foreach (CollectAlgae sample in activeSamples)
         {
-            if (sample == null) continue;
+            if (sample == null || sample.collected) continue;
 
             float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
             if (distance <= sample.interactDistance && distance < nearestDistance)
@@ -111,7 +112,7 @@ public class CollectAlgae : MonoBehaviour
 
     public void OpenInfoCard()
     {
-        if (activeReader != null && activeReader != this) return;
+        if (collected || activeReader != null) return;
 
         activeReader = this;
         previousTimeScale = Time.timeScale;
@@ -126,17 +127,57 @@ public class CollectAlgae : MonoBehaviour
         Cursor.visible = true;
     }
 
-    // Can also be connected to the Info Card's Close button in the Inspector.
+    // Closing the sample's information card confirms collection in the field log.
     public void CloseInfoCard()
     {
-        if (activeReader != this) return;
+        if (activeReader != this || collected) return;
 
         if (infoCardUI != null) infoCardUI.SetActive(false);
         activeReader = null;
+        collected = true;
+        collectedCount++;
+        latestCollectionMessage = "SAMPLE SECURED: " + sampleName;
+        latestCollectionMessageTime = Time.unscaledTime;
 
         Time.timeScale = previousTimeScale;
         Cursor.lockState = previousCursorLock;
         Cursor.visible = previousCursorVisible;
+
+        // Remove this sample from the world after it has been logged.
+        gameObject.SetActive(false);
+    }
+
+    private void OnGUI()
+    {
+        int totalSamples = collectedCount + activeSamples.Count;
+        if (totalSamples <= 0) return;
+
+        GUIStyle panelStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 75, 14, 22),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(14, 14, 8, 8)
+        };
+        panelStyle.normal.textColor = Color.white;
+
+        float panelWidth = Mathf.Min(310f, Screen.width * 0.42f);
+        Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 48f);
+        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES", panelStyle);
+
+        if (!string.IsNullOrEmpty(latestCollectionMessage) &&
+            Time.unscaledTime - latestCollectionMessageTime < 3.5f)
+        {
+            GUIStyle messageStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.Clamp(Screen.width / 90, 13, 19),
+                fontStyle = FontStyle.Bold
+            };
+            messageStyle.normal.textColor = new Color(0.45f, 1f, 0.78f);
+            GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
+                Screen.width * 0.5f, 42f), latestCollectionMessage, messageStyle);
+        }
     }
 
     private void OnDisable()
