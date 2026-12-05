@@ -178,7 +178,8 @@ public class CollectAlgae : MonoBehaviour
         // have not yet been assigned in the Inspector.
         if (activeReader == this)
         {
-            DrawFallbackInfoCard();
+            if (infoCardUI == null)
+                DrawFallbackInfoCard();
             return;
         }
 
