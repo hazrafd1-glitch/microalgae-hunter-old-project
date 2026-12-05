@@ -13,7 +13,7 @@ public class SarawakFirstPersonController : MonoBehaviour
     [Header("Movement")]
     [Min(0.1f)] public float walkSpeed = 5f;
     [Min(0.1f)] public float sprintSpeed = 8f;
-    [Min(0.1f)] public float jumpHeight = 1.1f;
+    [Min(0.1f)] public float jumpHeight = 1.6f;
     [Min(0.1f)] public float gravity = 22f;
 
     [Header("Look")]
@@ -26,11 +26,13 @@ public class SarawakFirstPersonController : MonoBehaviour
     private float pitch;
     private bool cursorCaptured;
     private Vector3 lastSafePosition;
+    private Vector3 spawnPosition;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
-        lastSafePosition = transform.position;
+        spawnPosition = transform.position;
+        lastSafePosition = spawnPosition;
         if (playerCamera == null && Camera.main != null)
             playerCamera = Camera.main.transform;
         CaptureCursor(true);
@@ -54,6 +56,11 @@ public class SarawakFirstPersonController : MonoBehaviour
             return;
 
         UpdateLook();
+        if (RescuePressed())
+        {
+            RescuePlayer();
+            return;
+        }
         UpdateMovement();
     }
 
@@ -89,16 +96,36 @@ public class SarawakFirstPersonController : MonoBehaviour
 
         if (characterController.isGrounded)
         {
-            lastSafePosition = transform.position;
+            // Do not save the bottom of a deep terrain/river hole as a checkpoint.
+            // Keep the original spawn as a reliable fallback if the player gets trapped.
+            if (transform.position.y >= spawnPosition.y - 2.5f)
+                lastSafePosition = transform.position;
         }
-        else if (transform.position.y < lastSafePosition.y - 8f)
-        {
-            // Recover the player if the terrain or river mesh has a hole.
-            characterController.enabled = false;
-            transform.position = lastSafePosition + Vector3.up * 0.35f;
-            characterController.enabled = true;
-            verticalVelocity = 0f;
-        }
+
+        // Automatically recover from a missing terrain collider or a deep fall.
+        if (transform.position.y < Mathf.Min(lastSafePosition.y, spawnPosition.y) - 10f)
+            RescuePlayer();
+    }
+
+    private void RescuePlayer()
+    {
+        Vector3 destination = lastSafePosition;
+        if (destination.y < spawnPosition.y - 2.5f)
+            destination = spawnPosition;
+
+        characterController.enabled = false;
+        transform.position = destination + Vector3.up * 0.6f;
+        characterController.enabled = true;
+        verticalVelocity = 0f;
+    }
+
+    private bool RescuePressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.R);
+#endif
     }
 
     private void CaptureCursor(bool capture)
