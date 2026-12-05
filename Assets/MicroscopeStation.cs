@@ -15,6 +15,7 @@ public class MicroscopeStation : MonoBehaviour
     private bool panelOpen;
     private bool showFieldCodex;
     private bool showResearchMissions;
+    private bool showFieldReport;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
@@ -120,6 +121,17 @@ public class MicroscopeStation : MonoBehaviour
             "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
         GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
 
+        if (showFieldReport)
+        {
+            string report = BuildFieldReport(records);
+            GUIStyle reportStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO SAMPLES"))
+                showFieldReport = false;
+            return;
+        }
+
         if (showResearchMissions)
         {
             int habitatCount = CountUniqueHabitats(records);
@@ -189,15 +201,46 @@ public class MicroscopeStation : MonoBehaviour
         GUI.Label(new Rect(panel.x + 24f, panel.y + height - 92f, width - 48f, 48f),
             statusMessage, note);
 
-        if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
-            width * 0.30f, 30f), "FIELD CODEX"))
+        float buttonY = panel.yMax - 38f;
+        float buttonWidth = (width - 48f) / 4f;
+        if (GUI.Button(new Rect(panel.x + 12f, buttonY, buttonWidth, 30f), "CODEX"))
             showFieldCodex = true;
-        if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
-            width * 0.30f, 30f), "MISSIONS"))
+        if (GUI.Button(new Rect(panel.x + 24f + buttonWidth, buttonY, buttonWidth, 30f), "FIELD REPORT"))
+            showFieldReport = true;
+        if (GUI.Button(new Rect(panel.x + 36f + buttonWidth * 2f, buttonY, buttonWidth, 30f), "MISSIONS"))
             showResearchMissions = true;
-        if (GUI.Button(new Rect(panel.x + width * 0.68f, panel.yMax - 38f,
-            width * 0.30f, 30f), "CLOSE"))
+        if (GUI.Button(new Rect(panel.x + 48f + buttonWidth * 3f, buttonY, buttonWidth, 30f), "CLOSE"))
             ClosePanel();
+    }
+
+    private string BuildFieldReport(string[] records)
+    {
+        string report = "SARAWAK EXPEDITION | FIELD DATA REPORT\\n" +
+            "SECURED SAMPLES: " + records.Length + "\\n" +
+            "DISTINCT HABITATS: " + CountUniqueHabitats(records) + "\\n\\n";
+
+        if (records.Length == 0)
+            return report + "No samples recorded yet. Return to the field and secure samples from different aquatic habitats.";
+
+        report += "SAMPLE COMPARISON\\n";
+        foreach (string record in records)
+        {
+            string[] lines = record.Split('\\n');
+            string sampleName = lines.Length > 0 ? lines[0] : "Unknown sample";
+            string habitat = "Habitat not recorded";
+            string readings = "No field readings recorded";
+            foreach (string line in lines)
+            {
+                if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
+                if (line.StartsWith("SIMULATED FIELD READINGS: ")) readings = line.Substring("SIMULATED FIELD READINGS: ".Length);
+            }
+            report += "\\n" + sampleName + "\\n" + habitat + " | " + readings + "\\n";
+        }
+
+        report += "\\nINTERPRETATION GUIDE\\n" +
+            "Compare temperature, pH, salinity and turbidity across habitats. These measurements describe the sample's environmental context; they do not identify a microalgae species or prove that a site is polluted. Real monitoring also considers sampling method, time, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, when relevant, toxin tests.\\n\\n" +
+            "DATA INTEGRITY\\nAll numerical readings shown here are illustrative game scenario values, not real Sarawak field measurements. Treat them as practice data, not evidence about an actual river or coast.";
+        return report;
     }
 
     private int CountUniqueHabitats(string[] records)
