@@ -121,12 +121,16 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showFieldCodex)
         {
-            string codex = "MICROALGAE FIELD CODEX\n\n" +
-                "DIATOMS (Bacillariophyta)\nPhotosynthetic organisms with silica cell walls called frustules. Their shapes and fine patterns are useful microscopy features. Many occur in freshwater and marine habitats.\n\n" +
-                "GREEN ALGAE (Chlorophyta and related groups)\nA diverse group with chlorophyll a and b. Forms range from single cells to colonies and filaments; habitat alone cannot identify a species.\n\n" +
-                "DINOFLAGELLATES (Dinoflagellata)\nMany have two flagella and distinctive swimming patterns. Some are photosynthetic, some are mixotrophic or heterotrophic; certain species can form harmful blooms.\n\n" +
-                "EUGLENOIDS (Euglenophyta and related lineages)\nOften flagellated; some combine photosynthesis with uptake of organic nutrients. Cell flexibility and eyespot-like structures may be observed in suitable specimens.\n\n" +
-                "IMPORTANT TAXONOMY NOTE\nCyanobacteria are photosynthetic bacteria, not algae in the strict taxonomic sense. They are included in environmental monitoring because some can produce toxins. Never identify a species from water colour, habitat, pH or salinity alone. Use suitable microscopy, validated references and expert confirmation.";
+            string codex = "MICROALGAE FIELD CODEX — SPECIES & BENEFITS\\n\\n" +
+                "CHLORELLA VULGARIS (green microalga)\\nA protein-rich biomass studied and used in some food and feed products. It also has potential in wastewater nutrient removal and biomass production.\\n\\n" +
+                "DUNALIELLA SALINA (green microalga)\\nA salt-tolerant alga known for producing beta-carotene, a pigment used in food ingredients and cosmetics.\\n\\n" +
+                "HAEMATOCOCCUS PLUVIALIS (green microalga)\\nA major natural source of astaxanthin, a red carotenoid used in supplements, cosmetics and aquaculture feed.\\n\\n" +
+                "PHAEODACTYLUM TRICORNUTUM (diatom)\\nStudied for EPA omega-3 fatty acids, fucoxanthin pigment and aquaculture applications.\\n\\n" +
+                "ISOCHRYSIS GALBANA (haptophyte)\\nA source of DHA-rich lipids and an important live feed organism in marine hatcheries, supporting the early growth of shellfish and fish larvae.\\n\\n" +
+                "NANN OCHLOROPSIS (genus; e.g. N. oceanica)\\nMarine microalgae studied for EPA-rich oils, aquaculture feed and biofuel research. Species and strain determine the actual composition.\\n\\n" +
+                "ARTHROSPIRA PLATENSIS (cyanobacterium; commonly called Spirulina)\\nA protein- and phycocyanin-rich photosynthetic bacterium used in some food products and natural blue pigment applications. It is NOT a true alga in strict taxonomy.\\n\\n" +
+                "WHY MICROALGAE MATTER IN NATURE\\nPhotosynthetic microalgae form the base of many aquatic food webs, fix carbon and release oxygen. Their growth can also be used in research on nutrient recovery and wastewater treatment, but performance depends on species, strain and controlled conditions.\\n\\n" +
+                "SCIENTIFIC SAFETY NOTE\\nThese are representative research or commercial examples, not claims that they were found in the Sarawak samples. Benefits are potential uses, not medical promises. Never eat or handle wild samples as food: some blooms contain harmful organisms or toxins. Real species identification requires microscopy and, where needed, molecular tests and expert verification.";
             GUIStyle codexStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
