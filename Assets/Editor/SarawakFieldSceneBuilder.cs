@@ -261,18 +261,34 @@ public static class SarawakFieldSceneBuilder
 
     private static Vector3[] GetRiverPath()
     {
-        // Main river: northwest headwaters, winding through the field, then southeast downstream.
+        // Sarawak-inspired lowland river: broad natural meanders from forest headwaters
+        // through a floodplain and into a widening coastal estuary at the map edge.
+        // The path is shared by terrain carving, water, banks, bridge and vegetation placement.
         return new Vector3[] {
-            new Vector3(-250f, 0f, -210f),
-            new Vector3(-185f, 0f, -155f),
-            new Vector3(-115f, 0f, -178f),
-            new Vector3(-55f, 0f, -125f),
-            new Vector3(15f, 0f, -95f),
-            new Vector3(82f, 0f, -42f),
-            new Vector3(150f, 0f, 18f),
-            new Vector3(215f, 0f, 82f),
-            new Vector3(260f, 0f, 175f)
+            new Vector3(-278f, 0f, -238f),
+            new Vector3(-245f, 0f, -178f),
+            new Vector3(-198f, 0f, -126f),
+            new Vector3(-145f, 0f, -112f),
+            new Vector3(-98f, 0f, -145f),
+            new Vector3(-52f, 0f, -198f),
+            new Vector3(8f, 0f, -205f),
+            new Vector3(62f, 0f, -165f),
+            new Vector3(112f, 0f, -104f),
+            new Vector3(126f, 0f, -38f),
+            new Vector3(98f, 0f, 22f),
+            new Vector3(45f, 0f, 74f),
+            new Vector3(28f, 0f, 132f),
+            new Vector3(72f, 0f, 184f),
+            new Vector3(148f, 0f, 218f),
+            new Vector3(232f, 0f, 252f),
+            new Vector3(292f, 0f, 278f)
         };
+    }
+
+    private static float GetRiverHalfWidth(float progress)
+    {
+        // A modest upper reach widens into a broad lower river near the estuary.
+        return Mathf.Lerp(7.5f, 17f, Mathf.SmoothStep(0f, 1f, progress));
     }
 
     private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
@@ -343,7 +359,6 @@ public static class SarawakFieldSceneBuilder
         }
         samples.Add(control[control.Length - 1]);
 
-        const float riverWidth = 18f;
         const float waterLift = 0.16f;
         Vector3[] vertices = new Vector3[samples.Count * 3];
         Vector2[] uvs = new Vector2[vertices.Length];
@@ -360,6 +375,7 @@ public static class SarawakFieldSceneBuilder
             tangent.Normalize();
             Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
             Vector3 centre = samples[i];
+            float riverWidth = GetRiverHalfWidth(i / (float)(samples.Count - 1)) * 2f;
             Vector3 left = centre + side * (riverWidth * 0.5f);
             Vector3 right = centre - side * (riverWidth * 0.5f);
 
