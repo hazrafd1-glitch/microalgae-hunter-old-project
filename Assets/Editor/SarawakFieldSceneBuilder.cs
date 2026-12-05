@@ -94,6 +94,10 @@ public static class SarawakFieldSceneBuilder
         terrain.drawInstanced = true;
         terrain.heightmapPixelError = 8f;
         terrain.basemapDistance = 1000f;
+        // The heightmap above already includes the river cut. This marker prevents
+        // the in-scene upgrade command from carving the same channel a second time.
+        GameObject channelMarker = new GameObject("Sarawak River Channel - Carved");
+        channelMarker.transform.SetParent(terrain.transform, false);
     }
 
     private static Vector3[] GetRiverPath()
@@ -119,6 +123,35 @@ public static class SarawakFieldSceneBuilder
         return 0.5f * ((2f * p1) + (-p0 + p2) * t +
             (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
             (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+    }
+
+    private static void EnsureRiverChannelCarved(Terrain terrain)
+    {
+        if (GameObject.Find("Sarawak River Channel - Carved") != null)
+            return;
+
+        TerrainData data = terrain.terrainData;
+        int resolution = data.heightmapResolution;
+        float[,] heights = data.GetHeights(0, 0, resolution, resolution);
+
+        for (int z = 0; z < resolution; z++)
+        {
+            for (int x = 0; x < resolution; x++)
+            {
+                float worldX = terrain.transform.position.x +
+                    (float)x / (resolution - 1) * data.size.x;
+                float worldZ = terrain.transform.position.z +
+                    (float)z / (resolution - 1) * data.size.z;
+                float distance = DistanceToRiver(new Vector2(worldX, worldZ));
+                float channel = 1f - Mathf.SmoothStep(8f, 23f, distance);
+                heights[z, x] = Mathf.Clamp01(heights[z, x] - channel * 0.022f);
+            }
+        }
+
+        data.SetHeights(0, 0, heights);
+        EditorUtility.SetDirty(data);
+        GameObject marker = new GameObject("Sarawak River Channel - Carved");
+        marker.transform.SetParent(terrain.transform, false);
     }
 
     private static void BuildWaterway()
@@ -224,6 +257,9 @@ public static class SarawakFieldSceneBuilder
             EditorUtility.DisplayDialog("Sarawak River", "Open SarawakFieldScene first. No Terrain was found.", "OK");
             return;
         }
+
+        // Apply the riverbed once to older scenes created before the channel-carving update.
+        EnsureRiverChannelCarved(terrain);
 
         // Remove only the old river slabs and previously generated river mesh.
         for (int i = 1; i <= 6; i++)
