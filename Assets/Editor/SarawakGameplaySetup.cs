@@ -39,7 +39,7 @@ public static class SarawakGameplaySetup
 
         Terrain terrain = Object.FindFirstObjectByType<Terrain>();
         Vector3 spawn = new Vector3(0f, terrain.SampleHeight(new Vector3(0f, 0f, -18f)) +
-            terrain.transform.position.y + 1.1f, -18f);
+            terrain.transform.position.y + 0.05f, -18f);
         player.transform.position = spawn;
         player.transform.rotation = Quaternion.identity;
 
@@ -69,6 +69,7 @@ public static class SarawakGameplaySetup
         cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
         cam.transform.localRotation = Quaternion.identity;
         cam.enabled = true;
+        cam.fieldOfView = 75f;
 
         SarawakFirstPersonController fps = player.GetComponent<SarawakFirstPersonController>();
         if (fps == null) fps = Undo.AddComponent<SarawakFirstPersonController>(player);
