@@ -302,7 +302,7 @@ public static class SarawakFieldSceneBuilder
 
     private static void EnsureRiverChannelCarved(Terrain terrain)
     {
-        if (GameObject.Find("Sarawak River Channel - Carved") != null)
+        if (GameObject.Find("Sarawak River Channel - Carved v2") != null)
             return;
 
         TerrainData data = terrain.terrainData;
@@ -325,7 +325,7 @@ public static class SarawakFieldSceneBuilder
 
         data.SetHeights(0, 0, heights);
         EditorUtility.SetDirty(data);
-        GameObject marker = new GameObject("Sarawak River Channel - Carved");
+        GameObject marker = new GameObject("Sarawak River Channel - Carved v2");
         marker.transform.SetParent(terrain.transform, false);
     }
 
