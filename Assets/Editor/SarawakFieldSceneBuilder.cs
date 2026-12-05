@@ -868,6 +868,33 @@ public static class SarawakFieldSceneBuilder
             centre + new Vector3(0f, 10f, 14f), new Color(1f, 0.08f, 0.04f), 8f, 24f);
     }
 
+    [MenuItem("Microalgae Hunter/Gameplay/Upgrade Blackwater Mission")]
+    public static void UpgradeBlackwaterMissionInOpenScene()
+    {
+        GameObject existing = GameObject.Find("RESTRICTED - Blackwater Bio Experiment Facility");
+        if (existing == null)
+        {
+            EditorUtility.DisplayDialog("Blackwater Mission",
+                "No Blackwater facility was found. Open SarawakFieldScene first, or build the Sarawak Field Scene.",
+                "OK");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog("Upgrade Blackwater Mission",
+            "This replaces only the existing Blackwater facility with an enterable version, an unlockable security door and a field-log terminal. The rest of SarawakFieldScene is preserved.",
+            "Upgrade Facility", "Cancel"))
+            return;
+
+        Object.DestroyImmediate(existing);
+        BuildForbiddenLaboratory();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Blackwater Mission Ready",
+            "The facility has been upgraded. Complete the GREEN LAB research objectives, then press E at the security door.",
+            "OK");
+    }
+
     private static void CreateTank(Transform parent, string objectName, Vector3 position,
         Color glowColor, float height)
     {
