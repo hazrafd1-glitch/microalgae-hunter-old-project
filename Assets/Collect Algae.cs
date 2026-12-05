@@ -174,6 +174,24 @@ public class CollectAlgae : MonoBehaviour
 
     private void OnGUI()
     {
+        // Always provide a visible fallback prompt/card when scene UI references
+        // have not yet been assigned in the Inspector.
+        if (activeReader == this)
+        {
+            DrawFallbackInfoCard();
+            return;
+        }
+
+        if (activeReader == null && promptTextUI == null && playerTransform != null)
+        {
+            CollectAlgae nearest = FindNearestSample();
+            if (nearest == this &&
+                Vector3.Distance(transform.position, playerTransform.position) <= interactDistance)
+            {
+                DrawFallbackInteractionPrompt();
+            }
+        }
+
         if (GetHudOwner() != this) return;
 
         int totalSamples = activeSamples.Count;
@@ -207,6 +225,66 @@ public class CollectAlgae : MonoBehaviour
             messageStyle.normal.textColor = new Color(0.45f, 1f, 0.78f);
             GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
                 Screen.width * 0.5f, 42f), latestCollectionMessage, messageStyle);
+        }
+    }
+
+    private void DrawFallbackInteractionPrompt()
+    {
+        GUIStyle style = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 45, 16, 24),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(18, 18, 10, 10)
+        };
+        style.normal.textColor = Color.white;
+        float width = Mathf.Min(440f, Screen.width * 0.7f);
+        GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.72f,
+            width, 48f), "[E]  ANALYZE MICROALGAE SAMPLE  •  " + sampleName, style);
+    }
+
+    private void DrawFallbackInfoCard()
+    {
+        float width = Mathf.Min(560f, Screen.width - 32f);
+        float height = 250f;
+        Rect panel = new Rect((Screen.width - width) * 0.5f,
+            (Screen.height - height) * 0.5f, width, height);
+
+        GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.96f);
+        GUI.Box(panel, GUIContent.none);
+        GUI.color = Color.white;
+
+        GUIStyle title = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 30, 22, 34),
+            fontStyle = FontStyle.Bold
+        };
+        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        GUIStyle body = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20)
+        };
+        body.normal.textColor = Color.white;
+
+        GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
+            "FIELD SPECIMEN ANALYSIS", title);
+        GUI.Label(new Rect(panel.x + 32f, panel.y + 82f, width - 64f, 70f),
+            sampleName + "\\n\\nSample detected. Secure this specimen for the Sarawak field survey.",
+            body);
+
+        GUIStyle button = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20),
+            fontStyle = FontStyle.Bold
+        };
+        if (GUI.Button(new Rect(panel.x + width * 0.2f, panel.y + height - 62f,
+            width * 0.6f, 42f), "SECURE SAMPLE  [E]", button))
+        {
+            CloseInfoCard();
         }
     }
 
