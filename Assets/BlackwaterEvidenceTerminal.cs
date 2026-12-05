@@ -71,10 +71,12 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
                     Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                     if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
                         hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this)
+                    {
                         string prompt = EvidenceTransmitted ? "FIELD LOG TRANSMITTED TO GREEN LAB" :
                             EvidenceRecovered ? "[E] TRANSMIT RECOVERED FIELD LOG" : "[E] ACCESS BLACKWATER FIELD LOG";
                         GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.78f,
                             Screen.width * 0.4f, 42f), prompt);
+                    }
                 }
             }
             return;
