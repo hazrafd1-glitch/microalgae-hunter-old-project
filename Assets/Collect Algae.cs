@@ -15,6 +15,10 @@ public class CollectAlgae : MonoBehaviour
 
     [Header("Sample")]
     public string sampleName = "Unknown Microalgae";
+    [Tooltip("Freshwater, Brackish, Marine, or Peat Swamp")]
+    public string habitatType = "Freshwater";
+    [TextArea(2, 4)]
+    public string habitatClue = "Search calm, sunlit freshwater near riverbanks and shallow pools.";
     [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
@@ -48,7 +52,6 @@ public class CollectAlgae : MonoBehaviour
     private void Start()
     {
         CachePlayerCamera();
-        CreateWaypointBeacon();
         if (infoCardUI != null) infoCardUI.SetActive(false);
         if (promptTextUI != null) promptTextUI.SetActive(false);
     }
@@ -235,7 +238,7 @@ public class CollectAlgae : MonoBehaviour
 
         if (GetHudOwner() != this) return;
 
-        DrawNextSampleWaypoint();
+        DrawHabitatFieldGuide();
 
         int totalSamples = activeSamples.Count;
         if (totalSamples <= 0) return;
@@ -253,7 +256,7 @@ public class CollectAlgae : MonoBehaviour
         Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 58f);
         string objective = collectedCount >= totalSamples
             ? "SURVEY COMPLETE  •  RETURN TO LAB"
-            : "OBJECTIVE  •  SECURE ALL FIELD SAMPLES";
+            : "OBJECTIVE  •  EXPLORE HABITATS & SECURE SAMPLES";
         GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective, panelStyle);
 
         if (!string.IsNullOrEmpty(latestCollectionMessage) &&
@@ -271,9 +274,10 @@ public class CollectAlgae : MonoBehaviour
         }
     }
 
-    private void DrawNextSampleWaypoint()
+    // Exploration-first field guide: show habitat clues, never an exact sample marker.
+    private void DrawHabitatFieldGuide()
     {
-        CollectAlgae nearest = null;
+        CollectAlgae next = null;
         float nearestDistance = float.MaxValue;
         foreach (CollectAlgae sample in activeSamples)
         {
@@ -282,69 +286,32 @@ public class CollectAlgae : MonoBehaviour
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
-                nearest = sample;
+                next = sample;
             }
         }
+        if (next == null) return;
 
-        Camera cam = Camera.main;
-        if (nearest == null || cam == null) return;
-
-        Vector3 worldTarget = nearest.transform.position + Vector3.up * 3.8f;
-        Vector3 screen = cam.WorldToScreenPoint(worldTarget);
-        Vector2 direction = new Vector2(screen.x - Screen.width * 0.5f,
-            screen.y - Screen.height * 0.5f);
-
-        // Reverse the direction for targets behind the camera so the marker
-        // points toward the correct side of the screen.
-        if (screen.z < 0f)
-            direction = -direction;
-
-        if (direction.sqrMagnitude < 0.001f)
-            direction = Vector2.up;
-        direction.Normalize();
-
-        bool offscreen = screen.z <= 0f ||
-            screen.x < 70f || screen.x > Screen.width - 70f ||
-            screen.y < 55f || screen.y > Screen.height - 55f;
-
-        Vector2 marker;
-        if (offscreen)
+        GUIStyle title = new GUIStyle(GUI.skin.label)
         {
-            // Intersect the target direction with a safe rectangle so the
-            // GPS marker stays visible even when a sample is far away.
-            float halfWidth = Mathf.Max(100f, Screen.width * 0.5f - 135f);
-            float halfHeight = Mathf.Max(55f, Screen.height * 0.5f - 42f);
-            float scaleX = Mathf.Abs(direction.x) > 0.001f
-                ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
-            float scaleY = Mathf.Abs(direction.y) > 0.001f
-                ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
-            float scale = Mathf.Min(scaleX, scaleY);
-            marker = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f) + direction * scale;
-        }
-        else
-        {
-            marker = new Vector2(screen.x, screen.y);
-        }
-
-        float guiX = Mathf.Clamp(marker.x, 120f, Screen.width - 120f);
-        float guiY = Mathf.Clamp(Screen.height - marker.y, 42f, Screen.height - 42f);
-
-        string[] arrows = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" };
-        float angle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
-        int arrowIndex = Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8;
-        string arrow = offscreen ? arrows[arrowIndex] : "◆";
-
-        GUIStyle style = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Clamp(Screen.height / 58, 14, 20),
-            fontStyle = FontStyle.Bold,
-            padding = new RectOffset(10, 10, 6, 6)
+            fontSize = Mathf.Clamp(Screen.width / 85, 13, 18),
+            fontStyle = FontStyle.Bold
         };
-        style.normal.textColor = new Color(0.45f, 1f, 0.78f);
+        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        GUIStyle body = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
+            wordWrap = true
+        };
+        body.normal.textColor = Color.white;
 
-        string label = arrow + "  NEXT SAMPLE  •  " + nearestDistance.ToString("0") + " m";
-        GUI.Box(new Rect(guiX - 115f, guiY - 21f, 230f, 42f), label, style);
+        float width = Mathf.Min(330f, Screen.width * 0.38f);
+        Rect panel = new Rect(18f, 18f, width, 104f);
+        GUI.Box(panel, GUIContent.none);
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
+            "FIELD GUIDE  •  HABITAT CLUE", title);
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 60f),
+            next.habitatType.ToUpper() + " — " + next.habitatClue +
+            "\\nExplore and inspect the water yourself; no exact GPS pin is provided.", body);
     }
 
     private void DrawFallbackInteractionPrompt()
