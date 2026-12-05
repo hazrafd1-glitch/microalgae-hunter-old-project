@@ -27,6 +27,9 @@ public class SarawakFirstPersonController : MonoBehaviour
     private bool cursorCaptured;
     private Vector3 lastSafePosition;
     private Vector3 spawnPosition;
+    private bool menuOpen = true;
+    private bool showControls;
+    private bool gameStarted;
 
     private void Awake()
     {
@@ -35,16 +38,21 @@ public class SarawakFirstPersonController : MonoBehaviour
         lastSafePosition = spawnPosition;
         if (playerCamera == null && Camera.main != null)
             playerCamera = Camera.main.transform;
-        CaptureCursor(true);
+        menuOpen = true;
+        Time.timeScale = 0f;
+        CaptureCursor(false);
     }
 
     private void Update()
     {
         if (EscapePressed())
         {
-            CaptureCursor(false);
+            if (gameStarted) TogglePauseMenu();
+            else { menuOpen = true; showControls = false; Time.timeScale = 0f; CaptureCursor(false); }
             return;
         }
+
+        if (menuOpen) return;
 
         // Rescue remains available even when the mouse cursor is unlocked.
         if (RescuePressed())
@@ -195,8 +203,62 @@ public class SarawakFirstPersonController : MonoBehaviour
 #endif
     }
 
+    private void TogglePauseMenu()
+    {
+        menuOpen = !menuOpen;
+        showControls = false;
+        Time.timeScale = menuOpen ? 0f : 1f;
+        CaptureCursor(!menuOpen);
+    }
+
+    private void StartGame()
+    {
+        gameStarted = true;
+        menuOpen = false;
+        showControls = false;
+        Time.timeScale = 1f;
+        CaptureCursor(true);
+    }
+
     private void OnGUI()
     {
+        if (menuOpen)
+        {
+            float panelWidth = Mathf.Min(560f, Screen.width - 40f);
+            float panelHeight = showControls ? 390f : 330f;
+            Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
+                (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
+            GUI.Box(panel, GUIContent.none);
+            GUILayout.BeginArea(new Rect(panel.x + 24f, panel.y + 18f, panel.width - 48f, panel.height - 36f));
+            GUIStyle heading = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 27, fontStyle = FontStyle.Bold };
+            GUIStyle sub = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 13, wordWrap = true };
+            GUILayout.Label("MICROALGAE HUNTER", heading, GUILayout.Height(42));
+            GUILayout.Label("FOR SCIENCE • FOR NATURE • FOR HUMANITY", sub, GUILayout.Height(28));
+            GUILayout.Space(14);
+            if (showControls)
+            {
+                GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
+                GUILayout.Label("W A S D  — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\nE — Interact / Collect     |     Left Click — Use weapon\nR — Rescue to safe ground     |     ESC — Pause / Menu\n\nExplore habitats, read field clues, collect samples and analyse them.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
+                if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
+            }
+            else
+            {
+                if (GUILayout.Button(gameStarted ? "RESUME EXPEDITION" : "START EXPEDITION", GUILayout.Height(48))) StartGame();
+                if (GUILayout.Button("HOW TO PLAY / CONTROLS", GUILayout.Height(42))) showControls = true;
+                if (gameStarted && GUILayout.Button("RETURN TO TITLE MENU", GUILayout.Height(42)))
+                {
+                    gameStarted = false;
+                    showControls = false;
+                    Time.timeScale = 0f;
+                    CaptureCursor(false);
+                }
+                GUILayout.Space(8);
+                GUILayout.Label("An open-world scientific adventure through the ecosystems of Sarawak.", sub, GUILayout.Height(38));
+            }
+            GUILayout.EndArea();
+            return;
+        }
+
         GUIStyle help = new GUIStyle(GUI.skin.box)
         {
             alignment = TextAnchor.MiddleLeft,
@@ -204,12 +266,13 @@ public class SarawakFirstPersonController : MonoBehaviour
             padding = new RectOffset(10, 10, 6, 6)
         };
         help.normal.textColor = Color.white;
-        GUI.Box(new Rect(18f, Screen.height - 58f, 300f, 38f),
-            "WASD Move  |  Space Jump  |  Shift Sprint  |  R Rescue", help);
+        GUI.Box(new Rect(18f, Screen.height - 58f, 390f, 38f),
+            "WASD Move | Mouse Look | E Interact | R Rescue | ESC Menu", help);
     }
 
     private void OnDisable()
     {
+        Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
