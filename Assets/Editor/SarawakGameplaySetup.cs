@@ -125,12 +125,32 @@ public static class SarawakGameplaySetup
 
         string[] names =
         {
-            "Chlorella vulgaris",
-            "Scenedesmus sp.",
-            "Desmodesmus sp.",
-            "Chlorophyta River Sample",
-            "Euglena Field Sample",
-            "Borneo Freshwater Microalgae"
+            "Freshwater Microalgae Sample A",
+            "Freshwater Microalgae Sample B",
+            "Peat Swamp Microalgae Sample",
+            "River Estuary Microalgae Sample",
+            "Coastal Marine Microalgae Sample",
+            "Mangrove Brackish-Water Sample"
+        };
+
+        string[] habitats = { "Freshwater", "Freshwater", "Peat Swamp", "Brackish", "Marine", "Brackish" };
+        string[] clues =
+        {
+            "Look around shallow, sunlit freshwater margins where water movement is gentle. Compare clear and shaded patches.",
+            "Explore quiet pools and slow-flowing river edges. Notice light, flow, and visible organic matter without assuming these reveal a species.",
+            "Search blackwater and peat-swamp margins. Water can be naturally acidic and stained by dissolved organic compounds; do not treat dark colour alone as pollution.",
+            "Investigate the transition where river water mixes with coastal water. Salinity can change with tides and freshwater flow.",
+            "Explore safe coastal rock pools and sheltered shore water. Tides, sunlight, and salinity influence the habitat.",
+            "Look along mangrove waterways where freshwater and seawater mix. Observe tidal influence and muddy, sheltered margins."
+        };
+        string[] notes =
+        {
+            "Freshwater microalgae include many lineages. Light, nutrients, temperature, pH, and flow can influence which organisms occur. Microscopy is needed for reliable identification.",
+            "A green appearance is not a species identification. Record sampling conditions and examine cell shape and structure under a microscope.",
+            "Peat-swamp blackwater is often coloured by dissolved tannins and other organic compounds and may be acidic. Microalgal communities can differ from those in clearer rivers.",
+            "Brackish water has variable salinity because freshwater and seawater mix. Tides and rainfall can change conditions over time.",
+            "Marine microalgae are diverse photosynthetic organisms at the base of many aquatic food webs. Salinity and light are important environmental factors.",
+            "Mangrove creeks are dynamic estuarine habitats. Record tide state and water conditions because salinity can vary substantially."
         };
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -175,6 +195,9 @@ public static class SarawakGameplaySetup
 
             CollectAlgae collectible = Undo.AddComponent<CollectAlgae>(sample);
             collectible.sampleName = names[i];
+            collectible.habitatType = habitats[i];
+            collectible.habitatClue = clues[i];
+            collectible.learningNote = notes[i];
             collectible.interactDistance = 3.5f;
         }
     }
