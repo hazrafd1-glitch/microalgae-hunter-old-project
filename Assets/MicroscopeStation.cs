@@ -13,6 +13,7 @@ public class MicroscopeStation : MonoBehaviour
     private static readonly HashSet<string> analysedRecords = new HashSet<string>();
     private static MicroscopeStation activeStation;
     private bool panelOpen;
+    private bool showFieldCodex;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
@@ -118,6 +119,22 @@ public class MicroscopeStation : MonoBehaviour
             "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
         GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
 
+        if (showFieldCodex)
+        {
+            string codex = "MICROALGAE FIELD CODEX\\n\\n" +
+                "DIATOMS (Bacillariophyta)\\nPhotosynthetic organisms with silica cell walls called frustules. Their shapes and fine patterns are useful microscopy features. Many occur in freshwater and marine habitats.\\n\\n" +
+                "GREEN ALGAE (Chlorophyta and related groups)\\nA diverse group with chlorophyll a and b. Forms range from single cells to colonies and filaments; habitat alone cannot identify a species.\\n\\n" +
+                "DINOFLAGELLATES (Dinoflagellata)\\nMany have two flagella and distinctive swimming patterns. Some are photosynthetic, some are mixotrophic or heterotrophic; certain species can form harmful blooms.\\n\\n" +
+                "EUGLENOIDS (Euglenophyta and related lineages)\\nOften flagellated; some combine photosynthesis with uptake of organic nutrients. Cell flexibility and eyespot-like structures may be observed in suitable specimens.\\n\\n" +
+                "IMPORTANT TAXONOMY NOTE\\nCyanobacteria are photosynthetic bacteria, not algae in the strict taxonomic sense. They are included in environmental monitoring because some can produce toxins. Never identify a species from water colour, habitat, pH or salinity alone. Use suitable microscopy, validated references and expert confirmation.";
+            GUIStyle codexStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO SAMPLES"))
+                showFieldCodex = false;
+            return;
+        }
+
         float listY = panel.y + 140f;
         float rowHeight = 48f;
         float listBottom = panel.y + height - 104f;
@@ -145,8 +162,11 @@ public class MicroscopeStation : MonoBehaviour
         GUI.Label(new Rect(panel.x + 24f, panel.y + height - 92f, width - 48f, 48f),
             statusMessage, note);
 
-        if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
-            width * 0.3f, 30f), "CLOSE"))
+        if (GUI.Button(new Rect(panel.x + 24f, panel.yMax - 38f,
+            width * 0.42f, 30f), "FIELD CODEX"))
+            showFieldCodex = true;
+        if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
+            width * 0.42f, 30f), "CLOSE"))
             ClosePanel();
     }
 
