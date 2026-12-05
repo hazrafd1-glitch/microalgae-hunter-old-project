@@ -84,41 +84,151 @@ public static class SarawakFieldSceneBuilder
         terrain.basemapDistance = 1000f;
     }
 
+    private static Vector3[] GetRiverPath()
+    {
+        // Main river: northwest headwaters, winding through the field, then southeast downstream.
+        return new Vector3[] {
+            new Vector3(-250f, 0f, -210f),
+            new Vector3(-185f, 0f, -155f),
+            new Vector3(-115f, 0f, -178f),
+            new Vector3(-55f, 0f, -125f),
+            new Vector3(15f, 0f, -95f),
+            new Vector3(82f, 0f, -42f),
+            new Vector3(150f, 0f, 18f),
+            new Vector3(215f, 0f, 82f),
+            new Vector3(260f, 0f, 175f)
+        };
+    }
+
+    private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+    {
+        float t2 = t * t;
+        float t3 = t2 * t;
+        return 0.5f * ((2f * p1) + (-p0 + p2) * t +
+            (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
+            (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+    }
+
     private static void BuildWaterway()
     {
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            Debug.LogError("Sarawak river could not be built: no Terrain was found in the open scene.");
+            return;
+        }
+
         Material water = new Material(FindCompatibleShader());
         water.name = "Sarawak River Water";
-        water.color = new Color(0.12f, 0.48f, 0.52f, 0.82f);
-        water.SetFloat("_Mode", 3f);
-        water.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-        water.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-        water.SetInt("_ZWrite", 0);
-        water.DisableKeyword("_ALPHATEST_ON");
-        water.EnableKeyword("_ALPHABLEND_ON");
-        water.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-        water.renderQueue = 3000;
+        water.color = new Color(0.035f, 0.25f, 0.29f, 1f);
+        if (water.HasProperty("_Smoothness")) water.SetFloat("_Smoothness", 0.92f);
+        if (water.HasProperty("_Metallic")) water.SetFloat("_Metallic", 0.08f);
         SaveMaterialAsset(water, "SarawakRiverWater.mat");
 
-        // A winding sequence of broad, shallow water sections forms a navigable river valley.
-        Vector3[] positions = {
-            new Vector3(-205f, 1.0f, -115f),
-            new Vector3(-125f, 1.0f, -65f),
-            new Vector3(-45f, 1.0f, -10f),
-            new Vector3(35f, 1.0f, 45f),
-            new Vector3(115f, 1.0f, 95f),
-            new Vector3(205f, 1.0f, 145f)
-        };
-        for (int i = 0; i < positions.Length; i++)
+        Vector3[] control = GetRiverPath();
+        System.Collections.Generic.List<Vector3> samples = new System.Collections.Generic.List<Vector3>();
+        const int stepsPerCurve = 12;
+        for (int i = 0; i < control.Length - 1; i++)
         {
-            GameObject section = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            section.name = "River Section " + (i + 1).ToString("00");
-            section.transform.position = positions[i];
-            section.transform.localScale = new Vector3(115f, 0.35f, 48f);
-            section.transform.rotation = Quaternion.Euler(0f, -32f, 0f);
-            section.GetComponent<Renderer>().sharedMaterial = water;
-            Collider col = section.GetComponent<Collider>();
-            if (col != null) Object.DestroyImmediate(col);
+            Vector3 p0 = control[Mathf.Max(0, i - 1)];
+            Vector3 p1 = control[i];
+            Vector3 p2 = control[i + 1];
+            Vector3 p3 = control[Mathf.Min(control.Length - 1, i + 2)];
+            for (int step = 0; step < stepsPerCurve; step++)
+                samples.Add(CatmullRom(p0, p1, p2, p3, step / (float)stepsPerCurve));
         }
+        samples.Add(control[control.Length - 1]);
+
+        const float riverWidth = 15f;
+        const float waterLift = 0.22f;
+        Vector3[] vertices = new Vector3[samples.Count * 3];
+        Vector2[] uvs = new Vector2[vertices.Length];
+        int[] triangles = new int[(samples.Count - 1) * 12];
+        float distanceAlongRiver = 0f;
+
+        for (int i = 0; i < samples.Count; i++)
+        {
+            Vector3 tangent;
+            if (i == 0) tangent = samples[1] - samples[0];
+            else if (i == samples.Count - 1) tangent = samples[i] - samples[i - 1];
+            else tangent = samples[i + 1] - samples[i - 1];
+            tangent.y = 0f;
+            tangent.Normalize();
+            Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+            Vector3 centre = samples[i];
+            Vector3 left = centre + side * (riverWidth * 0.5f);
+            Vector3 right = centre - side * (riverWidth * 0.5f);
+
+            left.y = terrain.SampleHeight(left) + terrain.transform.position.y + waterLift;
+            centre.y = terrain.SampleHeight(centre) + terrain.transform.position.y + waterLift;
+            right.y = terrain.SampleHeight(right) + terrain.transform.position.y + waterLift;
+
+            int v = i * 3;
+            vertices[v] = left;
+            vertices[v + 1] = centre;
+            vertices[v + 2] = right;
+            if (i > 0) distanceAlongRiver += Vector3.Distance(samples[i - 1], samples[i]);
+            uvs[v] = new Vector2(0f, distanceAlongRiver / 12f);
+            uvs[v + 1] = new Vector2(0.5f, distanceAlongRiver / 12f);
+            uvs[v + 2] = new Vector2(1f, distanceAlongRiver / 12f);
+
+            if (i < samples.Count - 1)
+            {
+                int t = i * 12;
+                int next = v + 3;
+                // Two strips, wound upward so the water is visible from above.
+                triangles[t] = v;       triangles[t + 1] = next;     triangles[t + 2] = v + 1;
+                triangles[t + 3] = next; triangles[t + 4] = next + 1; triangles[t + 5] = v + 1;
+                triangles[t + 6] = v + 1; triangles[t + 7] = next + 1; triangles[t + 8] = v + 2;
+                triangles[t + 9] = next + 1; triangles[t + 10] = next + 2; triangles[t + 11] = v + 2;
+            }
+        }
+
+        Mesh riverMesh = new Mesh();
+        riverMesh.name = "Sarawak Winding River Mesh";
+        riverMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        riverMesh.vertices = vertices;
+        riverMesh.uv = uvs;
+        riverMesh.triangles = triangles;
+        riverMesh.RecalculateNormals();
+        riverMesh.RecalculateBounds();
+
+        GameObject river = new GameObject("Sarawak Main River - Northwest to Southeast");
+        MeshFilter filter = river.AddComponent<MeshFilter>();
+        MeshRenderer renderer = river.AddComponent<MeshRenderer>();
+        filter.sharedMesh = riverMesh;
+        renderer.sharedMaterial = water;
+        MeshCollider riverCollider = river.AddComponent<MeshCollider>();
+        riverCollider.sharedMesh = riverMesh;
+        river.isStatic = true;
+    }
+
+    [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak River In Current Scene")]
+    public static void UpgradeRiverInCurrentScene()
+    {
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            EditorUtility.DisplayDialog("Sarawak River", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+
+        // Remove only the old river slabs and previously generated river mesh.
+        for (int i = 1; i <= 6; i++)
+        {
+            GameObject oldSection = GameObject.Find("River Section " + i.ToString("00"));
+            if (oldSection != null) Object.DestroyImmediate(oldSection);
+        }
+        GameObject oldRiver = GameObject.Find("Sarawak Main River - Northwest to Southeast");
+        if (oldRiver != null) Object.DestroyImmediate(oldRiver);
+
+        BuildWaterway();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog(
+            "Sarawak River Updated",
+            "The six block-shaped river sections have been replaced with one winding river mesh. Other scene objects were left unchanged.",
+            "OK");
     }
 
     private static void BuildResearchCamp()
@@ -268,6 +378,22 @@ public static class SarawakFieldSceneBuilder
         light.range = range;
     }
 
+    private static float DistanceToRiver(Vector2 point)
+    {
+        Vector3[] path = GetRiverPath();
+        float best = float.MaxValue;
+        for (int i = 0; i < path.Length - 1; i++)
+        {
+            Vector2 a = new Vector2(path[i].x, path[i].z);
+            Vector2 b = new Vector2(path[i + 1].x, path[i + 1].z);
+            Vector2 ab = b - a;
+            float denominator = Vector2.Dot(ab, ab);
+            float t = denominator > 0f ? Mathf.Clamp01(Vector2.Dot(point - a, ab) / denominator) : 0f;
+            best = Mathf.Min(best, Vector2.Distance(point, a + ab * t));
+        }
+        return best;
+    }
+
     private static void ScatterVegetation()
     {
         string[] prefabPaths = {
@@ -294,7 +420,7 @@ public static class SarawakFieldSceneBuilder
             float z = Random.Range(-270f, 270f);
             // Keep the research camp and the river channel open for navigation.
             if (Mathf.Abs(x) < 30f && z > -5f && z < 75f) continue;
-            if (Mathf.Abs(z - (0.27f * x + 0f)) < 28f) continue;
+            if (DistanceToRiver(new Vector2(x, z)) < 25f) continue;
 
             int index = Random.Range(0, prefabs.Length);
             if (prefabs[index] == null) continue;
