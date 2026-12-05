@@ -101,9 +101,10 @@ public static class SarawakFieldSceneBuilder
         terrain.drawInstanced = true;
         terrain.heightmapPixelError = 8f;
         terrain.basemapDistance = 1000f;
-        // The heightmap above already includes the river cut. This marker prevents
-        // the in-scene upgrade command from carving the same channel a second time.
-        GameObject channelMarker = new GameObject("Sarawak River Channel - Carved");
+        // The heightmap above already includes the current river cut. Use the
+        // same v2 marker checked by EnsureRiverChannelCarved so the upgrade command
+        // does not carve the riverbed twice in a freshly generated scene.
+        GameObject channelMarker = new GameObject("Sarawak River Channel - Carved v2");
         channelMarker.transform.SetParent(terrain.transform, false);
     }
 
