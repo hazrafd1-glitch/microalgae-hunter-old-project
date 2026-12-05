@@ -401,7 +401,7 @@ public class CollectAlgae : MonoBehaviour
         style.normal.textColor = Color.white;
         float width = Mathf.Min(440f, Screen.width * 0.7f);
         GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.72f,
-            width, 48f), "[E]  ANALYZE MICROALGAE SAMPLE  •  " + sampleName, style);
+            width, 48f), "[E]  COLLECT FIELD SAMPLE  •  " + sampleName, style);
     }
 
     private string FormatMeasurements()
