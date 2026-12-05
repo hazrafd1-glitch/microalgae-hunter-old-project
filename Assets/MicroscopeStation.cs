@@ -22,6 +22,26 @@ public class MicroscopeStation : MonoBehaviour
     private bool previousCursorVisible;
     private string statusMessage = "Secure field samples first, then analyse them here.";
 
+    public static bool ResearchPrerequisitesComplete
+    {
+        get
+        {
+            string[] records = CollectAlgae.GetCollectedSampleRecords();
+            if (records.Length < 3 || AnalysedSampleCount < 3) return false;
+            HashSet<string> habitats = new HashSet<string>();
+            foreach (string record in records)
+            {
+                int start = record.IndexOf("HABITAT: ");
+                if (start < 0) continue;
+                start += "HABITAT: ".Length;
+                int end = record.IndexOf('\n', start);
+                string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
+                if (!string.IsNullOrWhiteSpace(habitat)) habitats.Add(habitat.Trim());
+            }
+            return habitats.Count >= 3;
+        }
+    }
+
     public static int AnalysedSampleCount
     {
         get
