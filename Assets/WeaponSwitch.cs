@@ -15,7 +15,7 @@ public class WeaponSwitch : MonoBehaviour
     public bool createScannerIfHolderEmpty = true;
     private bool createdFallbackScanner;
 
-    private static readonly string[] ToolNames = { "WATER SAMPLE BOTTLE", "PLANKTON NET", "BIO-SCANNER" };
+    public static string ActiveToolName { get; private set; } = "WATER SAMPLE BOTTLE";
 
     private void Start()
     {
@@ -171,5 +171,7 @@ public class WeaponSwitch : MonoBehaviour
         selectedWeapon = Mathf.Clamp(selectedWeapon, 0, count - 1);
         for (int i = 0; i < count; i++)
             transform.GetChild(i).gameObject.SetActive(i == selectedWeapon);
+
+        ActiveToolName = transform.GetChild(selectedWeapon).name;
     }
 }
