@@ -68,7 +68,19 @@ public static class SarawakFieldSceneBuilder
                 float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.035f;
                 float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.009f;
                 float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
-                heights[z, x] = Mathf.Clamp(broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f, 0f, 0.12f);
+
+                // Carve a shallow, continuous river channel into the terrain itself.
+                // This gives the water a natural bank instead of making it look like
+                // a flat blue strip hovering above the checkerboard terrain.
+                float worldX = nx * data.size.x - data.size.x * 0.5f;
+                float worldZ = nz * data.size.z - data.size.z * 0.5f;
+                float riverDistance = DistanceToRiver(new Vector2(worldX, worldZ));
+                float channel = 1f - Mathf.SmoothStep(8f, 23f, riverDistance);
+                float riverCut = channel * 0.022f;
+
+                heights[z, x] = Mathf.Clamp(
+                    broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f - riverCut,
+                    0f, 0.12f);
             }
         }
         data.SetHeights(0, 0, heights);
@@ -139,8 +151,8 @@ public static class SarawakFieldSceneBuilder
         }
         samples.Add(control[control.Length - 1]);
 
-        const float riverWidth = 15f;
-        const float waterLift = 0.22f;
+        const float riverWidth = 18f;
+        const float waterLift = 0.16f;
         Vector3[] vertices = new Vector3[samples.Count * 3];
         Vector2[] uvs = new Vector2[vertices.Length];
         int[] triangles = new int[(samples.Count - 1) * 12];
@@ -198,8 +210,8 @@ public static class SarawakFieldSceneBuilder
         MeshRenderer renderer = river.AddComponent<MeshRenderer>();
         filter.sharedMesh = riverMesh;
         renderer.sharedMaterial = water;
-        MeshCollider riverCollider = river.AddComponent<MeshCollider>();
-        riverCollider.sharedMesh = riverMesh;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
         river.isStatic = true;
     }
 
