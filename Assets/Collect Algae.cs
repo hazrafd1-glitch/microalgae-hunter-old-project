@@ -200,9 +200,12 @@ public class CollectAlgae : MonoBehaviour
 
         // The bio-scanner is an observation tool, not a physical sampling device.
         // Require a bottle or plankton net before the player can secure a specimen.
-        if (WeaponSwitch.ActiveToolName == "Microalgae_Scanner")
+        string activeTool = WeaponSwitch.ActiveToolName;
+        if (activeTool == "Microalgae_Scanner" || activeTool == "Water_Quality_Meter")
         {
-            latestCollectionMessage = "BIO-SCANNER: OBSERVE ONLY  |  SWITCH TO 1 (BOTTLE) OR 2 (PLANKTON NET)";
+            latestCollectionMessage = activeTool == "Microalgae_Scanner"
+                ? "BIO-SCANNER: FIELD OBSERVATION ONLY  |  SWITCH TO 1 (BOTTLE) OR 2 (PLANKTON NET)"
+                : "WATER-QUALITY METER: MEASUREMENT ONLY  |  SWITCH TO 1 (BOTTLE) OR 2 (PLANKTON NET)";
             latestCollectionMessageTime = Time.unscaledTime;
             return;
         }
@@ -230,13 +233,14 @@ public class CollectAlgae : MonoBehaviour
         collected = true;
         collectedCount++;
         string collectionTool = WeaponSwitch.ActiveToolName;
+        string toolDisplayName = collectionTool == "Plankton_Net" ? "PLANKTON NET" :
+            collectionTool == "Microalgae_Scanner" ? "BIO-SCANNER" :
+            collectionTool == "Water_Quality_Meter" ? "PORTABLE WATER-QUALITY METER" : "WATER SAMPLING BOTTLE";
         string collectionMethod = collectionTool == "Plankton_Net"
-            ? "PLANKTON NET — concentrate collected plankton before laboratory examination."
-            : collectionTool == "Microalgae_Scanner"
-                ? "BIO-SCANNER — field observation only; not a physical sample collection method."
-                : "WATER SAMPLING BOTTLE — collect and label a water sample for laboratory processing.";
+            ? "PLANKTON NET — concentrates plankton from a water sample; mesh size affects what is retained."
+            : "WATER SAMPLING BOTTLE — collect a labelled water sample for laboratory processing.";
         fieldJournalEntries.Add(sampleName + "\nHABITAT: " + habitatType +
-            "\nCOLLECTION EQUIPMENT: " + collectionTool + "\nMETHOD NOTE: " + collectionMethod +
+            "\nCOLLECTION EQUIPMENT: " + toolDisplayName + "\nMETHOD NOTE: " + collectionMethod +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
