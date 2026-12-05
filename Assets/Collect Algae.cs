@@ -274,7 +274,7 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
             "FIELD SPECIMEN ANALYSIS", title);
         GUI.Label(new Rect(panel.x + 32f, panel.y + 82f, width - 64f, 70f),
-            sampleName + "\\n\\nSample detected. Secure this specimen for the Sarawak field survey.",
+            sampleName + "\n\nSample detected. Secure this specimen for the Sarawak field survey.",
             body);
 
         GUIStyle button = new GUIStyle(GUI.skin.button)
