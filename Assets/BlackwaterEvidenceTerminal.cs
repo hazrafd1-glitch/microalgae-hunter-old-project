@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class BlackwaterEvidenceTerminal : MonoBehaviour
 {
     public static bool EvidenceRecovered { get; private set; }
+    public static bool EvidenceTransmitted { get; private set; }
     private bool panelOpen;
     private float previousTimeScale = 1f;
     private CursorLockMode previousLock;
@@ -70,8 +71,10 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
                     Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                     if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
                         hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this)
+                        string prompt = EvidenceTransmitted ? "FIELD LOG TRANSMITTED TO GREEN LAB" :
+                            EvidenceRecovered ? "[E] TRANSMIT RECOVERED FIELD LOG" : "[E] ACCESS BLACKWATER FIELD LOG";
                         GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.78f,
-                            Screen.width * 0.4f, 42f), "[E] RECOVER BLACKWATER FIELD LOG");
+                            Screen.width * 0.4f, 42f), prompt);
                 }
             }
             return;
@@ -111,12 +114,19 @@ Search the lower access area for the missing researchers and transmit this field
 
 STORY NOTE
 This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities.";
-        GUI.Label(new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 135f), evidence, body);
-        if (GUI.Button(new Rect(panel.x + width * 0.28f, panel.yMax - 48f,
-            width * 0.44f, 34f), EvidenceRecovered ? "CLOSE FIELD LOG" : "RECOVER LOG & CLOSE"))
+        string progressNote = EvidenceTransmitted ? "\n\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
+            EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
+            "\n\nMISSION UPDATE: Recover this log, then transmit the evidence to GREEN LAB.";
+        GUI.Label(new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 155f), evidence + progressNote, body);
+        string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
+            EvidenceRecovered ? "TRANSMIT TO GREEN LAB" : "RECOVER FIELD LOG";
+        if (GUI.Button(new Rect(panel.x + width * 0.22f, panel.yMax - 48f,
+            width * 0.56f, 34f), actionLabel))
         {
-            EvidenceRecovered = true;
-            ClosePanel();
+            if (!EvidenceRecovered) EvidenceRecovered = true;
+            else if (!EvidenceTransmitted) EvidenceTransmitted = true;
+            else { ClosePanel(); return; }
+            if (EvidenceTransmitted) ClosePanel();
         }
     }
 
