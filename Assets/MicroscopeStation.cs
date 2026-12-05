@@ -16,10 +16,22 @@ public class MicroscopeStation : MonoBehaviour
     private bool showFieldCodex;
     private bool showResearchMissions;
     private bool showFieldReport;
+    private bool showStoryDossier;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
     private string statusMessage = "Secure field samples first, then analyse them here.";
+
+    public static int AnalysedSampleCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (string record in CollectAlgae.GetCollectedSampleRecords())
+                if (analysedRecords.Contains(record)) count++;
+            return count;
+        }
+    }
 
     private void Update()
     {
@@ -121,6 +133,23 @@ public class MicroscopeStation : MonoBehaviour
             "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
         GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
 
+        if (showStoryDossier)
+        {
+            string dossier = "CONFIDENTIAL FIELD INTELLIGENCE | BLACKWATER SIGNAL\n\n" +
+                "SOURCE: Recovered telemetry fragment from an unidentified research channel.\n" +
+                "STATUS: Fictional story evidence — not a real scientific report.\n\n" +
+                "A burst of encrypted data was detected near a restricted facility beyond the peat-swamp blackwater tributary. The signal references an unauthorized experiment involving engineered microalgae cultures and an isolated research team.\n\n" +
+                "THE LEAD\nThe fragment mentions a red warning beacon, abandoned sample containers and a backup power relay. Explore the restricted Blackwater facility and investigate the source of the transmission. No exact GPS marker is provided: use the terrain, facility signs and environmental clues.\n\n" +
+                "MISSION 01 | THE BLACKWATER SIGNAL\n1. Reach the restricted facility.\n2. Search for the missing research team.\n3. Recover the field log and transmit evidence to GREEN LAB.\n\n" +
+                "SCIENCE VS FICTION\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. The secret facility, engineered organism plot and missing researchers are fictional adventure elements. Do not interpret the story as evidence that real Sarawak waters or research facilities are involved.";
+            GUIStyle dossierStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO MISSIONS"))
+                showStoryDossier = false;
+            return;
+        }
+
         if (showFieldReport)
         {
             string report = BuildFieldReport(records);
@@ -140,32 +169,41 @@ public class MicroscopeStation : MonoBehaviour
             bool surveyDone = records.Length >= 3;
             bool microscopeDone = analysed >= 3;
             bool diversityDone = habitatCount >= 3;
-            string missions = "EXPEDITION RESEARCH OBJECTIVES\\n\\n" +
-                (surveyDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "1. FIELD SURVEY\\nSecure at least 3 field samples. Progress: " + securedTarget + " / 3\\n\\n" +
-                (microscopeDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "2. MICROSCOPY TRAINING\\nReview at least 3 collected slides at the digital microscope. Progress: " + analysedTarget + " / 3\\n\\n" +
-                (diversityDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "3. ECOSYSTEM COMPARISON\\nCollect samples from at least 3 different habitat types. Progress: " + habitatCount + " / 3\\n\\n" +
-                "FIELD SCIENCE CHALLENGE\\nCompare freshwater, peat-swamp, brackish and marine conditions. Remember: pH, salinity and water colour provide context, but cannot identify a species or prove pollution by themselves.\\n\\n" +
-                "SAFETY BRIEFING\\nIf water changes colour or fish appear distressed, keep your distance, record observations and report the event. Never touch, taste or collect suspected harmful blooms without trained supervision.";
+            string missions = "EXPEDITION RESEARCH OBJECTIVES\n\n" +
+                (surveyDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "1. FIELD SURVEY\nSecure at least 3 field samples. Progress: " + securedTarget + " / 3\n\n" +
+                (microscopeDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "2. MICROSCOPY TRAINING\nReview at least 3 collected slides at the digital microscope. Progress: " + analysedTarget + " / 3\n\n" +
+                (diversityDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "3. ECOSYSTEM COMPARISON\nCollect samples from at least 3 different habitat types. Progress: " + habitatCount + " / 3\n\n" +
+                "FIELD SCIENCE CHALLENGE\nCompare freshwater, peat-swamp, brackish and marine conditions. Remember: pH, salinity and water colour provide context, but cannot identify a species or prove pollution by themselves.\n\n" +
+                "SAFETY BRIEFING\nIf water changes colour or fish appear distressed, keep your distance, record observations and report the event. Never touch, taste or collect suspected harmful blooms without trained supervision.";
+            bool storyUnlocked = surveyDone && microscopeDone && diversityDone;
+            missions += "\n\nSTORY CAMPAIGN\n" + (storyUnlocked
+                ? "All research prerequisites complete. A confidential field dossier is now available."
+                : "Complete all three research objectives to unlock the first story dossier.");
             GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle);
-            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
-                width * 0.3f, 30f), "BACK TO SAMPLES"))
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
+                width * 0.42f, 30f), "BACK TO SAMPLES"))
                 showResearchMissions = false;
+            GUI.enabled = storyUnlocked;
+            if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
+                width * 0.42f, 30f), storyUnlocked ? "OPEN STORY DOSSIER" : "DOSSIER LOCKED"))
+                showStoryDossier = true;
+            GUI.enabled = true;
             return;
         }
 
         if (showFieldCodex)
         {
-            string codex = "MICROALGAE FIELD CODEX — SPECIES & BENEFITS\\n\\n" +
-                "CHLORELLA VULGARIS (green microalga)\\nA protein-rich biomass studied and used in some food and feed products. It also has potential in wastewater nutrient removal and biomass production.\\n\\n" +
-                "DUNALIELLA SALINA (green microalga)\\nA salt-tolerant alga known for producing beta-carotene, a pigment used in food ingredients and cosmetics.\\n\\n" +
-                "HAEMATOCOCCUS PLUVIALIS (green microalga)\\nA major natural source of astaxanthin, a red carotenoid used in supplements, cosmetics and aquaculture feed.\\n\\n" +
-                "PHAEODACTYLUM TRICORNUTUM (diatom)\\nStudied for EPA omega-3 fatty acids, fucoxanthin pigment and aquaculture applications.\\n\\n" +
-                "ISOCHRYSIS GALBANA (haptophyte)\\nA source of DHA-rich lipids and an important live feed organism in marine hatcheries, supporting the early growth of shellfish and fish larvae.\\n\\n" +
-                "NANNOCHLOROPSIS (genus; e.g. N. oceanica)\\nMarine microalgae studied for EPA-rich oils, aquaculture feed and biofuel research. Species and strain determine the actual composition.\\n\\n" +
-                "ARTHROSPIRA PLATENSIS (cyanobacterium; commonly called Spirulina)\\nA protein- and phycocyanin-rich photosynthetic bacterium used in some food products and natural blue pigment applications. It is NOT a true alga in strict taxonomy.\\n\\n" +
-                "WHY MICROALGAE MATTER IN NATURE\\nPhotosynthetic microalgae form the base of many aquatic food webs, fix carbon and release oxygen. Their growth can also be used in research on nutrient recovery and wastewater treatment, but performance depends on species, strain and controlled conditions.\\n\\n" +
-                "SCIENTIFIC SAFETY NOTE\\nThese are representative research or commercial examples, not claims that they were found in the Sarawak samples. Benefits are potential uses, not medical promises. Never eat or handle wild samples as food: some blooms contain harmful organisms or toxins. Real species identification requires microscopy and, where needed, molecular tests and expert verification.";
+            string codex = "MICROALGAE FIELD CODEX — SPECIES & BENEFITS\n\n" +
+                "CHLORELLA VULGARIS (green microalga)\nA protein-rich biomass studied and used in some food and feed products. It also has potential in wastewater nutrient removal and biomass production.\n\n" +
+                "DUNALIELLA SALINA (green microalga)\nA salt-tolerant alga known for producing beta-carotene, a pigment used in food ingredients and cosmetics.\n\n" +
+                "HAEMATOCOCCUS PLUVIALIS (green microalga)\nA major natural source of astaxanthin, a red carotenoid used in supplements, cosmetics and aquaculture feed.\n\n" +
+                "PHAEODACTYLUM TRICORNUTUM (diatom)\nStudied for EPA omega-3 fatty acids, fucoxanthin pigment and aquaculture applications.\n\n" +
+                "ISOCHRYSIS GALBANA (haptophyte)\nA source of DHA-rich lipids and an important live feed organism in marine hatcheries, supporting the early growth of shellfish and fish larvae.\n\n" +
+                "NANNOCHLOROPSIS (genus; e.g. N. oceanica)\nMarine microalgae studied for EPA-rich oils, aquaculture feed and biofuel research. Species and strain determine the actual composition.\n\n" +
+                "ARTHROSPIRA PLATENSIS (cyanobacterium; commonly called Spirulina)\nA protein- and phycocyanin-rich photosynthetic bacterium used in some food products and natural blue pigment applications. It is NOT a true alga in strict taxonomy.\n\n" +
+                "WHY MICROALGAE MATTER IN NATURE\nPhotosynthetic microalgae form the base of many aquatic food webs, fix carbon and release oxygen. Their growth can also be used in research on nutrient recovery and wastewater treatment, but performance depends on species, strain and controlled conditions.\n\n" +
+                "SCIENTIFIC SAFETY NOTE\nThese are representative research or commercial examples, not claims that they were found in the Sarawak samples. Benefits are potential uses, not medical promises. Never eat or handle wild samples as food: some blooms contain harmful organisms or toxins. Real species identification requires microscopy and, where needed, molecular tests and expert verification.";
             GUIStyle codexStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
@@ -251,7 +289,7 @@ public class MicroscopeStation : MonoBehaviour
             int start = record.IndexOf("HABITAT: ");
             if (start < 0) continue;
             start += "HABITAT: ".Length;
-            int end = record.IndexOf('\\n', start);
+            int end = record.IndexOf('\n', start);
             string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
             if (!string.IsNullOrWhiteSpace(habitat))
                 habitats.Add(habitat.Trim());
