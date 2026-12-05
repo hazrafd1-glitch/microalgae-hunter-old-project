@@ -96,24 +96,20 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
             fontSize = 15,
             alignment = TextAnchor.UpperLeft
         };
-        string evidence = "FILE: BW-07 / RESTRICTED
+        string evidence = @"FILE: BW-07 / RESTRICTED
 
-" +
-            "The research team reported uncontrolled growth in an engineered culture system after a containment and power-management failure. The last transmission requests evacuation and independent review of the facility records.
+The research team reported uncontrolled growth in an engineered culture system after a containment and power-management failure. The last transmission requests evacuation and independent review of the facility records.
 
-" +
-            "RECOVERED CLUES
+RECOVERED CLUES
 • Three culture vessels were isolated from the main system.
 • A backup power relay was manually disabled.
 • The team left a second set of records below the facility.
 
-" +
-            "NEXT OBJECTIVE
+NEXT OBJECTIVE
 Search the lower access area for the missing researchers and transmit this field log to GREEN LAB.
 
-" +
-            "STORY NOTE
-This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities.";
+STORY NOTE
+This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities."
         GUI.Label(new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 135f), evidence, body);
         if (GUI.Button(new Rect(panel.x + width * 0.28f, panel.yMax - 48f,
             width * 0.44f, 34f), EvidenceRecovered ? "CLOSE FIELD LOG" : "RECOVER LOG & CLOSE"))
