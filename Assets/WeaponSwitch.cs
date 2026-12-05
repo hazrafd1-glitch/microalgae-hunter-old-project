@@ -101,6 +101,19 @@ public class WeaponSwitch : MonoBehaviour
         GUI.DrawTexture(new Rect(cx - 1f, cy - 9f, 2f, 18f), Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(cx - 9f, cy - 1f, 18f, 2f), Texture2D.whiteTexture);
         GUI.color = Color.white;
+
+        GUIStyle kitStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
+            fontStyle = FontStyle.Bold,
+            wordWrap = true
+        };
+        kitStyle.normal.textColor = new Color(0.82f, 1f, 0.94f);
+        string[] labels = { "1  WATER BOTTLE", "2  PLANKTON NET", "3  BIO-SCANNER" };
+        string active = selectedWeapon >= 0 && selectedWeapon < labels.Length ? labels[selectedWeapon] : labels[0];
+        GUI.Box(new Rect(Screen.width * 0.5f - 210f, Screen.height - 58f, 420f, 34f),
+            active + "     |     1 / 2 / 3 TO SWITCH", kitStyle);
     }
 
     private void Update()
