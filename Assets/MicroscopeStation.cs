@@ -215,17 +215,17 @@ public class MicroscopeStation : MonoBehaviour
 
     private string BuildFieldReport(string[] records)
     {
-        string report = "SARAWAK EXPEDITION | FIELD DATA REPORT\\n" +
-            "SECURED SAMPLES: " + records.Length + "\\n" +
-            "DISTINCT HABITATS: " + CountUniqueHabitats(records) + "\\n\\n";
+        string report = "SARAWAK EXPEDITION | FIELD DATA REPORT\n" +
+            "SECURED SAMPLES: " + records.Length + "\n" +
+            "DISTINCT HABITATS: " + CountUniqueHabitats(records) + "\n\n";
 
         if (records.Length == 0)
             return report + "No samples recorded yet. Return to the field and secure samples from different aquatic habitats.";
 
-        report += "SAMPLE COMPARISON\\n";
+        report += "SAMPLE COMPARISON\n";
         foreach (string record in records)
         {
-            string[] lines = record.Split('\\n');
+            string[] lines = record.Split('\n');
             string sampleName = lines.Length > 0 ? lines[0] : "Unknown sample";
             string habitat = "Habitat not recorded";
             string readings = "No field readings recorded";
@@ -234,12 +234,12 @@ public class MicroscopeStation : MonoBehaviour
                 if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
                 if (line.StartsWith("SIMULATED FIELD READINGS: ")) readings = line.Substring("SIMULATED FIELD READINGS: ".Length);
             }
-            report += "\\n" + sampleName + "\\n" + habitat + " | " + readings + "\\n";
+            report += "\n" + sampleName + "\n" + habitat + " | " + readings + "\n";
         }
 
-        report += "\\nINTERPRETATION GUIDE\\n" +
-            "Compare temperature, pH, salinity and turbidity across habitats. These measurements describe the sample's environmental context; they do not identify a microalgae species or prove that a site is polluted. Real monitoring also considers sampling method, time, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, when relevant, toxin tests.\\n\\n" +
-            "DATA INTEGRITY\\nAll numerical readings shown here are illustrative game scenario values, not real Sarawak field measurements. Treat them as practice data, not evidence about an actual river or coast.";
+        report += "\nINTERPRETATION GUIDE\n" +
+            "Compare temperature, pH, salinity and turbidity across habitats. These measurements describe the sample's environmental context; they do not identify a microalgae species or prove that a site is polluted. Real monitoring also considers sampling method, time, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, when relevant, toxin tests.\n\n" +
+            "DATA INTEGRITY\nAll numerical readings shown here are illustrative game scenario values, not real Sarawak field measurements. Treat them as practice data, not evidence about an actual river or coast.";
         return report;
     }
 
