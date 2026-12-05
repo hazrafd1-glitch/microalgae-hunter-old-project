@@ -25,10 +25,12 @@ public class SarawakFirstPersonController : MonoBehaviour
     private float verticalVelocity;
     private float pitch;
     private bool cursorCaptured;
+    private Vector3 lastSafePosition;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        lastSafePosition = transform.position;
         if (playerCamera == null && Camera.main != null)
             playerCamera = Camera.main.transform;
         CaptureCursor(true);
@@ -84,6 +86,19 @@ public class SarawakFirstPersonController : MonoBehaviour
         float speed = SprintHeld() ? sprintSpeed : walkSpeed;
         Vector3 velocity = move * speed + Vector3.up * verticalVelocity;
         characterController.Move(velocity * Time.deltaTime);
+
+        if (characterController.isGrounded)
+        {
+            lastSafePosition = transform.position;
+        }
+        else if (transform.position.y < lastSafePosition.y - 8f)
+        {
+            // Recover the player if the terrain or river mesh has a hole.
+            characterController.enabled = false;
+            transform.position = lastSafePosition + Vector3.up * 0.35f;
+            characterController.enabled = true;
+            verticalVelocity = 0f;
+        }
     }
 
     private void CaptureCursor(bool capture)
