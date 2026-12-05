@@ -27,6 +27,8 @@ public class CollectAlgae : MonoBehaviour
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
     private bool collected;
+    private int registrationOrder;
+    private static int nextRegistrationOrder;
 
     private void OnEnable()
     {
@@ -34,11 +36,13 @@ public class CollectAlgae : MonoBehaviour
         if (activeSamples.Count == 0)
         {
             collectedCount = 0;
+            nextRegistrationOrder = 0;
             latestCollectionMessage = "";
             latestCollectionMessageTime = 0f;
         }
 
-        if (!collected) activeSamples.Add(this);
+        if (!collected && activeSamples.Add(this))
+            registrationOrder = nextRegistrationOrder++;
     }
 
     private void Start()
@@ -166,7 +170,7 @@ public class CollectAlgae : MonoBehaviour
         CollectAlgae owner = null;
         foreach (CollectAlgae sample in activeSamples)
         {
-            if (sample != null && (owner == null || sample.GetInstanceID() < owner.GetInstanceID()))
+            if (sample != null && (owner == null || sample.registrationOrder < owner.registrationOrder))
                 owner = sample;
         }
         return owner;
