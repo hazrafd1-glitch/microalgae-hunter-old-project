@@ -103,6 +103,109 @@ public static class SarawakFieldSceneBuilder
         channelMarker.transform.SetParent(terrain.transform, false);
     }
 
+
+    [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak Terrain Appearance")]
+    public static void UpgradeSarawakTerrainAppearance()
+    {
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            EditorUtility.DisplayDialog("Sarawak Terrain", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+
+        ApplySarawakTerrainLook(terrain, true);
+        EditorUtility.SetDirty(terrain.terrainData);
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog(
+            "Sarawak Terrain Updated",
+            "A natural rainforest ground texture and gentle forest hills have been applied. The river channel and buildings were preserved.",
+            "OK");
+    }
+
+    private static void ApplySarawakTerrainLook(Terrain terrain, bool addHills)
+    {
+        string texturePath = SceneFolder + "/SarawakRainforestGround.png";
+        Texture2D ground = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (ground == null)
+        {
+            const int size = 256;
+            ground = new Texture2D(size, size, TextureFormat.RGB24, true);
+            ground.name = "Sarawak Rainforest Ground";
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float n = Mathf.PerlinNoise(x * 0.075f, y * 0.075f);
+                    float detail = Mathf.PerlinNoise(x * 0.23f + 17f, y * 0.23f + 9f);
+                    float shade = Mathf.Clamp01(0.72f + n * 0.22f + detail * 0.12f);
+                    Color soil = Color.Lerp(new Color(0.12f, 0.19f, 0.10f), new Color(0.30f, 0.34f, 0.19f), shade);
+                    if (detail > 0.78f) soil = Color.Lerp(soil, new Color(0.20f, 0.16f, 0.10f), 0.28f);
+                    pixels[y * size + x] = soil;
+                }
+            }
+            ground.SetPixels(pixels);
+            ground.Apply(true, false);
+            File.WriteAllBytes(texturePath, ground.EncodeToPNG());
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
+            ground = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        }
+
+        string layerPath = SceneFolder + "/SarawakRainforestGround.terrainlayer";
+        TerrainLayer layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(layerPath);
+        if (layer == null)
+        {
+            layer = new TerrainLayer();
+            layer.diffuseTexture = ground;
+            layer.tileSize = new Vector2(34f, 34f);
+            AssetDatabase.CreateAsset(layer, layerPath);
+        }
+        else
+        {
+            layer.diffuseTexture = ground;
+            layer.tileSize = new Vector2(34f, 34f);
+            EditorUtility.SetDirty(layer);
+        }
+        terrain.terrainData.terrainLayers = new TerrainLayer[] { layer };
+
+        if (addHills && GameObject.Find("Sarawak Gentle Forest Hills - Applied") == null)
+        {
+            TerrainData data = terrain.terrainData;
+            int resolution = data.heightmapResolution;
+            float[,] heights = data.GetHeights(0, 0, resolution, resolution);
+            Vector2[] hillCentres = {
+                new Vector2(-235f, -65f), new Vector2(-205f, 105f),
+                new Vector2(-95f, 220f), new Vector2(65f, 225f),
+                new Vector2(225f, 125f), new Vector2(225f, -175f),
+                new Vector2(-225f, -225f), new Vector2(35f, -245f)
+            };
+            for (int z = 0; z < resolution; z++)
+            {
+                for (int x = 0; x < resolution; x++)
+                {
+                    float worldX = terrain.transform.position.x + (float)x / (resolution - 1) * data.size.x;
+                    float worldZ = terrain.transform.position.z + (float)z / (resolution - 1) * data.size.z;
+                    if (DistanceToRiver(new Vector2(worldX, worldZ)) < 28f) continue;
+                    float hill = 0f;
+                    for (int h = 0; h < hillCentres.Length; h++)
+                    {
+                        float d = Vector2.Distance(new Vector2(worldX, worldZ), hillCentres[h]);
+                        hill += 0.16f * Mathf.Exp(-(d * d) / (2f * 58f * 58f));
+                    }
+                    float rolling = Mathf.PerlinNoise(worldX * 0.012f + 31f, worldZ * 0.012f + 7f) * 0.018f;
+                    heights[z, x] = Mathf.Clamp01(heights[z, x] + hill + rolling);
+                }
+            }
+            data.SetHeights(0, 0, heights);
+            GameObject marker = new GameObject("Sarawak Gentle Forest Hills - Applied");
+            marker.transform.SetParent(terrain.transform, false);
+        }
+        terrain.Flush();
+    }
+
     private static Vector3[] GetRiverPath()
     {
         // Main river: northwest headwaters, winding through the field, then southeast downstream.
