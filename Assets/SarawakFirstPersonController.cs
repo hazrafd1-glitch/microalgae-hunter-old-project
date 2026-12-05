@@ -238,7 +238,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             if (showControls)
             {
                 GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
-                GUILayout.Label("W A S D  — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\nE — Interact / Collect     |     Left Click — Use weapon\nR — Rescue to safe ground     |     ESC — Pause / Menu\n\nExplore habitats, read field clues, collect samples and analyse them.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
+                GUILayout.Label("W A S D  — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\nE — Interact / Collect     |     Left Click / F — Scanner fire\nR — Rescue to safe ground     |     J — Field Journal\nESC — Pause / Menu\n\nExplore habitats, read field clues, collect samples and analyse them.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
@@ -267,7 +267,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         };
         help.normal.textColor = Color.white;
         GUI.Box(new Rect(18f, Screen.height - 58f, 390f, 38f),
-            "WASD Move | Mouse Look | E Interact | R Rescue | ESC Menu", help);
+            "WASD Move | Mouse Look | E Interact | Click/F Scan | J Journal | R Rescue | ESC Menu", help);
     }
 
     private void OnDisable()
