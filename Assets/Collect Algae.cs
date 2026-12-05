@@ -220,7 +220,14 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         collected = true;
         collectedCount++;
+        string collectionTool = WeaponSwitch.ActiveToolName;
+        string collectionMethod = collectionTool == "Plankton_Net"
+            ? "PLANKTON NET — concentrate collected plankton before laboratory examination."
+            : collectionTool == "Microalgae_Scanner"
+                ? "BIO-SCANNER — field observation only; not a physical sample collection method."
+                : "WATER SAMPLING BOTTLE — collect and label a water sample for laboratory processing.";
         fieldJournalEntries.Add(sampleName + "\nHABITAT: " + habitatType +
+            "\nCOLLECTION EQUIPMENT: " + collectionTool + "\nMETHOD NOTE: " + collectionMethod +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
