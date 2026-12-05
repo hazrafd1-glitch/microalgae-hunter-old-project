@@ -198,6 +198,15 @@ public class CollectAlgae : MonoBehaviour
     {
         if (collected || activeReader != null) return;
 
+        // The bio-scanner is an observation tool, not a physical sampling device.
+        // Require a bottle or plankton net before the player can secure a specimen.
+        if (WeaponSwitch.ActiveToolName == "Microalgae_Scanner")
+        {
+            latestCollectionMessage = "BIO-SCANNER: OBSERVE ONLY  |  SWITCH TO 1 (BOTTLE) OR 2 (PLANKTON NET)";
+            latestCollectionMessageTime = Time.unscaledTime;
+            return;
+        }
+
         activeReader = this;
         previousTimeScale = Time.timeScale;
         previousCursorLock = Cursor.lockState;
