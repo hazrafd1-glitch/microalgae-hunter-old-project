@@ -817,12 +817,26 @@ public static class SarawakFieldSceneBuilder
 
         CreateBlock(lab.transform, "Blackwater Concrete Base", centre + new Vector3(0f, 1f, 0f),
             new Vector3(38f, 2f, 30f), new Color(0.16f, 0.18f, 0.18f));
-        CreateBlock(lab.transform, "Blackwater Main Facility", centre + new Vector3(0f, 7f, 0f),
-            new Vector3(34f, 12f, 26f), new Color(0.12f, 0.15f, 0.17f));
+        // Build the facility as separate walls instead of one solid block so the
+        // player can enter the research room after unlocking the security door.
+        CreateBlock(lab.transform, "Blackwater Front Wall Left", centre + new Vector3(-13f, 7f, 13f),
+            new Vector3(8f, 12f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Front Wall Right", centre + new Vector3(13f, 7f, 13f),
+            new Vector3(8f, 12f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Front Lintel", centre + new Vector3(0f, 11f, 13f),
+            new Vector3(18f, 4f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Rear Wall", centre + new Vector3(0f, 7f, -13f),
+            new Vector3(34f, 12f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Left Wall", centre + new Vector3(-17f, 7f, 0f),
+            new Vector3(1f, 12f, 26f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Right Wall", centre + new Vector3(17f, 7f, 0f),
+            new Vector3(1f, 12f, 26f), new Color(0.12f, 0.15f, 0.17f));
         CreateBlock(lab.transform, "Blackwater Roof", centre + new Vector3(0f, 13.2f, 0f),
             new Vector3(38f, 0.8f, 30f), new Color(0.08f, 0.09f, 0.10f));
         CreateBlock(lab.transform, "Restricted Security Door", centre + new Vector3(0f, 3f, 13.4f),
             new Vector3(7f, 6f, 0.5f), new Color(0.28f, 0.12f, 0.10f));
+        Transform securityDoor = lab.transform.Find("Restricted Security Door");
+        if (securityDoor != null) securityDoor.gameObject.AddComponent<BlackwaterFacilityDoor>();
         CreateBlock(lab.transform, "Warning Stripe Left", centre + new Vector3(-12f, 1.4f, 15.1f),
             new Vector3(5f, 0.35f, 0.4f), new Color(1f, 0.65f, 0.05f));
         CreateBlock(lab.transform, "Warning Stripe Right", centre + new Vector3(12f, 1.4f, 15.1f),
@@ -843,6 +857,13 @@ public static class SarawakFieldSceneBuilder
         CreateBlock(lab.transform, "Underground Access Hatch",
             centre + new Vector3(0f, 0.15f, -18f), new Vector3(8f, 0.3f, 6f),
             new Color(0.09f, 0.10f, 0.11f));
+        CreateBlock(lab.transform, "Blackwater Evidence Terminal",
+            centre + new Vector3(0f, 1.25f, -8f), new Vector3(2.2f, 2.5f, 1.0f),
+            new Color(0.08f, 0.28f, 0.30f));
+        Transform evidenceTerminal = lab.transform.Find("Blackwater Evidence Terminal");
+        if (evidenceTerminal != null) evidenceTerminal.gameObject.AddComponent<BlackwaterEvidenceTerminal>();
+        CreateSign(lab.transform, "RECOVERY TERMINAL  |  FIELD LOG",
+            centre + new Vector3(0f, 4.2f, -8f), 1.0f, new Color(0.25f, 1f, 0.85f));
         CreateAreaLight("Blackwater Red Warning Light",
             centre + new Vector3(0f, 10f, 14f), new Color(1f, 0.08f, 0.04f), 8f, 24f);
     }
