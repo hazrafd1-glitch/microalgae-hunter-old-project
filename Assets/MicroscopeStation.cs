@@ -20,7 +20,12 @@ public class MicroscopeStation : MonoBehaviour
 
     private void Update()
     {
-        if (panelOpen || Time.timeScale <= 0f)
+        if (panelOpen)
+        {
+            if (InteractPressed()) ClosePanel();
+            return;
+        }
+        if (Time.timeScale <= 0f)
             return;
 
         Camera cam = Camera.main;
@@ -141,7 +146,7 @@ public class MicroscopeStation : MonoBehaviour
             statusMessage, note);
 
         if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
-            width * 0.3f, 30f), "CLOSE  [E]"))
+            width * 0.3f, 30f), "CLOSE"))
             ClosePanel();
     }
 
