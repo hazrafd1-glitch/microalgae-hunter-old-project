@@ -37,7 +37,7 @@ public static class SarawakFieldSceneBuilder
         BuildTerrain();
         // Apply the rainforest ground texture and visible forest ridges during initial generation.
         // This prevents a newly built scene from keeping Unity's default checkerboard terrain.
-        Terrain generatedTerrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain generatedTerrain = Object.FindAnyObjectByType<Terrain>();
         if (generatedTerrain != null) ApplySarawakTerrainLook(generatedTerrain, true);
         BuildWaterway();
         BuildRiverBanks();
@@ -111,7 +111,7 @@ public static class SarawakFieldSceneBuilder
     [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak Terrain Appearance")]
     public static void UpgradeSarawakTerrainAppearance()
     {
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null)
         {
             EditorUtility.DisplayDialog("Sarawak Terrain", "Open SarawakFieldScene first. No Terrain was found.", "OK");
@@ -315,7 +315,7 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildWaterway()
     {
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null)
         {
             Debug.LogError("Sarawak river could not be built: no Terrain was found in the open scene.");
@@ -410,7 +410,7 @@ public static class SarawakFieldSceneBuilder
     [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak River In Current Scene")]
     public static void UpgradeRiverInCurrentScene()
     {
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null)
         {
             EditorUtility.DisplayDialog("Sarawak River", "Open SarawakFieldScene first. No Terrain was found.", "OK");
@@ -443,7 +443,7 @@ public static class SarawakFieldSceneBuilder
     [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak Forest And Trail")]
     public static void UpgradeSarawakForestAndTrail()
     {
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null)
         {
             EditorUtility.DisplayDialog("Sarawak Forest", "Open SarawakFieldScene first. No Terrain was found.", "OK");
@@ -474,7 +474,7 @@ public static class SarawakFieldSceneBuilder
         GameObject previous = GameObject.Find("Borneo Riverbank Forest Trail");
         if (previous != null) Object.DestroyImmediate(previous);
 
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null) return;
 
         Vector3[] control = GetRiverPath();
@@ -561,7 +561,7 @@ public static class SarawakFieldSceneBuilder
         GameObject previous = GameObject.Find("Sarawak Riverbank Rocks");
         if (previous != null) Object.DestroyImmediate(previous);
 
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null) return;
 
         GameObject root = new GameObject("Sarawak Riverbank Rocks");
@@ -621,7 +621,7 @@ public static class SarawakFieldSceneBuilder
         GameObject previous = GameObject.Find("Borneo Wooden River Bridge");
         if (previous != null) Object.DestroyImmediate(previous);
 
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null) return;
 
         Vector3[] path = GetRiverPath();
@@ -1015,7 +1015,7 @@ public static class SarawakFieldSceneBuilder
 
     private static float SampleTerrainHeight(float x, float z)
     {
-        Terrain terrain = Object.FindObjectOfType<Terrain>();
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null) return 0f;
         Vector3 sample = new Vector3(x, 0f, z);
         return terrain.SampleHeight(sample) + terrain.transform.position.y;
