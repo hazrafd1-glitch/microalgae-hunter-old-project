@@ -52,13 +52,18 @@ public static class SarawakGameplaySetup
 
         Camera cam = Camera.main;
         if (cam == null)
+            cam = Object.FindFirstObjectByType<Camera>();
+
+        if (cam == null)
         {
             GameObject cameraObject = new GameObject("Player Camera");
             Undo.RegisterCreatedObjectUndo(cameraObject, "Create Player Camera");
             cam = Undo.AddComponent<Camera>(cameraObject);
-            Undo.AddComponent<AudioListener>(cameraObject);
-            cameraObject.tag = "MainCamera";
         }
+
+        cam.gameObject.tag = "MainCamera";
+        if (cam.GetComponent<AudioListener>() == null)
+            Undo.AddComponent<AudioListener>(cam.gameObject);
 
         cam.transform.SetParent(player.transform, false);
         cam.transform.localPosition = new Vector3(0f, 1.6f, 0f);
@@ -129,15 +134,27 @@ public static class SarawakGameplaySetup
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
-        Material markerMaterial = new Material(shader)
+        const string materialPath = "Assets/Scenes/Sarawak/SarawakSampleMarker.mat";
+        Material markerMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (markerMaterial == null)
         {
-            name = "Sarawak Sample Marker - Bioluminescent",
-            color = new Color(0.08f, 0.82f, 0.58f)
-        };
-        if (markerMaterial.HasProperty("_EmissionColor"))
-        {
-            markerMaterial.EnableKeyword("_EMISSION");
-            markerMaterial.SetColor("_EmissionColor", new Color(0.04f, 0.9f, 0.52f) * 1.8f);
+            markerMaterial = new Material(shader)
+            {
+                name = "Sarawak Sample Marker - Bioluminescent",
+                color = new Color(0.08f, 0.82f, 0.58f)
+            };
+            if (markerMaterial.HasProperty("_EmissionColor"))
+            {
+                markerMaterial.EnableKeyword("_EMISSION");
+                markerMaterial.SetColor("_EmissionColor", new Color(0.04f, 0.9f, 0.52f) * 1.8f);
+            }
+            if (!AssetDatabase.IsValidFolder("Assets/Scenes/Sarawak"))
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
+                    AssetDatabase.CreateFolder("Assets", "Scenes");
+                AssetDatabase.CreateFolder("Assets/Scenes", "Sarawak");
+            }
+            AssetDatabase.CreateAsset(markerMaterial, materialPath);
         }
 
         for (int i = 0; i < positions.Length; i++)
@@ -152,6 +169,8 @@ public static class SarawakGameplaySetup
             sample.transform.position = position;
             sample.transform.localScale = Vector3.one * 0.9f;
             sample.GetComponent<Renderer>().sharedMaterial = markerMaterial;
+            Collider sampleCollider = sample.GetComponent<Collider>();
+            if (sampleCollider != null) Object.DestroyImmediate(sampleCollider);
 
             CollectAlgae collectible = Undo.AddComponent<CollectAlgae>(sample);
             collectible.sampleName = names[i];
