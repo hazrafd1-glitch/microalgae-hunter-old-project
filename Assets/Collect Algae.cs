@@ -206,7 +206,7 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         collected = true;
         collectedCount++;
-        fieldJournalEntries.Add(sampleName + "\\nHABITAT: " + habitatType + "\\n" + learningNote);
+        fieldJournalEntries.Add(sampleName + "\nHABITAT: " + habitatType + "\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
@@ -279,7 +279,7 @@ public class CollectAlgae : MonoBehaviour
         string objective = collectedCount >= totalSamples
             ? "SURVEY COMPLETE  •  RETURN TO LAB"
             : "OBJECTIVE  •  EXPLORE HABITATS & SECURE SAMPLES";
-        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective, panelStyle);
+        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective + "\nPRESS J FOR JOURNAL", panelStyle);
 
         if (!string.IsNullOrEmpty(latestCollectionMessage) &&
             Time.unscaledTime - latestCollectionMessageTime < 3.5f)
@@ -354,7 +354,7 @@ public class CollectAlgae : MonoBehaviour
             "FIELD GUIDE  •  HABITAT CLUE", title);
         GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 60f),
             next.habitatType.ToUpper() + " — " + next.habitatClue +
-            "\\nExplore and inspect the water yourself; no exact GPS pin is provided.", body);
+            "\nExplore and inspect the water yourself; no exact GPS pin is provided.", body);
     }
 
     private void DrawFallbackInteractionPrompt()
