@@ -252,6 +252,7 @@ public class CollectAlgae : MonoBehaviour
 
     private void OnGUI()
     {
+        ExpeditionUITheme.Apply();
         // Always provide a visible fallback prompt/card when scene UI references
         // have not yet been assigned in the Inspector.
         if (activeReader == this)
