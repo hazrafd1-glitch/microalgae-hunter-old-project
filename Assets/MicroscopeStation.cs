@@ -14,6 +14,7 @@ public class MicroscopeStation : MonoBehaviour
     private static MicroscopeStation activeStation;
     private bool panelOpen;
     private bool showFieldCodex;
+    private bool showResearchMissions;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
@@ -119,6 +120,28 @@ public class MicroscopeStation : MonoBehaviour
             "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
         GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
 
+        if (showResearchMissions)
+        {
+            int habitatCount = CountUniqueHabitats(records);
+            int securedTarget = Mathf.Min(records.Length, 3);
+            int analysedTarget = Mathf.Min(analysed, 3);
+            bool surveyDone = records.Length >= 3;
+            bool microscopeDone = analysed >= 3;
+            bool diversityDone = habitatCount >= 3;
+            string missions = "EXPEDITION RESEARCH OBJECTIVES\\n\\n" +
+                (surveyDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "1. FIELD SURVEY\\nSecure at least 3 field samples. Progress: " + securedTarget + " / 3\\n\\n" +
+                (microscopeDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "2. MICROSCOPY TRAINING\\nReview at least 3 collected slides at the digital microscope. Progress: " + analysedTarget + " / 3\\n\\n" +
+                (diversityDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "3. ECOSYSTEM COMPARISON\\nCollect samples from at least 3 different habitat types. Progress: " + habitatCount + " / 3\\n\\n" +
+                "FIELD SCIENCE CHALLENGE\\nCompare freshwater, peat-swamp, brackish and marine conditions. Remember: pH, salinity and water colour provide context, but cannot identify a species or prove pollution by themselves.\\n\\n" +
+                "SAFETY BRIEFING\\nIf water changes colour or fish appear distressed, keep your distance, record observations and report the event. Never touch, taste or collect suspected harmful blooms without trained supervision.";
+            GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO SAMPLES"))
+                showResearchMissions = false;
+            return;
+        }
+
         if (showFieldCodex)
         {
             string codex = "MICROALGAE FIELD CODEX — SPECIES & BENEFITS\\n\\n" +
@@ -166,12 +189,31 @@ public class MicroscopeStation : MonoBehaviour
         GUI.Label(new Rect(panel.x + 24f, panel.y + height - 92f, width - 48f, 48f),
             statusMessage, note);
 
-        if (GUI.Button(new Rect(panel.x + 24f, panel.yMax - 38f,
-            width * 0.42f, 30f), "FIELD CODEX"))
+        if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
+            width * 0.30f, 30f), "FIELD CODEX"))
             showFieldCodex = true;
-        if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
-            width * 0.42f, 30f), "CLOSE"))
+        if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+            width * 0.30f, 30f), "MISSIONS"))
+            showResearchMissions = true;
+        if (GUI.Button(new Rect(panel.x + width * 0.68f, panel.yMax - 38f,
+            width * 0.30f, 30f), "CLOSE"))
             ClosePanel();
+    }
+
+    private int CountUniqueHabitats(string[] records)
+    {
+        HashSet<string> habitats = new HashSet<string>();
+        foreach (string record in records)
+        {
+            int start = record.IndexOf("HABITAT: ");
+            if (start < 0) continue;
+            start += "HABITAT: ".Length;
+            int end = record.IndexOf('\\n', start);
+            string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
+            if (!string.IsNullOrWhiteSpace(habitat))
+                habitats.Add(habitat.Trim());
+        }
+        return habitats.Count;
     }
 
     private string BuildMorphologyNote(string record)
