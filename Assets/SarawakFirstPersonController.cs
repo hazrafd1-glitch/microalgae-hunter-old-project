@@ -248,7 +248,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             if (showControls)
             {
                 GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Scanner pulse (Bio-Scanner only)\nR — Rescue to safe ground     |     J — Field Journal\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Scanner pulse (Bio-Scanner only)\nR — Rescue to safe ground     |     J — Field Journal\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
@@ -278,7 +278,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         };
         help.normal.textColor = Color.white;
         GUI.Box(new Rect(18f, Screen.height - 58f, 390f, 38f),
-            "WASD Move | E Collect | 1 Bottle | 2 Plankton Net | 3 Bio-Scanner | J Journal | R Rescue | ESC Menu", help);
+            "WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter | J Journal | R Rescue | ESC Menu", help);
     }
 
     private void OnDisable()
