@@ -16,10 +16,20 @@ public class GunShoot : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale <= 0f || !ShootPressed())
+        if (Time.timeScale <= 0f || !IsBioScannerSelected() || !ShootPressed())
             return;
 
         Shoot();
+    }
+
+    private bool IsBioScannerSelected()
+    {
+        WeaponSwitch switcher = GetComponent<WeaponSwitch>();
+        if (switcher == null || transform.childCount == 0)
+            return true;
+
+        int index = Mathf.Clamp(switcher.selectedWeapon, 0, transform.childCount - 1);
+        return transform.GetChild(index).name == "Microalgae_Scanner";
     }
 
     private bool ShootPressed()
