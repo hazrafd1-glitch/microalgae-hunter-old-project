@@ -48,8 +48,44 @@ public class CollectAlgae : MonoBehaviour
     private void Start()
     {
         CachePlayerCamera();
+        CreateWaypointBeacon();
         if (infoCardUI != null) infoCardUI.SetActive(false);
         if (promptTextUI != null) promptTextUI.SetActive(false);
+    }
+
+    private void CreateWaypointBeacon()
+    {
+        if (transform.Find("Sample_Waypoint_Beam") != null) return;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+
+        Material beaconMaterial = new Material(shader);
+        beaconMaterial.color = new Color(0.08f, 1f, 0.72f);
+        if (beaconMaterial.HasProperty("_EmissionColor"))
+        {
+            beaconMaterial.EnableKeyword("_EMISSION");
+            beaconMaterial.SetColor("_EmissionColor", new Color(0.05f, 1f, 0.65f) * 2.5f);
+        }
+
+        GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        beam.name = "Sample_Waypoint_Beam";
+        beam.transform.SetParent(transform, false);
+        beam.transform.localPosition = new Vector3(0f, 2.0f, 0f);
+        beam.transform.localScale = new Vector3(0.12f, 1.5f, 0.12f);
+        Collider beamCollider = beam.GetComponent<Collider>();
+        if (beamCollider != null) Destroy(beamCollider);
+        beam.GetComponent<Renderer>().material = beaconMaterial;
+
+        GameObject beacon = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        beacon.name = "Sample_Waypoint_Orb";
+        beacon.transform.SetParent(transform, false);
+        beacon.transform.localPosition = new Vector3(0f, 3.7f, 0f);
+        beacon.transform.localScale = Vector3.one * 0.65f;
+        Collider beaconCollider = beacon.GetComponent<Collider>();
+        if (beaconCollider != null) Destroy(beaconCollider);
+        beacon.GetComponent<Renderer>().material = beaconMaterial;
     }
 
     private void Update()
@@ -199,6 +235,8 @@ public class CollectAlgae : MonoBehaviour
 
         if (GetHudOwner() != this) return;
 
+        DrawNextSampleWaypoint();
+
         int totalSamples = activeSamples.Count;
         if (totalSamples <= 0) return;
 
@@ -231,6 +269,46 @@ public class CollectAlgae : MonoBehaviour
             GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
                 Screen.width * 0.5f, 42f), latestCollectionMessage, messageStyle);
         }
+    }
+
+    private void DrawNextSampleWaypoint()
+    {
+        CollectAlgae nearest = null;
+        float nearestDistance = float.MaxValue;
+        foreach (CollectAlgae sample in activeSamples)
+        {
+            if (sample == null || sample.collected) continue;
+            float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = sample;
+            }
+        }
+
+        if (nearest == null || Camera.main == null) return;
+
+        Vector3 screen = Camera.main.WorldToScreenPoint(nearest.transform.position + Vector3.up * 3.8f);
+        bool behind = screen.z < 0f;
+        if (behind)
+        {
+            screen.x = Screen.width - screen.x;
+            screen.y = Screen.height - screen.y;
+        }
+
+        float x = Mathf.Clamp(screen.x, 82f, Screen.width - 82f);
+        float y = Mathf.Clamp(Screen.height - screen.y, 62f, Screen.height - 62f);
+        GUIStyle style = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 58, 14, 20),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(10, 10, 6, 6)
+        };
+        style.normal.textColor = new Color(0.45f, 1f, 0.78f);
+        string arrow = behind ? "↑" : "◆";
+        string label = arrow + " NEXT SAMPLE  •  " + nearestDistance.ToString("0") + " m";
+        GUI.Box(new Rect(x - 112f, y - 20f, 224f, 40f), label, style);
     }
 
     private void DrawFallbackInteractionPrompt()
