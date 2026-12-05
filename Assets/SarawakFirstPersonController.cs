@@ -211,6 +211,15 @@ public class SarawakFirstPersonController : MonoBehaviour
         CaptureCursor(!menuOpen);
     }
 
+    private void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
     private void StartGame()
     {
         gameStarted = true;
@@ -225,7 +234,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         if (menuOpen)
         {
             float panelWidth = Mathf.Min(560f, Screen.width - 40f);
-            float panelHeight = showControls ? 390f : 330f;
+            float panelHeight = showControls ? 390f : 370f;
             Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
                 (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
             GUI.Box(panel, GUIContent.none);
@@ -252,7 +261,8 @@ public class SarawakFirstPersonController : MonoBehaviour
                     Time.timeScale = 0f;
                     CaptureCursor(false);
                 }
-                GUILayout.Space(8);
+                if (!gameStarted && GUILayout.Button("QUIT GAME", GUILayout.Height(38))) QuitGame();
+                GUILayout.Space(6);
                 GUILayout.Label("An open-world scientific adventure through the ecosystems of Sarawak.", sub, GUILayout.Height(38));
             }
             GUILayout.EndArea();
