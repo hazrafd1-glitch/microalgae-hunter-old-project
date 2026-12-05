@@ -362,8 +362,13 @@ public static class SarawakFieldSceneBuilder
 
         // Align the bridge deck across the river, not along its flow.
         Quaternion rotation = Quaternion.LookRotation(across, Vector3.up);
+        Vector3 bankA = centre + across * 16f;
+        Vector3 bankB = centre - across * 16f;
+        float bankHeightA = terrain.SampleHeight(bankA) + terrain.transform.position.y;
+        float bankHeightB = terrain.SampleHeight(bankB) + terrain.transform.position.y;
+
         GameObject bridge = new GameObject("Borneo Wooden River Bridge");
-        bridge.transform.position = centre;
+        bridge.transform.position = new Vector3(centre.x, Mathf.Max(bankHeightA, bankHeightB) + 0.05f, centre.z);
         bridge.transform.rotation = rotation;
 
         Material deckMaterial = new Material(FindCompatibleShader());
@@ -377,15 +382,15 @@ public static class SarawakFieldSceneBuilder
         SaveMaterialAsset(railMaterial, "BorneoBridgeRail.mat");
 
         // The deck spans both banks with a slight crown above the water surface.
-        CreateBridgePart(bridge.transform, "Bridge Deck", new Vector3(0f, 0.75f, 0f),
-            new Vector3(5.5f, 0.45f, 27f), deckMaterial);
+        CreateBridgePart(bridge.transform, "Bridge Deck", new Vector3(0f, 0.1f, 0f),
+            new Vector3(5.5f, 0.25f, 27f), deckMaterial);
 
         // Individual planks give the crossing a recognisable timber-boardwalk look.
         for (int i = 0; i < 18; i++)
         {
             float z = -12.75f + i * 1.5f;
             CreateBridgePart(bridge.transform, "Timber Plank " + (i + 1),
-                new Vector3(0f, 1.0f, z), new Vector3(5.35f, 0.12f, 1.35f), deckMaterial);
+                new Vector3(0f, 0.3f, z), new Vector3(5.35f, 0.1f, 1.35f), deckMaterial);
         }
 
         // Side rails and evenly spaced posts keep the silhouette readable from a distance.
@@ -408,7 +413,7 @@ public static class SarawakFieldSceneBuilder
         for (int side = -1; side <= 1; side += 2)
         {
             Vector3 approach = centre + across * (side * 16f);
-            approach.y = terrain.SampleHeight(approach) + terrain.transform.position.y + 0.35f;
+            approach.y = terrain.SampleHeight(approach) + terrain.transform.position.y + 0.25f;
             GameObject landing = GameObject.CreatePrimitive(PrimitiveType.Cube);
             landing.name = "Bridge Timber Landing";
             landing.transform.SetParent(bridge.transform);
