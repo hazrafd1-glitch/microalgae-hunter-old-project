@@ -15,26 +15,35 @@ public class WeaponSwitch : MonoBehaviour
     public bool createScannerIfHolderEmpty = true;
     private bool createdFallbackScanner;
 
+    private static readonly string[] ToolNames = { "WATER SAMPLE BOTTLE", "PLANKTON NET", "BIO-SCANNER" };
+
     private void Start()
     {
         if (createScannerIfHolderEmpty && transform.childCount == 0 && gameObject.name == "Weapon_Holder")
-            CreateFallbackScanner();
+            CreateFieldResearchKit();
 
         SelectWeapon();
     }
 
-    private void CreateFallbackScanner()
+    private void CreateFieldResearchKit()
     {
-        // Keeps the existing scene playable even though its weapon holder has no child prefabs.
-        GameObject scanner = new GameObject("Microalgae_Scanner");
-        scanner.transform.SetParent(transform, false);
-        scanner.transform.localPosition = Vector3.zero;
-        scanner.transform.localRotation = Quaternion.identity;
-
+        // Lightweight first-person research props; the field kit replaces a weapon outdoors.
         Material dark = CreateMaterial(new Color(0.035f, 0.075f, 0.09f));
         Material teal = CreateMaterial(new Color(0.08f, 0.85f, 0.72f), true);
-        Material glass = CreateMaterial(new Color(0.1f, 0.55f, 0.62f));
+        Material glass = CreateMaterial(new Color(0.22f, 0.72f, 0.78f));
+        Material metal = CreateMaterial(new Color(0.48f, 0.58f, 0.58f));
 
+        GameObject bottle = NewTool("Water_Sampling_Bottle");
+        CreatePart(bottle.transform, PrimitiveType.Cylinder, "Bottle_Glass", new Vector3(0f, 0f, 0.22f), new Vector3(0.09f, 0.16f, 0.09f), glass);
+        CreatePart(bottle.transform, PrimitiveType.Cylinder, "Bottle_Cap", new Vector3(0f, 0.17f, 0.22f), new Vector3(0.045f, 0.035f, 0.045f), teal);
+        CreatePart(bottle.transform, PrimitiveType.Cube, "Bottle_Label", new Vector3(0f, 0f, 0.31f), new Vector3(0.085f, 0.07f, 0.012f), dark);
+
+        GameObject net = NewTool("Plankton_Net");
+        CreatePart(net.transform, PrimitiveType.Cylinder, "Net_Handle", new Vector3(0f, -0.02f, 0.16f), new Vector3(0.025f, 0.25f, 0.025f), metal, new Vector3(90f, 0f, 0f));
+        CreatePart(net.transform, PrimitiveType.Cylinder, "Net_Rim", new Vector3(0f, 0.14f, 0.42f), new Vector3(0.19f, 0.018f, 0.19f), teal);
+        CreatePart(net.transform, PrimitiveType.Sphere, "Net_Mesh", new Vector3(0f, 0.12f, 0.42f), new Vector3(0.15f, 0.13f, 0.15f), glass);
+
+        GameObject scanner = NewTool("Microalgae_Scanner");
         CreatePart(scanner.transform, PrimitiveType.Cube, "Scanner_Body", new Vector3(0f, 0f, 0.22f), new Vector3(0.16f, 0.13f, 0.42f), dark);
         CreatePart(scanner.transform, PrimitiveType.Cube, "Scanner_Top", new Vector3(0f, 0.09f, 0.24f), new Vector3(0.09f, 0.055f, 0.2f), teal);
         CreatePart(scanner.transform, PrimitiveType.Cube, "Scanner_Grip", new Vector3(0f, -0.13f, 0.12f), new Vector3(0.11f, 0.2f, 0.14f), dark);
@@ -43,8 +52,16 @@ public class WeaponSwitch : MonoBehaviour
 
         if (GetComponent<GunShoot>() == null)
             gameObject.AddComponent<GunShoot>();
-
         createdFallbackScanner = true;
+    }
+
+    private GameObject NewTool(string toolName)
+    {
+        GameObject tool = new GameObject(toolName);
+        tool.transform.SetParent(transform, false);
+        tool.transform.localPosition = Vector3.zero;
+        tool.transform.localRotation = Quaternion.identity;
+        return tool;
     }
 
     private Material CreateMaterial(Color color, bool emission = false)
