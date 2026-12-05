@@ -111,6 +111,7 @@ public class MicroscopeStation : MonoBehaviour
 
     private void OnGUI()
     {
+        ExpeditionUITheme.Apply();
         if (!panelOpen)
         {
             DrawPrompt();
