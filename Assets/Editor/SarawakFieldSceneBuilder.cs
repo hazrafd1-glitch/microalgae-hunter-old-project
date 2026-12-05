@@ -35,7 +35,7 @@ public static class SarawakFieldSceneBuilder
         scene.name = "SarawakFieldScene";
 
         BuildTerrain();
-        // Apply the rainforest ground texture and subtle rolling hills during initial generation.
+        // Apply the rainforest ground texture and visible forest ridges during initial generation.
         // This prevents a newly built scene from keeping Unity's default checkerboard terrain.
         Terrain generatedTerrain = Object.FindFirstObjectByType<Terrain>();
         if (generatedTerrain != null) ApplySarawakTerrainLook(generatedTerrain, true);
@@ -125,7 +125,7 @@ public static class SarawakFieldSceneBuilder
         AssetDatabase.SaveAssets();
         EditorUtility.DisplayDialog(
             "Sarawak Terrain Updated",
-            "A natural rainforest ground texture and gentle forest hills have been applied. The river channel and buildings were preserved.",
+            "A natural rainforest ground texture and more visible forest ridges have been rebuilt. The river valley, camp and GREEN LAB plateau were preserved.",
             "OK");
     }
 
@@ -190,37 +190,71 @@ public static class SarawakFieldSceneBuilder
         paintedData.SetAlphamaps(0, 0, groundWeights);
         EditorUtility.SetDirty(paintedData);
 
-        if (addHills && GameObject.Find("Sarawak Gentle Forest Hills - Applied") == null)
+        if (addHills)
         {
+            // Rebuild from a deterministic base heightmap every time. This also
+            // upgrades scenes that already contain the old, barely visible hills.
             TerrainData data = terrain.terrainData;
             int resolution = data.heightmapResolution;
-            float[,] heights = data.GetHeights(0, 0, resolution, resolution);
+            float[,] heights = new float[resolution, resolution];
             Vector2[] hillCentres = {
-                new Vector2(-235f, -65f), new Vector2(-205f, 105f),
-                new Vector2(-95f, 220f), new Vector2(65f, 225f),
-                new Vector2(225f, 125f), new Vector2(225f, -175f),
-                new Vector2(-225f, -225f), new Vector2(35f, -245f)
+                new Vector2(-238f, -72f), new Vector2(-205f, 112f),
+                new Vector2(-105f, 228f), new Vector2(55f, 232f),
+                new Vector2(230f, 132f), new Vector2(232f, -182f),
+                new Vector2(-230f, -230f), new Vector2(25f, -248f),
+                new Vector2(-265f, 35f), new Vector2(265f, -35f)
             };
+
             for (int z = 0; z < resolution; z++)
             {
                 for (int x = 0; x < resolution; x++)
                 {
-                    float worldX = terrain.transform.position.x + (float)x / (resolution - 1) * data.size.x;
-                    float worldZ = terrain.transform.position.z + (float)z / (resolution - 1) * data.size.z;
-                    if (DistanceToRiver(new Vector2(worldX, worldZ)) < 28f) continue;
-                    float hill = 0f;
+                    float nx = (float)x / (resolution - 1);
+                    float nz = (float)z / (resolution - 1);
+                    float worldX = terrain.transform.position.x + nx * data.size.x;
+                    float worldZ = terrain.transform.position.z + nz * data.size.z;
+                    Vector2 world = new Vector2(worldX, worldZ);
+
+                    float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.035f;
+                    float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.009f;
+                    float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
+                    float baseHeight = broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f;
+
+                    // Distinct rounded ridges around the playable valley, with a
+                    // second noise layer to break up perfectly smooth mound shapes.
+                    float hills = 0f;
                     for (int h = 0; h < hillCentres.Length; h++)
                     {
-                        float d = Vector2.Distance(new Vector2(worldX, worldZ), hillCentres[h]);
-                        hill += 0.085f * Mathf.Exp(-(d * d) / (2f * 72f * 72f));
+                        Vector2 delta = world - hillCentres[h];
+                        float ridge = Mathf.Exp(-((delta.x * delta.x) / (2f * 88f * 88f)
+                            + (delta.y * delta.y) / (2f * 62f * 62f)));
+                        hills += 0.235f * ridge;
                     }
-                    float rolling = Mathf.PerlinNoise(worldX * 0.012f + 31f, worldZ * 0.012f + 7f) * 0.007f;
-                    heights[z, x] = Mathf.Clamp01(heights[z, x] + hill + rolling);
+                    float ridgeDetail = Mathf.PerlinNoise(worldX * 0.018f + 31f,
+                        worldZ * 0.018f + 7f) * 0.012f;
+
+                    // Keep a clear river valley and preserve a low, walkable camp
+                    // and laboratory plateau.
+                    float riverDistance = DistanceToRiver(world);
+                    float channel = 1f - Mathf.SmoothStep(8f, 23f, riverDistance);
+                    float riverCut = channel * 0.022f;
+                    if (Mathf.Abs(worldX) < 38f && worldZ > 5f && worldZ < 70f)
+                        hills *= 0.12f;
+                    if (Vector2.Distance(world, new Vector2(92f, -105f)) < 38f)
+                        hills *= 0.12f;
+
+                    heights[z, x] = Mathf.Clamp(baseHeight + hills + ridgeDetail - riverCut,
+                        0f, 0.42f);
                 }
             }
+
             data.SetHeights(0, 0, heights);
-            GameObject marker = new GameObject("Sarawak Gentle Forest Hills - Applied");
-            marker.transform.SetParent(terrain.transform, false);
+            GameObject marker = GameObject.Find("Sarawak Gentle Forest Hills - Applied");
+            if (marker == null)
+            {
+                marker = new GameObject("Sarawak Forest Hills - Rebuilt");
+                marker.transform.SetParent(terrain.transform, false);
+            }
         }
         terrain.Flush();
     }
