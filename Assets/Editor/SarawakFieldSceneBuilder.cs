@@ -35,6 +35,10 @@ public static class SarawakFieldSceneBuilder
         scene.name = "SarawakFieldScene";
 
         BuildTerrain();
+        // Apply the rainforest ground texture and subtle rolling hills during initial generation.
+        // This prevents a newly built scene from keeping Unity's default checkerboard terrain.
+        Terrain generatedTerrain = Object.FindFirstObjectByType<Terrain>();
+        if (generatedTerrain != null) ApplySarawakTerrainLook(generatedTerrain, true);
         BuildWaterway();
         BuildRiverBanks();
         BuildWoodenRiverBridge();
@@ -193,9 +197,9 @@ public static class SarawakFieldSceneBuilder
                     for (int h = 0; h < hillCentres.Length; h++)
                     {
                         float d = Vector2.Distance(new Vector2(worldX, worldZ), hillCentres[h]);
-                        hill += 0.16f * Mathf.Exp(-(d * d) / (2f * 58f * 58f));
+                        hill += 0.085f * Mathf.Exp(-(d * d) / (2f * 72f * 72f));
                     }
-                    float rolling = Mathf.PerlinNoise(worldX * 0.012f + 31f, worldZ * 0.012f + 7f) * 0.018f;
+                    float rolling = Mathf.PerlinNoise(worldX * 0.012f + 31f, worldZ * 0.012f + 7f) * 0.007f;
                     heights[z, x] = Mathf.Clamp01(heights[z, x] + hill + rolling);
                 }
             }
