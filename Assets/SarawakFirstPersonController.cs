@@ -46,6 +46,13 @@ public class SarawakFirstPersonController : MonoBehaviour
             return;
         }
 
+        // Rescue remains available even when the mouse cursor is unlocked.
+        if (RescuePressed())
+        {
+            RescuePlayer();
+            return;
+        }
+
         if (!cursorCaptured && PrimaryPressed())
         {
             CaptureCursor(true);
@@ -56,11 +63,6 @@ public class SarawakFirstPersonController : MonoBehaviour
             return;
 
         UpdateLook();
-        if (RescuePressed())
-        {
-            RescuePlayer();
-            return;
-        }
         UpdateMovement();
     }
 
@@ -191,6 +193,19 @@ public class SarawakFirstPersonController : MonoBehaviour
 #else
         return Input.GetMouseButtonDown(0);
 #endif
+    }
+
+    private void OnGUI()
+    {
+        GUIStyle help = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 95, 12, 16),
+            padding = new RectOffset(10, 10, 6, 6)
+        };
+        help.normal.textColor = Color.white;
+        GUI.Box(new Rect(18f, Screen.height - 58f, 300f, 38f),
+            "WASD Move  |  Space Jump  |  Shift Sprint  |  R Rescue", help);
     }
 
     private void OnDisable()
