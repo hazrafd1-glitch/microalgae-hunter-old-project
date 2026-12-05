@@ -36,6 +36,7 @@ public static class SarawakFieldSceneBuilder
         BuildTerrain();
         BuildWaterway();
         BuildRiverBanks();
+        BuildWoodenRiverBridge();
         BuildResearchCamp();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
@@ -273,6 +274,7 @@ public static class SarawakFieldSceneBuilder
 
         BuildWaterway();
         BuildRiverBanks();
+        BuildWoodenRiverBridge();
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
         EditorUtility.DisplayDialog(
@@ -338,6 +340,94 @@ public static class SarawakFieldSceneBuilder
         }
 
         Random.state = previousRandomState;
+    }
+
+
+    private static void BuildWoodenRiverBridge()
+    {
+        GameObject previous = GameObject.Find("Borneo Wooden River Bridge");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        Vector3[] path = GetRiverPath();
+        // Place the crossing at the broad central bend, away from the research buildings.
+        int pathIndex = 6;
+        Vector3 tangent = path[pathIndex + 1] - path[pathIndex - 1];
+        tangent.y = 0f;
+        tangent.Normalize();
+        Vector3 across = new Vector3(-tangent.z, 0f, tangent.x);
+        Vector3 centre = path[pathIndex];
+
+        // Align the bridge deck across the river, not along its flow.
+        Quaternion rotation = Quaternion.LookRotation(across, Vector3.up);
+        GameObject bridge = new GameObject("Borneo Wooden River Bridge");
+        bridge.transform.position = centre;
+        bridge.transform.rotation = rotation;
+
+        Material deckMaterial = new Material(FindCompatibleShader());
+        deckMaterial.name = "Borneo Bridge Dark Timber";
+        deckMaterial.color = new Color(0.29f, 0.18f, 0.10f);
+        SaveMaterialAsset(deckMaterial, "BorneoBridgeTimber.mat");
+
+        Material railMaterial = new Material(FindCompatibleShader());
+        railMaterial.name = "Borneo Bridge Rail Timber";
+        railMaterial.color = new Color(0.20f, 0.13f, 0.08f);
+        SaveMaterialAsset(railMaterial, "BorneoBridgeRail.mat");
+
+        // The deck spans both banks with a slight crown above the water surface.
+        CreateBridgePart(bridge.transform, "Bridge Deck", new Vector3(0f, 0.75f, 0f),
+            new Vector3(5.5f, 0.45f, 27f), deckMaterial);
+
+        // Individual planks give the crossing a recognisable timber-boardwalk look.
+        for (int i = 0; i < 18; i++)
+        {
+            float z = -12.75f + i * 1.5f;
+            CreateBridgePart(bridge.transform, "Timber Plank " + (i + 1),
+                new Vector3(0f, 1.0f, z), new Vector3(5.35f, 0.12f, 1.35f), deckMaterial);
+        }
+
+        // Side rails and evenly spaced posts keep the silhouette readable from a distance.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBridgePart(bridge.transform, "Bridge Handrail",
+                new Vector3(side * 2.55f, 1.8f, 0f),
+                new Vector3(0.22f, 0.22f, 27f), railMaterial);
+
+            for (int post = 0; post <= 6; post++)
+            {
+                float z = -13f + post * (26f / 6f);
+                CreateBridgePart(bridge.transform, "Bridge Rail Post",
+                    new Vector3(side * 2.55f, 1.3f, z),
+                    new Vector3(0.28f, 1.25f, 0.28f), railMaterial);
+            }
+        }
+
+        // Approach platforms sit on the river banks rather than blocking the channel.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector3 approach = centre + across * (side * 16f);
+            approach.y = terrain.SampleHeight(approach) + terrain.transform.position.y + 0.35f;
+            GameObject landing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            landing.name = "Bridge Timber Landing";
+            landing.transform.SetParent(bridge.transform);
+            landing.transform.position = approach;
+            landing.transform.rotation = rotation;
+            landing.transform.localScale = new Vector3(6.5f, 0.35f, 5f);
+            landing.GetComponent<Renderer>().sharedMaterial = deckMaterial;
+        }
+    }
+
+    private static void CreateBridgePart(Transform parent, string objectName,
+        Vector3 localPosition, Vector3 localScale, Material material)
+    {
+        GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = objectName;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = localScale;
+        part.GetComponent<Renderer>().sharedMaterial = material;
     }
 
     private static void BuildResearchCamp()
