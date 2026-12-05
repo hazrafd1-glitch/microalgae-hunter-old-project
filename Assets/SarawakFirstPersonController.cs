@@ -231,6 +231,7 @@ public class SarawakFirstPersonController : MonoBehaviour
 
     private void OnGUI()
     {
+        ExpeditionUITheme.Apply();
         if (menuOpen)
         {
             float panelWidth = Mathf.Min(560f, Screen.width - 40f);
