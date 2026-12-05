@@ -8,7 +8,6 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     public static bool IsOpen { get; private set; }
     private Vector3 closedPosition;
     private bool opening;
-    private string message = "Research clearance required: complete the GREEN LAB objectives.";
 
     private void Awake()
     {
@@ -36,7 +35,6 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
-            message = "ACCESS DENIED | Complete 3 samples, review 3 slides and compare 3 habitats at GREEN LAB.";
             return;
         }
 
@@ -44,7 +42,6 @@ public class BlackwaterFacilityDoor : MonoBehaviour
         {
             IsOpen = true;
             opening = true;
-            message = "SECURITY OVERRIDE ACCEPTED | BLACKWATER FACILITY UNLOCKED";
         }
     }
 
