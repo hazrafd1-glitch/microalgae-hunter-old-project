@@ -15,7 +15,7 @@ public class WeaponSwitch : MonoBehaviour
     public bool createScannerIfHolderEmpty = true;
     private bool createdFallbackScanner;
 
-    public static string ActiveToolName { get; private set; } = "WATER SAMPLE BOTTLE";
+    public static string ActiveToolName { get; private set; } = "Water_Sampling_Bottle";
 
     private void Start()
     {
@@ -49,6 +49,14 @@ public class WeaponSwitch : MonoBehaviour
         CreatePart(scanner.transform, PrimitiveType.Cube, "Scanner_Grip", new Vector3(0f, -0.13f, 0.12f), new Vector3(0.11f, 0.2f, 0.14f), dark);
         CreatePart(scanner.transform, PrimitiveType.Cylinder, "Scanner_Emitter", new Vector3(0f, 0.015f, 0.46f), new Vector3(0.07f, 0.035f, 0.08f), glass, new Vector3(90f, 0f, 0f));
         CreatePart(scanner.transform, PrimitiveType.Cube, "Scanner_Side_Light", new Vector3(0.086f, 0.015f, 0.23f), new Vector3(0.012f, 0.035f, 0.18f), teal);
+
+        // Portable meter for illustrative field readings; it does not collect samples.
+        GameObject meter = NewTool("Water_Quality_Meter");
+        CreatePart(meter.transform, PrimitiveType.Cube, "Meter_Body", new Vector3(0f, 0f, 0.22f), new Vector3(0.17f, 0.24f, 0.32f), dark);
+        CreatePart(meter.transform, PrimitiveType.Cube, "Meter_Display", new Vector3(0f, 0.075f, 0.39f), new Vector3(0.125f, 0.075f, 0.018f), teal);
+        CreatePart(meter.transform, PrimitiveType.Cube, "Meter_Button_Left", new Vector3(-0.045f, -0.075f, 0.39f), new Vector3(0.035f, 0.025f, 0.018f), metal);
+        CreatePart(meter.transform, PrimitiveType.Cube, "Meter_Button_Right", new Vector3(0.045f, -0.075f, 0.39f), new Vector3(0.035f, 0.025f, 0.018f), metal);
+        CreatePart(meter.transform, PrimitiveType.Cylinder, "Meter_Probe", new Vector3(0f, -0.18f, 0.08f), new Vector3(0.018f, 0.11f, 0.018f), metal, new Vector3(90f, 0f, 0f));
 
         if (GetComponent<GunShoot>() == null)
             gameObject.AddComponent<GunShoot>();
@@ -110,10 +118,10 @@ public class WeaponSwitch : MonoBehaviour
             wordWrap = true
         };
         kitStyle.normal.textColor = new Color(0.82f, 1f, 0.94f);
-        string[] labels = { "1  WATER BOTTLE", "2  PLANKTON NET", "3  BIO-SCANNER" };
+        string[] labels = { "1  WATER BOTTLE", "2  PLANKTON NET", "3  BIO-SCANNER", "4  WATER-QUALITY METER" };
         string active = selectedWeapon >= 0 && selectedWeapon < labels.Length ? labels[selectedWeapon] : labels[0];
         GUI.Box(new Rect(Screen.width * 0.5f - 210f, Screen.height - 58f, 420f, 34f),
-            active + "     |     1 / 2 / 3 TO SWITCH", kitStyle);
+            active + "     |     1 / 2 / 3 / 4 TO SWITCH  •  Q CYCLE", kitStyle);
     }
 
     private void Update()
@@ -126,6 +134,7 @@ public class WeaponSwitch : MonoBehaviour
         if (KeyPressed(1)) next = 0;
         if (KeyPressed(2) && transform.childCount >= 2) next = 1;
         if (KeyPressed(3) && transform.childCount >= 3) next = 2;
+        if (KeyPressed(4) && transform.childCount >= 4) next = 3;
 
         if (NextWeaponPressed())
             next = (selectedWeapon + 1) % transform.childCount;
@@ -144,9 +153,10 @@ public class WeaponSwitch : MonoBehaviour
         if (number == 1) return Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame;
         if (number == 2) return Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame;
         if (number == 3) return Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame;
+        if (number == 4) return Keyboard.current.digit4Key.wasPressedThisFrame || Keyboard.current.numpad4Key.wasPressedThisFrame;
         return false;
 #else
-        return Input.GetKeyDown(number == 1 ? KeyCode.Alpha1 : number == 2 ? KeyCode.Alpha2 : KeyCode.Alpha3);
+        return Input.GetKeyDown(number == 1 ? KeyCode.Alpha1 : number == 2 ? KeyCode.Alpha2 : number == 3 ? KeyCode.Alpha3 : KeyCode.Alpha4);
 #endif
     }
 
