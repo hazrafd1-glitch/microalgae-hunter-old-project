@@ -14,6 +14,7 @@ public class MicroscopeStation : MonoBehaviour
     private static MicroscopeStation activeStation;
     private bool panelOpen;
     private bool showFieldCodex;
+    private bool showSamplingProtocol;
     private bool showResearchMissions;
     private bool showFieldReport;
     private bool showStoryDossier;
@@ -213,6 +214,23 @@ public class MicroscopeStation : MonoBehaviour
             return;
         }
 
+        if (showSamplingProtocol)
+        {
+            string protocol = "FIELD SAMPLING PROTOCOL | FROM RIVER TO LAB\n\n" +
+                "1. PLAN THE SITE\nRecord the habitat, location, date, time, weather and visible water conditions. Compare sites consistently; tide, rainfall and time of day can change estuary conditions.\n\n" +
+                "2. CHOOSE THE RIGHT TOOL\nWATER BOTTLE: collect a labelled water sample for later processing.\nPLANKTON NET: concentrate plankton from a known volume or tow; mesh size affects which organisms are retained.\nBIO-SCANNER: use for field observation only. It does not collect or confirm a specimen.\n\n" +
+                "3. PREVENT CONTAMINATION\nUse clean, suitable containers. Avoid touching the inside of caps or bottles. Rinse reusable equipment appropriately between sites, and keep each sample clearly labelled. Record the collection method so results can be compared fairly.\n\n" +
+                "4. RETURN TO GREEN LAB\nLog the sample, prepare a suitable microscope slide and compare cell shape, size and colony arrangement with reliable references. Field colour and basic water readings are clues, not species identification. Some identifications need expert or molecular confirmation.\n\n" +
+                "SAFETY FIRST\nNever taste wild water or handle suspected harmful algal blooms. If water is discoloured or fish appear distressed, keep your distance, record observations and report the event. Follow trained-supervisor and local sampling procedures.\n\n" +
+                "GAME DATA NOTE: measurements in this expedition are simulated practice values, not real Sarawak monitoring data.";
+            GUIStyle protocolStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f), protocol, protocolStyle);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO CODEX"))
+                showSamplingProtocol = false;
+            return;
+        }
+
         if (showFieldCodex)
         {
             string codex = "MICROALGAE FIELD CODEX — SPECIES & BENEFITS\n\n" +
@@ -227,9 +245,12 @@ public class MicroscopeStation : MonoBehaviour
                 "SCIENTIFIC SAFETY NOTE\nThese are representative research or commercial examples, not claims that they were found in the Sarawak samples. Benefits are potential uses, not medical promises. Never eat or handle wild samples as food: some blooms contain harmful organisms or toxins. Real species identification requires microscopy and, where needed, molecular tests and expert verification.";
             GUIStyle codexStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle);
-            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
-                width * 0.3f, 30f), "BACK TO SAMPLES"))
+            if (GUI.Button(new Rect(panel.x + width * 0.08f, panel.yMax - 38f,
+                width * 0.38f, 30f), "BACK TO SAMPLES"))
                 showFieldCodex = false;
+            if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
+                width * 0.38f, 30f), "FIELD SAMPLING PROTOCOL"))
+                showSamplingProtocol = true;
             return;
         }
 
