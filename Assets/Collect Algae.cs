@@ -22,6 +22,13 @@ public class CollectAlgae : MonoBehaviour
     [TextArea(2, 5)]
     public string learningNote = "Microalgae are microscopic photosynthetic organisms. Their presence and abundance depend on environmental conditions; a field observation alone cannot identify a species.";
 
+    [Header("Field Measurements - Simulated Scenario Data")]
+    [Tooltip("Illustrative values for gameplay and learning, not real field measurements.")]
+    [Range(0f, 40f)] public float waterTemperatureC = 29f;
+    [Range(0f, 14f)] public float pH = 7f;
+    [Range(0f, 40f)] public float salinityPsu = 0.1f;
+    [Range(0f, 500f)] public float turbidityNtu = 10f;
+
     [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
@@ -206,7 +213,8 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         collected = true;
         collectedCount++;
-        fieldJournalEntries.Add(sampleName + "\nHABITAT: " + habitatType + "\n" + learningNote);
+        fieldJournalEntries.Add(sampleName + "\nHABITAT: " + habitatType +
+            "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
@@ -372,10 +380,17 @@ public class CollectAlgae : MonoBehaviour
             width, 48f), "[E]  ANALYZE MICROALGAE SAMPLE  •  " + sampleName, style);
     }
 
+    private string FormatMeasurements()
+    {
+        return "Water " + waterTemperatureC.ToString("0.0") + " C  |  pH " + pH.ToString("0.0") +
+            "  |  Salinity " + salinityPsu.ToString("0.0") + " PSU  |  Turbidity " +
+            turbidityNtu.ToString("0") + " NTU";
+    }
+
     private void DrawFallbackInfoCard()
     {
         float width = Mathf.Min(560f, Screen.width - 32f);
-        float height = 330f;
+        float height = Mathf.Min(440f, Screen.height - 40f);
         Rect panel = new Rect((Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f, width, height);
 
@@ -401,8 +416,11 @@ public class CollectAlgae : MonoBehaviour
 
         GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
             "FIELD SPECIMEN ANALYSIS", title);
-        GUI.Label(new Rect(panel.x + 32f, panel.y + 82f, width - 64f, 70f),
-            sampleName + "\n\nHABITAT: " + habitatType + "\n" + learningNote + "\n\nSecure this specimen for the Sarawak field survey.",
+        GUI.Label(new Rect(panel.x + 32f, panel.y + 78f, width - 64f, 210f),
+            sampleName + "\n\nHABITAT: " + habitatType +
+            "\n\nSIMULATED FIELD READINGS\n" + FormatMeasurements() +
+            "\n\nFIELD NOTE\n" + learningNote +
+            "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed.",
             body);
 
         GUIStyle button = new GUIStyle(GUI.skin.button)
