@@ -273,12 +273,13 @@ public class SarawakFirstPersonController : MonoBehaviour
         GUIStyle help = new GUIStyle(GUI.skin.box)
         {
             alignment = TextAnchor.MiddleLeft,
-            fontSize = Mathf.Clamp(Screen.width / 95, 12, 16),
-            padding = new RectOffset(10, 10, 6, 6)
+            fontSize = Mathf.Clamp(Screen.width / 115, 11, 14),
+            padding = new RectOffset(10, 10, 6, 6),
+            wordWrap = true
         };
         help.normal.textColor = Color.white;
-        GUI.Box(new Rect(18f, Screen.height - 58f, 390f, 38f),
-            "WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter | J Journal | R Rescue | ESC Menu", help);
+        GUI.Box(new Rect(18f, Screen.height - 70f, 500f, 52f),
+            "WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | ESC Menu", help);
     }
 
     private void OnDisable()
