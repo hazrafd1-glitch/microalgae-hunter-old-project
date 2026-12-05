@@ -43,6 +43,7 @@ public class CollectAlgae : MonoBehaviour
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
     private bool collected;
+    private bool measurementOnly;
     private int registrationOrder;
     private static int nextRegistrationOrder;
 
@@ -201,15 +202,14 @@ public class CollectAlgae : MonoBehaviour
         // The bio-scanner is an observation tool, not a physical sampling device.
         // Require a bottle or plankton net before the player can secure a specimen.
         string activeTool = WeaponSwitch.ActiveToolName;
-        if (activeTool == "Microalgae_Scanner" || activeTool == "Water_Quality_Meter")
+        if (activeTool == "Microalgae_Scanner")
         {
-            latestCollectionMessage = activeTool == "Microalgae_Scanner"
-                ? "BIO-SCANNER: FIELD OBSERVATION ONLY  |  SWITCH TO 1 (BOTTLE) OR 2 (PLANKTON NET)"
-                : "WATER-QUALITY METER: MEASUREMENT ONLY  |  SWITCH TO 1 (BOTTLE) OR 2 (PLANKTON NET)";
+            latestCollectionMessage = "BIO-SCANNER: FIELD OBSERVATION ONLY  |  USE LEFT CLICK / F TO SCAN";
             latestCollectionMessageTime = Time.unscaledTime;
             return;
         }
 
+        measurementOnly = activeTool == "Water_Quality_Meter";
         activeReader = this;
         previousTimeScale = Time.timeScale;
         previousCursorLock = Cursor.lockState;
@@ -230,6 +230,14 @@ public class CollectAlgae : MonoBehaviour
 
         if (infoCardUI != null) infoCardUI.SetActive(false);
         activeReader = null;
+        if (measurementOnly)
+        {
+            measurementOnly = false;
+            Time.timeScale = previousTimeScale;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+            return;
+        }
         collected = true;
         collectedCount++;
         string collectionTool = WeaponSwitch.ActiveToolName;
@@ -443,12 +451,14 @@ public class CollectAlgae : MonoBehaviour
         body.normal.textColor = Color.white;
 
         GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
-            "FIELD SPECIMEN ANALYSIS", title);
+            measurementOnly ? "PORTABLE WATER-QUALITY METER" : "FIELD SPECIMEN ANALYSIS", title);
         GUI.Label(new Rect(panel.x + 32f, panel.y + 78f, width - 64f, 210f),
             sampleName + "\n\nHABITAT: " + habitatType +
             "\n\nSIMULATED FIELD READINGS\n" + FormatMeasurements() +
             "\n\nFIELD NOTE\n" + learningNote +
-            "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed.",
+            (measurementOnly
+                ? "\n\nMETER READOUT — illustrative scenario values only; this game does not connect to a real sensor. Record the conditions, then use a labelled bottle or plankton net to secure a sample."
+                : "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed."),
             body);
 
         GUIStyle button = new GUIStyle(GUI.skin.button)
@@ -457,7 +467,7 @@ public class CollectAlgae : MonoBehaviour
             fontStyle = FontStyle.Bold
         };
         if (GUI.Button(new Rect(panel.x + width * 0.2f, panel.y + height - 62f,
-            width * 0.6f, 42f), "SECURE SAMPLE  [E]", button))
+            width * 0.6f, 42f), measurementOnly ? "CLOSE READOUT  [E]" : "SECURE SAMPLE  [E]", button))
         {
             CloseInfoCard();
         }
