@@ -795,6 +795,8 @@ public static class SarawakFieldSceneBuilder
         microscope.transform.SetParent(parent);
         microscope.transform.position = stationPosition + new Vector3(-0.85f, 1.75f, 0.15f);
         microscope.transform.localScale = new Vector3(0.38f, 0.65f, 0.38f);
+        Collider scopeCollider = microscope.GetComponent<Collider>();
+        if (scopeCollider != null) Object.DestroyImmediate(scopeCollider);
         Renderer scopeRenderer = microscope.GetComponent<Renderer>();
         if (scopeRenderer != null)
         {
