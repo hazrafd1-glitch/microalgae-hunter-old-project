@@ -29,6 +29,8 @@ public class CollectAlgae : MonoBehaviour
     private static readonly HashSet<CollectAlgae> activeSamples = new HashSet<CollectAlgae>();
     private static int collectedCount;
     private static string latestCollectionMessage = "";
+    private static readonly List<string> fieldJournalEntries = new List<string>();
+    private static bool fieldJournalOpen;
     private static float latestCollectionMessageTime;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
@@ -46,6 +48,8 @@ public class CollectAlgae : MonoBehaviour
             nextRegistrationOrder = 0;
             latestCollectionMessage = "";
             latestCollectionMessageTime = 0f;
+            fieldJournalEntries.Clear();
+            fieldJournalOpen = false;
         }
 
         if (!collected && activeSamples.Add(this))
@@ -102,6 +106,9 @@ public class CollectAlgae : MonoBehaviour
             if (playerTransform == null) return;
         }
 
+        if (GetHudOwner() == this && JournalPressed())
+            fieldJournalOpen = !fieldJournalOpen;
+
         if (activeReader != null)
         {
             if (activeReader == this && InteractPressed())
@@ -149,6 +156,15 @@ public class CollectAlgae : MonoBehaviour
         return nearest;
     }
 
+    private bool JournalPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.J);
+#endif
+    }
+
     private bool InteractPressed()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -190,6 +206,7 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         collected = true;
         collectedCount++;
+        fieldJournalEntries.Add(sampleName + "\\nHABITAT: " + habitatType + "\\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
@@ -242,6 +259,8 @@ public class CollectAlgae : MonoBehaviour
         if (GetHudOwner() != this) return;
 
         DrawHabitatFieldGuide();
+        if (fieldJournalOpen)
+            DrawFieldJournal();
 
         int totalSamples = activeSamples.Count;
         if (totalSamples <= 0) return;
@@ -275,6 +294,27 @@ public class CollectAlgae : MonoBehaviour
             GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
                 Screen.width * 0.5f, 42f), latestCollectionMessage, messageStyle);
         }
+    }
+
+    private void DrawFieldJournal()
+    {
+        float width = Mathf.Min(620f, Screen.width - 40f);
+        float height = Mathf.Min(520f, Screen.height - 60f);
+        Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+        GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.97f);
+        GUI.Box(panel, GUIContent.none);
+        GUI.color = Color.white;
+        GUIStyle heading = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 22, fontStyle = FontStyle.Bold };
+        heading.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", heading);
+        GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft };
+        body.normal.textColor = Color.white;
+        string content = fieldJournalEntries.Count == 0 ? "No samples secured yet. Explore the habitats and press E to inspect a field sample." : "";
+        for (int i = 0; i < fieldJournalEntries.Count; i++)
+            content += "\n\n" + (i + 1) + ". " + fieldJournalEntries[i];
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f), content, body);
+        if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.y + height - 48f, width * 0.3f, 32f), "CLOSE  [J]"))
+            fieldJournalOpen = false;
     }
 
     // Exploration-first field guide: show habitat clues, never an exact sample marker.
