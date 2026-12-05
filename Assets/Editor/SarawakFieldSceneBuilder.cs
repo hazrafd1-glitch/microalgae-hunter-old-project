@@ -35,6 +35,7 @@ public static class SarawakFieldSceneBuilder
 
         BuildTerrain();
         BuildWaterway();
+        BuildRiverBanks();
         BuildResearchCamp();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
@@ -271,12 +272,72 @@ public static class SarawakFieldSceneBuilder
         if (oldRiver != null) Object.DestroyImmediate(oldRiver);
 
         BuildWaterway();
+        BuildRiverBanks();
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
         EditorUtility.DisplayDialog(
             "Sarawak River Updated",
             "The six block-shaped river sections have been replaced with one winding river mesh. Other scene objects were left unchanged.",
             "OK");
+    }
+
+    private static void BuildRiverBanks()
+    {
+        GameObject previous = GameObject.Find("Sarawak Riverbank Rocks");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        GameObject root = new GameObject("Sarawak Riverbank Rocks");
+        Material rockMaterial = new Material(FindCompatibleShader());
+        rockMaterial.name = "Sarawak Riverbank Stone";
+        rockMaterial.color = new Color(0.20f, 0.24f, 0.21f);
+        SaveMaterialAsset(rockMaterial, "SarawakRiverbankStone.mat");
+
+        Vector3[] path = GetRiverPath();
+        Random.State previousRandomState = Random.state;
+        Random.InitState(6024);
+
+        // Natural stone clusters follow the outside of the river bends.
+        // Keep them just beyond the 9 m water edge so the channel remains readable.
+        for (int i = 1; i < path.Length - 1; i++)
+        {
+            Vector3 tangent = path[i + 1] - path[i - 1];
+            tangent.y = 0f;
+            tangent.Normalize();
+            Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+
+            for (int bank = -1; bank <= 1; bank += 2)
+            {
+                Vector3 clusterCentre = path[i] + side * (bank * Random.Range(12f, 15f));
+                int stones = Random.Range(2, 5);
+                for (int stone = 0; stone < stones; stone++)
+                {
+                    float x = clusterCentre.x + Random.Range(-3.5f, 3.5f);
+                    float z = clusterCentre.z + Random.Range(-3.5f, 3.5f);
+                    Vector3 position = new Vector3(x, 0f, z);
+                    position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
+
+                    GameObject rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    rock.name = "Riverbank Stone";
+                    rock.transform.SetParent(root.transform);
+                    rock.transform.position = position + Vector3.up * Random.Range(0.25f, 0.65f);
+                    rock.transform.rotation = Quaternion.Euler(
+                        Random.Range(-12f, 12f),
+                        Random.Range(0f, 360f),
+                        Random.Range(-12f, 12f));
+                    float size = Random.Range(0.8f, 1.8f);
+                    rock.transform.localScale = new Vector3(
+                        size * Random.Range(1.1f, 1.8f),
+                        size * Random.Range(0.45f, 0.8f),
+                        size * Random.Range(0.9f, 1.5f));
+                    rock.GetComponent<Renderer>().sharedMaterial = rockMaterial;
+                }
+            }
+        }
+
+        Random.state = previousRandomState;
     }
 
     private static void BuildResearchCamp()
