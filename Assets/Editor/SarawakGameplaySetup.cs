@@ -123,6 +123,10 @@ public static class SarawakGameplaySetup
             "Coastal Marine Microalgae Sample", "Mangrove Brackish-Water Sample"
         };
         string[] habitats = { "Freshwater", "Freshwater", "Peat Swamp", "Brackish", "Marine", "Brackish" };
+        float[] temperatures = { 29.1f, 28.7f, 27.8f, 29.4f, 30.2f, 28.9f };
+        float[] acidity = { 6.8f, 6.4f, 4.5f, 7.2f, 8.1f, 7.0f };
+        float[] salinities = { 0.1f, 0.1f, 0.05f, 12f, 32f, 8f };
+        float[] turbidities = { 8f, 14f, 18f, 22f, 5f, 28f };
         string[] clues =
         {
             "Look around shallow, sunlit freshwater margins where water movement is gentle. Compare clear and shaded patches.",
@@ -150,6 +154,10 @@ public static class SarawakGameplaySetup
             sample.habitatType = habitats[i];
             sample.habitatClue = clues[i];
             sample.learningNote = notes[i];
+            sample.waterTemperatureC = temperatures[i];
+            sample.pH = acidity[i];
+            sample.salinityPsu = salinities[i];
+            sample.turbidityNtu = turbidities[i];
             EditorUtility.SetDirty(sample);
         }
     }
@@ -241,6 +249,10 @@ public static class SarawakGameplaySetup
             collectible.habitatType = habitats[i];
             collectible.habitatClue = clues[i];
             collectible.learningNote = notes[i];
+            collectible.waterTemperatureC = temperatures[i];
+            collectible.pH = acidity[i];
+            collectible.salinityPsu = salinities[i];
+            collectible.turbidityNtu = turbidities[i];
             collectible.interactDistance = 3.5f;
         }
     }
