@@ -1,0 +1,66 @@
+using UnityEngine;
+
+/// <summary>Lightweight player health and damage feedback for the Terminal survival loop.</summary>
+public class PlayerHealth : MonoBehaviour
+{
+    [Min(1f)] public float maxHealth = 100f;
+    [SerializeField] private float currentHealth = 100f;
+    [Min(0f)] public float damageFlashDuration = 0.18f;
+    private float damageFlashUntil;
+    private bool isDead;
+
+    public float CurrentHealth => currentHealth;
+    public bool IsDead => isDead;
+
+    private void Awake()
+    {
+        currentHealth = Mathf.Clamp(currentHealth <= 0f ? maxHealth : currentHealth, 0f, maxHealth);
+    }
+
+    public void TakeDamage(float amount)
+    {
+        if (isDead || amount <= 0f) return;
+        currentHealth = Mathf.Max(0f, currentHealth - amount);
+        damageFlashUntil = Time.unscaledTime + damageFlashDuration;
+        if (currentHealth <= 0f)
+        {
+            isDead = true;
+            Debug.Log("Microalgae Hunter: Player incapacitated. Restart the level to try again.");
+        }
+    }
+
+    private void OnGUI()
+    {
+        const float width = 210f;
+        const float height = 18f;
+        float x = 18f;
+        float y = Screen.height - 42f;
+        GUI.color = new Color(0.015f, 0.04f, 0.05f, 0.8f);
+        GUI.DrawTexture(new Rect(x - 3f, y - 3f, width + 6f, height + 6f), Texture2D.whiteTexture);
+        GUI.color = new Color(0.12f, 0.18f, 0.19f, 1f);
+        GUI.DrawTexture(new Rect(x, y, width, height), Texture2D.whiteTexture);
+        GUI.color = currentHealth > maxHealth * 0.3f ? new Color(0.12f, 0.85f, 0.67f) : new Color(1f, 0.25f, 0.18f);
+        GUI.DrawTexture(new Rect(x, y, width * (currentHealth / maxHealth), height), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(x + 6f, y - 1f, width - 12f, height + 2f), "VITALITY  " + Mathf.CeilToInt(currentHealth) + " / " + Mathf.CeilToInt(maxHealth));
+
+        if (Time.unscaledTime < damageFlashUntil)
+        {
+            GUI.color = new Color(1f, 0.08f, 0.04f, 0.18f);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
+
+        if (isDead)
+        {
+            GUI.color = new Color(0f, 0f, 0f, 0.78f);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUIStyle style = new GUIStyle(GUI.skin.label);
+            style.alignment = TextAnchor.MiddleCenter;
+            style.fontSize = Mathf.Clamp(Screen.height / 22, 22, 42);
+            style.fontStyle = FontStyle.Bold;
+            GUI.Label(new Rect(0f, Screen.height * 0.4f, Screen.width, 70f), "YOU WERE OVERRUN\nRestart the level to try again", style);
+        }
+    }
+}

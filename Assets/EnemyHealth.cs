@@ -1,70 +1,146 @@
 using UnityEngine;
+using System.Collections;
 
+/// <summary>
+/// Basic chase and damage behaviour for the Microalgae Hunter mutant.
+/// </summary>
 public class EnemyHealth : MonoBehaviour
 {
-    public float health = 100f;
-    public float moveSpeed = 3.5f;
-    public float chaseRange = 15f;
-    public float attackRange = 2f;
+    [Header("Health")]
+    [Min(1f)] public float health = 100f;
+
+    [Header("Movement")]
+    [Min(0f)] public float moveSpeed = 3.5f;
+    [Min(0f)] public float chaseRange = 15f;
+    [Min(0f)] public float attackRange = 2f;
 
     private Transform player;
-    private Renderer enemyRenderer;
-    private Color originalColor;
+    private Renderer[] enemyRenderers;
+    private Color[] originalColors;
+    private Coroutine hitFlashRoutine;
+    private bool isDead;
+    [Header("Attack")]
+    [Min(0f)] public float attackDamage = 12f;
+    [Min(0.1f)] public float attackCooldown = 1.2f;
+    private float nextAttackTime;
 
-    void Start()
+    private void Awake()
     {
-        if (Camera.main != null)
-            player = Camera.main.transform;
+        enemyRenderers = GetComponentsInChildren<Renderer>(true);
+        originalColors = new Color[enemyRenderers.Length];
 
-        enemyRenderer = GetComponent<Renderer>();
-        if (enemyRenderer != null)
-            originalColor = enemyRenderer.material.color;
+        for (int i = 0; i < enemyRenderers.Length; i++)
+        {
+            if (enemyRenderers[i] != null && enemyRenderers[i].material != null)
+                originalColors[i] = enemyRenderers[i].material.color;
+        }
     }
 
-    void Update()
+    private void Start()
     {
+        CachePlayer();
+    }
+
+    private void Update()
+    {
+        if (isDead || Time.timeScale <= 0f)
+            return;
+
         if (player == null)
         {
-            if (Camera.main != null) player = Camera.main.transform;
-            return;
+            CachePlayer();
+            if (player == null) return;
         }
 
-        // Kira jarak mendatar antara zombie dan pemain
-        Vector3 targetPos = new Vector3(player.position.x, transform.position.y, player.position.z);
-        float distance = Vector3.Distance(transform.position, targetPos);
+        Vector3 targetPosition = new Vector3(player.position.x, transform.position.y, player.position.z);
+        Vector3 offset = targetPosition - transform.position;
+        float distance = offset.magnitude;
 
-        // Jika pemain masuk dalam kawasan pengesanan (15 meter), zombie akan mengejar
         if (distance <= chaseRange && distance > attackRange)
         {
-            transform.LookAt(targetPos);
-            transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
+            if (offset.sqrMagnitude > 0.0001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(offset.normalized);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 8f * Time.deltaTime);
+            }
+
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                targetPosition,
+                moveSpeed * Time.deltaTime
+            );
         }
+        else if (distance <= attackRange && Time.time >= nextAttackTime)
+        {
+            PlayerHealth playerHealth = player.GetComponentInParent<PlayerHealth>();
+            if (playerHealth == null)
+                playerHealth = player.gameObject.AddComponent<PlayerHealth>();
+
+            playerHealth.TakeDamage(attackDamage);
+            nextAttackTime = Time.time + attackCooldown;
+        }
+    }
+
+    private void CachePlayer()
+    {
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
+            player = mainCamera.transform;
     }
 
     public void TakeDamage(float amount)
     {
-        health -= amount;
-        StartCoroutine(HitFlash()); // Berkelip merah bila kena tembak
+        if (isDead || amount <= 0f)
+            return;
+
+        health = Mathf.Max(0f, health - amount);
 
         if (health <= 0f)
         {
             Die();
+            return;
         }
+
+        if (hitFlashRoutine != null)
+            StopCoroutine(hitFlashRoutine);
+
+        hitFlashRoutine = StartCoroutine(HitFlash());
     }
 
-    System.Collections.IEnumerator HitFlash()
+    private IEnumerator HitFlash()
     {
-        if (enemyRenderer != null)
+        SetEnemyColor(Color.red);
+        yield return new WaitForSeconds(0.1f);
+        RestoreEnemyColors();
+        hitFlashRoutine = null;
+    }
+
+    private void SetEnemyColor(Color color)
+    {
+        for (int i = 0; i < enemyRenderers.Length; i++)
         {
-            enemyRenderer.material.color = Color.red;
-            yield return new WaitForSeconds(0.1f);
-            enemyRenderer.material.color = originalColor;
+            if (enemyRenderers[i] != null && enemyRenderers[i].material != null)
+                enemyRenderers[i].material.color = color;
         }
     }
 
-    void Die()
+    private void RestoreEnemyColors()
     {
-        // Zombie rebah dan hilang apabila nyawa habis (4 kali tembakan)
+        for (int i = 0; i < enemyRenderers.Length; i++)
+        {
+            if (enemyRenderers[i] != null && enemyRenderers[i].material != null)
+                enemyRenderers[i].material.color = originalColors[i];
+        }
+    }
+
+    private void Die()
+    {
+        if (isDead) return;
+        isDead = true;
+
+        if (hitFlashRoutine != null)
+            StopCoroutine(hitFlashRoutine);
+
         Destroy(gameObject);
     }
 }
