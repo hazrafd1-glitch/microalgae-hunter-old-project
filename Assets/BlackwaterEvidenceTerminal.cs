@@ -59,6 +59,7 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
 
     private void OnGUI()
     {
+        ExpeditionUITheme.Apply();
         if (!panelOpen)
         {
             if (Time.timeScale > 0f && BlackwaterFacilityDoor.IsOpen)
