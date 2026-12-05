@@ -46,6 +46,13 @@ public class CollectAlgae : MonoBehaviour
     private int registrationOrder;
     private static int nextRegistrationOrder;
 
+    public static int CollectedSampleCount { get { return collectedCount; } }
+
+    public static string[] GetCollectedSampleRecords()
+    {
+        return fieldJournalEntries.ToArray();
+    }
+
     private void OnEnable()
     {
         // A fresh scene/session starts a fresh field survey.
