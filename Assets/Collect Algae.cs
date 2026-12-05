@@ -19,6 +19,9 @@ public class CollectAlgae : MonoBehaviour
     public string habitatType = "Freshwater";
     [TextArea(2, 4)]
     public string habitatClue = "Search calm, sunlit freshwater near riverbanks and shallow pools.";
+    [TextArea(2, 5)]
+    public string learningNote = "Microalgae are microscopic photosynthetic organisms. Their presence and abundance depend on environmental conditions; a field observation alone cannot identify a species.";
+
     [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
@@ -332,7 +335,7 @@ public class CollectAlgae : MonoBehaviour
     private void DrawFallbackInfoCard()
     {
         float width = Mathf.Min(560f, Screen.width - 32f);
-        float height = 250f;
+        float height = 330f;
         Rect panel = new Rect((Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f, width, height);
 
@@ -359,7 +362,7 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
             "FIELD SPECIMEN ANALYSIS", title);
         GUI.Label(new Rect(panel.x + 32f, panel.y + 82f, width - 64f, 70f),
-            sampleName + "\n\nSample detected. Secure this specimen for the Sarawak field survey.",
+            sampleName + "\n\nHABITAT: " + habitatType + "\n" + learningNote + "\n\nSecure this specimen for the Sarawak field survey.",
             body);
 
         GUIStyle button = new GUIStyle(GUI.skin.button)
