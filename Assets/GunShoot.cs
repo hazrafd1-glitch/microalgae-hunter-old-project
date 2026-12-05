@@ -24,12 +24,13 @@ public class GunShoot : MonoBehaviour
 
     private bool IsBioScannerSelected()
     {
-        WeaponSwitch switcher = GetComponent<WeaponSwitch>();
-        if (switcher == null || transform.childCount == 0)
-            return true;
+        WeaponSwitch switcher = GetComponentInParent<WeaponSwitch>();
+        if (switcher == null || switcher.transform.childCount == 0)
+            return false;
 
-        int index = Mathf.Clamp(switcher.selectedWeapon, 0, transform.childCount - 1);
-        return transform.GetChild(index).name == "Microalgae_Scanner";
+        Transform holder = switcher.transform;
+        int index = Mathf.Clamp(switcher.selectedWeapon, 0, holder.childCount - 1);
+        return holder.GetChild(index).name == "Microalgae_Scanner";
     }
 
     private bool ShootPressed()
