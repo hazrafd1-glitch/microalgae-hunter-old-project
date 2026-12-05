@@ -766,6 +766,46 @@ public static class SarawakFieldSceneBuilder
 
         CreateAreaLight("GreenLab Sustainable Lighting", centre + new Vector3(0f, 9f, -5f),
             new Color(0.48f, 1f, 0.72f), 7f, 18f);
+
+        BuildMicroscopeStation(lab.transform, centre);
+    }
+
+    private static void BuildMicroscopeStation(Transform parent, Vector3 centre)
+    {
+        // Place the interactive station just outside the glass hall so it remains
+        // reachable even though the generated building shell is a solid blockout.
+        Vector3 stationPosition = centre + new Vector3(0f, 0f, 18f);
+        CreateBlock(parent, "GREEN LAB Microscope Workbench",
+            stationPosition + new Vector3(0f, 0.85f, 0f),
+            new Vector3(3.8f, 1.1f, 1.8f), new Color(0.12f, 0.20f, 0.19f));
+
+        Transform bench = parent.Find("GREEN LAB Microscope Workbench");
+        if (bench != null)
+            bench.gameObject.AddComponent<MicroscopeStation>();
+
+        CreateBlock(parent, "Microscope Display Screen",
+            stationPosition + new Vector3(0f, 2.0f, -0.45f),
+            new Vector3(1.55f, 1.0f, 0.16f), new Color(0.025f, 0.12f, 0.14f));
+        CreateBlock(parent, "Microscope Display Glow",
+            stationPosition + new Vector3(0f, 2.0f, -0.34f),
+            new Vector3(1.35f, 0.78f, 0.035f), new Color(0.12f, 0.82f, 0.67f));
+
+        GameObject microscope = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        microscope.name = "Digital Research Microscope";
+        microscope.transform.SetParent(parent);
+        microscope.transform.position = stationPosition + new Vector3(-0.85f, 1.75f, 0.15f);
+        microscope.transform.localScale = new Vector3(0.38f, 0.65f, 0.38f);
+        Renderer scopeRenderer = microscope.GetComponent<Renderer>();
+        if (scopeRenderer != null)
+        {
+            Material scopeMaterial = new Material(FindCompatibleShader());
+            scopeMaterial.color = new Color(0.72f, 0.78f, 0.72f);
+            scopeRenderer.sharedMaterial = scopeMaterial;
+        }
+
+        CreateSign(parent, "MICROSCOPE  |  SAMPLE ANALYSIS  |  PRESS E",
+            stationPosition + new Vector3(0f, 2.75f, 0.9f), 1.0f,
+            new Color(0.35f, 1f, 0.78f));
     }
 
     private static void BuildForbiddenLaboratory()
