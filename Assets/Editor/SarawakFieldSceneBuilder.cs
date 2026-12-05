@@ -175,6 +175,21 @@ public static class SarawakFieldSceneBuilder
         }
         terrain.terrainData.terrainLayers = new TerrainLayer[] { layer };
 
+        // Explicitly paint the entire terrain with the single rainforest layer.
+        // Assigning TerrainLayers alone can leave a new TerrainData with zero
+        // alphamap weights, which makes Unity display its default checkerboard.
+        TerrainData paintedData = terrain.terrainData;
+        paintedData.alphamapResolution = 256;
+        float[,,] groundWeights = new float[paintedData.alphamapResolution,
+            paintedData.alphamapResolution, 1];
+        for (int y = 0; y < paintedData.alphamapResolution; y++)
+        {
+            for (int x = 0; x < paintedData.alphamapResolution; x++)
+                groundWeights[y, x, 0] = 1f;
+        }
+        paintedData.SetAlphamaps(0, 0, groundWeights);
+        EditorUtility.SetDirty(paintedData);
+
         if (addHills && GameObject.Find("Sarawak Gentle Forest Hills - Applied") == null)
         {
             TerrainData data = terrain.terrainData;
