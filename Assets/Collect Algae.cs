@@ -286,18 +286,54 @@ public class CollectAlgae : MonoBehaviour
             }
         }
 
-        if (nearest == null || Camera.main == null) return;
+        Camera cam = Camera.main;
+        if (nearest == null || cam == null) return;
 
-        Vector3 screen = Camera.main.WorldToScreenPoint(nearest.transform.position + Vector3.up * 3.8f);
-        bool behind = screen.z < 0f;
-        if (behind)
+        Vector3 worldTarget = nearest.transform.position + Vector3.up * 3.8f;
+        Vector3 screen = cam.WorldToScreenPoint(worldTarget);
+        Vector2 direction = new Vector2(screen.x - Screen.width * 0.5f,
+            screen.y - Screen.height * 0.5f);
+
+        // Reverse the direction for targets behind the camera so the marker
+        // points toward the correct side of the screen.
+        if (screen.z < 0f)
+            direction = -direction;
+
+        if (direction.sqrMagnitude < 0.001f)
+            direction = Vector2.up;
+        direction.Normalize();
+
+        bool offscreen = screen.z <= 0f ||
+            screen.x < 70f || screen.x > Screen.width - 70f ||
+            screen.y < 55f || screen.y > Screen.height - 55f;
+
+        Vector2 marker;
+        if (offscreen)
         {
-            screen.x = Screen.width - screen.x;
-            screen.y = Screen.height - screen.y;
+            // Intersect the target direction with a safe rectangle so the
+            // GPS marker stays visible even when a sample is far away.
+            float halfWidth = Mathf.Max(100f, Screen.width * 0.5f - 135f);
+            float halfHeight = Mathf.Max(55f, Screen.height * 0.5f - 42f);
+            float scaleX = Mathf.Abs(direction.x) > 0.001f
+                ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
+            float scaleY = Mathf.Abs(direction.y) > 0.001f
+                ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
+            float scale = Mathf.Min(scaleX, scaleY);
+            marker = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f) + direction * scale;
+        }
+        else
+        {
+            marker = new Vector2(screen.x, screen.y);
         }
 
-        float x = Mathf.Clamp(screen.x, 82f, Screen.width - 82f);
-        float y = Mathf.Clamp(Screen.height - screen.y, 62f, Screen.height - 62f);
+        float guiX = Mathf.Clamp(marker.x, 120f, Screen.width - 120f);
+        float guiY = Mathf.Clamp(Screen.height - marker.y, 42f, Screen.height - 42f);
+
+        string[] arrows = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" };
+        float angle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
+        int arrowIndex = Mathf.RoundToInt(Mathf.Repeat(angle, 360f) / 45f) % 8;
+        string arrow = offscreen ? arrows[arrowIndex] : "◆";
+
         GUIStyle style = new GUIStyle(GUI.skin.box)
         {
             alignment = TextAnchor.MiddleCenter,
@@ -306,9 +342,9 @@ public class CollectAlgae : MonoBehaviour
             padding = new RectOffset(10, 10, 6, 6)
         };
         style.normal.textColor = new Color(0.45f, 1f, 0.78f);
-        string arrow = behind ? "↑" : "◆";
-        string label = arrow + " NEXT SAMPLE  •  " + nearestDistance.ToString("0") + " m";
-        GUI.Box(new Rect(x - 112f, y - 20f, 224f, 40f), label, style);
+
+        string label = arrow + "  NEXT SAMPLE  •  " + nearestDistance.ToString("0") + " m";
+        GUI.Box(new Rect(guiX - 115f, guiY - 21f, 230f, 42f), label, style);
     }
 
     private void DrawFallbackInteractionPrompt()
