@@ -96,8 +96,3 @@ public class BlackwaterFacilityDoor : MonoBehaviour
             Screen.width * 0.64f, 72f), prompt, style);
     }
 }
-
-/// <summary>
-/// Lets the player recover the fictional Blackwater field log after entering
-/// the restricted facility. This is story evidence, not a real-world report.
-/// </summary>
