@@ -12,6 +12,22 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private CursorLockMode previousLock;
     private bool previousVisible;
     private Vector2 evidenceScrollPosition;
+    private int selectedClueIndex;
+    private readonly bool[] cluesReviewed = new bool[3];
+
+    private static readonly string[] ClueTitles =
+    {
+        "CULTURE VESSEL REPORT",
+        "POWER RELAY AUDIT",
+        "LOWER-LEVEL MESSAGE"
+    };
+
+    private static readonly string[] ClueDetails =
+    {
+        "Three culture vessels were isolated from the main system after abnormal growth was detected. The log does not establish species identity or toxin status. Independent laboratory review is required.",
+        "The backup power relay was manually disabled shortly before the containment alarm. The audit records the action but does not identify who authorised it.",
+        "A partial message from the lower facility requests assistance for the missing research team. The transmission is incomplete; the exact location and condition of personnel remain unconfirmed."
+    };
 
     private void Awake()
     {
@@ -19,6 +35,9 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         EvidenceRecovered = false;
         EvidenceTransmitted = false;
         panelOpen = false;
+        selectedClueIndex = 0;
+        for (int i = 0; i < cluesReviewed.Length; i++)
+            cluesReviewed[i] = false;
     }
 
     private void Update()
@@ -92,7 +111,7 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         }
 
         float width = Mathf.Min(650f, Screen.width - 32f);
-        float height = Mathf.Min(430f, Screen.height - 32f);
+        float height = Mathf.Min(520f, Screen.height - 32f);
         Rect panel = new Rect((Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f, width, height);
         GUI.Box(panel, GUIContent.none);
@@ -115,30 +134,51 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
 
 The research team reported uncontrolled growth in an engineered culture system after a containment and power-management failure. The last transmission requests evacuation and independent review of the facility records.
 
-RECOVERED CLUES
-• Three culture vessels were isolated from the main system.
-• A backup power relay was manually disabled.
-• The team left a second set of records below the facility.
-
 CURRENT OBJECTIVE
-Recover this field log, then transmit the evidence to GREEN LAB.
+Review all three evidence fragments, recover the field log, then transmit the evidence to GREEN LAB.
 
 NEXT STORY LEAD
-The recovered telemetry points toward a lower access area and the missing research team. This is a lead for a future mission chapter; a playable search-and-rescue sequence is not yet implemented in this build.
+The lower-level message suggests that members of the research team may still need assistance. Their exact location and condition are unconfirmed. This is a lead for a future mission chapter; playable rescue objectives are not yet implemented.
 
 STORY NOTE
 This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities.";
-        string progressNote = EvidenceTransmitted ? "\n\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
-            EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
-            "\n\nMISSION UPDATE: Recover this log, then transmit the evidence to GREEN LAB.";
-        Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 155f);
+        string reviewProgress = "\\n\\nEVIDENCE REVIEW: " + ReviewedClueCount() + "/3 fragments examined.";
+        string progressNote = EvidenceTransmitted ? "\\n\\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
+            EvidenceRecovered ? "\\n\\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
+            ReviewedClueCount() == 3 ? "\\n\\nMISSION UPDATE: All evidence reviewed. Recover the field log to proceed." :
+            "\\n\\nMISSION UPDATE: Review all evidence fragments before recovering the field log.";
+        Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 158f, width - 56f, height - 245f);
         float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + progressNote), evidenceArea.width - 18f) + 12f);
         Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);
         evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);
-        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + progressNote, body);
+        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + reviewProgress + progressNote, body);
         GUI.EndScrollView();
+
+        float tabY = panel.y + 62f;
+        float tabWidth = (width - 64f) / 3f;
+        for (int i = 0; i < ClueTitles.Length; i++)
+        {
+            string tabLabel = ClueTitles[i] + (cluesReviewed[i] ? "  ✓" : "");
+            if (GUI.Button(new Rect(panel.x + 20f + i * (tabWidth + 8f), tabY, tabWidth, 34f), tabLabel))
+            {
+                selectedClueIndex = i;
+                cluesReviewed[i] = true;
+            }
+        }
+
+        GUIStyle clueStyle = new GUIStyle(body)
+        {
+            fontSize = 13,
+            fontStyle = FontStyle.Bold,
+            normal = { textColor = new Color(0.35f, 0.9f, 0.72f) }
+        };
+        GUI.Label(new Rect(panel.x + 30f, panel.y + 105f, width - 60f, 48f),
+            ClueTitles[selectedClueIndex] + "\\n" + ClueDetails[selectedClueIndex], clueStyle);
+
         string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
-            EvidenceRecovered ? "TRANSMIT TO GREEN LAB" : "RECOVER FIELD LOG";
+            EvidenceRecovered ? "TRANSMIT TO GREEN LAB" :
+            ReviewedClueCount() == 3 ? "RECOVER FIELD LOG" : "REVIEW ALL 3 FRAGMENTS";
+        GUI.enabled = EvidenceRecovered || EvidenceTransmitted || ReviewedClueCount() == 3;
         if (GUI.Button(new Rect(panel.x + width * 0.22f, panel.yMax - 48f,
             width * 0.56f, 34f), actionLabel))
         {
@@ -147,6 +187,15 @@ This document and the engineered-culture incident are fictional game narrative. 
             else { ClosePanel(); return; }
             if (EvidenceTransmitted) ClosePanel();
         }
+        GUI.enabled = true;
+    }
+
+    private int ReviewedClueCount()
+    {
+        int count = 0;
+        for (int i = 0; i < cluesReviewed.Length; i++)
+            if (cluesReviewed[i]) count++;
+        return count;
     }
 
     private void OnDisable()
