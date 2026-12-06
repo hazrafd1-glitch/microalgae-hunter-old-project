@@ -6,6 +6,7 @@ This page distinguishes source-level implementation from features that still req
 
 - Separate Sarawak-inspired field-scene generator and gameplay setup menu.
 - Procedural river valley, rainforest terrain styling, research camp and lab/facility environment blockout.
+- Optional editor-applied tropical daylight atmosphere preset with canopy-toned ambient light and inexpensive distance haze; no runtime foliage, particles or post-processing overhead.
 - Editor setup for a first-person player, camera, field kit and six habitat samples.
 - Gameplay setup checks for actual CollectAlgae components rather than assuming every child under the sample root is a specimen, so decorative child objects do not prevent initial sample creation or shift profile assignment.
 - PC movement, menu, pause, rescue and tool switching.
