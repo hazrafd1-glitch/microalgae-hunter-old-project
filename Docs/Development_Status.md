@@ -178,3 +178,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Research skiff resilience: terrain lookup now retries at a two-second throttle if the Terrain is created after the boat. The boat no longer refuses all FixedUpdate movement solely because a Terrain reference is temporarily unavailable; it can continue at its current water height until terrain data is found, then resume terrain-following height. River corridor clamping now uses a squared-distance threshold. Waterway constraints and jetty-only disembark behavior remain unchanged. Validate late terrain creation, river movement and waterline transitions in Unity Play Mode.
+
+
+- Generated field-kit material lifecycle: the fallback equipment kit now tracks its four runtime-created materials and releases them when the WeaponSwitch component is destroyed, avoiding accumulation when the generated kit is repeatedly rebuilt across scene/session lifecycles. Shader selection now tries URP Lit, Standard and Unlit/Color in order; if none is available, it logs a clear error and safely skips assigning a missing material rather than constructing Material with a null shader. Existing tool creation, selection and scanner behavior are retained. Validate repeated scene reloads and supported render pipelines in Unity.
