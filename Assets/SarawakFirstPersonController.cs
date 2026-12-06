@@ -39,6 +39,8 @@ public class SarawakFirstPersonController : MonoBehaviour
     private int selectedCharacterIndex;
     private FieldVehicleController cachedFieldVehicle;
     private SarawakResearchBoatController cachedResearchBoat;
+    private float nextSceneReferenceRetryTime;
+    private const float SceneReferenceRetryInterval = 2f;
     private GUIStyle menuHeadingStyle;
     private GUIStyle menuBodyStyle;
     private GUIStyle gameplayHelpStyle;
@@ -69,12 +71,9 @@ public class SarawakFirstPersonController : MonoBehaviour
     {
         characterController = GetComponent<CharacterController>();
         cachedPlayerHealth = GetComponent<PlayerHealth>();
-        cachedFieldVehicle = FindFirstObjectByType<FieldVehicleController>();
-        cachedResearchBoat = FindFirstObjectByType<SarawakResearchBoatController>();
+        CacheSceneReferences(true);
         spawnPosition = transform.position;
         lastSafePosition = spawnPosition;
-        if (playerCamera == null && Camera.main != null)
-            playerCamera = Camera.main.transform;
         menuOpen = true;
         selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
         ApplySelectedCharacterVisual();
@@ -84,6 +83,8 @@ public class SarawakFirstPersonController : MonoBehaviour
 
     private void Update()
     {
+        CacheSceneReferences();
+
         if (EscapePressed())
         {
             if (gameStarted) TogglePauseMenu();
@@ -412,8 +413,32 @@ public class SarawakFirstPersonController : MonoBehaviour
         gameplayHelpStyle.normal.textColor = Color.white;
     }
 
+    private void CacheSceneReferences(bool force = false)
+    {
+        if (!force && Time.unscaledTime < nextSceneReferenceRetryTime)
+            return;
+
+        nextSceneReferenceRetryTime = Time.unscaledTime + SceneReferenceRetryInterval;
+
+        // Cameras and transport controllers may be created after this player in generated scenes.
+        // Reacquire only missing/inactive references, not on every frame.
+        if (playerCamera == null || !playerCamera.gameObject.activeInHierarchy)
+        {
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null)
+                playerCamera = mainCamera.transform;
+        }
+
+        if (cachedFieldVehicle == null)
+            cachedFieldVehicle = FindFirstObjectByType<FieldVehicleController>();
+
+        if (cachedResearchBoat == null)
+            cachedResearchBoat = FindFirstObjectByType<SarawakResearchBoatController>();
+    }
+
     private bool IsInTransport()
     {
+        CacheSceneReferences();
         return (cachedFieldVehicle != null && cachedFieldVehicle.IsOccupied) ||
             (cachedResearchBoat != null && cachedResearchBoat.IsOccupied);
     }
