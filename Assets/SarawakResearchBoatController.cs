@@ -39,6 +39,7 @@ public class SarawakResearchBoatController : MonoBehaviour
     private float cameraPitch = 12f;
     private bool showBoardPrompt;
     private bool showDisembarkHint;
+    private float nextTerrainRetryTime;
 
     public bool IsOccupied { get { return occupied; } }
 
@@ -48,7 +49,7 @@ public class SarawakResearchBoatController : MonoBehaviour
         body.isKinematic = true;
         body.useGravity = false;
         body.interpolation = RigidbodyInterpolation.Interpolate;
-        terrain = Object.FindAnyObjectByType<Terrain>();
+        CacheTerrainIfNeeded();
         if (riverWaypoints == null || riverWaypoints.Length < 2)
             riverWaypoints = new Vector3[] {
                 new Vector3(-278f, 0f, -238f), new Vector3(-245f, 0f, -178f),
@@ -63,10 +64,18 @@ public class SarawakResearchBoatController : MonoBehaviour
             };
     }
 
+    private void CacheTerrainIfNeeded()
+    {
+        if (terrain != null || Time.time < nextTerrainRetryTime) return;
+        nextTerrainRetryTime = Time.time + 2f;
+        terrain = Object.FindAnyObjectByType<Terrain>();
+    }
+
     private void Update()
     {
         if (Time.timeScale <= 0f) return;
         if (player == null) player = GameObject.Find("Sarawak Field Player");
+        if (terrain == null) CacheTerrainIfNeeded();
 
         if (!occupied)
         {
@@ -91,7 +100,7 @@ public class SarawakResearchBoatController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!occupied || terrain == null) return;
+        if (!occupied) return;
 
         float speed = throttle >= 0f ? forwardSpeed : reverseSpeed;
         float yaw = steering * turnSpeed * Mathf.Clamp01(Mathf.Abs(throttle)) * Time.fixedDeltaTime;
@@ -99,7 +108,9 @@ public class SarawakResearchBoatController : MonoBehaviour
 
         Vector3 candidate = body.position + rotation * Vector3.forward * (throttle * speed * Time.fixedDeltaTime);
         Vector3 constrained = ConstrainToRiver(candidate);
-        float waterY = terrain.SampleHeight(constrained) + terrain.transform.position.y + waterSurfaceOffset;
+        float waterY = terrain != null
+            ? terrain.SampleHeight(constrained) + terrain.transform.position.y + waterSurfaceOffset
+            : body.position.y;
         Vector3 target = new Vector3(constrained.x, waterY, constrained.z);
 
         body.MoveRotation(rotation);
@@ -135,7 +146,8 @@ public class SarawakResearchBoatController : MonoBehaviour
 
         Vector3 offset = new Vector3(candidate.x - bestPoint.x, 0f, candidate.z - bestPoint.z);
         float maxOffset = Mathf.Max(2f, bestHalfWidth - 2.2f);
-        if (offset.magnitude > maxOffset)
+        float maxOffsetSqr = maxOffset * maxOffset;
+        if (offset.sqrMagnitude > maxOffsetSqr)
             offset = offset.normalized * maxOffset;
 
         return new Vector3(bestPoint.x + offset.x, candidate.y, bestPoint.z + offset.z);
