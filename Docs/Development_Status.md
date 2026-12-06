@@ -163,3 +163,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - BLACKWATER door animation threshold optimisation: the final door-opening proximity-to-target check now uses squared magnitude instead of `Vector3.Distance`, preserving the 0.02-unit stopping tolerance without a square-root calculation. Door clearance, interaction range and opening speed are unchanged. Unity animation/Play Mode validation remains outstanding.
+
+
+- BLACKWATER researcher-rescue interaction optimisation: the four rescue proxies now share a cached main-camera reference instead of each resolving `Camera.main` during Update/OnGUI. The rescue prompt checks the target researcher's configured interaction radius, while the actual E interaction still uses that researcher's raycast range. Evidence-transmission gating, unique researcher IDs, session reset and 0/4–4/4 progress remain intact. Unity camera replacement and Play Mode interaction tests remain outstanding.
