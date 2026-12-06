@@ -151,3 +151,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - BLACKWATER door animation regression: unlock the door with all GREEN LAB prerequisites complete and confirm it moves to the same raised target, stops within the original 0.02-unit tolerance and does not oscillate. Confirm locked-door feedback, E interaction, camera targeting and pause behaviour remain unchanged. Source inspection confirms the threshold uses squared magnitude; verify the animation in Unity Play Mode before marking it passed.
+
+
+- BLACKWATER four-researcher rescue regression: after transmitting the field log, approach each holding-bay proxy and confirm the centre-screen prompt appears only within that researcher's configured interaction radius and is blocked by intervening colliders. Press E once per researcher and verify the shared counter advances exactly once per unique name to 4/4; repeat E and confirm no duplicate rescue or counter increase. Before transmission, verify E displays the locked message and does not mark anyone rescued. Confirm the HUD is drawn once, the shared camera cache safely retries if no MainCamera exists at startup, and a new runtime session resets progress. Test 1280×720 and 1920×1080; verify camera replacement and Play Mode behaviour in Unity rather than treating source inspection as a pass.
