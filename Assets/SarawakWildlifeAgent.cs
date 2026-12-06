@@ -12,6 +12,11 @@ public class SarawakWildlifeAgent : MonoBehaviour
     [Min(1f)] public float pauseMin = 2f;
     [Min(1f)] public float pauseMax = 6f;
     public bool useTerrainHeight = true;
+    [Header("Field Guide")]
+    public string commonName = "Wildlife";
+    public string scientificName = "Species not recorded";
+    [TextArea] public string observationNote = "Observe quietly from a respectful distance.";
+    [Min(1f)] public float observationDistance = 14f;
 
     private Vector3 home;
     private Vector3 destination;
@@ -48,6 +53,23 @@ public class SarawakWildlifeAgent : MonoBehaviour
         transform.position = next;
         float bob = Mathf.Sin(Time.time * 3f + seed) * 0.025f;
         transform.position = new Vector3(transform.position.x, next.y + bob, transform.position.z);
+    }
+
+    private void OnGUI()
+    {
+        if (Time.timeScale <= 0f || string.IsNullOrEmpty(commonName)) return;
+        GameObject player = GameObject.Find("Sarawak Field Player");
+        Camera view = Camera.main;
+        if (player == null || view == null) return;
+        float distance = Vector3.Distance(player.transform.position, transform.position);
+        if (distance > observationDistance) return;
+
+        Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
+        if (screen.z <= 0f) return;
+        float x = Mathf.Clamp(screen.x - 112f, 8f, Screen.width - 232f);
+        float y = Mathf.Clamp(Screen.height - screen.y - 52f, 80f, Screen.height - 70f);
+        GUI.Box(new Rect(x, y, 224f, 58f), commonName + "\\n" + scientificName +
+            "\\nOBSERVE ONLY  |  Keep a respectful distance");
     }
 
     private void ChooseDestination()
