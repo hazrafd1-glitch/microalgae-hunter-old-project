@@ -311,3 +311,12 @@ Unlocks only after Mission 07 Bloom Response Readiness has been filed. The playe
 ## Player accessibility — science for everyone
 
 Microalgae Hunter is designed for curious players, not only science students. Mission 09 introduces microalgae in plain language, explains unfamiliar words through everyday comparisons, offers optional hints and allows retries without penalties. Players should be able to follow the expedition through observation, exploration and story even if they have never studied biology. Accuracy remains essential: simple visual clues never become unsupported claims about exact species, toxins or water safety. A non-science-background playtest is required before calling this experience accessible.
+
+
+## Mission 10 — Microalgae Field Discovery (source implementation)
+
+- Added after Mission 09 has been filed. This is an exploration-first field task, not another quiz.
+- Requires at least three secured sample records across three habitat types, plus three preliminary bio-scanner observations across three habitat types. Existing valid records count, so players can continue without repeating completed work.
+- The GREEN LAB panel explains the three steps in plain language, displays sample/scanner progress and links the work to the Field Journal (J). The report action is enabled only when both evidence groups meet the thresholds.
+- Scanner output remains preliminary and cannot establish species identity, toxin presence or water safety. Sample and scanner records remain simulated training data.
+- Report state is component/session state. Unity Play Mode, accessibility, UI layout, save persistence and Windows build remain unverified.
