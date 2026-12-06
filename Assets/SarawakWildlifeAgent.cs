@@ -24,9 +24,14 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private Terrain terrain;
     private float seed;
     private bool observationLogged;
+    private Transform playerTransform;
+    private Camera playerCamera;
+    private FieldVehicleController vehicleController;
+    private bool sceneReferencesSearched;
 
     private void Start()
     {
+        CacheSceneReferences();
         home = transform.position;
         destination = home;
         terrain = Object.FindFirstObjectByType<Terrain>();
@@ -61,20 +66,31 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private void OnGUI()
     {
         if (Time.timeScale <= 0f || string.IsNullOrEmpty(commonName)) return;
-        GameObject player = GameObject.Find("Sarawak Field Player");
-        Camera view = Camera.main;
-        if (player == null || view == null) return;
-        FieldVehicleController vehicle = Object.FindFirstObjectByType<FieldVehicleController>();
-        Vector3 observerPosition = vehicle != null && vehicle.IsOccupied ? vehicle.transform.position : player.transform.position;
+        CacheSceneReferences();
+        if (playerTransform == null || playerCamera == null) return;
+        Vector3 observerPosition = vehicleController != null && vehicleController.IsOccupied
+            ? vehicleController.transform.position
+            : playerTransform.position;
         float distance = Vector3.Distance(observerPosition, transform.position);
         if (distance > observationDistance) return;
 
-        Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
+        Vector3 screen = playerCamera.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
         if (screen.z <= 0f) return;
         float x = Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f);
         float y = Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f);
-        GUI.Box(new Rect(x, y, 264f, 82f), commonName + "\\n" + scientificName +
-            "\\n" + observationNote + "\\nV  LOG OBSERVATION  |  Keep a respectful distance");
+        GUI.Box(new Rect(x, y, 264f, 82f), commonName + "\n" + scientificName +
+            "\n" + observationNote + "\nV  LOG OBSERVATION  |  Keep a respectful distance");
+    }
+
+    private void CacheSceneReferences()
+    {
+        if (sceneReferencesSearched) return;
+        sceneReferencesSearched = true;
+
+        GameObject player = GameObject.Find("Sarawak Field Player");
+        if (player != null) playerTransform = player.transform;
+        playerCamera = Camera.main;
+        vehicleController = Object.FindFirstObjectByType<FieldVehicleController>();
     }
 
     private void TryLogObservation()
