@@ -200,3 +200,11 @@ A feature is not considered complete merely because its C# source exists. It mus
 - The prompt cache is cleared while paused, while a contracts panel is open, when no player camera is available, and when the coordinator is disabled.
 - The E interaction now uses the same cached hit result that drives the visible prompt, preventing prompt/interaction range disagreement caused by separate GUI-event raycasts.
 - Source-level verification only; Unity Play Mode, camera replacement, collider/occlusion and visual checks remain outstanding.
+
+
+## BLACKWATER and sample HUD interaction-query optimisation
+- BLACKWATER security-door and evidence-terminal centre-screen raycasts now run once per `Update`; their `OnGUI` methods consume cached prompt visibility rather than issuing additional physics queries for each GUI event.
+- Door prompt and E interaction now share the same four-metre hit test, matching the original interaction range. Terminal prompt and E interaction likewise share its four-metre hit test and retain the prerequisite that the security door is open.
+- Cached prompt state is cleared while paused, when the panel is open, and when the component is disabled; terminal panel cleanup still restores time scale and cursor state.
+- Sample fallback interaction prompt now reuses the nearest-sample squared-distance result, and the habitat guide uses squared distances for nearest-sample selection and its 6/18/40-metre hint bands.
+- Source-level verification only. Unity Play Mode, collider/occlusion, UI rendering, multi-terminal scene setup and Profiler checks remain outstanding.
