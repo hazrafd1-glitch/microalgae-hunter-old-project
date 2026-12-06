@@ -31,6 +31,7 @@ public class FieldVehicleController : MonoBehaviour
     private Transform playerCamera;
     private Rigidbody body;
     private bool occupied;
+    public bool IsOccupied { get { return occupied; } }
     private float throttle;
     private float steering;
     private bool braking;
