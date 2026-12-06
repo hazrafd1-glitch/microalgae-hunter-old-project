@@ -56,8 +56,9 @@ public class FieldVehicleController : MonoBehaviour
         if (!occupied)
         {
             if (player == null) player = GameObject.Find("Sarawak Field Player");
+            float interactionDistanceSqr = interactionDistance * interactionDistance;
             showEntryPrompt = player != null &&
-                Vector3.Distance(player.transform.position, transform.position) <= interactionDistance;
+                (player.transform.position - transform.position).sqrMagnitude <= interactionDistanceSqr;
             if (showEntryPrompt && InteractPressed()) EnterVehicle();
             return;
         }
