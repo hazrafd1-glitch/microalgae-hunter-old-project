@@ -237,3 +237,9 @@ A feature is not considered complete merely because its C# source exists. It mus
 - `FieldVehicleController` and `SarawakResearchBoatController` now retry resolving the `Sarawak Field Player` reference at a two-second interval while it is unavailable, rather than calling `GameObject.Find` every frame.
 - Existing entry/boarding distance checks, vehicle controls, camera handling, river constraint and dock-only disembark behavior are unchanged.
 - Source-level verification only; Unity Play Mode, physics, camera and performance profiling remain outstanding.
+
+### Field sample and GREEN LAB interaction optimization (2026-12-06)
+- `Collect Algae` now retries a missing/inactive main-camera reference at a two-second interval rather than resolving `Camera.main` every frame while unavailable.
+- `MicroscopeStation` performs one center-screen interaction raycast per Update and reuses the result for its E prompt and panel interaction. `OnGUI` now only renders the cached prompt and performs no raycast.
+- Sample collection requirements, scanner-only observation, water-meter readouts, journal records, simulated-data cautions, microscope analysis and research progression are unchanged.
+- Source-level checks only; Unity Play Mode, UI layout and performance profiling remain outstanding.
