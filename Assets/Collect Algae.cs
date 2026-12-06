@@ -242,9 +242,12 @@ public class CollectAlgae : MonoBehaviour
         if (collected || Time.unscaledTime < nextScannerObservationTime) return;
 
         nextScannerObservationTime = Time.unscaledTime + 1.25f;
-        latestCollectionMessage = "BIO-SCANNER OBSERVATION: " + sampleName +
-            "  |  HABITAT: " + habitatType.ToUpper() +
-            "  |  SCREENING ONLY — CONFIRM WITH MICROSCOPY";
+        string observation = "BIO-SCANNER SCREENING — " + sampleName +
+            "\\nHABITAT: " + habitatType +
+            "\\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
+        if (!fieldObservationEntries.Contains(observation))
+            fieldObservationEntries.Add(observation);
+        latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
         latestCollectionMessageTime = Time.unscaledTime;
     }
 
@@ -461,7 +464,7 @@ public class CollectAlgae : MonoBehaviour
         body.normal.textColor = Color.white;
 
         float width = Mathf.Min(350f, Screen.width * 0.4f);
-        Rect panel = new Rect(18f, 18f, width, 142f);
+        Rect panel = new Rect(18f, 18f, width, 166f);
         GUI.Box(panel, GUIContent.none);
         GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
             "FIELD GUIDE  •  HABITAT CLUE", title);
@@ -485,7 +488,7 @@ public class CollectAlgae : MonoBehaviour
             "\n" + distanceHint +
             "\n" + toolHint +
             "\nNavigation is by habitat clues, not an exact GPS marker.";
-        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 100f),
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 124f),
             guideText, body);
     }
 
