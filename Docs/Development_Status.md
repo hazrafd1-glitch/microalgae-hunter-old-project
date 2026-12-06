@@ -102,3 +102,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - GREEN LAB river transect review: added a dedicated TRANSECTS panel to the microscope station. It summarises the four designed river reaches, displays the player's recorded station notes, and explains which comparisons are valid habitat context versus measurements that require calibrated instruments or laboratory methods. Empty-state guidance directs players back to the skiff buoys. The panel explicitly labels records as training observations, not real Sarawak monitoring data, and does not invent pH, salinity, species or toxin results. Source-level implementation only; Unity layout, input and runtime behaviour still require Play Mode verification.
+
+
+- Expedition objective integration: GREEN LAB's MISSIONS panel now tracks the four optional river transect stations (0–4) alongside the three core research objectives. It directs players to board the skiff, press B at each buoy and review the notes in TRANSECTS. Transect completion is explicitly optional and does not alter the existing three-objective story unlock gate. Source-level change only; confirm the count, reset behaviour and panel layout in Unity Play Mode.
