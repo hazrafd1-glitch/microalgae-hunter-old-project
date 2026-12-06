@@ -344,9 +344,32 @@ public class CollectAlgae : MonoBehaviour
 
         float panelWidth = Mathf.Min(310f, Screen.width * 0.42f);
         Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 58f);
-        string objective = collectedCount >= totalSamples
-            ? "SURVEY COMPLETE  •  RETURN TO LAB"
-            : "OBJECTIVE  •  EXPLORE HABITATS & SECURE SAMPLES";
+        string objective;
+        int securedSamples = CollectAlgae.GetCollectedSampleRecords().Length;
+        if (securedSamples < 3)
+        {
+            objective = "OBJECTIVE  •  EXPLORE HABITATS & SECURE 3 SAMPLES";
+        }
+        else if (!MicroscopeStation.ResearchPrerequisitesComplete)
+        {
+            objective = "OBJECTIVE  •  GREEN LAB: REVIEW 3 SLIDES & COMPARE 3 HABITATS";
+        }
+        else if (!BlackwaterFacilityDoor.IsOpen)
+        {
+            objective = "OBJECTIVE  •  RETURN TO BLACKWATER SECURITY DOOR";
+        }
+        else if (!BlackwaterEvidenceTerminal.EvidenceRecovered)
+        {
+            objective = "OBJECTIVE  •  ACCESS TERMINAL & RECOVER FIELD LOG";
+        }
+        else if (!BlackwaterEvidenceTerminal.EvidenceTransmitted)
+        {
+            objective = "OBJECTIVE  •  TRANSMIT FIELD LOG TO GREEN LAB";
+        }
+        else
+        {
+            objective = "MISSION 01 COMPLETE  •  LOWER-ACCESS LEAD: FUTURE CHAPTER";
+        }
         GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective + "\nPRESS J FOR JOURNAL", panelStyle);
 
         if (!string.IsNullOrEmpty(latestCollectionMessage) &&
