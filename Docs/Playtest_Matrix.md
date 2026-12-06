@@ -145,3 +145,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Field transport proximity regression: verify the 4x4 entry prompt appears/disappears at the configured interaction radius, the skiff boarding prompt uses its configured radius, and the dock-only disembark hint respects the configured dock radius. Test just inside, exactly at and just outside each boundary, while paused/resumed, and verify G interactions are unchanged. Confirm source uses squared-distance comparisons and use Unity Play Mode/Profiler for runtime validation; do not mark runtime cases passed from source inspection alone.
+
+
+- BLACKWATER evidence-terminal cache regression: open the terminal repeatedly and confirm the main camera is cached rather than resolved through `Camera.main` on every Update/OnGUI event. Verify the prompt, title, body and clue styles are reused at a stable GUI skin/resolution, then refreshed after changing the skin or Game view dimensions. Review all three clue tabs, confirm recovery remains disabled until all are reviewed, recover the field log, transmit it to GREEN LAB and close the panel. Confirm time scale and cursor state restore correctly on E-close and object disable. Test 1280×720 and 1920×1080 and use the Profiler; source inspection is not a Unity runtime or visual pass.
