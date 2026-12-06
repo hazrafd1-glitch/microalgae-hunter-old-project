@@ -148,7 +148,7 @@ public class FieldVehicleController : MonoBehaviour
     private bool InteractPressed()
     {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
+        return Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame;
 #else
         return Input.GetKeyDown(KeyCode.G);
 #endif
