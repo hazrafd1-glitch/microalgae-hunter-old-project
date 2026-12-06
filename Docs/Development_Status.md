@@ -9,6 +9,8 @@ This page distinguishes source-level implementation from features that still req
 - Editor setup for a first-person player, camera, field kit and six habitat samples.
 - PC movement, menu, pause, rescue and tool switching.
 - Bottle/net sample collection, scanner-only observation and meter-only readout behaviour.
+- Active field-tool HUD and aiming reticle for both generated and preconfigured equipment holders.
+- Collection validation that only accepts the water-sampling bottle or plankton net; scanner feedback is paced to avoid repeated message spam.
 - Unique expedition sample IDs and field journal records.
 - GREEN LAB slide-review progression, field report, codex, sampling protocol and research objectives.
 - BLACKWATER access prerequisites and fictional evidence recovery/transmission.
