@@ -999,6 +999,7 @@ public static class SarawakFieldSceneBuilder
             prefabs[i] = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPaths[i]);
 
         GameObject root = new GameObject("Borneo Tropical Vegetation");
+        Random.State previousRandomState = Random.state;
         Random.InitState(2406);
         int placed = 0;
         // Leave small approach clearings around each field specimen so foliage
@@ -1016,7 +1017,8 @@ public static class SarawakFieldSceneBuilder
             Vector2 candidate = new Vector2(x, z);
             // Keep the research camp, river channel and sample approaches open.
             if (Mathf.Abs(x) < 30f && z > -5f && z < 75f) continue;
-            if (DistanceToRiver(candidate) < 20f) continue;
+            float riverDistance = DistanceToRiver(candidate);
+            if (riverDistance < 20f) continue;
             if (Vector2.Distance(candidate, new Vector2(92f, -105f)) < 34f) continue;
             if (Vector2.Distance(candidate, new Vector2(-145f, 170f)) < 38f) continue;
             bool blocksSampleApproach = false;
@@ -1030,7 +1032,13 @@ public static class SarawakFieldSceneBuilder
             }
             if (blocksSampleApproach) continue;
 
-            int index = Random.Range(0, prefabs.Length);
+            // River margins favour low understory and grasses; taller palms are
+            // weighted toward the forest interior to keep the waterway readable.
+            int index;
+            if (riverDistance < 65f)
+                index = Random.value < 0.18f ? Random.Range(0, 3) : Random.Range(5, 8);
+            else
+                index = Random.value < 0.62f ? Random.Range(0, 5) : Random.Range(5, 8);
             if (prefabs[index] == null) continue;
 
             Vector3 position = new Vector3(x, 0f, z);
@@ -1044,6 +1052,7 @@ public static class SarawakFieldSceneBuilder
             instance.transform.localScale *= scale;
             placed++;
         }
+        Random.state = previousRandomState;
         root.name = "Borneo Tropical Vegetation (" + placed + " prefabs)";
     }
 
