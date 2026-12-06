@@ -303,3 +303,7 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Incorrect choices can be retried. Correct answers advance the drill; a separate report action records completion. The completed drill remains resumable until its report is filed.
 - No field sampling or contact with a suspected bloom is requested. Scanner outputs are not treated as toxin confirmation or species identification.
 - Progress/report flags are component-session state, not persistent save data. Unity Play Mode, UI layout, keyboard/mouse flow and Windows build remain unverified.
+
+## Mission 08 — Microscope Morphology Calibration
+
+Unlocks only after Mission 07 Bloom Response Readiness has been filed. The player completes three retryable interpretation decisions: describe a chain-like cell arrangement without naming a species; recognise that a rigid patterned wall may be consistent with a silica-containing diatom frustule without claiming toxicity or habitat; and record uncertainty while consulting diagnostic references when basic microscopy is inconclusive. The three correct decisions unlock a one-time report filing action. This is a simulated learning exercise, not a real species identification or laboratory result.
