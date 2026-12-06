@@ -317,6 +317,20 @@ public static class SarawakGameplaySetup
             Collider sampleCollider = sample.GetComponent<Collider>();
             if (sampleCollider != null) Object.DestroyImmediate(sampleCollider);
 
+            // A slim ground halo makes specimens easier to spot in dense tropical
+            // scenery without adding lights, particles, or runtime update scripts.
+            GameObject halo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Undo.RegisterCreatedObjectUndo(halo, "Create Sample Visibility Halo");
+            halo.name = "Sample Visibility Halo";
+            halo.transform.SetParent(sample.transform, false);
+            halo.transform.localPosition = new Vector3(0f, -0.88f, 0f);
+            halo.transform.localRotation = Quaternion.identity;
+            halo.transform.localScale = new Vector3(1.45f, 0.025f, 1.45f);
+            Renderer haloRenderer = halo.GetComponent<Renderer>();
+            if (haloRenderer != null) haloRenderer.sharedMaterial = markerMaterial;
+            Collider haloCollider = halo.GetComponent<Collider>();
+            if (haloCollider != null) Object.DestroyImmediate(haloCollider);
+
             CollectAlgae collectible = Undo.AddComponent<CollectAlgae>(sample);
             collectible.sampleName = names[i];
             collectible.habitatType = habitats[i];
