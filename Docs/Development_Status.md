@@ -269,3 +269,12 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Added post-BLACKWATER Mission 02, RIVER RECOVERY, unlocked only after the final evidence debrief is filed. It reuses the four existing river-transect stations and requires three logged wildlife sightings; existing records count, no extra specimen collection is required, and the GREEN LAB dossier and mission board distinguish simulated training records from real environmental findings.
 - Added a gated report-submission step: the consolidated field report only offers submission after all four transects and three wildlife observations are recorded. Filing the report marks Mission 02 complete in the mission board and dossier. This state is session-level only; save persistence has not been added.
 - Corrected source formatting in the earlier River Recovery dossier and mission insertion so line breaks are actual source newlines rather than escaped text outside C# expressions.
+
+
+## Mission 04 — Canopy Watch (source implementation)
+
+- Added campaign progression after the Mission 03 Tidal Frontier report is filed.
+- Required records: Proboscis Monkey and Rhinoceros Hornbill; optional bonus: Asian Water Monitor.
+- Uses the existing Sarawak Wildlife observation-only agents and Field Journal records. No additional scene geometry is generated for this mission.
+- GREEN LAB enables one-time session report filing only after both required sightings are present. Dossier briefing and mission board show the deployment and completion state.
+- Report flags remain session/component state; no persistent save-system behaviour is claimed. Unity Play Mode, scene availability, observation reachability and visual validation remain outstanding.
