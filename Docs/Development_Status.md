@@ -214,3 +214,9 @@ A feature is not considered complete merely because its C# source exists. It mus
 - The first-person controller now retries missing or inactive camera references and missing field-vehicle/research-skiff controllers on a two-second unscaled-time interval, rather than relying exclusively on objects existing during player Awake.
 - Reference checks remain throttled and are shared by the normal Update path and transport-state check; existing movement, look input, cursor, rescue and vehicle controls are unchanged.
 - Source-level verification only. Unity Play Mode still needs checks for late camera creation/replacement, inactive cameras, late transport creation and transport entry/exit.
+
+
+## Field coordinator camera recovery hardening
+- The coordinator now retries MainCamera acquisition on a two-second unscaled-time interval, including when no camera exists at startup or a cached camera becomes inactive/destroyed.
+- The same cached reference is shared by head-attention and interaction-prompt logic; disabling the coordinator clears the cache and retry deadline.
+- This avoids repeated Camera.main lookups every frame while preserving late-camera recovery. Unity Play Mode checks for late creation, replacement and prompt/head tracking remain outstanding.
