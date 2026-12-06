@@ -7,6 +7,7 @@ This page distinguishes source-level implementation from features that still req
 - Separate Sarawak-inspired field-scene generator and gameplay setup menu.
 - Procedural river valley, rainforest terrain styling, research camp and lab/facility environment blockout.
 - Editor setup for a first-person player, camera, field kit and six habitat samples.
+- Gameplay setup checks for actual CollectAlgae components rather than assuming every child under the sample root is a specimen, so decorative child objects do not prevent initial sample creation or shift profile assignment.
 - PC movement, menu, pause, rescue and tool switching.
 - Bottle/net sample collection, scanner-only observation and meter-only readout behaviour.
 - Active field-tool HUD and aiming reticle for both generated and preconfigured equipment holders.
@@ -23,7 +24,7 @@ This page distinguishes source-level implementation from features that still req
 - BLACKWATER campaign status tracking for door access, field-log recovery and evidence transmission; evidence state resets for a new expedition. The lower-access search-and-rescue lead is clearly marked as a future chapter, not a completed playable mission.
 - Scrollable BLACKWATER evidence terminal text for longer story records and mission updates; terminal objective wording matches the playable recover-and-transmit sequence.
 - Scrollable field journal and long GREEN LAB research panels.
-- Field journal now records both portable water-quality meter readings and preliminary bio-scanner observations separately from collected specimens; these entries are clearly labelled as simulated or screening-only and do not count as secured samples.
+- Field journal now records both portable water-quality meter readings and preliminary bio-scanner observations separately from collected specimens; these entries are clearly labelled as simulated or screening-only and do not count as secured samples. Scanner observation entries use readable line breaks in the journal.
 - Player incapacitation feedback and recovery at the last safe position.
 - Scientific and release documentation.
 
