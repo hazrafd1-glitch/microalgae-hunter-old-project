@@ -352,7 +352,7 @@ public static class SarawakFieldSceneBuilder
         water.color = new Color(0.035f, 0.25f, 0.29f, 1f);
         if (water.HasProperty("_Smoothness")) water.SetFloat("_Smoothness", 0.92f);
         if (water.HasProperty("_Metallic")) water.SetFloat("_Metallic", 0.08f);
-        SaveMaterialAsset(water, "SarawakRiverWater.mat");
+        water = SaveMaterialAsset(water, "SarawakRiverWater.mat");
 
         Vector3[] control = GetRiverPath();
         System.Collections.Generic.List<Vector3> samples = new System.Collections.Generic.List<Vector3>();
@@ -573,7 +573,7 @@ public static class SarawakFieldSceneBuilder
         Material trailMaterial = new Material(FindCompatibleShader());
         trailMaterial.name = "Borneo Forest Trail Earth";
         trailMaterial.color = new Color(0.25f, 0.19f, 0.12f);
-        SaveMaterialAsset(trailMaterial, "BorneoForestTrail.mat");
+        trailMaterial = SaveMaterialAsset(trailMaterial, "BorneoForestTrail.mat");
 
         GameObject trail = new GameObject("Borneo Riverbank Forest Trail");
         MeshFilter filter = trail.AddComponent<MeshFilter>();
@@ -597,7 +597,7 @@ public static class SarawakFieldSceneBuilder
         Material rockMaterial = new Material(FindCompatibleShader());
         rockMaterial.name = "Sarawak Riverbank Stone";
         rockMaterial.color = new Color(0.20f, 0.24f, 0.21f);
-        SaveMaterialAsset(rockMaterial, "SarawakRiverbankStone.mat");
+        rockMaterial = SaveMaterialAsset(rockMaterial, "SarawakRiverbankStone.mat");
 
         Vector3[] path = GetRiverPath();
         Random.State previousRandomState = Random.state;
@@ -676,12 +676,12 @@ public static class SarawakFieldSceneBuilder
         Material deckMaterial = new Material(FindCompatibleShader());
         deckMaterial.name = "Borneo Bridge Dark Timber";
         deckMaterial.color = new Color(0.29f, 0.18f, 0.10f);
-        SaveMaterialAsset(deckMaterial, "BorneoBridgeTimber.mat");
+        deckMaterial = SaveMaterialAsset(deckMaterial, "BorneoBridgeTimber.mat");
 
         Material railMaterial = new Material(FindCompatibleShader());
         railMaterial.name = "Borneo Bridge Rail Timber";
         railMaterial.color = new Color(0.20f, 0.13f, 0.08f);
-        SaveMaterialAsset(railMaterial, "BorneoBridgeRail.mat");
+        railMaterial = SaveMaterialAsset(railMaterial, "BorneoBridgeRail.mat");
 
         // The deck spans both banks with a slight crown above the water surface.
         CreateBridgePart(bridge.transform, "Bridge Deck", new Vector3(0f, 0.1f, 0f),
@@ -788,18 +788,18 @@ public static class SarawakFieldSceneBuilder
         Material uniform = new Material(FindCompatibleShader());
         uniform.name = "Field Coordinator Teal Field Uniform";
         uniform.color = new Color(0.18f, 0.32f, 0.30f);
-        SaveMaterialAsset(uniform, "FieldCoordinatorUniform.mat");
+        uniform = SaveMaterialAsset(uniform, "FieldCoordinatorUniform.mat");
         npc.GetComponent<Renderer>().sharedMaterial = uniform;
 
         Material coat = new Material(FindCompatibleShader());
         coat.name = "Field Coordinator Research Vest";
         coat.color = new Color(0.78f, 0.84f, 0.78f);
-        SaveMaterialAsset(coat, "FieldCoordinatorVest.mat");
+        coat = SaveMaterialAsset(coat, "FieldCoordinatorVest.mat");
 
         Material skin = new Material(FindCompatibleShader());
         skin.name = "Field Coordinator Skin";
         skin.color = new Color(0.58f, 0.39f, 0.28f);
-        SaveMaterialAsset(skin, "FieldCoordinatorSkin.mat");
+        skin = SaveMaterialAsset(skin, "FieldCoordinatorSkin.mat");
 
         GameObject vest = GameObject.CreatePrimitive(PrimitiveType.Cube);
         vest.name = "Research Field Vest";
@@ -857,17 +857,17 @@ public static class SarawakFieldSceneBuilder
         Material bodyMaterial = new Material(FindCompatibleShader());
         bodyMaterial.name = "Field 4x4 Forest Green";
         bodyMaterial.color = new Color(0.16f, 0.25f, 0.19f);
-        SaveMaterialAsset(bodyMaterial, "Field4x4ForestGreen.mat");
+        bodyMaterial = SaveMaterialAsset(bodyMaterial, "Field4x4ForestGreen.mat");
 
         Material trimMaterial = new Material(FindCompatibleShader());
         trimMaterial.name = "Field 4x4 Dark Trim";
         trimMaterial.color = new Color(0.075f, 0.085f, 0.08f);
-        SaveMaterialAsset(trimMaterial, "Field4x4DarkTrim.mat");
+        trimMaterial = SaveMaterialAsset(trimMaterial, "Field4x4DarkTrim.mat");
 
         Material glassMaterial = new Material(FindCompatibleShader());
         glassMaterial.name = "Field 4x4 Window Tint";
         glassMaterial.color = new Color(0.16f, 0.25f, 0.27f, 0.82f);
-        SaveMaterialAsset(glassMaterial, "Field4x4WindowTint.mat");
+        glassMaterial = SaveMaterialAsset(glassMaterial, "Field4x4WindowTint.mat");
 
         GameObject chassis = GameObject.CreatePrimitive(PrimitiveType.Cube);
         chassis.name = "4x4 Chassis";
@@ -958,22 +958,22 @@ public static class SarawakFieldSceneBuilder
         Material hullMaterial = new Material(FindCompatibleShader());
         hullMaterial.name = "River Skiff Deep Teal Hull";
         hullMaterial.color = new Color(0.055f, 0.20f, 0.20f);
-        SaveMaterialAsset(hullMaterial, "RiverSkiffHull.mat");
+        hullMaterial = SaveMaterialAsset(hullMaterial, "RiverSkiffHull.mat");
 
         Material deckMaterial = new Material(FindCompatibleShader());
         deckMaterial.name = "River Skiff Warm Deck";
         deckMaterial.color = new Color(0.52f, 0.39f, 0.23f);
-        SaveMaterialAsset(deckMaterial, "RiverSkiffDeck.mat");
+        deckMaterial = SaveMaterialAsset(deckMaterial, "RiverSkiffDeck.mat");
 
         Material trimMaterial = new Material(FindCompatibleShader());
         trimMaterial.name = "River Skiff Dark Trim";
         trimMaterial.color = new Color(0.09f, 0.12f, 0.12f);
-        SaveMaterialAsset(trimMaterial, "RiverSkiffTrim.mat");
+        trimMaterial = SaveMaterialAsset(trimMaterial, "RiverSkiffTrim.mat");
 
         Material canopyMaterial = new Material(FindCompatibleShader());
         canopyMaterial.name = "River Skiff Research Canopy";
         canopyMaterial.color = new Color(0.76f, 0.82f, 0.74f);
-        SaveMaterialAsset(canopyMaterial, "RiverSkiffCanopy.mat");
+        canopyMaterial = SaveMaterialAsset(canopyMaterial, "RiverSkiffCanopy.mat");
 
         Vector3 boatPosition = new Vector3(53f, 0f, 82f);
         boatPosition.y = terrain.SampleHeight(boatPosition) + terrain.transform.position.y + 0.16f;
@@ -1122,7 +1122,7 @@ public static class SarawakFieldSceneBuilder
         Material buoyMaterial = new Material(FindCompatibleShader());
         buoyMaterial.name = "River Transect Buoy Amber";
         buoyMaterial.color = new Color(1f, 0.58f, 0.12f);
-        SaveMaterialAsset(buoyMaterial, "RiverTransectBuoy.mat");
+        buoyMaterial = SaveMaterialAsset(buoyMaterial, "RiverTransectBuoy.mat");
 
         for (int i = 0; i < indices.Length; i++)
         {
@@ -1201,7 +1201,7 @@ public static class SarawakFieldSceneBuilder
         block.transform.localScale = scale;
         Material material = new Material(FindCompatibleShader());
         material.color = color;
-        SaveMaterialAsset(material, objectName.Replace(" ", "") + ".mat");
+        material = SaveMaterialAsset(material, objectName.Replace(" ", "") + ".mat");
         block.GetComponent<Renderer>().sharedMaterial = material;
     }
 
@@ -1377,7 +1377,7 @@ public static class SarawakFieldSceneBuilder
             Material proxyMaterial = new Material(FindCompatibleShader());
             proxyMaterial.name = names[i].Replace(" ", "") + "RescuePlaceholderMaterial";
             proxyMaterial.color = proxyColors[i];
-            SaveMaterialAsset(proxyMaterial, names[i].Replace(" ", "") + "RescuePlaceholder.mat");
+            proxyMaterial = SaveMaterialAsset(proxyMaterial, names[i].Replace(" ", "") + "RescuePlaceholder.mat");
             npc.GetComponent<Renderer>().sharedMaterial = proxyMaterial;
             BlackwaterRescueScientist rescue = npc.AddComponent<BlackwaterRescueScientist>();
             rescue.researcherName = names[i];
@@ -1438,7 +1438,7 @@ public static class SarawakFieldSceneBuilder
         tankMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         tankMaterial.SetInt("_ZWrite", 0);
         tankMaterial.renderQueue = 3000;
-        SaveMaterialAsset(tankMaterial, objectName.Replace(" ", "") + ".mat");
+        tankMaterial = SaveMaterialAsset(tankMaterial, objectName.Replace(" ", "") + ".mat");
         tank.GetComponent<Renderer>().sharedMaterial = tankMaterial;
     }
 
@@ -1581,12 +1581,24 @@ public static class SarawakFieldSceneBuilder
         return shader;
     }
 
-    private static void SaveMaterialAsset(Material material, string fileName)
+    private static Material SaveMaterialAsset(Material material, string fileName)
     {
+        if (material == null) return null;
+
         string path = SceneFolder + "/" + fileName;
-        if (AssetDatabase.LoadAssetAtPath<Material>(path) != null)
-            AssetDatabase.DeleteAsset(path);
+        Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (existing != null)
+        {
+            // Preserve the asset GUID so scenes and prefabs already using this
+            // material do not lose their reference during an environment rebuild.
+            EditorUtility.CopySerialized(material, existing);
+            EditorUtility.SetDirty(existing);
+            Object.DestroyImmediate(material);
+            return existing;
+        }
+
         AssetDatabase.CreateAsset(material, path);
+        return material;
     }
 
     [MenuItem("Microalgae Hunter/Environment/Add Day-Night Cycle to Current Scene")]
@@ -1675,7 +1687,7 @@ public static class SarawakFieldSceneBuilder
         Material material = new Material(FindCompatibleShader());
         material.name = name;
         material.color = color;
-        SaveMaterialAsset(material, name.Replace(" ", "") + ".mat");
+        material = SaveMaterialAsset(material, name.Replace(" ", "") + ".mat");
         return material;
     }
 
