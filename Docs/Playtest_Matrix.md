@@ -55,3 +55,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - Story dossier personnel check: confirm the unlocked dossier identifies Dr. Liyana, Dr. Hafiz, Dr. Mei Lin, Dr. Arman and Dr. Viktor Kade with their narrative roles, and clearly labels rescue gameplay as future content rather than a playable objective in the current build.
 
 - Evidence terminal investigation: confirm the three clue tabs can each be opened and marked reviewed; the recovery action remains unavailable until all three are reviewed; after recovery, transmission to GREEN LAB is available; transmitted state displays completion. Check narrow-window scrolling and button layout.
+
+- Missing researcher interaction: after evidence transmission, aim at an NPC with `BlackwaterRescueScientist` and press E; verify the rescue message and count update once. Before evidence transmission, verify interaction is locked and the NPC is not counted. Check duplicate E presses do not increment the same researcher twice. Attach the component to a test NPC with a collider before running this case.
