@@ -16,7 +16,7 @@ This page distinguishes source-level implementation from features that still req
 - Bio-scanner pulse is a cooldown-limited, non-lethal defensive disruption; it does not damage or kill threats.
 - Sample interaction prompt changes by selected equipment: bottle/net collect, bio-scanner observes, water-quality meter reads simulated conditions.
 - BLACKWATER access prerequisites and fictional evidence recovery/transmission.
-- Live GREEN LAB clearance progress at the BLACKWATER security door (samples, slide reviews and habitat diversity).
+- Live GREEN LAB clearance progress at the BLACKWATER security door (samples, slide reviews and habitat diversity), with timed feedback when access is denied or granted.
 - BLACKWATER campaign status tracking for door access, field-log recovery and evidence transmission; evidence state resets for a new expedition. The lower-access search-and-rescue lead is clearly marked as a future chapter, not a completed playable mission.
 - Scrollable BLACKWATER evidence terminal text for longer story records and mission updates; terminal objective wording matches the playable recover-and-transmit sequence.
 - Scrollable field journal and long GREEN LAB research panels.
