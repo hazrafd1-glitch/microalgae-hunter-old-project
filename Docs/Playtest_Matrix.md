@@ -99,3 +99,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - GREEN LAB consolidated report extension: test no observations, meter-only, scanner-only, mixed meter/scanner, and all report categories. Confirm water-quality and scanner counts classify entries by their record prefixes; observations appear separately from specimens, transects and wildlife; empty sections show useful instructions; and the report clearly labels simulated values and screening-only results. Confirm scroll behaviour at 1280×720 and 1920×1080.
+
+
+- Wildlife prompt performance and formatting: enter Play Mode with the generated Sarawak wildlife groups. Confirm each nearby card displays the common name, scientific name, habitat note and V instruction on separate readable lines. Walk around the animal and verify the prompt follows the player/vehicle observation distance without flicker; board the 4x4 and skiff where supported and confirm observer tracking remains correct. Use the Profiler to compare scene-search activity with multiple wildlife agents present; confirm the prompt path does not call GameObject.Find or FindFirstObjectByType on every OnGUI frame. Press V and verify one journal record per animal. Check 1280×720 and 1920×1080; do not mark performance as passed without an actual low-spec Play Mode run.
