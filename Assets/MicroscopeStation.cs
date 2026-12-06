@@ -18,6 +18,7 @@ public class MicroscopeStation : MonoBehaviour
     private bool showSamplingProtocol;
     private bool showResearchMissions;
     private bool showFieldReport;
+    private bool showRiverTransectReview;
     private bool showStoryDossier;
     private bool showEvidenceInvestigation;
     private int selectedInvestigationIndex;
@@ -28,6 +29,7 @@ public class MicroscopeStation : MonoBehaviour
     private int reviewQuestionIndex;
     private static Vector2 dossierScrollPosition;
     private static Vector2 reportScrollPosition;
+    private static Vector2 transectScrollPosition;
     private static Vector2 missionScrollPosition;
     private static Vector2 protocolScrollPosition;
     private static Vector2 codexScrollPosition;
@@ -365,6 +367,34 @@ public class MicroscopeStation : MonoBehaviour
             return;
         }
 
+        if (showRiverTransectReview)
+        {
+            string[] transects = CollectAlgae.GetRiverTransectRecords();
+            string review = "RIVER TRANSECT REVIEW | POST-EXPEDITION\n\n" +
+                "Recorded stations: " + transects.Length + " / 4\n\n" +
+                "COMPARE THE REACHES\n" +
+                "UPPER CANOPY REACH — shaded upper-river setting. Canopy cover and bank vegetation are habitat context, not a measurement of water chemistry.\n\n" +
+                "FOREST BEND — flowing freshwater reach. Note channel form, flow conditions and riparian cover consistently between visits.\n\n" +
+                "PEATLAND TRANSITION — possible freshwater-to-brackish transition. Do not assume salinity; it must be measured with suitable calibrated equipment.\n\n" +
+                "LOWER ESTUARY REACH — tidal and estuarine influence may vary with tide and rainfall. Record sampling time and tide context in a real study.\n\n" +
+                "HOW TO INTERPRET THE RECORDS\nCompare habitat descriptions and sampling context across stations. A visual transect does not provide pH, salinity, dissolved oxygen, turbidity, species identity or toxin status. Use calibrated instruments and appropriate laboratory methods for those measurements.\n\n" +
+                "TRAINING DATA NOTICE\nThese are in-game training observations, not real Sarawak monitoring data. No specimens were collected at the transect stops.\n\n" +
+                "YOUR FIELD RECORDS\n";
+            if (transects.Length == 0)
+                review += "No transect stations recorded yet. Board the research skiff and press B at a marked river transect buoy.";
+            else
+                for (int i = 0; i < transects.Length; i++)
+                    review += "\n\n" + (i + 1) + ". " + transects[i];
+
+            GUIStyle transectStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f),
+                review, transectStyle, ref transectScrollPosition);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO LAB"))
+                showRiverTransectReview = false;
+            return;
+        }
+
         if (showFieldReport)
         {
             string report = BuildFieldReport(records);
@@ -602,17 +632,19 @@ public class MicroscopeStation : MonoBehaviour
             statusMessage, note);
 
         float buttonY = panel.yMax - 38f;
-        float buttonWidth = (width - 60f) / 5f;
-        float buttonGap = 9f;
-        if (GUI.Button(new Rect(panel.x + 12f, buttonY, buttonWidth, 30f), "CODEX"))
+        float buttonWidth = (width - 54f) / 6f;
+        float buttonGap = 6f;
+        if (GUI.Button(new Rect(panel.x + 9f, buttonY, buttonWidth, 30f), "CODEX"))
             showFieldCodex = true;
-        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap), buttonY, buttonWidth, 30f), "SOURCES"))
+        if (GUI.Button(new Rect(panel.x + 9f + (buttonWidth + buttonGap), buttonY, buttonWidth, 30f), "SOURCES"))
             showScientificReferences = true;
-        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap) * 2f, buttonY, buttonWidth, 30f), "REPORT"))
+        if (GUI.Button(new Rect(panel.x + 9f + (buttonWidth + buttonGap) * 2f, buttonY, buttonWidth, 30f), "REPORT"))
             showFieldReport = true;
-        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap) * 3f, buttonY, buttonWidth, 30f), "MISSIONS"))
+        if (GUI.Button(new Rect(panel.x + 9f + (buttonWidth + buttonGap) * 3f, buttonY, buttonWidth, 30f), "MISSIONS"))
             showResearchMissions = true;
-        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap) * 4f, buttonY, buttonWidth, 30f), "CLOSE"))
+        if (GUI.Button(new Rect(panel.x + 9f + (buttonWidth + buttonGap) * 4f, buttonY, buttonWidth, 30f), "TRANSECTS"))
+            showRiverTransectReview = true;
+        if (GUI.Button(new Rect(panel.x + 9f + (buttonWidth + buttonGap) * 5f, buttonY, buttonWidth, 30f), "CLOSE"))
             ClosePanel();
     }
 
