@@ -444,14 +444,33 @@ public class CollectAlgae : MonoBehaviour
         };
         body.normal.textColor = Color.white;
 
-        float width = Mathf.Min(330f, Screen.width * 0.38f);
-        Rect panel = new Rect(18f, 18f, width, 104f);
+        float width = Mathf.Min(350f, Screen.width * 0.4f);
+        Rect panel = new Rect(18f, 18f, width, 142f);
         GUI.Box(panel, GUIContent.none);
         GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
             "FIELD GUIDE  •  HABITAT CLUE", title);
-        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 60f),
-            next.habitatType.ToUpper() + " — " + next.habitatClue +
-            "\nExplore and inspect the water yourself; no exact GPS pin is provided.", body);
+
+        string distanceHint = nearestDistance <= 6f
+            ? "VERY CLOSE — look around the nearby water edge."
+            : nearestDistance <= 18f
+                ? "IN THIS AREA — follow the riverbank or habitat boundary."
+                : nearestDistance <= 40f
+                    ? "IN THE WIDER AREA — explore the next stretch of this habitat."
+                    : "FURTHER AHEAD — continue exploring connected habitat areas.";
+        string toolHint = WeaponSwitch.ActiveToolName == "Water_Sampling_Bottle" ||
+            WeaponSwitch.ActiveToolName == "Plankton_Net"
+                ? "READY: press E near a sample to inspect and collect."
+                : WeaponSwitch.ActiveToolName == "Microalgae_Scanner"
+                    ? "BIO-SCANNER: left click / F for a preliminary observation."
+                    : WeaponSwitch.ActiveToolName == "Water_Quality_Meter"
+                        ? "METER: press E near a sample to read illustrative water conditions."
+                        : "Select the water bottle or plankton net to collect a sample.";
+        string guideText = next.habitatType.ToUpper() + " — " + next.habitatClue +
+            "\n" + distanceHint +
+            "\n" + toolHint +
+            "\nNavigation is by habitat clues, not an exact GPS marker.";
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 100f),
+            guideText, body);
     }
 
     private void DrawFallbackInteractionPrompt()
