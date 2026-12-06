@@ -193,22 +193,31 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showStoryDossier)
         {
-            string dossier = "CONFIDENTIAL FIELD INTELLIGENCE | BLACKWATER SIGNAL\n\n" +
-                "SOURCE: Recovered telemetry fragment from an unidentified research channel.\n" +
-                "STATUS: Fictional story evidence — not a real scientific report.\n\n" +
-                "A burst of encrypted data was detected near a restricted facility beyond the peat-swamp blackwater tributary. The signal references an unauthorized experiment involving engineered microalgae cultures and an isolated research team.\n\n" +
-                "THE LEAD\nThe fragment mentions a red warning beacon, abandoned sample containers and a backup power relay. Explore the restricted Blackwater facility and investigate the source of the transmission. No exact GPS marker is provided: use the terrain, facility signs and environmental clues.\n\n" +
-                "MISSION 01 | THE BLACKWATER SIGNAL\n1. Reach the restricted facility.\n2. Investigate the facility and follow evidence left by the research team.\n3. Recover the field log and transmit evidence to GREEN LAB.\n4. Follow the lower-access lead in a later mission chapter (search-and-rescue gameplay is not yet part of this build).\n\n" +
-                "MISSING RESEARCH PERSONNEL — STORY FILE\n" +
-                "DR. LIYANA | PHYCOLOGIST\nSpecialist in microalgae taxonomy. Her last notes compare microscopy records from several habitats and question an identification approved by BLACKWATER management.\n\n" +
-                "DR. HAFIZ | ENVIRONMENTAL SCIENTIST\nA field researcher last reported near the remote monitoring station. His equipment log records a sudden loss of power and an interrupted evacuation message.\n\n" +
-                "DR. MEI LIN | BIOTECHNOLOGIST\nWorked on the facility culture-monitoring programme. A sealed notebook suggests she challenged the project containment decisions.\n\n" +
-                "DR. ARMAN | VETERAN ECOLOGIST\nA senior researcher who raised concerns about ecological safeguards. His most recent entry refers to restricted lower-level access.\n\n" +
-                "PERSON OF INTEREST — DR. VIKTOR KADE\nChief Director of BLACKWATER. Recovered messages suggest he authorised the restricted project and suppressed internal safety concerns. His motives and the full chain of responsibility remain to be uncovered.\n\n" +
-                "These personnel files are fictional story material. The lower-access holding bay is now part of the generated Sarawak field scene. Rescue progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4 researchers safe.\n\n" +
-                (BlackwaterRescueScientist.AllResearchersRescued ? "RESCUE DEBRIEF — All four researchers have been assisted. Compare their statements with the recovered facility evidence. The next investigation is to establish who authorised the relay shutdown and whether the culture incident was preventable.\n\n" : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers.\n\n") +
-                "SCIENCE VS FICTION +
-                "SCIENCE VS FICTION\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. The secret facility, engineered organism plot and missing researchers are fictional adventure elements. Do not interpret the story as evidence that real Sarawak waters or research facilities are involved.";
+            int rescuedCount = BlackwaterRescueScientist.RescuedResearcherCount;
+            bool rescueComplete = BlackwaterRescueScientist.AllResearchersRescued;
+            string dossier = "CONFIDENTIAL FIELD INTELLIGENCE | BLACKWATER SIGNAL\\n\\n" +
+                "SOURCE: Recovered telemetry fragment from an unidentified research channel.\\n" +
+                "STATUS: Fictional story evidence — not a real scientific report.\\n\\n" +
+                "A burst of encrypted data was detected near a restricted facility beyond the peat-swamp blackwater tributary. The signal references an unauthorised experiment involving engineered microalgae cultures and an isolated research team.\\n\\n" +
+                "THE LEAD\\nThe fragment mentions a red warning beacon, abandoned sample containers and a backup power relay. Explore the restricted BLACKWATER facility and investigate the source of the transmission. Use terrain, facility signs and environmental clues rather than an exact GPS marker.\\n\\n" +
+                "MISSION 01 | THE BLACKWATER SIGNAL\\n1. Reach the restricted facility.\\n2. Investigate the facility and follow evidence left by the research team.\\n3. Recover the field log and transmit evidence to GREEN LAB.\\n4. Locate the lower-access holding bay and assist the four missing researchers.\\n\\n" +
+                "MISSING RESEARCH PERSONNEL — STORY FILE\\n" +
+                "DR. LIYANA | PHYCOLOGIST\\nHer microscopy notes compare samples from several habitats and question a species identification approved by BLACKWATER management.\\n\\n" +
+                "DR. HAFIZ | ENVIRONMENTAL SCIENTIST\\nHis monitoring log records a sudden loss of power and an interrupted evacuation message near the remote station.\\n\\n" +
+                "DR. MEI LIN | BIOTECHNOLOGIST\\nHer culture-monitoring notebook records concerns about containment decisions and a request to pause the trial pending review.\\n\\n" +
+                "DR. ARMAN | VETERAN ECOLOGIST\\nHis field notes warn that the ecological safeguards and downstream monitoring plan were incomplete.\\n\\n" +
+                "PERSON OF INTEREST — DR. VIKTOR KADE\\nChief Director of BLACKWATER. Recovered messages place his office in the project approval chain, but the available records do not yet establish who ordered the relay shutdown or prove individual intent.\\n\\n" +
+                "RESCUE STATUS: " + rescuedCount + "/4 researchers assisted.\\n\\n" +
+                (rescueComplete
+                    ? "GREEN LAB RESCUE DEBRIEF — WITNESS STATEMENTS\\n" +
+                      "DR. LIYANA: She says the microscopy discrepancy was raised before the incident; the final approval record does not show whether her objection reached the director.\\n\\n" +
+                      "DR. HAFIZ: He confirms the monitoring station lost power during the evacuation attempt. His log records the outage, not who initiated it.\\n\\n" +
+                      "DR. MEI LIN: She says she requested a containment review and that the culture trial continued afterwards. The notebook supports the request, but does not identify who made the final decision.\\n\\n" +
+                      "DR. ARMAN: He recalls an instruction to restrict lower-level access while the river-monitoring plan was incomplete. His statement needs corroboration against access logs.\\n\\n" +
+                      "INVESTIGATION TASKS\\n1. Compare the four accounts with the CULTURE VESSEL REPORT.\\n2. Match Hafiz’s outage record against the POWER RELAY AUDIT.\\n3. Check Arman’s access recollection against the LOWER-LEVEL MESSAGE and facility access records.\\n4. Identify the authorisation chain; do not treat Dr. Kade’s position or any single witness statement as proof of guilt.\\n\\n" +
+                      "EVIDENCE STANDARD\\nThe witness accounts are fictional narrative testimony. Separate direct observations, recorded documents and inference. The relay audit may establish an event without identifying its author; further corroboration is required before assigning responsibility.\\n\\n"
+                    : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\\n\\n") +
+                "SCIENCE VS FICTION\\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data.";
             GUIStyle dossierStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
