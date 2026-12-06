@@ -226,3 +226,9 @@ A feature is not considered complete merely because its C# source exists. It mus
 - The Sarawak world-clock/weather HUD now rebuilds its cached IMGUI styles only when the active GUISkin or Game view dimensions change.
 - Font sizes scale within small bounds for narrow and wide Game views; normal frames continue reusing the cached styles.
 - Visual legibility across aspect ratios and runtime skin changes still requires Unity Play Mode validation.
+
+
+## Wildlife field-guide HUD and reference recovery optimisation
+- Wildlife agents now retry incomplete scene references on a two-second unscaled-time interval, so retry deadlines remain well-defined across pause/resume. A missing or inactive cached camera triggers reacquisition of the active MainCamera.
+- Observation prompt distance checks, world-to-screen projection and prompt text/position are computed once per agent Update and cached; OnGUI now only draws the cached prompt, avoiding repeated projection and scene-reference work across IMGUI events.
+- Wildlife remains observation-only; observation distance, V-key logging, species notes, local roaming and terrain-following behaviour are preserved. Unity Play Mode and Profiler checks remain outstanding.
