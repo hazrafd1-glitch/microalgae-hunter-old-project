@@ -37,6 +37,7 @@ public class SarawakResearchBoatController : MonoBehaviour
     private float steering;
     private float cameraYaw;
     private float cameraPitch = 12f;
+    private bool showBoardPrompt;
 
     public bool IsOccupied { get { return occupied; } }
 
@@ -69,11 +70,13 @@ public class SarawakResearchBoatController : MonoBehaviour
         if (!occupied)
         {
             throttle = steering = 0f;
-            if (player != null && Vector3.Distance(player.transform.position, transform.position) <= boardingDistance &&
-                InteractPressed())
+            showBoardPrompt = player != null &&
+                Vector3.Distance(player.transform.position, transform.position) <= boardingDistance;
+            if (showBoardPrompt && InteractPressed())
                 EnterBoat();
             return;
         }
+        showBoardPrompt = false;
 
         ReadDrivingInput();
         UpdateBoatCamera();
@@ -149,6 +152,7 @@ public class SarawakResearchBoatController : MonoBehaviour
         playerCamera.localPosition = new Vector3(0f, 2.4f, -6.2f);
         playerCamera.localRotation = Quaternion.identity;
         occupied = true;
+        showBoardPrompt = false;
         cameraYaw = 0f;
         cameraPitch = 12f;
         if (cameraAnchor != null) cameraAnchor.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
@@ -225,7 +229,7 @@ public class SarawakResearchBoatController : MonoBehaviour
             return;
         }
 
-        if (player != null && Vector3.Distance(player.transform.position, transform.position) <= boardingDistance)
+        if (Time.timeScale > 0f && showBoardPrompt)
             GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height - 78f, 340f, 52f),
                 "RIVER RESEARCH SKIFF  |  Press G to board\nReturn to the jetty before disembarking");
     }
