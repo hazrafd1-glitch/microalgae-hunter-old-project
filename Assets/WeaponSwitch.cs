@@ -13,7 +13,6 @@ public class WeaponSwitch : MonoBehaviour
 
     [Header("Fallback Scanner")]
     public bool createScannerIfHolderEmpty = true;
-    private bool createdFallbackScanner;
 
     public static string ActiveToolName { get; private set; } = "Water_Sampling_Bottle";
 
@@ -60,7 +59,6 @@ public class WeaponSwitch : MonoBehaviour
 
         if (GetComponent<GunShoot>() == null)
             gameObject.AddComponent<GunShoot>();
-        createdFallbackScanner = true;
     }
 
     private GameObject NewTool(string toolName)
