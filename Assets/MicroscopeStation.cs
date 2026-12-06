@@ -282,9 +282,14 @@ public class MicroscopeStation : MonoBehaviour
             }
         }
 
-        GUIStyle note = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter };
+        GUIStyle note = new GUIStyle(body)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 12,
+            wordWrap = true
+        };
         note.normal.textColor = new Color(0.65f, 1f, 0.83f);
-        GUI.Label(new Rect(panel.x + 24f, panel.y + height - 92f, width - 48f, 48f),
+        GUI.Label(new Rect(panel.x + 24f, panel.y + height - 105f, width - 48f, 62f),
             statusMessage, note);
 
         float buttonY = panel.yMax - 38f;
