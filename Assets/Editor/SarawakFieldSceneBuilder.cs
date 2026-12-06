@@ -967,6 +967,7 @@ public static class SarawakFieldSceneBuilder
 
         Object.DestroyImmediate(existing);
         BuildForbiddenLaboratory();
+        BuildResearcherRescueBay();
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
         AssetDatabase.SaveAssets();
