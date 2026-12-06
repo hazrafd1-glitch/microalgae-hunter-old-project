@@ -43,6 +43,7 @@ public static class SarawakFieldSceneBuilder
         BuildRiverBanks();
         BuildWoodenRiverBridge();
         BuildResearchCamp();
+        BuildFieldCoordinator();
         BuildFieldVehicle();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
@@ -752,6 +753,76 @@ public static class SarawakFieldSceneBuilder
         EditorUtility.DisplayDialog("Field 4x4 Added",
             "A drivable research 4x4 has been added beside the Sarawak field outpost. Press G nearby to enter; use WASD and SPACE to drive and brake.",
             "OK");
+    }
+
+    [MenuItem("Microalgae Hunter/Gameplay/Add Field Coordinator And Contracts")]
+    public static void AddFieldCoordinatorToCurrentScene()
+    {
+        if (Object.FindAnyObjectByType<Terrain>() == null)
+        {
+            EditorUtility.DisplayDialog("Field Coordinator", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+        BuildFieldCoordinator();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Field Coordinator Added",
+            "The coordinator is at the field outpost. Aim at the character and press E. Accept the wildlife survey with 1, sample baseline with 2, and claim completed rewards with C.",
+            "OK");
+    }
+
+    private static void BuildFieldCoordinator()
+    {
+        GameObject old = GameObject.Find("Sarawak Field Coordinator - Nara");
+        if (old != null) Object.DestroyImmediate(old);
+
+        Vector3 position = new Vector3(-22f, SampleTerrainHeight(-22f, 18f), 18f);
+        GameObject npc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        npc.name = "Sarawak Field Coordinator - Nara";
+        npc.transform.position = position;
+        npc.transform.localScale = new Vector3(0.78f, 1.05f, 0.78f);
+
+        Material uniform = new Material(FindCompatibleShader());
+        uniform.name = "Field Coordinator Teal Field Uniform";
+        uniform.color = new Color(0.18f, 0.32f, 0.30f);
+        SaveMaterialAsset(uniform, "FieldCoordinatorUniform.mat");
+        npc.GetComponent<Renderer>().sharedMaterial = uniform;
+
+        Material coat = new Material(FindCompatibleShader());
+        coat.name = "Field Coordinator Research Vest";
+        coat.color = new Color(0.78f, 0.84f, 0.78f);
+        SaveMaterialAsset(coat, "FieldCoordinatorVest.mat");
+
+        Material skin = new Material(FindCompatibleShader());
+        skin.name = "Field Coordinator Skin";
+        skin.color = new Color(0.58f, 0.39f, 0.28f);
+        SaveMaterialAsset(skin, "FieldCoordinatorSkin.mat");
+
+        GameObject vest = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        vest.name = "Research Field Vest";
+        vest.transform.SetParent(npc.transform, false);
+        vest.transform.localPosition = new Vector3(0f, 0.02f, 0.12f);
+        vest.transform.localScale = new Vector3(0.82f, 1.1f, 0.48f);
+        vest.GetComponent<Renderer>().sharedMaterial = coat;
+        Collider vestCollider = vest.GetComponent<Collider>();
+        if (vestCollider != null) Object.DestroyImmediate(vestCollider);
+
+        GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        head.name = "Coordinator Head";
+        head.transform.SetParent(npc.transform, false);
+        head.transform.localPosition = new Vector3(0f, 0.98f, 0f);
+        head.transform.localScale = new Vector3(0.48f, 0.52f, 0.48f);
+        head.GetComponent<Renderer>().sharedMaterial = skin;
+        Collider headCollider = head.GetComponent<Collider>();
+        if (headCollider != null) Object.DestroyImmediate(headCollider);
+
+        SarawakFieldCoordinator coordinator = npc.AddComponent<SarawakFieldCoordinator>();
+        coordinator.coordinatorName = "NARA";
+        coordinator.interactionDistance = 4f;
+
+        CreateSign(npc.transform, "FIELD COORDINATOR  |  CONTRACTS",
+            position + new Vector3(0f, 3.0f, 0f), 0.85f, new Color(0.35f, 1f, 0.78f));
     }
 
     private static void BuildFieldVehicle()
