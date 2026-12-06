@@ -349,10 +349,41 @@ public static class SarawakFieldSceneBuilder
         marker.transform.SetParent(terrain.transform, false);
     }
 
+    private static void DestroyGeneratedObject(GameObject generatedRoot)
+    {
+        if (generatedRoot == null) return;
+
+        // Procedural meshes are transient Unity objects, not automatically owned
+        // by the GameObject that references them. Release only non-asset meshes.
+        System.Collections.Generic.HashSet<Mesh> generatedMeshes =
+            new System.Collections.Generic.HashSet<Mesh>();
+        MeshFilter[] filters = generatedRoot.GetComponentsInChildren<MeshFilter>(true);
+        foreach (MeshFilter filter in filters)
+        {
+            if (filter != null && filter.sharedMesh != null &&
+                !AssetDatabase.Contains(filter.sharedMesh))
+                generatedMeshes.Add(filter.sharedMesh);
+        }
+
+        MeshCollider[] meshColliders =
+            generatedRoot.GetComponentsInChildren<MeshCollider>(true);
+        foreach (MeshCollider meshCollider in meshColliders)
+        {
+            if (meshCollider != null && meshCollider.sharedMesh != null &&
+                !AssetDatabase.Contains(meshCollider.sharedMesh))
+                generatedMeshes.Add(meshCollider.sharedMesh);
+        }
+
+        foreach (Mesh mesh in generatedMeshes)
+            if (mesh != null) Object.DestroyImmediate(mesh);
+
+        Object.DestroyImmediate(generatedRoot);
+    }
+
     private static void BuildWaterway()
     {
         GameObject previousRiver = GameObject.Find("Sarawak Main River - Northwest to Southeast");
-        if (previousRiver != null) Object.DestroyImmediate(previousRiver);
+        if (previousRiver != null) DestroyGeneratedObject(previousRiver);
         Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null)
         {
@@ -464,9 +495,7 @@ public static class SarawakFieldSceneBuilder
             GameObject oldSection = GameObject.Find("River Section " + i.ToString("00"));
             if (oldSection != null) Object.DestroyImmediate(oldSection);
         }
-        GameObject oldRiver = GameObject.Find("Sarawak Main River - Northwest to Southeast");
-        if (oldRiver != null) Object.DestroyImmediate(oldRiver);
-
+        // BuildWaterway owns replacement and releases the previous procedural mesh.
         BuildWaterway();
         BuildRiverBanks();
         BuildWoodenRiverBridge();
@@ -510,7 +539,7 @@ public static class SarawakFieldSceneBuilder
     private static void BuildForestTrail()
     {
         GameObject previous = GameObject.Find("Borneo Riverbank Forest Trail");
-        if (previous != null) Object.DestroyImmediate(previous);
+        if (previous != null) DestroyGeneratedObject(previous);
 
         Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null) return;
