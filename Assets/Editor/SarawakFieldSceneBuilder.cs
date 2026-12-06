@@ -1099,6 +1099,60 @@ public static class SarawakFieldSceneBuilder
         controller.disembarkDockDistance = 14f;
         controller.forwardSpeed = 7.5f;
         controller.reverseSpeed = 3f;
+        BuildRiverTransectStations(controller.riverWaypoints, terrain);
+    }
+
+    private static void BuildRiverTransectStations(Vector3[] riverPath, Terrain terrain)
+    {
+        GameObject root = new GameObject("Sarawak River Survey Transect Stations");
+        string[] names = { "Upper Canopy Reach", "Forest Bend", "Peatland Transition", "Lower Estuary Reach" };
+        string[] notes = {
+            "Shaded freshwater reach beneath dense riparian canopy",
+            "Flowing freshwater bend with mixed bank vegetation",
+            "Freshwater-to-brackish transition; salinity must be measured, not assumed",
+            "Lower river reach influenced by tidal and estuarine conditions"
+        };
+        int[] indices = {
+            Mathf.Clamp(riverPath.Length / 6, 0, riverPath.Length - 1),
+            Mathf.Clamp(riverPath.Length / 3, 0, riverPath.Length - 1),
+            Mathf.Clamp(riverPath.Length * 2 / 3, 0, riverPath.Length - 1),
+            Mathf.Clamp(riverPath.Length * 5 / 6, 0, riverPath.Length - 1)
+        };
+
+        Material buoyMaterial = new Material(FindCompatibleShader());
+        buoyMaterial.name = "River Transect Buoy Amber";
+        buoyMaterial.color = new Color(1f, 0.58f, 0.12f);
+        SaveMaterialAsset(buoyMaterial, "RiverTransectBuoy.mat");
+
+        for (int i = 0; i < indices.Length; i++)
+        {
+            Vector3 position = riverPath[indices[i]];
+            position.y = terrain.SampleHeight(position) + terrain.transform.position.y + 0.35f;
+            GameObject station = new GameObject("River Transect " + (i + 1).ToString("00") + " - " + names[i]);
+            station.transform.SetParent(root.transform, true);
+            station.transform.position = position;
+            SarawakRiverTransectStation survey = station.AddComponent<SarawakRiverTransectStation>();
+            survey.stationId = "RIVER-" + (i + 1).ToString("00");
+            survey.stationName = names[i];
+            survey.habitatNote = notes[i];
+            survey.interactionDistance = 13f;
+
+            GameObject buoy = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            buoy.name = "Survey Buoy";
+            buoy.transform.SetParent(station.transform, false);
+            buoy.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+            buoy.transform.localScale = new Vector3(0.42f, 0.34f, 0.42f);
+            buoy.GetComponent<Renderer>().sharedMaterial = buoyMaterial;
+            Object.DestroyImmediate(buoy.GetComponent<Collider>());
+
+            GameObject beacon = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            beacon.name = "Transect Marker";
+            beacon.transform.SetParent(station.transform, false);
+            beacon.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            beacon.transform.localScale = Vector3.one * 0.28f;
+            beacon.GetComponent<Renderer>().sharedMaterial = buoyMaterial;
+            Object.DestroyImmediate(beacon.GetComponent<Collider>());
+        }
     }
 
     private static Vector3[] BuildRiverNavigationPath()
