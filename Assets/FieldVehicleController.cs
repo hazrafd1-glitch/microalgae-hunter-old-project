@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Lightweight arcade field 4x4 for open-world exploration.
-/// F enters/exits; WASD drives, Space brakes. Uses a Rigidbody and a follow camera.
+/// G enters/exits; WASD drives, Space brakes. Uses a Rigidbody and a follow camera.
 /// </summary>
 [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
 public class FieldVehicleController : MonoBehaviour
@@ -150,7 +150,7 @@ public class FieldVehicleController : MonoBehaviour
 #if ENABLE_INPUT_SYSTEM
         return Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.F);
+        return Input.GetKeyDown(KeyCode.G);
 #endif
     }
 
@@ -159,12 +159,12 @@ public class FieldVehicleController : MonoBehaviour
         if (occupied)
         {
             GUI.Box(new Rect(Screen.width * 0.5f - 145f, Screen.height - 78f, 290f, 52f),
-                "FIELD 4x4  |  W/S Drive  •  A/D Steer\nSPACE Brake  •  F Exit");
+                "FIELD 4x4  |  W/S Drive  •  A/D Steer\nSPACE Brake  •  G Exit");
             return;
         }
 
         if (player != null && Vector3.Distance(player.transform.position, transform.position) <= interactionDistance)
             GUI.Box(new Rect(Screen.width * 0.5f - 150f, Screen.height - 78f, 300f, 52f),
-                "FIELD 4x4  |  Press F to enter\nResearch transport vehicle");
+                "FIELD 4x4  |  Press G to enter\nResearch transport vehicle");
     }
 }
