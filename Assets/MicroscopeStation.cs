@@ -327,30 +327,30 @@ public class MicroscopeStation : MonoBehaviour
         {
             int rescuedCount = BlackwaterRescueScientist.RescuedResearcherCount;
             bool rescueComplete = BlackwaterRescueScientist.AllResearchersRescued;
-            string dossier = "CONFIDENTIAL FIELD INTELLIGENCE | BLACKWATER SIGNAL\\n\\n" +
-                "SOURCE: Recovered telemetry fragment from an unidentified research channel.\\n" +
-                "STATUS: Fictional story evidence — not a real scientific report.\\n\\n" +
-                "A burst of encrypted data was detected near a restricted facility beyond the peat-swamp blackwater tributary. The signal references an unauthorised experiment involving engineered microalgae cultures and an isolated research team.\\n\\n" +
-                "THE LEAD\\nThe fragment mentions a red warning beacon, abandoned sample containers and a backup power relay. Explore the restricted BLACKWATER facility and investigate the source of the transmission. Use terrain, facility signs and environmental clues rather than an exact GPS marker.\\n\\n" +
-                "MISSION 01 | THE BLACKWATER SIGNAL\\n1. Reach the restricted facility.\\n2. Investigate the facility and follow evidence left by the research team.\\n3. Recover the field log and transmit evidence to GREEN LAB.\\n4. Locate the lower-access holding bay and assist the four missing researchers.\\n\\n" +
-                "MISSING RESEARCH PERSONNEL — STORY FILE\\n" +
-                "DR. LIYANA | PHYCOLOGIST\\nHer microscopy notes compare samples from several habitats and question a species identification approved by BLACKWATER management.\\n\\n" +
-                "DR. HAFIZ | ENVIRONMENTAL SCIENTIST\\nHis monitoring log records a sudden loss of power and an interrupted evacuation message near the remote station.\\n\\n" +
-                "DR. MEI LIN | BIOTECHNOLOGIST\\nHer culture-monitoring notebook records concerns about containment decisions and a request to pause the trial pending review.\\n\\n" +
-                "DR. ARMAN | VETERAN ECOLOGIST\\nHis field notes warn that the ecological safeguards and downstream monitoring plan were incomplete.\\n\\n" +
-                "PERSON OF INTEREST — DR. VIKTOR KADE\\nChief Director of BLACKWATER. Recovered messages place his office in the project approval chain, but the available records do not yet establish who ordered the relay shutdown or prove individual intent.\\n\\n" +
-                "RESCUE STATUS: " + rescuedCount + "/4 researchers assisted.\\n\\n" +
+            string dossier = "CONFIDENTIAL FIELD INTELLIGENCE | BLACKWATER SIGNAL\n\n" +
+                "SOURCE: Recovered telemetry fragment from an unidentified research channel.\n" +
+                "STATUS: Fictional story evidence — not a real scientific report.\n\n" +
+                "A burst of encrypted data was detected near a restricted facility beyond the peat-swamp blackwater tributary. The signal references an unauthorised experiment involving engineered microalgae cultures and an isolated research team.\n\n" +
+                "THE LEAD\nThe fragment mentions a red warning beacon, abandoned sample containers and a backup power relay. Explore the restricted BLACKWATER facility and investigate the source of the transmission. Use terrain, facility signs and environmental clues rather than an exact GPS marker.\n\n" +
+                "MISSION 01 | THE BLACKWATER SIGNAL\n1. Reach the restricted facility.\n2. Investigate the facility and follow evidence left by the research team.\n3. Recover the field log and transmit evidence to GREEN LAB.\n4. Locate the lower-access holding bay and assist the four missing researchers.\n\n" +
+                "MISSING RESEARCH PERSONNEL — STORY FILE\n" +
+                "DR. LIYANA | PHYCOLOGIST\nHer microscopy notes compare samples from several habitats and question a species identification approved by BLACKWATER management.\n\n" +
+                "DR. HAFIZ | ENVIRONMENTAL SCIENTIST\nHis monitoring log records a sudden loss of power and an interrupted evacuation message near the remote station.\n\n" +
+                "DR. MEI LIN | BIOTECHNOLOGIST\nHer culture-monitoring notebook records concerns about containment decisions and a request to pause the trial pending review.\n\n" +
+                "DR. ARMAN | VETERAN ECOLOGIST\nHis field notes warn that the ecological safeguards and downstream monitoring plan were incomplete.\n\n" +
+                "PERSON OF INTEREST — DR. VIKTOR KADE\nChief Director of BLACKWATER. Recovered messages place his office in the project approval chain, but the available records do not yet establish who ordered the relay shutdown or prove individual intent.\n\n" +
+                "RESCUE STATUS: " + rescuedCount + "/4 researchers assisted.\n\n" +
                 (rescueComplete
-                    ? "GREEN LAB RESCUE DEBRIEF — WITNESS STATEMENTS\\n" +
-                      "DR. LIYANA: She says the microscopy discrepancy was raised before the incident; the final approval record does not show whether her objection reached the director.\\n\\n" +
-                      "DR. HAFIZ: He confirms the monitoring station lost power during the evacuation attempt. His log records the outage, not who initiated it.\\n\\n" +
-                      "DR. MEI LIN: She says she requested a containment review and that the culture trial continued afterwards. The notebook supports the request, but does not identify who made the final decision.\\n\\n" +
-                      "DR. ARMAN: He recalls an instruction to restrict lower-level access while the river-monitoring plan was incomplete. His statement needs corroboration against access logs.\\n\\n" +
-                      "INVESTIGATION TASKS\\n1. Compare the four accounts with the CULTURE VESSEL REPORT.\\n2. Match Hafiz’s outage record against the POWER RELAY AUDIT.\\n3. Check Arman’s access recollection against the LOWER-LEVEL MESSAGE and facility access records.\\n4. Identify the authorisation chain; do not treat Dr. Kade’s position or any single witness statement as proof of guilt.\\n\\n" +
-                      "EVIDENCE STANDARD\\nThe witness accounts are fictional narrative testimony. Separate direct observations, recorded documents and inference. The relay audit may establish an event without identifying its author; further corroboration is required before assigning responsibility.\\n\\n"
-                    : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\\n\\n") +
-                "SCIENCE VS FICTION\\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data." +
-                (debriefFiled ? "\\n\\nNEXT DEPLOYMENT | MISSION 02 — RIVER RECOVERY\\nGREEN LAB has authorised an independent ecological baseline survey downstream of the BLACKWATER site. This is a separate environmental task, not proof that the facility caused a real-world impact.\\n\\nFIELD OBJECTIVES\\n1. Revisit all four marked river transect stations aboard the research skiff and record each observation with B.\\n2. Log at least three distinct wildlife sightings using V from a respectful distance.\\n3. Return to GREEN LAB and review TRANSECTS and the FIELD REPORT. Compare habitat context without inventing chemical results or assuming contamination.\\n\\n" +
+                    ? "GREEN LAB RESCUE DEBRIEF — WITNESS STATEMENTS\n" +
+                      "DR. LIYANA: She says the microscopy discrepancy was raised before the incident; the final approval record does not show whether her objection reached the director.\n\n" +
+                      "DR. HAFIZ: He confirms the monitoring station lost power during the evacuation attempt. His log records the outage, not who initiated it.\n\n" +
+                      "DR. MEI LIN: She says she requested a containment review and that the culture trial continued afterwards. The notebook supports the request, but does not identify who made the final decision.\n\n" +
+                      "DR. ARMAN: He recalls an instruction to restrict lower-level access while the river-monitoring plan was incomplete. His statement needs corroboration against access logs.\n\n" +
+                      "INVESTIGATION TASKS\n1. Compare the four accounts with the CULTURE VESSEL REPORT.\n2. Match Hafiz’s outage record against the POWER RELAY AUDIT.\n3. Check Arman’s access recollection against the LOWER-LEVEL MESSAGE and facility access records.\n4. Identify the authorisation chain; do not treat Dr. Kade’s position or any single witness statement as proof of guilt.\n\n" +
+                      "EVIDENCE STANDARD\nThe witness accounts are fictional narrative testimony. Separate direct observations, recorded documents and inference. The relay audit may establish an event without identifying its author; further corroboration is required before assigning responsibility.\n\n"
+                    : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\n\n") +
+                "SCIENCE VS FICTION\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data." +
+                (debriefFiled ? "\n\nNEXT DEPLOYMENT | MISSION 02 — RIVER RECOVERY\nGREEN LAB has authorised an independent ecological baseline survey downstream of the BLACKWATER site. This is a separate environmental task, not proof that the facility caused a real-world impact.\n\nFIELD OBJECTIVES\n1. Revisit all four marked river transect stations aboard the research skiff and record each observation with B.\n2. Log at least three distinct wildlife sightings using V from a respectful distance.\n3. Return to GREEN LAB and review TRANSECTS and the FIELD REPORT. Compare habitat context without inventing chemical results or assuming contamination.\n\n" +
                 (riverRecoveryReportFiled
                     ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\n\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\nA new biodiversity watch is authorised at the Tidal Mangrove Reserve. Follow the boardwalk to a mangrove-edge observation point and an intertidal mudflat. Record a Collared Kingfisher and a Mudskipper from a respectful distance using V. Do not handle wildlife or enter the mudflat. An optional Little Egret observation is available at the tidal pool.\n\n" + (tidalMangroveReportFiled
                         ? "MISSION 03 COMPLETE — GREEN LAB has archived the tidal biodiversity training report."
@@ -360,8 +360,8 @@ public class MicroscopeStation : MonoBehaviour
                         ? "\n\nMISSION 04 COMPLETE — GREEN LAB has archived the Canopy Watch rainforest biodiversity training report."
                         : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nThe rainforest field team has requested a canopy and river-edge biodiversity watch. Visit the existing forest clearings and log a Proboscis Monkey and a Rhinoceros Hornbill using V. An optional Asian Water Monitor observation is available near a wetland edge. Keep your distance, never feed wildlife and do not approach nests. Submit the Canopy Watch report at GREEN LAB after both required records are filed. These are simulated training encounters, not a real wildlife census.") +
                     (waterwayPulseReportFiled
-                        ? "\\n\\nMISSION 05 COMPLETE — GREEN LAB has archived the Waterway Pulse comparison training report."
-                        : "\\n\\nNEXT DEPLOYMENT | MISSION 05 — WATERWAY PULSE\\nCompare water-quality context and preliminary bio-scanner observations across at least two habitat types. Record two meter observations and two scanner screenings using the existing field tools, then submit the report at GREEN LAB. These are simulated training values, not real environmental measurements. A meter reading or scanner signal cannot identify a species or prove pollution or toxin presence.")
+                        ? "\n\nMISSION 05 COMPLETE — GREEN LAB has archived the Waterway Pulse comparison training report."
+                        : "\n\nNEXT DEPLOYMENT | MISSION 05 — WATERWAY PULSE\nCompare water-quality context and preliminary bio-scanner observations across at least two habitat types. Record two meter observations and two scanner screenings using the existing field tools, then submit the report at GREEN LAB. These are simulated training values, not real environmental measurements. A meter reading or scanner signal cannot identify a species or prove pollution or toxin presence.")
                     : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
@@ -685,7 +685,7 @@ public class MicroscopeStation : MonoBehaviour
                         bool waterwayPulseSurveyComplete = meterCount >= 2 && scannerCount >= 2 && habitatCountForPulse >= 2;
                         missions += "\n\nMISSION 05 | WATERWAY PULSE\n" +
                             (waterwayPulseReportFiled ? "[COMPLETE] " : waterwayPulseSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                            "Peatland water-context and screening comparison\n" +
+                            "Waterway habitat-context and screening comparison\n" +
                             (meterCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
                             "1. Record two portable water-quality meter observations. Progress: " + Mathf.Min(meterCount, 2) + " / 2\n" +
                             (scannerCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
