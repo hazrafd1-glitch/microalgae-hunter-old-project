@@ -60,9 +60,9 @@ public class CollectAlgae : MonoBehaviour
     public static void RecordRiverTransect(string stationId, string stationName, string habitatNote)
     {
         if (string.IsNullOrWhiteSpace(stationId) || !recordedRiverTransects.Add(stationId)) return;
-        riverTransectEntries.Add(stationName + "\\nHABITAT: " + habitatNote +
-            "\\nMETHOD: Boat-based visual transect stop; no specimen collected." +
-            "\\nDATA STATUS: Training scenario observation only. No real water-quality measurement or species identification is implied.");
+        riverTransectEntries.Add(stationName + "\nHABITAT: " + habitatNote +
+            "\nMETHOD: Boat-based visual transect stop; no specimen collected." +
+            "\nDATA STATUS: Training scenario observation only. No real water-quality measurement or species identification is implied.");
         latestCollectionMessage = "RIVER TRANSECT LOGGED — " + stationName;
         latestCollectionMessageTime = Time.unscaledTime;
     }
@@ -458,9 +458,9 @@ public class CollectAlgae : MonoBehaviour
         }
         if (riverTransectEntries.Count > 0)
         {
-            content += "\\n\\nRIVER TRANSECT OBSERVATIONS";
+            content += "\n\nRIVER TRANSECT OBSERVATIONS";
             for (int i = 0; i < riverTransectEntries.Count; i++)
-                content += "\\n\\n" + (i + 1) + ". " + riverTransectEntries[i];
+                content += "\n\n" + (i + 1) + ". " + riverTransectEntries[i];
         }
         if (fieldObservationEntries.Count > 0)
         {
