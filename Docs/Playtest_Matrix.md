@@ -1,0 +1,38 @@
+# Microalgae Hunter — Playtest Matrix
+
+Use this after significant code or scene changes. Record Pass/Fail, Unity version, device and notes for each run.
+
+| Area | Test | Expected result |
+|---|---|---|
+| Startup | Enter Play Mode | Title menu visible; time paused; cursor visible |
+| Movement | Start and move with WASD | Player moves relative to facing direction |
+| Camera | Move mouse | Camera pitch and player yaw respond; pitch remains clamped |
+| Recovery | Press R near a fall or unsafe edge | Player returns to last safe ground or spawn |
+| Pause | Press Escape during play | Menu opens, time pauses and cursor is released |
+| Tools | Press 1, 2, 3, 4 and Q | Correct field tool is visible and active |
+| Bottle | Inspect sample with bottle and confirm | Sample is secured and journal gets one unique record |
+| Net | Inspect sample with net and confirm | Sample is secured and method is recorded as plankton-net collection |
+| Meter | Inspect sample with meter | Readout closes without marking sample as collected |
+| Scanner | Aim at sample and pulse | Preliminary observation appears; no collection occurs |
+| Journal | Press J after collecting multiple samples | Entries show IDs, habitats, tools, methods and readings; content scrolls |
+| Microscope | Open GREEN LAB and view a slide | Slide is marked reviewed and a cautious morphology checklist appears |
+| Repeat review | Select an already reviewed slide | It is not counted twice |
+| Report | Open Field Report | Each sample is traceable by ID and collection metadata |
+| Objectives | Complete survey, microscopy and habitat diversity | Three research objectives update correctly |
+| Door | Try BLACKWATER door before prerequisites | Access remains locked with a clear explanation |
+| Door | Complete prerequisites and interact | Door opens |
+| Evidence | Recover and transmit the field log | Both evidence states update in sequence |
+| Damage | Receive enemy damage | Health decreases and damage feedback appears |
+| Incapacitation | Health reaches zero | Movement stops and recovery action appears |
+| Recovery | Select Recover Expedition | Player returns to safe position and health is restored |
+| UI scaling | Test at 1280×720 and 1920×1080 | Panels remain usable; long content can scroll |
+| Performance | Explore full environment for 20 minutes | No persistent frame-rate collapse, runaway memory growth or repeated allocations visible in Profiler |
+
+## Regression notes
+
+- The scanner is an observation tool, not a collection tool.
+- The meter is a readout tool, not a collection tool.
+- The field journal and microscope analysis reset at the beginning of a new field survey.
+- Research progression requires at least three secured samples, three reviewed samples and three distinct habitat labels.
+- Blackwater story evidence is fictional narrative, separate from real scientific data.
+- Do not mark a test as passed based only on source inspection. Run it in Unity Play Mode.
