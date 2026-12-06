@@ -348,7 +348,7 @@ public class MicroscopeStation : MonoBehaviour
                     : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\\n\\n") +
                 "SCIENCE VS FICTION\\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data." +
                 (debriefFiled ? "\\n\\nNEXT DEPLOYMENT | MISSION 02 — RIVER RECOVERY\\nGREEN LAB has authorised an independent ecological baseline survey downstream of the BLACKWATER site. This is a separate environmental task, not proof that the facility caused a real-world impact.\\n\\nFIELD OBJECTIVES\\n1. Revisit all four marked river transect stations aboard the research skiff and record each observation with B.\\n2. Log at least three distinct wildlife sightings using V from a respectful distance.\\n3. Return to GREEN LAB and review TRANSECTS and the FIELD REPORT. Compare habitat context without inventing chemical results or assuming contamination.\\n\\n(riverRecoveryReportFiled
-                    ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\\n\\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\\nA new biodiversity watch is authorised at the Tidal Mangrove Reserve. Follow the boardwalk to a mangrove-edge observation point and an intertidal mudflat. Record a Collared Kingfisher and a Mudskipper from a respectful distance using V. Do not handle wildlife or enter the mudflat.\\n\\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census."
+                    ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\n\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\nA new biodiversity watch is authorised at the Tidal Mangrove Reserve. Follow the boardwalk to a mangrove-edge observation point and an intertidal mudflat. Record a Collared Kingfisher and a Mudskipper from a respectful distance using V. Do not handle wildlife or enter the mudflat.\n\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census."
                     : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
@@ -613,14 +613,14 @@ public class MicroscopeStation : MonoBehaviour
                     }
 
                     bool tidalSurveyComplete = kingfisherLogged && mudskipperLogged;
-                    missions += "\\n\\nMISSION 03 | TIDAL FRONTIER\\n" +
+                    missions += "\n\nMISSION 03 | TIDAL FRONTIER\n" +
                         (tidalMangroveReportFiled ? "[COMPLETE] " : tidalSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                        "Mangrove and estuary biodiversity watch\\n" +
+                        "Mangrove and estuary biodiversity watch\n" +
                         (kingfisherLogged ? "[COMPLETE] " : "[NEXT] ") +
-                        "1. Observe the Collared Kingfisher from the mangrove boardwalk.\\n" +
+                        "1. Observe the Collared Kingfisher from the mangrove boardwalk.\n" +
                         (mudskipperLogged ? "[COMPLETE] " : "[NEXT] ") +
-                        "2. Record the Mudskipper on the estuary mudflat.\\n" +
-                        "Use V to log each wildlife observation. Do not handle animals or leave the boardwalk.\\n\\n" +
+                        "2. Record the Mudskipper on the estuary mudflat.\n" +
+                        "Use V to log each wildlife observation. Do not handle animals or leave the boardwalk.\n\n" +
                         (tidalMangroveReportFiled
                             ? "REPORT FILED — GREEN LAB has archived the tidal biodiversity training record. Mission 03 is complete."
                             : tidalSurveyComplete
