@@ -122,3 +122,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Field Journal and sample HUD GUI allocation regression: verify the field-log panel/message, habitat clue guide, journal heading/body and fallback interaction/info-card styles are initialised once and reused during repeated `OnGUI` events. Confirm the cache refreshes when the GUI skin or screen dimensions change; inspect 1280×720 and 1920×1080 layouts, including a live resolution change while the journal or fallback card is open. Test both assigned scene UI references and fallback IMGUI paths, check journal scrolling and sample-card buttons, and use the Unity Profiler to compare GUI allocations. Source inspection is not a compile, visual or profiler pass.
+
+- Field HUD progress allocation check: confirm the displayed secured-sample objective count tracks `collectedCount` correctly after each collection and no longer calls `GetCollectedSampleRecords()` merely to read the array length during `OnGUI`. Verify journal/report snapshot methods still return the complete collected records.
