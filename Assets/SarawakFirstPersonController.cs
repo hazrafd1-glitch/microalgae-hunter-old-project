@@ -26,6 +26,7 @@ public class SarawakFirstPersonController : MonoBehaviour
     [Range(45f, 89f)] public float verticalLimit = 82f;
 
     private CharacterController characterController;
+    private PlayerHealth cachedPlayerHealth;
     private float verticalVelocity;
     private float pitch;
     private bool cursorCaptured;
@@ -61,6 +62,7 @@ public class SarawakFirstPersonController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        cachedPlayerHealth = GetComponent<PlayerHealth>();
         cachedFieldVehicle = FindFirstObjectByType<FieldVehicleController>();
         cachedResearchBoat = FindFirstObjectByType<SarawakResearchBoatController>();
         spawnPosition = transform.position;
@@ -86,8 +88,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         if (menuOpen) return;
         if (IsInTransport()) return;
 
-        PlayerHealth health = GetComponent<PlayerHealth>();
-        if (health != null && health.IsDead) return;
+        if (cachedPlayerHealth != null && cachedPlayerHealth.IsDead) return;
 
         // Rescue remains available even when the mouse cursor is unlocked.
         if (RescuePressed())
@@ -165,9 +166,8 @@ public class SarawakFirstPersonController : MonoBehaviour
         characterController.enabled = true;
         verticalVelocity = 0f;
 
-        PlayerHealth health = GetComponent<PlayerHealth>();
-        if (health != null)
-            health.RestoreFullHealth();
+        if (cachedPlayerHealth != null)
+            cachedPlayerHealth.RestoreFullHealth();
 
         gameStarted = true;
         menuOpen = false;
