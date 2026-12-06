@@ -32,7 +32,10 @@ public class PlayerHealth : MonoBehaviour
         if (currentHealth <= 0f)
         {
             isDead = true;
-            Debug.Log("Microalgae Hunter: Player incapacitated. Restart the level to try again.");
+            Time.timeScale = 0f;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Debug.Log("Microalgae Hunter: Player incapacitated. Use the recovery prompt to return to safe ground.");
         }
     }
 
