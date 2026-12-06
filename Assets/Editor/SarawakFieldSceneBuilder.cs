@@ -1264,6 +1264,36 @@ public static class SarawakFieldSceneBuilder
         AssetDatabase.CreateAsset(material, path);
     }
 
+    [MenuItem("Microalgae Hunter/Environment/Add Day-Night Cycle to Current Scene")]
+    public static void AddDayNightCycleToCurrentScene()
+    {
+        Light sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+            .FirstOrDefault(light => light.type == LightType.Directional);
+        if (sun == null)
+        {
+            GameObject sunObject = new GameObject("Sarawak Tropical Sun");
+            sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.15f;
+            sun.color = new Color(1f, 0.91f, 0.76f);
+            sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        }
+
+        SarawakEnvironmentDirector director = sun.GetComponent<SarawakEnvironmentDirector>();
+        if (director == null) director = Undo.AddComponent<SarawakEnvironmentDirector>(sun.gameObject);
+        director.startingHour = 8.5f;
+        director.fullDayDurationSeconds = 1200f;
+        director.timeFlows = true;
+        director.startWithMist = false;
+
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Sarawak Environment Added",
+            "A 20-minute day/night cycle and T-key clear/mist ambience toggle have been added to the active scene.",
+            "OK");
+    }
+
     private static void BuildLighting()
     {
         GameObject sun = new GameObject("Sarawak Tropical Sun");
@@ -1272,6 +1302,11 @@ public static class SarawakFieldSceneBuilder
         light.intensity = 1.15f;
         light.color = new Color(1f, 0.91f, 0.76f);
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        SarawakEnvironmentDirector environment = sun.AddComponent<SarawakEnvironmentDirector>();
+        environment.startingHour = 8.5f;
+        environment.fullDayDurationSeconds = 1200f;
+        environment.timeFlows = true;
+        environment.startWithMist = false;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = new Color(0.42f, 0.48f, 0.39f);
         RenderSettings.fog = true;
