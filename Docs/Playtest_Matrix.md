@@ -191,3 +191,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - First-person reference recovery regression: start the player before the MainCamera and/or transport controllers exist, then create them and confirm look input and occupied-transport detection recover within the retry interval. Disable or destroy the active camera and replace it; verify the controller reacquires an active MainCamera. Confirm normal mouse look, WASD, sprint, jump, rescue, 4x4/skiff boarding and disembarking remain functional. Profile to ensure scene searches are throttled rather than performed every frame.
+
+
+- Field coordinator camera recovery regression: create the coordinator before MainCamera, then create the camera and verify head attention and the centre-ray interaction prompt recover without repeated per-frame lookups. Destroy or deactivate the cached camera and create a replacement; verify reacquisition within the two-second retry interval. Confirm pause, panel ownership, prompt range and contract/reward progression remain unchanged.
