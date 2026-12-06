@@ -507,8 +507,9 @@ public class CollectAlgae : MonoBehaviour
         if (activeReader == null && promptTextUI == null && playerTransform != null)
         {
             CollectAlgae nearest = FindNearestSample();
+            float interactionRange = Mathf.Max(0.1f, interactDistance);
             if (nearest == this &&
-                Vector3.Distance(transform.position, playerTransform.position) <= interactDistance)
+                cachedNearestSampleSqrDistance <= interactionRange * interactionRange)
             {
                 DrawFallbackInteractionPrompt();
             }
@@ -608,14 +609,14 @@ public class CollectAlgae : MonoBehaviour
     private void DrawHabitatFieldGuide()
     {
         CollectAlgae next = null;
-        float nearestDistance = float.MaxValue;
+        float nearestDistanceSqr = float.MaxValue;
         foreach (CollectAlgae sample in activeSamples)
         {
             if (sample == null || sample.collected) continue;
-            float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
-            if (distance < nearestDistance)
+            float distanceSqr = (sample.transform.position - playerTransform.position).sqrMagnitude;
+            if (distanceSqr < nearestDistanceSqr)
             {
-                nearestDistance = distance;
+                nearestDistanceSqr = distanceSqr;
                 next = sample;
             }
         }
@@ -627,11 +628,11 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
             "FIELD GUIDE  •  HABITAT CLUE", habitatGuideTitleStyle);
 
-        string distanceHint = nearestDistance <= 6f
+        string distanceHint = nearestDistanceSqr <= 36f
             ? "VERY CLOSE — look around the nearby water edge."
-            : nearestDistance <= 18f
+            : nearestDistanceSqr <= 324f
                 ? "IN THIS AREA — follow the riverbank or habitat boundary."
-                : nearestDistance <= 40f
+                : nearestDistanceSqr <= 1600f
                     ? "IN THE WIDER AREA — explore the next stretch of this habitat."
                     : "FURTHER AHEAD — continue exploring connected habitat areas.";
         string toolHint = WeaponSwitch.ActiveToolName == "Water_Sampling_Bottle" ||
