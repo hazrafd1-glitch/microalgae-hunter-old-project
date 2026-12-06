@@ -105,3 +105,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Expedition objective integration: GREEN LAB's MISSIONS panel now tracks the four optional river transect stations (0–4) alongside the three core research objectives. It directs players to board the skiff, press B at each buoy and review the notes in TRANSECTS. Transect completion is explicitly optional and does not alter the existing three-objective story unlock gate. Source-level change only; confirm the count, reset behaviour and panel layout in Unity Play Mode.
+
+
+- Consolidated GREEN LAB Field Report: expanded REPORT to combine secured specimen metadata and simulated readings with the player's river transect notes and wildlife sightings. The report remains useful when no specimens have been collected, clearly separates specimen records, visual transects and wildlife observations, and explicitly states that scenario values are not real Sarawak measurements. Added a read-only wildlife journal accessor for this report. Source-level implementation only; verify scrolling, empty states and all record categories in Unity Play Mode.
