@@ -223,6 +223,17 @@ public class CollectAlgae : MonoBehaviour
         Cursor.visible = true;
     }
 
+    // The bio-scanner provides a preliminary field observation; it never confirms species identity.
+    public void DisplayScannerObservation()
+    {
+        if (collected) return;
+
+        latestCollectionMessage = "BIO-SCANNER OBSERVATION: " + sampleName +
+            "  |  HABITAT: " + habitatType.ToUpper() +
+            "  |  SCREENING ONLY — CONFIRM WITH MICROSCOPY";
+        latestCollectionMessageTime = Time.unscaledTime;
+    }
+
     // Closing the sample's information card confirms collection in the field log.
     public void CloseInfoCard()
     {
