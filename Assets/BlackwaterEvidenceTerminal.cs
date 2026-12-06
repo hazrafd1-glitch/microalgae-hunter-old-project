@@ -138,10 +138,10 @@ CURRENT OBJECTIVE
 Review all three evidence fragments, recover the field log, then transmit the evidence to GREEN LAB.
 
 NEXT STORY LEAD
-The lower-level message suggests that members of the research team may still need assistance. Their exact location and condition are unconfirmed. This is a lead for a future mission chapter; playable rescue objectives are not yet implemented.
+The lower-level message points to the BLACKWATER holding bay. After transmitting the field log to GREEN LAB, locate the four researcher interaction points and assist the missing team. The message itself does not establish their exact condition or explain who restricted access.
 
 STORY NOTE
-This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities.";
+This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities. The three fragments establish recorded events and unresolved questions; they do not by themselves identify who authorised the relay shutdown.";
         string reviewProgress = "\n\nEVIDENCE REVIEW: " + ReviewedClueCount() + "/3 fragments examined.";
         string progressNote = EvidenceTransmitted ? "\n\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
             EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
