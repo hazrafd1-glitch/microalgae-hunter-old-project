@@ -28,6 +28,7 @@ public class MicroscopeStation : MonoBehaviour
     private int selectedInvestigationIndex;
     private readonly bool[] investigationComplete = new bool[3];
     private string investigationFeedback = "Select an evidence question and choose the conclusion supported by the record.";
+    private bool debriefFiled;
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -461,9 +462,20 @@ public class MicroscopeStation : MonoBehaviour
 
             if (InvestigationCompletionCount() == 3)
             {
-                GUI.Label(new Rect(panel.x + 28f, panel.y + 468f, width - 56f, 42f),
-                    "REVIEW COMPLETE — The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved.",
-                    body);
+                string completionText = debriefFiled
+                    ? "DEBRIEF FILED — GREEN LAB has archived the four witness accounts and three reviewed records. The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved."
+                    : "REVIEW COMPLETE — All three conclusions are supported. File the debrief to close this campaign chapter; the authorisation chain remains unresolved.";
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 468f, width - 56f, 48f),
+                    completionText, body);
+
+                GUI.enabled = !debriefFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 74f,
+                    width * 0.60f, 28f), debriefFiled ? "FIELD DEBRIEF FILED" : "FILE FINAL FIELD DEBRIEF"))
+                {
+                    debriefFiled = true;
+                    statusMessage = "BLACKWATER CHAPTER CLOSED — GREEN LAB has archived the independent evidence review.";
+                }
+                GUI.enabled = true;
             }
 
             if (GUI.Button(new Rect(panel.x + width * 0.28f, panel.yMax - 38f,
@@ -543,7 +555,9 @@ public class MicroscopeStation : MonoBehaviour
                         : "[PENDING] Recover the field log from the facility terminal") + "\n" +
                     (BlackwaterEvidenceTerminal.EvidenceTransmitted
                         ? (BlackwaterRescueScientist.AllResearchersRescued
-                            ? "\n[COMPLETE] All four missing researchers assisted (4/4).\n[NEXT] Return to GREEN LAB and review the rescue debrief in the story dossier."
+                            ? (debriefFiled
+                                ? "\n[COMPLETE] All four missing researchers assisted (4/4).\n[COMPLETE] Three evidence conclusions verified and final field debrief filed. BLACKWATER chapter closed."
+                                : "\n[COMPLETE] All four missing researchers assisted (4/4).\n[NEXT] Review all three post-rescue evidence questions, then file the final field debrief in GREEN LAB.")
                             : "\n[NEXT] Locate the lower-access holding bay and assist the missing researchers. Progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4.")
                         : "");
             }
