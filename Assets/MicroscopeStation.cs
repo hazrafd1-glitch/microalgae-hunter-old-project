@@ -243,7 +243,10 @@ public class MicroscopeStation : MonoBehaviour
                         : "[PENDING] Recover the field log from the facility terminal") + "\n" +
                     (BlackwaterEvidenceTerminal.EvidenceTransmitted
                         ? "[COMPLETE] Evidence transmitted to GREEN LAB"
-                        : "[PENDING] Return to the terminal and transmit the recovered evidence");
+                        : "[PENDING] Return to the terminal and transmit the recovered evidence") +
+                    (BlackwaterEvidenceTerminal.EvidenceTransmitted
+                        ? "\n[NEXT STORY LEAD — FUTURE CHAPTER] Investigate the lower access area; the search-and-rescue sequence is not yet playable."
+                        : "");
             }
             GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle, ref missionScrollPosition);
