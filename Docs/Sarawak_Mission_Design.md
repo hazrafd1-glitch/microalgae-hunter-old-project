@@ -69,3 +69,13 @@ The current branch has progressed beyond the original proposal above. The implem
 ### Remaining validation and production work
 
 The source implementation is not equivalent to a verified playable build. Unity Editor generation, Play Mode progression, terrain fit, animal navigation, camera prompts, UI scaling, scene reload behaviour, frame-time cost and Windows standalone build still require hands-on testing. Campaign report flags are currently component/session state and are not persistent across scene reloads. The Sarawak field scene is still generated separately; do not assume it is the configured startup/build scene.
+
+
+### Mission 04 — Canopy Watch
+
+- Unlocks only after the Mission 03 Tidal Frontier report is filed.
+- Uses the existing observation-only Sarawak rainforest wildlife clearings and river-edge habitat; no new scene or animal handling is required.
+- Required Field Journal records: Proboscis Monkey (*Nasalis larvatus*) and Rhinoceros Hornbill (*Buceros rhinoceros*).
+- Optional bonus record: Asian Water Monitor (*Varanus salvator*).
+- The player records each sighting with V from a respectful distance. Do not feed wildlife, approach nests or handle animals.
+- The report is enabled only after both required records exist and can be filed once per session. It is a simulated training record, not a real wildlife census.
