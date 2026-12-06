@@ -42,6 +42,12 @@ public class MicroscopeStation : MonoBehaviour
     private bool morphologyCalibrationReportFiled;
     private int morphologyCalibrationQuestionIndex;
     private string morphologyCalibrationFeedback = "Choose the interpretation supported by visible cell structure.";
+    private bool showTaxonomyPrimer;
+    private bool showTaxonomyHint;
+    private bool taxonomyMissionComplete;
+    private bool taxonomyMissionReportFiled;
+    private int taxonomyQuestionIndex;
+    private string taxonomyFeedback = "No science background needed — use the clues and take your time.";
     private int bloomResponseQuestionIndex;
     private string bloomResponseFeedback = "Choose the safest evidence-based response.";
     private string activeReviewRecord;
@@ -760,6 +766,16 @@ public class MicroscopeStation : MonoBehaviour
                     }
                 }
             }
+            if (morphologyCalibrationReportFiled)
+            {
+                missions += "\n\nMISSION 09 | MICROALGAE IDENTIFICATION FOR EVERYONE\n" +
+                    (taxonomyMissionReportFiled ? "[COMPLETE] " : taxonomyMissionComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                    "Learn the big groups using simple visual clues — no science background needed\n" +
+                    (taxonomyQuestionIndex >= 1 ? "[COMPLETE] " : "[NEXT] ") + "1. Green colour is a clue, not a final species name.\n" +
+                    (taxonomyQuestionIndex >= 2 ? "[COMPLETE] " : "[NEXT] ") + "2. A glass-like patterned shell may point to a diatom.\n" +
+                    (taxonomyQuestionIndex >= 3 ? "[COMPLETE] " : "[NEXT] ") + "3. Cyanobacteria are photosynthetic bacteria, not true algae.\n\n" +
+                    (taxonomyMissionReportFiled ? "REPORT FILED — The beginner-friendly identification lesson is complete." : taxonomyMissionComplete ? "LESSON COMPLETE — File the Mission 09 report below." : "OPEN THE BEGINNER LESSON — Plain-language clues, optional hints and retryable questions.");
+            }
             GUIStyle missionStyle = this.missionStyle;
             float missionScrollHeight = height - 205f;
             if (riverRecoveryReportFiled) missionScrollHeight -= 46f;
@@ -768,6 +784,7 @@ public class MicroscopeStation : MonoBehaviour
             if (waterwayPulseReportFiled) missionScrollHeight -= 32f;
             if (riverEstuarySynthesisReportFiled) missionScrollHeight -= 32f;
             if (bloomPreparednessReportFiled) missionScrollHeight -= 32f;
+            if (morphologyCalibrationReportFiled) missionScrollHeight -= 32f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -860,6 +877,18 @@ public class MicroscopeStation : MonoBehaviour
                 {
                     showMorphologyCalibration = true;
                     showResearchMissions = false;
+                }
+                GUI.enabled = true;
+            }
+            if (morphologyCalibrationReportFiled)
+            {
+                GUI.enabled = !taxonomyMissionReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 266f,
+                    width * 0.60f, 28f), taxonomyMissionReportFiled ? "MICROALGAE ID REPORT FILED" : taxonomyMissionComplete ? "RESUME / FILE IDENTIFICATION REPORT" : "OPEN MICROALGAE ID FOR EVERYONE"))
+                {
+                    showTaxonomyPrimer = true;
+                    showResearchMissions = false;
+                    showTaxonomyHint = false;
                 }
                 GUI.enabled = true;
             }
@@ -999,6 +1028,86 @@ public class MicroscopeStation : MonoBehaviour
                 "BACK TO MISSIONS"))
             {
                 showMorphologyCalibration = false;
+                showResearchMissions = true;
+            }
+            return;
+        }
+
+        if (showTaxonomyPrimer)
+        {
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, width - 44f, 46f),
+                "MISSION 09 | MICROALGAE IDENTIFICATION — NO SCIENCE BACKGROUND NEEDED", heading);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 112f, width - 56f, 88f),
+                "QUICK START: Microalgae are tiny living things found in water. Many use sunlight to make their own food. You do not need to memorise names — look for clues, compare them and stay curious.", body);
+            if (taxonomyQuestionIndex < 3)
+            {
+                string[] questions = {
+                    "You see tiny green cells in a drop of water. What is the best first conclusion?",
+                    "You see tiny cells with a golden-brown look and a hard, glass-like patterned outer shell. Which group is a useful possibility?",
+                    "A blue-green patch is seen in the water. Which statement is scientifically careful?"
+                };
+                string[,] choices = {
+                    { "It could be a kind of green microalga. Record its colour and shape, then check more clues.", "Its exact species is confirmed by its green colour alone.", "It must be safe because it is green." },
+                    { "A diatom may be present. Its shell-like wall is called a frustule and often contains silica.", "It must be a tiny animal because it has a shell.", "The colour proves it is toxic." },
+                    { "Blue-green colour alone proves it is harmless algae.", "It must be a plant because it uses sunlight.", "Some cyanobacteria are photosynthetic bacteria; colour alone cannot confirm what is present." }
+                };
+                int[] correct = { 0, 0, 2 };
+                string[] hints = {
+                    "HINT: Green pigment helps many organisms capture sunlight, but several groups can look green. Colour is only one clue.",
+                    "HINT: Diatoms often have a detailed, glass-like outer wall. Scientists call this wall a frustule.",
+                    "HINT: Cyanobacteria can look blue-green and use sunlight, but they are bacteria — not true algae."
+                };
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 202f, width - 56f, 34f),
+                    "CLUE " + (taxonomyQuestionIndex + 1) + " / 3  |  Choose the best answer", investigationHeadingStyle);
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 238f, width - 56f, 54f),
+                    questions[taxonomyQuestionIndex], body);
+                for (int option = 0; option < 3; option++)
+                {
+                    int capturedOption = option;
+                    if (GUI.Button(new Rect(panel.x + 28f, panel.y + 298f + option * 58f,
+                        width - 56f, 50f), choices[taxonomyQuestionIndex, option], answerStyle))
+                    {
+                        if (capturedOption == correct[taxonomyQuestionIndex])
+                        {
+                            taxonomyQuestionIndex++;
+                            showTaxonomyHint = false;
+                            taxonomyFeedback = taxonomyQuestionIndex >= 3
+                                ? "GREAT WORK — You used clues carefully. You do not need to know every scientific name to explore this world."
+                                : "THAT'S RIGHT — A good scientist starts with clues, not guesses. Keep going!";
+                            if (taxonomyQuestionIndex >= 3)
+                                taxonomyMissionComplete = true;
+                        }
+                        else
+                        {
+                            taxonomyFeedback = "GOOD TRY — Not every clue gives a final answer. Read the hint if you want, then try again. There is no penalty.";
+                        }
+                    }
+                }
+                if (GUI.Button(new Rect(panel.x + 28f, panel.y + 474f, width - 56f, 30f),
+                    showTaxonomyHint ? "HIDE HINT" : "NEED A HINT?  SHOW A SIMPLE CLUE"))
+                    showTaxonomyHint = !showTaxonomyHint;
+                if (showTaxonomyHint)
+                    GUI.Label(new Rect(panel.x + 28f, panel.y + 506f, width - 56f, 48f), hints[taxonomyQuestionIndex], noteStyle);
+            }
+            else
+            {
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 220f, width - 56f, 150f),
+                    "LESSON COMPLETE!\nYou explored green microalgae clues, the glass-like shell of a possible diatom, and the difference between algae and cyanobacteria. These clues help narrow possibilities — they do not prove an exact species or whether water is safe.", body);
+                if (!taxonomyMissionReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 390f,
+                    width - 140f, 42f), "FILE MISSION 09 REPORT"))
+                {
+                    taxonomyMissionReportFiled = true;
+                    statusMessage = "MISSION 09 COMPLETE — GREEN LAB has archived the beginner-friendly microalgae identification lesson.";
+                    showTaxonomyPrimer = false;
+                    showResearchMissions = true;
+                }
+            }
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 105f, width - 48f, 48f),
+                taxonomyFeedback, noteStyle);
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f),
+                "BACK TO MISSIONS"))
+            {
+                showTaxonomyPrimer = false;
                 showResearchMissions = true;
             }
             return;
