@@ -52,6 +52,7 @@ public class CollectAlgae : MonoBehaviour
     private static int nextRegistrationOrder;
 
     public static int CollectedSampleCount { get { return collectedCount; } }
+    public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
 
     public static string[] GetCollectedSampleRecords()
     {
