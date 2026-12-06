@@ -32,6 +32,8 @@ public class CollectAlgae : MonoBehaviour
     [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
+    private Camera playerCamera;
+    private float nextCameraRetryTime;
     private static CollectAlgae activeReader;
     private static readonly HashSet<CollectAlgae> activeSamples = new HashSet<CollectAlgae>();
     private static int nearestSampleCacheFrame = -1;
@@ -181,11 +183,8 @@ public class CollectAlgae : MonoBehaviour
 
     private void Update()
     {
-        if (playerTransform == null)
-        {
-            CachePlayerCamera();
-            if (playerTransform == null) return;
-        }
+        CachePlayerCamera();
+        if (playerTransform == null) return;
 
         if (GetHudOwner() == this && JournalPressed())
             fieldJournalOpen = !fieldJournalOpen;
@@ -226,9 +225,11 @@ public class CollectAlgae : MonoBehaviour
 
     private void CachePlayerCamera()
     {
-        Camera mainCamera = Camera.main;
-        if (mainCamera != null)
-            playerTransform = mainCamera.transform;
+        if (playerCamera != null && playerCamera.gameObject.activeInHierarchy) return;
+        if (Time.unscaledTime < nextCameraRetryTime) return;
+        nextCameraRetryTime = Time.unscaledTime + 2f;
+        playerCamera = Camera.main;
+        playerTransform = playerCamera != null ? playerCamera.transform : null;
     }
 
     private CollectAlgae FindNearestSample()
