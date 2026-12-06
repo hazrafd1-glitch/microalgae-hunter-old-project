@@ -1389,6 +1389,10 @@ public static class SarawakFieldSceneBuilder
         Material fur, Material dark, Material cream, Material eye)
     {
         GameObject animal = CreateWildlifeRoot(parent, name, position, 9f, 1.15f);
+        SarawakWildlifeAgent fieldGuide = animal.GetComponent<SarawakWildlifeAgent>();
+        fieldGuide.commonName = "Proboscis Monkey";
+        fieldGuide.scientificName = "Nasalis larvatus";
+        fieldGuide.observationNote = "Endemic Bornean primate associated with mangroves and riverine forests.";
         WildlifePart(animal.transform, "Body", PrimitiveType.Capsule, new Vector3(0f, 0.88f, 0f),
             new Vector3(0.48f, 0.58f, 0.42f), fur);
         WildlifePart(animal.transform, "Chest", PrimitiveType.Sphere, new Vector3(0f, 0.78f, 0.27f),
@@ -1414,6 +1418,10 @@ public static class SarawakFieldSceneBuilder
         Material dark, Material cream, Material beak, Material casque, Material eye)
     {
         GameObject animal = CreateWildlifeRoot(parent, name, position, 7f, 0.75f);
+        SarawakWildlifeAgent fieldGuide = animal.GetComponent<SarawakWildlifeAgent>();
+        fieldGuide.commonName = "Rhinoceros Hornbill";
+        fieldGuide.scientificName = "Buceros rhinoceros";
+        fieldGuide.observationNote = "Large forest hornbill; protect nesting trees and mature forest habitat.";
         WildlifePart(animal.transform, "Body", PrimitiveType.Sphere, new Vector3(0f, 0.83f, 0f),
             new Vector3(0.46f, 0.52f, 0.76f), dark);
         WildlifePart(animal.transform, "Breast", PrimitiveType.Sphere, new Vector3(0f, 0.77f, 0.43f),
@@ -1441,6 +1449,10 @@ public static class SarawakFieldSceneBuilder
         Material scales, Material dark, Material eye)
     {
         GameObject animal = CreateWildlifeRoot(parent, name, position, 10f, 0.95f);
+        SarawakWildlifeAgent fieldGuide = animal.GetComponent<SarawakWildlifeAgent>();
+        fieldGuide.commonName = "Asian Water Monitor";
+        fieldGuide.scientificName = "Varanus salvator";
+        fieldGuide.observationNote = "Semi-aquatic monitor lizard often found near wetlands and waterways.";
         WildlifePart(animal.transform, "Long Body", PrimitiveType.Sphere, new Vector3(0f, 0.35f, 0f),
             new Vector3(0.48f, 0.3f, 1.15f), scales);
         WildlifePart(animal.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 0.37f, 0.94f),
