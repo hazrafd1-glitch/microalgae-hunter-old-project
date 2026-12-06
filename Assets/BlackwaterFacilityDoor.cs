@@ -90,7 +90,7 @@ public class BlackwaterFacilityDoor : MonoBehaviour
         }
 
         if (Time.unscaledTime < statusMessageUntil && !string.IsNullOrEmpty(statusMessage))
-            prompt += "\\n" + statusMessage;
+            prompt += "\n" + statusMessage;
 
         GUI.Box(new Rect(Screen.width * 0.18f, Screen.height * 0.76f,
             Screen.width * 0.64f, 72f), prompt, style);
