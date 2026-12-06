@@ -18,6 +18,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Microscope | Open GREEN LAB and view a slide | Slide is marked reviewed and a cautious morphology checklist appears |
 | Repeat review | Select an already reviewed slide | It is not counted twice |
 | Report | Open Field Report | Each sample is traceable by ID and collection metadata |
+| Report traceability | Review a bottle and a plankton-net record in Field Report | Scenario elapsed time, equipment/method, sample-quality limitation and simulated readings appear for each specimen |
 | Objectives | Complete survey, microscopy and habitat diversity | Three research objectives update correctly |
 | Door | Try BLACKWATER door before prerequisites | Access remains locked with a clear explanation |
 | Door | Complete prerequisites and interact | Door opens |
