@@ -22,6 +22,7 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private GUISkin cachedGuiSkin;
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
+    private bool showInteractionPrompt;
 
     private void CachePlayerCamera()
     {
@@ -93,19 +94,23 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
 
     private void Update()
     {
+        showInteractionPrompt = false;
         if (panelOpen)
         {
             if (InteractPressed()) ClosePanel();
             return;
         }
-        if (Time.timeScale <= 0f || !InteractPressed() || !BlackwaterFacilityDoor.IsOpen)
+        if (Time.timeScale <= 0f || !BlackwaterFacilityDoor.IsOpen)
             return;
 
         CachePlayerCamera();
         if (playerCamera == null) return;
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
-            hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this)
+        showInteractionPrompt =
+            Physics.Raycast(ray, out RaycastHit hit, 4f) &&
+            hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this;
+
+        if (showInteractionPrompt && InteractPressed())
             OpenPanel();
     }
 
@@ -140,24 +145,15 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private void OnGUI()
     {
         ExpeditionUITheme.Apply();
-        CachePlayerCamera();
         if (!panelOpen)
         {
-            if (Time.timeScale > 0f && BlackwaterFacilityDoor.IsOpen)
+            if (showInteractionPrompt)
             {
-                if (playerCamera != null)
-                {
-                    Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-                    if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
-                        hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this)
-                    {
-                        string prompt = EvidenceTransmitted ? "FIELD LOG TRANSMITTED TO GREEN LAB" :
-                            EvidenceRecovered ? "[E] TRANSMIT RECOVERED FIELD LOG" : "[E] ACCESS BLACKWATER FIELD LOG";
-                        EnsureGuiStyles();
-                        GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.78f,
-                            Screen.width * 0.4f, 42f), prompt, promptStyle);
-                    }
-                }
+                string prompt = EvidenceTransmitted ? "FIELD LOG TRANSMITTED TO GREEN LAB" :
+                    EvidenceRecovered ? "[E] TRANSMIT RECOVERED FIELD LOG" : "[E] ACCESS BLACKWATER FIELD LOG";
+                EnsureGuiStyles();
+                GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.78f,
+                    Screen.width * 0.4f, 42f), prompt, promptStyle);
             }
             return;
         }
@@ -234,6 +230,8 @@ This document and the engineered-culture incident are fictional game narrative. 
 
     private void OnDisable()
     {
+        showInteractionPrompt = false;
+        playerCamera = null;
         if (panelOpen) ClosePanel();
     }
 }
