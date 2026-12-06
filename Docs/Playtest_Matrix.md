@@ -194,3 +194,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Field coordinator camera recovery regression: create the coordinator before MainCamera, then create the camera and verify head attention and the centre-ray interaction prompt recover without repeated per-frame lookups. Destroy or deactivate the cached camera and create a replacement; verify reacquisition within the two-second retry interval. Confirm pause, panel ownership, prompt range and contract/reward progression remain unchanged.
+
+
+- Environment HUD layout regression: inspect the world clock and weather hint at 16:9, 16:10, 4:3 and narrow Game view sizes. Change the active GUISkin and resolution while running; verify text remains legible, styles refresh once after each change and are reused on steady-state frames. Confirm time, day/night, weather toggle and fog transitions remain unchanged.
