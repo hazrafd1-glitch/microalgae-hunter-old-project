@@ -175,3 +175,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Sarawak wildlife observation hardening: wildlife agents now retry missing player, MainCamera, vehicle, skiff and terrain references on a two-second throttle instead of permanently accepting a missing reference after their first lookup. This supports scenes where gameplay objects are created after wildlife Start. Observation-range checks in both the floating field prompt and V-key logging now use squared distances, retaining the configured radius. Respectful-distance observation and journal logging remain unchanged. Unity late-spawn, transport switching and Play Mode validation remain outstanding.
+
+
+- Research skiff resilience: terrain lookup now retries at a two-second throttle if the Terrain is created after the boat. The boat no longer refuses all FixedUpdate movement solely because a Terrain reference is temporarily unavailable; it can continue at its current water height until terrain data is found, then resume terrain-following height. River corridor clamping now uses a squared-distance threshold. Waterway constraints and jetty-only disembark behavior remain unchanged. Validate late terrain creation, river movement and waterline transitions in Unity Play Mode.
