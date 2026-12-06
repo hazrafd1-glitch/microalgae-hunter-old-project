@@ -120,8 +120,11 @@ RECOVERED CLUES
 • A backup power relay was manually disabled.
 • The team left a second set of records below the facility.
 
-NEXT OBJECTIVE
-Search the lower access area for the missing researchers and transmit this field log to GREEN LAB.
+CURRENT OBJECTIVE
+Recover this field log, then transmit the evidence to GREEN LAB.
+
+NEXT STORY LEAD
+The recovered telemetry points toward a lower access area and the missing research team. This is a lead for a future mission chapter; a playable search-and-rescue sequence is not yet implemented in this build.
 
 STORY NOTE
 This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities.";
