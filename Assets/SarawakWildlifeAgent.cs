@@ -61,15 +61,17 @@ public class SarawakWildlifeAgent : MonoBehaviour
         GameObject player = GameObject.Find("Sarawak Field Player");
         Camera view = Camera.main;
         if (player == null || view == null) return;
-        float distance = Vector3.Distance(player.transform.position, transform.position);
+        FieldVehicleController vehicle = Object.FindFirstObjectByType<FieldVehicleController>();
+        Vector3 observerPosition = vehicle != null && vehicle.IsOccupied ? vehicle.transform.position : player.transform.position;
+        float distance = Vector3.Distance(observerPosition, transform.position);
         if (distance > observationDistance) return;
 
         Vector3 screen = view.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
         if (screen.z <= 0f) return;
-        float x = Mathf.Clamp(screen.x - 112f, 8f, Screen.width - 232f);
-        float y = Mathf.Clamp(Screen.height - screen.y - 52f, 80f, Screen.height - 70f);
-        GUI.Box(new Rect(x, y, 224f, 58f), commonName + "\\n" + scientificName +
-            "\\nOBSERVE ONLY  |  Keep a respectful distance");
+        float x = Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f);
+        float y = Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f);
+        GUI.Box(new Rect(x, y, 264f, 82f), commonName + "\\n" + scientificName +
+            "\\n" + observationNote + "\\nOBSERVE ONLY  |  Keep a respectful distance");
     }
 
     private void ChooseDestination()
