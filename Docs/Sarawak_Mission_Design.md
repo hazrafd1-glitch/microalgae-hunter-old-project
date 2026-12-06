@@ -50,3 +50,22 @@ The current Editor scene builder creates an environment blockout only. Before th
 ## Important scope and safety of changes
 
 The Sarawak scene is generated separately at `Assets/Scenes/Sarawak/SarawakFieldScene.unity`. The existing `TerminalScene` remains the current gameplay scene and is not replaced by the generator. Test the new scene in Unity before changing build settings or merging the pull request.
+
+
+## Implemented campaign progression — source status
+
+The current branch has progressed beyond the original proposal above. The implemented story now includes the BLACKWATER evidence investigation and researcher rescue, a GREEN LAB debrief, Mission 02 River Recovery (four river transect records, at least three wildlife observations, and a filed report), and Mission 03 Tidal Frontier.
+
+### Mission 03 — Tidal Frontier
+
+- Unlocks only after the River Recovery report has been filed.
+- The generated field scene includes a mangrove boardwalk, observation deck, mangrove-style trees with visible prop roots, an intertidal mudflat, and a shallow tidal pool.
+- Required wildlife records: Collared Kingfisher (*Todiramphus chloris*) and Mudskipper (*Periophthalmus argentilineatus*).
+- Optional wildlife record: Little Egret (*Egretta garzetta*) near the tidal pool. This is a bonus Field Journal encounter and is not required for report submission.
+- The player records sightings with V from a respectful distance. No animal is collected, handled, attacked or chased.
+- The report becomes available after both required records are in the Field Journal. The report is a simulated training record, not a real wildlife census or environmental assessment.
+- The reserve can be generated with the new Sarawak field scene or added to an existing terrain scene through the Environment menu. The upgrade replaces its own generated root to avoid duplicate reserve geometry.
+
+### Remaining validation and production work
+
+The source implementation is not equivalent to a verified playable build. Unity Editor generation, Play Mode progression, terrain fit, animal navigation, camera prompts, UI scaling, scene reload behaviour, frame-time cost and Windows standalone build still require hands-on testing. Campaign report flags are currently component/session state and are not persistent across scene reloads. The Sarawak field scene is still generated separately; do not assume it is the configured startup/build scene.
