@@ -34,6 +34,11 @@ public class MicroscopeStation : MonoBehaviour
     private bool canopyWatchReportFiled;
     private bool waterwayPulseReportFiled;
     private bool riverEstuarySynthesisReportFiled;
+    private bool showBloomResponseDrill;
+    private bool bloomResponseDrillComplete;
+    private bool bloomPreparednessReportFiled;
+    private int bloomResponseQuestionIndex;
+    private string bloomResponseFeedback = "Choose the safest evidence-based response.";
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -720,6 +725,23 @@ public class MicroscopeStation : MonoBehaviour
                                         ? "REVIEW COMPLETE — The four transects and three-habitat microscopy prerequisites are available. Submit the synthesis report below."
                                         : "NEW DEPLOYMENT — Revisit GREEN LAB and complete the integrated review using the existing Field Journal and microscope records. No additional specimen collection is required.");
                         }
+                        if (riverEstuarySynthesisReportFiled)
+                        {
+                            missions += "\n\nMISSION 07 | BLOOM RESPONSE READINESS\n" +
+                                (bloomPreparednessReportFiled ? "[COMPLETE] " : bloomResponseDrillComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                                "Responsible response to a suspected harmful algal bloom\n" +
+                                (bloomResponseQuestionIndex >= 1 ? "[COMPLETE] " : "[NEXT] ") +
+                                "1. Protect people and wildlife; do not touch, taste or disturb a suspected bloom.\n" +
+                                (bloomResponseQuestionIndex >= 2 ? "[COMPLETE] " : "[NEXT] ") +
+                                "2. Treat a field scanner as preliminary screening, not toxin confirmation.\n" +
+                                (bloomResponseQuestionIndex >= 3 ? "[COMPLETE] " : "[NEXT] ") +
+                                "3. Follow permissions, trained sampling protocols and competent laboratory or authority guidance.\n\n" +
+                                (bloomPreparednessReportFiled
+                                    ? "REPORT FILED — The responsible bloom-response training drill is complete."
+                                    : bloomResponseDrillComplete
+                                        ? "DRILL COMPLETE — File the Mission 07 report below."
+                                        : "OPEN THE BLOOM RESPONSE DRILL — Complete three short evidence-based decisions. No field collection or contact with a suspected bloom is required.");
+                        }
                     }
                 }
             }
@@ -729,6 +751,7 @@ public class MicroscopeStation : MonoBehaviour
             if (tidalMangroveReportFiled) missionScrollHeight -= 46f;
             if (canopyWatchReportFiled) missionScrollHeight -= 46f;
             if (waterwayPulseReportFiled) missionScrollHeight -= 32f;
+            if (riverEstuarySynthesisReportFiled) missionScrollHeight -= 32f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -802,6 +825,17 @@ public class MicroscopeStation : MonoBehaviour
                 }
                 GUI.enabled = true;
             }
+            if (riverEstuarySynthesisReportFiled)
+            {
+                GUI.enabled = !bloomResponseDrillComplete && !bloomPreparednessReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 202f,
+                    width * 0.60f, 28f), bloomPreparednessReportFiled ? "BLOOM RESPONSE REPORT FILED" : bloomResponseDrillComplete ? "BLOOM RESPONSE DRILL COMPLETE" : "OPEN BLOOM RESPONSE DRILL"))
+                {
+                    showBloomResponseDrill = true;
+                    showResearchMissions = false;
+                }
+                GUI.enabled = true;
+            }
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
                 width * 0.42f, 30f), "BACK TO SAMPLES"))
                 showResearchMissions = false;
@@ -810,6 +844,71 @@ public class MicroscopeStation : MonoBehaviour
                 width * 0.42f, 30f), storyUnlocked ? "OPEN STORY DOSSIER" : "DOSSIER LOCKED"))
                 showStoryDossier = true;
             GUI.enabled = true;
+            return;
+        }
+
+        if (showBloomResponseDrill)
+        {
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, width - 44f, 46f),
+                "MISSION 07 | BLOOM RESPONSE READINESS", heading);
+            string[] questions = {
+                "A shoreline has an unusual green surface film and a possible bloom warning. What is the safest first response?",
+                "A handheld field scanner reports an elevated screening signal. What can this result establish?",
+                "A monitoring team is asked to collect a sample from a suspected bloom. What is the responsible approach?"
+            };
+            string[,] choices = {
+                { "Keep people and animals away; do not touch or taste it; notify the relevant authority.", "Collect a sample immediately with bare hands to identify it.", "Assume the colour proves a toxic cyanobacteria bloom." },
+                { "It confirms the toxin concentration and identifies the species.", "It is preliminary screening only; use appropriate laboratory confirmation and expert interpretation.", "It proves the water is safe if the signal is low." },
+                { "Collect without permission because the site is public.", "Use any container and release leftover culture at another site.", "Follow permissions, trained protocols, suitable PPE, clean labelled containers and authority/lab guidance." }
+            };
+            int[] correct = { 0, 1, 2 };
+            if (bloomResponseQuestionIndex < 3)
+            {
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 128f, width - 56f, 96f),
+                    "DECISION " + (bloomResponseQuestionIndex + 1) + " / 3\n" + questions[bloomResponseQuestionIndex], body);
+                for (int option = 0; option < 3; option++)
+                {
+                    int capturedOption = option;
+                    if (GUI.Button(new Rect(panel.x + 28f, panel.y + 235f + option * 58f,
+                        width - 56f, 48f), choices[bloomResponseQuestionIndex, option]))
+                    {
+                        if (capturedOption == correct[bloomResponseQuestionIndex])
+                        {
+                            bloomResponseQuestionIndex++;
+                            bloomResponseFeedback = bloomResponseQuestionIndex >= 3
+                                ? "ALL THREE DECISIONS CORRECT — File the Mission 07 training report."
+                                : "CORRECT — The response protects people, wildlife and evidence quality.";
+                            if (bloomResponseQuestionIndex >= 3)
+                                bloomResponseDrillComplete = true;
+                        }
+                        else
+                        {
+                            bloomResponseFeedback = "NOT QUITE — Review the safety and evidence limits, then try again.";
+                        }
+                    }
+                }
+            }
+            else
+            {
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 110f),
+                    "DRILL COMPLETE\nYou correctly distinguished precautionary response, preliminary screening and responsible sampling. A field signal is not a toxin test or species identification.", body);
+                if (!bloomPreparednessReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 300f,
+                    width - 140f, 42f), "FILE MISSION 07 REPORT"))
+                {
+                    bloomPreparednessReportFiled = true;
+                    statusMessage = "MISSION 07 COMPLETE — GREEN LAB has archived the responsible bloom-response training report.";
+                    showBloomResponseDrill = false;
+                    showResearchMissions = true;
+                }
+            }
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 105f, width - 48f, 48f),
+                bloomResponseFeedback, noteStyle);
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f),
+                "BACK TO MISSIONS"))
+            {
+                showBloomResponseDrill = false;
+                showResearchMissions = true;
+            }
             return;
         }
 
