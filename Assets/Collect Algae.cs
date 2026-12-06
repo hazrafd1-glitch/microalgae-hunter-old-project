@@ -65,6 +65,7 @@ public class CollectAlgae : MonoBehaviour
             latestCollectionMessageTime = 0f;
             fieldJournalEntries.Clear();
             fieldJournalOpen = false;
+            MicroscopeStation.ResetAnalysisProgress();
         }
 
         if (!collected && activeSamples.Add(this))
@@ -258,7 +259,8 @@ public class CollectAlgae : MonoBehaviour
         string collectionMethod = collectionTool == "Plankton_Net"
             ? "PLANKTON NET — concentrates plankton from a water sample; mesh size affects what is retained."
             : "WATER SAMPLING BOTTLE — collect a labelled water sample for laboratory processing.";
-        fieldJournalEntries.Add(sampleName + "\nHABITAT: " + habitatType +
+        string sampleId = "FIELD-" + registrationOrder.ToString("000");
+        fieldJournalEntries.Add(sampleName + "\nSAMPLE ID: " + sampleId + "\nHABITAT: " + habitatType +
             "\nCOLLECTION EQUIPMENT: " + toolDisplayName + "\nMETHOD NOTE: " + collectionMethod +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
