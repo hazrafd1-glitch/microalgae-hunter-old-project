@@ -323,7 +323,7 @@ public static class SarawakGameplaySetup
             Undo.RegisterCreatedObjectUndo(halo, "Create Sample Visibility Halo");
             halo.name = "Sample Visibility Halo";
             halo.transform.SetParent(sample.transform, false);
-            halo.transform.localPosition = new Vector3(0f, -0.88f, 0f);
+            halo.transform.localPosition = new Vector3(0f, -0.82f, 0f);
             halo.transform.localRotation = Quaternion.identity;
             halo.transform.localScale = new Vector3(1.45f, 0.025f, 1.45f);
             Renderer haloRenderer = halo.GetComponent<Renderer>();
