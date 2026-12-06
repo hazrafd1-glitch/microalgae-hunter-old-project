@@ -15,19 +15,36 @@ public class GunShoot : MonoBehaviour
     [Min(0.01f)] public float muzzleFlashDuration = 0.05f;
 
     private Coroutine muzzleFlashRoutine;
+    private WeaponSwitch cachedWeaponSwitch;
+    private Camera cachedPlayerCamera;
+
+    private void Awake()
+    {
+        CacheScannerReferences();
+    }
+
+    private void CacheScannerReferences()
+    {
+        if (cachedWeaponSwitch == null)
+            cachedWeaponSwitch = GetComponentInParent<WeaponSwitch>();
+        if (cachedPlayerCamera == null)
+            cachedPlayerCamera = Camera.main;
+    }
 
     private void Update()
     {
-        if (Time.timeScale <= 0f || !IsBioScannerSelected() || !ShootPressed() || Time.time < nextPulseTime)
+        if (Time.timeScale <= 0f) return;
+        CacheScannerReferences();
+        if (!IsBioScannerSelected() || !ShootPressed() || Time.time < nextPulseTime)
             return;
 
-        nextPulseTime = Time.time + pulseCooldown;
+        nextPulseTime = Time.time + Mathf.Max(0.1f, pulseCooldown);
         Shoot();
     }
 
     private bool IsBioScannerSelected()
     {
-        WeaponSwitch switcher = GetComponentInParent<WeaponSwitch>();
+        WeaponSwitch switcher = cachedWeaponSwitch;
         if (switcher == null || switcher.transform.childCount == 0)
             return false;
 
@@ -58,7 +75,8 @@ public class GunShoot : MonoBehaviour
             muzzleFlashRoutine = StartCoroutine(FlashEffect());
         }
 
-        Camera cam = Camera.main;
+        CacheScannerReferences();
+        Camera cam = cachedPlayerCamera;
         if (cam == null) return;
 
         // Fire from the centre of the camera so the shot follows the crosshair.
