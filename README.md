@@ -17,7 +17,7 @@ The intended experience combines:
 3. From the Unity menu, choose **Microalgae Hunter → Environment → Build Sarawak Field Scene**.
 4. Open `Assets/Scenes/Sarawak/SarawakFieldScene.unity`.
 5. Choose **Microalgae Hunter → Gameplay → Setup Playable FPS + Field Samples**.
-6. Save the scene and press Play.
+6. Save the scene. When ready to package the game, use **Microalgae Hunter → Build → Set Sarawak as Startup Scene** to place it first in Build Settings, then press Play.
 
 The scene generator creates the environment as a separate scene. It does not overwrite the original Terminal, Oasis, Garden or Cockpit sample scenes.
 
