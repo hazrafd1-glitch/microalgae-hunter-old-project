@@ -151,3 +151,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Bio-scanner and player vitality HUD optimisation: `GunShoot` now caches its parent `WeaponSwitch` and main camera rather than searching the component hierarchy and resolving `Camera.main` on every active frame. Missing references are retried safely, and the pulse cooldown is clamped to its declared minimum at runtime. `PlayerHealth` now caches its incapacitation text style and refreshes it only when the GUI skin or screen dimensions change; the health-bar fill is clamped to a valid 0–100% range and maximum health is guarded against zero. Scanner observation, non-lethal threat disruption, recovery interaction and health feedback are retained. Unity compilation, camera replacement, visual resolution and Profiler checks remain outstanding.
+
+
+- First-person menu and HUD style refresh: `SarawakFirstPersonController` now tracks the active GUI skin and Game view width/height. Its three cached menu/help styles are rebuilt only when one of those values changes, so heading/body/help typography adapts after resolution or skin changes without per-event style allocation. Runtime layout and Profiler validation remain outstanding.
