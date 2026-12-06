@@ -139,3 +139,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Transport interaction HUD optimisation: the field 4x4 and research skiff now calculate their nearby entry/boarding prompt state during `Update` and let `OnGUI` draw from that cached boolean, rather than repeating player-to-vehicle distance checks on every GUI event. The skiff's dock-range disembark hint is cached in the same way. The 4x4 also returns from its input update while `Time.timeScale` is zero, preventing vehicle entry/exit or driving input during a paused expedition; both entry prompts are hidden while paused. Player lookup remains lazy so a player spawned after the vehicle can still be found. Unity Play Mode checks for pause, boarding, disembarking and prompt range remain outstanding.
+
+
+- BLACKWATER door and equipment HUD optimisation: `BlackwaterFacilityDoor` now caches the active main camera reference and refreshes it only if it becomes unavailable, and reuses a prompt GUI style that is rebuilt only when the GUI skin or screen dimensions change. `WeaponSwitch` similarly caches its field-kit HUD style rather than allocating a new `GUIStyle` for each `OnGUI` event. Door prompt wording, clearance checks, equipment selection and controls remain unchanged. Unity compile, scene-camera replacement, prompt layout and Profiler checks remain outstanding.
