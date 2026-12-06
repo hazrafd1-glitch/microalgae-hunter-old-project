@@ -512,7 +512,7 @@ public static class SarawakFieldSceneBuilder
         }
         samples.Add(control[control.Length - 1]);
 
-        const float trailOffset = 17f;
+        const float trailClearance = 7.5f;
         const float trailWidth = 3.6f;
         Vector3[] vertices = new Vector3[samples.Count * 2];
         Vector2[] uvs = new Vector2[vertices.Length];
@@ -527,6 +527,10 @@ public static class SarawakFieldSceneBuilder
             tangent.y = 0f;
             tangent.Normalize();
             Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+            // Follow the widening riverbank: a fixed offset would place the
+            // lower-estuary trail partly over the wider water mesh.
+            float riverHalfWidth = GetRiverHalfWidth(i / (float)(samples.Count - 1));
+            float trailOffset = riverHalfWidth + trailClearance;
             Vector3 centre = samples[i] + side * trailOffset;
             Vector3 left = centre + side * (trailWidth * 0.5f);
             Vector3 right = centre - side * (trailWidth * 0.5f);
