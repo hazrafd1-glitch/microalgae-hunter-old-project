@@ -46,6 +46,38 @@ public static class SarawakGameplaySetup
             "OK");
     }
 
+    [MenuItem("Microalgae Hunter/Environment/Apply Tropical Field Atmosphere")]
+    public static void ApplyTropicalFieldAtmosphere()
+    {
+        if (!EditorUtility.DisplayDialog("Tropical Field Atmosphere",
+            "Apply a lightweight humid-tropical daylight atmosphere to the active scene? This adjusts ambient lighting and distance haze only; it does not add runtime objects or heavy effects.",
+            "Apply Atmosphere", "Cancel"))
+            return;
+
+        // Soft canopy bounce and warm daylight keep the rainforest readable
+        // without adding expensive post-processing or particle effects.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.30f, 0.43f, 0.42f);
+        RenderSettings.ambientEquatorColor = new Color(0.22f, 0.30f, 0.26f);
+        RenderSettings.ambientGroundColor = new Color(0.12f, 0.16f, 0.13f);
+        RenderSettings.ambientIntensity = 1.0f;
+
+        // Subtle humid-air depth cue. Exponential-squared fog avoids a hard
+        // horizon band and remains inexpensive compared with volumetric fog.
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = new Color(0.48f, 0.59f, 0.55f);
+        RenderSettings.fogDensity = 0.0022f;
+
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        SceneView.RepaintAll();
+
+        EditorUtility.DisplayDialog("Atmosphere Applied",
+            "Tropical ambient colours and lightweight distance haze have been saved to the active scene. Review the result in Scene view and adjust fog density if visibility is too low. If the active URP renderer does not support fog, enable its fog support in the renderer settings.",
+            "OK");
+    }
+
     [MenuItem("Microalgae Hunter/Gameplay/Setup Playable FPS + Field Samples")]
     public static void SetupPlayableScene()
     {
