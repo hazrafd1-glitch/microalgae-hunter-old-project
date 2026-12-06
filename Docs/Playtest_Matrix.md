@@ -39,6 +39,9 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Application literature | Open SOURCES and review application bibliography | Peer-reviewed reviews, publication details, DOI/PMC links and strain/condition caveats are readable |
 | Responsible field ethics | Read SOURCES guidance | Permission, protected-habitat, decontamination, non-release and harmful-bloom precautions are visible |
 
+
+- BLACKWATER shared rescue controller: confirm only one owner performs the prompt raycast and E-key check; disable the current HUD-owner component during Play Mode and verify another active researcher takes over without losing rescue progress. Aim at each researcher, verify occlusion and interaction distance, and confirm one rescue per unique researcher after evidence transmission.
+
 ## Regression notes
 
 - The scanner is an observation tool, not a collection tool.
