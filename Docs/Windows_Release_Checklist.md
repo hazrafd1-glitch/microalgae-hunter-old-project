@@ -10,7 +10,7 @@ This checklist is the release gate for a standalone Windows build. A successful 
 4. Open `Assets/Scenes/Sarawak/SarawakFieldScene.unity`.
 5. Run **Microalgae Hunter → Gameplay → Setup Playable FPS + Field Samples**.
 6. Save the scene. Confirm that the player, camera, four research tools, six field samples, GREEN LAB, river, bridge and BLACKWATER area are present.
-7. Add the Sarawak scene to Build Settings only after it has been opened and checked. Put it first for the intended standalone start scene. Do not remove the original sample scenes from the project.
+7. After checking the scene, use **Microalgae Hunter → Build → Set Sarawak as Startup Scene**. This places Sarawak first and preserves the other enabled scenes. Do not remove the original sample scenes from the project.
 
 ## 2. Required Play Mode checks
 
