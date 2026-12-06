@@ -1064,8 +1064,8 @@ public class MicroscopeStation : MonoBehaviour
                 for (int option = 0; option < 3; option++)
                 {
                     int capturedOption = option;
-                    if (GUI.Button(new Rect(panel.x + 28f, panel.y + 298f + option * 58f,
-                        width - 56f, 50f), choices[taxonomyQuestionIndex, option], answerStyle))
+                    if (GUI.Button(new Rect(panel.x + 28f, panel.y + 280f + option * 52f,
+                        width - 56f, 46f), choices[taxonomyQuestionIndex, option], answerStyle))
                     {
                         if (capturedOption == correct[taxonomyQuestionIndex])
                         {
@@ -1083,11 +1083,12 @@ public class MicroscopeStation : MonoBehaviour
                         }
                     }
                 }
-                if (GUI.Button(new Rect(panel.x + 28f, panel.y + 474f, width - 56f, 30f),
+                if (GUI.Button(new Rect(panel.x + 28f, panel.y + 432f, width - 56f, 26f),
                     showTaxonomyHint ? "HIDE HINT" : "NEED A HINT?  SHOW A SIMPLE CLUE"))
+                {
                     showTaxonomyHint = !showTaxonomyHint;
-                if (showTaxonomyHint)
-                    GUI.Label(new Rect(panel.x + 28f, panel.y + 506f, width - 56f, 48f), hints[taxonomyQuestionIndex], noteStyle);
+                    taxonomyFeedback = showTaxonomyHint ? hints[taxonomyQuestionIndex] : "No penalty for taking your time — choose when you feel ready.";
+                }
             }
             else
             {
@@ -1102,7 +1103,7 @@ public class MicroscopeStation : MonoBehaviour
                     showResearchMissions = true;
                 }
             }
-            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 105f, width - 48f, 48f),
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 72f, width - 48f, 28f),
                 taxonomyFeedback, noteStyle);
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f),
                 "BACK TO MISSIONS"))
