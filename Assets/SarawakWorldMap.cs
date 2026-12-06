@@ -54,6 +54,7 @@ public class SarawakWorldMap : MonoBehaviour
         DrawMarker(map, new Vector3(0f, 0f, 35f), "FIELD OUTPOST", new Color(0.95f, 0.82f, 0.35f), expanded);
         DrawMarker(map, new Vector3(92f, 0f, -105f), "GREEN LAB", new Color(0.32f, 1f, 0.62f), expanded);
         DrawMarker(map, new Vector3(-145f, 0f, 170f), "BLACKWATER", new Color(1f, 0.42f, 0.32f), expanded);
+        DrawMarker(map, new Vector3(61f, 0f, 91f), "RIVER JETTY", new Color(0.45f, 0.82f, 1f), expanded);
         FieldVehicleController vehicle = FindFirstObjectByType<FieldVehicleController>();
         SarawakResearchBoatController boat = FindFirstObjectByType<SarawakResearchBoatController>();
         bool inVehicle = vehicle != null && vehicle.IsOccupied;
