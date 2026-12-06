@@ -1,0 +1,188 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+/// <summary>
+/// Optional field contracts issued by the Sarawak field coordinator.
+/// Progress is tied to real sample and wildlife-journal actions.
+/// </summary>
+public class SarawakFieldCoordinator : MonoBehaviour
+{
+    [Header("Coordinator")]
+    public string coordinatorName = "FIELD COORDINATOR";
+    [Min(1f)] public float interactionDistance = 4f;
+
+    private static bool wildlifeContractAccepted;
+    private static bool sampleContractAccepted;
+    private static bool wildlifeRewardClaimed;
+    private static bool sampleRewardClaimed;
+    private static int researchCredits;
+    private static bool panelOpen;
+    private static SarawakFieldCoordinator panelOwner;
+
+    private static int WildlifeProgress { get { return CollectAlgae.WildlifeObservationCount; } }
+    private static int SampleProgress { get { return CollectAlgae.CollectedSampleCount; } }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetMissionSession()
+    {
+        wildlifeContractAccepted = false;
+        sampleContractAccepted = false;
+        wildlifeRewardClaimed = false;
+        sampleRewardClaimed = false;
+        researchCredits = 0;
+        panelOpen = false;
+        panelOwner = null;
+    }
+
+    private void Update()
+    {
+        if (Time.timeScale <= 0f) return;
+
+        if (panelOpen)
+        {
+            if (panelOwner != this) return;
+            if (InteractPressed())
+            {
+                panelOpen = false;
+                panelOwner = null;
+                return;
+            }
+            if (FirstContractPressed()) wildlifeContractAccepted = true;
+            if (SecondContractPressed()) sampleContractAccepted = true;
+            if (ClaimPressed()) ClaimCompletedRewards();
+            return;
+        }
+
+        Camera cam = Camera.main;
+        if (cam == null || !InteractPressed()) return;
+        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance)) return;
+        if (hit.collider.GetComponentInParent<SarawakFieldCoordinator>() != this) return;
+
+        panelOwner = this;
+        panelOpen = true;
+    }
+
+    private static void ClaimCompletedRewards()
+    {
+        if (wildlifeContractAccepted && !wildlifeRewardClaimed && WildlifeProgress >= 3)
+        {
+            wildlifeRewardClaimed = true;
+            researchCredits += 30;
+        }
+        if (sampleContractAccepted && !sampleRewardClaimed && SampleProgress >= 3)
+        {
+            sampleRewardClaimed = true;
+            researchCredits += 25;
+        }
+    }
+
+    private bool InteractPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+
+    private bool FirstContractPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Alpha1);
+#endif
+    }
+
+    private bool SecondContractPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.digit2Key.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Alpha2);
+#endif
+    }
+
+    private bool ClaimPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.C);
+#endif
+    }
+
+    private void OnGUI()
+    {
+        if (Time.timeScale <= 0f) return;
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        if (!panelOpen)
+        {
+            Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
+                hit.collider.GetComponentInParent<SarawakFieldCoordinator>() == this)
+            {
+                GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.72f, 340f, 48f),
+                    "[E] SPEAK TO " + coordinatorName);
+            }
+            return;
+        }
+
+        if (panelOwner != this) return;
+        float width = Mathf.Min(600f, Screen.width - 36f);
+        float height = Mathf.Min(430f, Screen.height - 36f);
+        Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+        GUI.Box(panel, GUIContent.none);
+
+        GUIStyle title = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 22,
+            fontStyle = FontStyle.Bold
+        };
+        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 14f, width - 36f, 34f),
+            "SARAWAK FIELD CONTRACTS", title);
+
+        GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 14 };
+        body.normal.textColor = Color.white;
+        float y = panel.y + 58f;
+        GUI.Label(new Rect(panel.x + 24f, y, width - 48f, 52f),
+            "RESEARCH CREDITS: " + researchCredits +
+            "\nAccept either or both optional contracts. Press C to claim completed rewards.", body);
+        y += 62f;
+
+        DrawContract(body, panel.x + 24f, y, width - 48f,
+            "1  LIVING RIVER SURVEY  |  +30 CREDITS",
+            "Record three wildlife sightings with V, then review them in your Field Journal.",
+            WildlifeProgress, 3, wildlifeContractAccepted, wildlifeRewardClaimed);
+        y += 112f;
+        DrawContract(body, panel.x + 24f, y, width - 48f,
+            "2  MICROALGAE BASELINE  |  +25 CREDITS",
+            "Collect three field samples using the approved sampling tools.",
+            SampleProgress, 3, sampleContractAccepted, sampleRewardClaimed);
+
+        GUI.Label(new Rect(panel.x + 24f, panel.y + height - 43f, width - 48f, 28f),
+            "[1] ACCEPT WILDLIFE   [2] ACCEPT SAMPLES   [C] CLAIM   [E] CLOSE", body);
+    }
+
+    private static void DrawContract(GUIStyle body, float x, float y, float width,
+        string heading, string description, int progress, int required, bool accepted, bool claimed)
+    {
+        GUIStyle headingStyle = new GUIStyle(body) { fontStyle = FontStyle.Bold };
+        headingStyle.normal.textColor = new Color(0.45f, 0.95f, 0.82f);
+        GUI.Label(new Rect(x, y, width, 22f), heading, headingStyle);
+        GUI.Label(new Rect(x, y + 24f, width, 38f), description, body);
+        string status = claimed ? "REWARD CLAIMED" :
+            !accepted ? "NOT ACCEPTED — PRESS THE CONTRACT NUMBER" :
+            progress >= required ? "COMPLETE — PRESS C TO CLAIM" :
+            "IN PROGRESS";
+        GUI.Label(new Rect(x, y + 65f, width, 22f),
+            "PROGRESS: " + Mathf.Min(progress, required) + "/" + required + "   |   " + status, body);
+    }
+}
