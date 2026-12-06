@@ -414,10 +414,13 @@ public class MicroscopeStation : MonoBehaviour
             bool surveyDone = records.Length >= 3;
             bool microscopeDone = analysed >= 3;
             bool diversityDone = habitatCount >= 3;
+            int transectCount = CollectAlgae.RiverTransectCount;
+            bool transectsDone = transectCount >= 4;
             string missions = "EXPEDITION RESEARCH OBJECTIVES\n\n" +
                 (surveyDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "1. FIELD SURVEY\nSecure at least 3 field samples. Progress: " + securedTarget + " / 3\n\n" +
                 (microscopeDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "2. MICROSCOPY TRAINING\nReview at least 3 collected slides at the digital microscope. Progress: " + analysedTarget + " / 3\n\n" +
                 (diversityDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "3. ECOSYSTEM COMPARISON\nCollect samples from at least 3 different habitat types. Progress: " + habitatCount + " / 3\n\n" +
+                (transectsDone ? "[COMPLETE] " : "[OPTIONAL] ") + "4. RIVER TRANSECT SURVEY\nVisit the four marked river stations aboard the research skiff and press B at each buoy. Progress: " + Mathf.Min(transectCount, 4) + " / 4. Review your habitat notes using TRANSECTS in GREEN LAB. This activity is optional and does not gate the story campaign.\n\n" +
                 "FIELD SCIENCE CHALLENGE\nCompare freshwater, peat-swamp, brackish and marine conditions. Remember: pH, salinity and water colour provide context, but cannot identify a species or prove pollution by themselves.\n\n" +
                 "SAFETY BRIEFING\nIf water changes colour or fish appear distressed, keep your distance, record observations and report the event. Never touch, taste or collect suspected harmful blooms without trained supervision.";
             bool storyUnlocked = surveyDone && microscopeDone && diversityDone;
