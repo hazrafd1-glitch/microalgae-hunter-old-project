@@ -232,3 +232,8 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Wildlife agents now retry incomplete scene references on a two-second unscaled-time interval, so retry deadlines remain well-defined across pause/resume. A missing or inactive cached camera triggers reacquisition of the active MainCamera.
 - Observation prompt distance checks, world-to-screen projection and prompt text/position are computed once per agent Update and cached; OnGUI now only draws the cached prompt, avoiding repeated projection and scene-reference work across IMGUI events.
 - Wildlife remains observation-only; observation distance, V-key logging, species notes, local roaming and terrain-following behaviour are preserved. Unity Play Mode and Profiler checks remain outstanding.
+
+### Vehicle reference retry optimization (2026-12-06)
+- `FieldVehicleController` and `SarawakResearchBoatController` now retry resolving the `Sarawak Field Player` reference at a two-second interval while it is unavailable, rather than calling `GameObject.Find` every frame.
+- Existing entry/boarding distance checks, vehicle controls, camera handling, river constraint and dock-only disembark behavior are unchanged.
+- Source-level verification only; Unity Play Mode, physics, camera and performance profiling remain outstanding.
