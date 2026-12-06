@@ -278,3 +278,12 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Uses the existing Sarawak Wildlife observation-only agents and Field Journal records. No additional scene geometry is generated for this mission.
 - GREEN LAB enables one-time session report filing only after both required sightings are present. Dossier briefing and mission board show the deployment and completion state.
 - Report flags remain session/component state; no persistent save-system behaviour is claimed. Unity Play Mode, scene availability, observation reachability and visual validation remain outstanding.
+
+
+## Mission 05 — Peatland Pulse (source implementation)
+
+- Added campaign progression after the Mission 04 Canopy Watch report is filed.
+- Requires two WATER-QUALITY OBSERVATION entries, two BIO-SCANNER SCREENING entries and at least two distinct habitat labels across the observation records.
+- Uses existing portable meter and bio-scanner actions. Existing records count; no new scene geometry or collection components are added.
+- GREEN LAB displays objective progress and enables one-time session report filing only when all requirements are satisfied. Dossier briefing and mission board show the next deployment.
+- Report state remains component/session state, not persistent save data. Unity Play Mode, real scene interaction, UI layout at target resolutions and Windows build remain unverified.
