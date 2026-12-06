@@ -21,6 +21,7 @@ public class MicroscopeStation : MonoBehaviour
     private bool showStoryDossier;
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
+    private int reviewQuestionIndex;
     private static Vector2 dossierScrollPosition;
     private static Vector2 reportScrollPosition;
     private static Vector2 missionScrollPosition;
@@ -333,6 +334,25 @@ public class MicroscopeStation : MonoBehaviour
         if (!string.IsNullOrEmpty(activeReviewRecord))
         {
             string sampleName = activeReviewRecord.Split('\n')[0];
+            string[] questions =
+            {
+                "A field record lists the collection habitat. Can habitat alone confirm the exact microalgae species?",
+                "A sample resembles a cyanobacterial bloom. Can colour or appearance alone tell you whether toxin is present?",
+                "A bio-scanner reports a preliminary signal. Does that screening result confirm an exact species identification?"
+            };
+            string[] answerA =
+            {
+                "YES — habitat is enough to identify the species.",
+                "YES — colour and appearance reliably reveal toxin presence.",
+                "YES — a preliminary scanner signal is a confirmed species identification."
+            };
+            string[] answerB =
+            {
+                "NO — habitat is a clue, not proof. More evidence is needed.",
+                "NO — appearance cannot confirm toxins; suitable laboratory testing is needed.",
+                "NO — screening is preliminary; use microscopy, references and confirmation where needed."
+            };
+            int correctAnswer = reviewQuestionIndex == 1 ? 0 : 1;
             GUIStyle reviewTitle = new GUIStyle(body)
             {
                 alignment = TextAnchor.MiddleCenter,
@@ -342,29 +362,53 @@ public class MicroscopeStation : MonoBehaviour
             reviewTitle.normal.textColor = new Color(0.35f, 1f, 0.78f);
             GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 42f),
                 "MICROSCOPE TRAINING  |  " + sampleName, reviewTitle);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 205f, width - 84f, 95f),
-                "A field record lists the habitat where this sample was collected. Can habitat alone confirm the exact microalgae species?", body);
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 194f, width - 84f, 24f),
+                "EVIDENCE CHECK " + (reviewQuestionIndex + 1) + " / 3", body);
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 222f, width - 84f, 82f),
+                questions[reviewQuestionIndex], body);
             GUIStyle answerStyle = new GUIStyle(GUI.skin.button)
             {
                 wordWrap = true,
                 fontSize = Mathf.Clamp(Screen.width / 110, 12, 15)
             };
-            if (GUI.Button(new Rect(panel.x + 42f, panel.y + 315f, width - 84f, 48f),
-                "YES — habitat is enough to identify the species.", answerStyle))
-                reviewFeedback = "NOT QUITE. Many different organisms can share a habitat. Use observable morphology and suitable taxonomic references; expert or molecular confirmation may be needed.";
-            if (GUI.Button(new Rect(panel.x + 42f, panel.y + 372f, width - 84f, 58f),
-                "NO — habitat is a clue, not proof. More evidence is needed.", answerStyle))
+            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 312f, width - 84f, 52f),
+                answerA[reviewQuestionIndex], answerStyle);
+            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 372f, width - 84f, 58f),
+                answerB[reviewQuestionIndex], answerStyle);
+            if (choseA || choseB)
             {
-                analysedRecords.Add(activeReviewRecord);
-                statusMessage = BuildMorphologyNote(activeReviewRecord);
-                activeReviewRecord = null;
-                reviewFeedback = "Correct. Slide review recorded with an identification caution.";
+                int selectedAnswer = choseA ? 0 : 1;
+                if (selectedAnswer == correctAnswer)
+                {
+                    reviewQuestionIndex++;
+                    if (reviewQuestionIndex >= questions.Length)
+                    {
+                        analysedRecords.Add(activeReviewRecord);
+                        statusMessage = BuildMorphologyNote(activeReviewRecord);
+                        activeReviewRecord = null;
+                        reviewQuestionIndex = 0;
+                        reviewFeedback = "All three evidence checks passed. Slide review recorded.";
+                    }
+                    else
+                    {
+                        reviewFeedback = "Correct. Continue to the next evidence check.";
+                    }
+                }
+                else
+                {
+                    reviewFeedback = reviewQuestionIndex == 1
+                        ? "NOT QUITE. Toxin production varies; visual appearance cannot replace suitable laboratory testing."
+                        : "NOT QUITE. Screening is not definitive identification. Check morphology and use appropriate expert or molecular confirmation.";
+                }
             }
             GUIStyle feedbackStyle = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontSize = 12 };
             feedbackStyle.normal.textColor = new Color(0.65f, 1f, 0.83f);
             GUI.Label(new Rect(panel.x + 36f, panel.y + 438f, width - 72f, 62f), reviewFeedback, feedbackStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f, width * 0.3f, 30f), "BACK TO SAMPLES"))
+            {
                 activeReviewRecord = null;
+                reviewQuestionIndex = 0;
+            }
             return;
         }
 
@@ -386,6 +430,7 @@ public class MicroscopeStation : MonoBehaviour
             if (!isAnalysed && GUI.Button(new Rect(row.xMax - 148f, row.y + 4f, 138f, 32f), "VIEW SLIDE"))
             {
                 activeReviewRecord = record;
+                reviewQuestionIndex = 0;
                 reviewFeedback = "Choose the scientifically sound interpretation.";
             }
         }
