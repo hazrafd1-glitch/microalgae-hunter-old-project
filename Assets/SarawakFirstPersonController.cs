@@ -29,7 +29,28 @@ public class SarawakFirstPersonController : MonoBehaviour
     private Vector3 spawnPosition;
     private bool menuOpen = true;
     private bool showControls;
+    private bool showCharacterSelect;
     private bool gameStarted;
+    private int selectedCharacterIndex;
+
+    // Playable roster: Dr. Z remains the story's central protagonist and default choice.
+    // Portrait/model assets are not yet wired to this lightweight selection screen.
+    private static readonly string[] CharacterNames = { "Dr. Z", "Dr. Ren", "Dr. Aya", "Dr. Sfiso" };
+    private static readonly string[] CharacterRoles =
+    {
+        "The Lead Researcher",
+        "The Field Analyst",
+        "The Research Specialist",
+        "The Expedition Specialist"
+    };
+    private static readonly string[] CharacterDescriptions =
+    {
+        "Pintar, berani dan berempati. Memimpin misi penyelidikan.",
+        "Teliti dalam analisis data dan pemerhatian lapangan.",
+        "Pakar biokimia dan penyelidikan mikroalga.",
+        "Berpengalaman dalam kerja lapangan dan strategi ekspedisi."
+    };
+    private const string SelectedCharacterKey = "MicroalgaeHunter.SelectedCharacter";
 
     private void Awake()
     {
@@ -39,6 +60,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         if (playerCamera == null && Camera.main != null)
             playerCamera = Camera.main.transform;
         menuOpen = true;
+        selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
         Time.timeScale = 0f;
         CaptureCursor(false);
     }
@@ -262,7 +284,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         if (menuOpen)
         {
             float panelWidth = Mathf.Min(560f, Screen.width - 40f);
-            float panelHeight = showControls ? 390f : 370f;
+            float panelHeight = showControls ? 390f : (showCharacterSelect ? 510f : 430f);
             Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
                 (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
             GUI.Box(panel, GUIContent.none);
@@ -272,7 +294,29 @@ public class SarawakFirstPersonController : MonoBehaviour
             GUILayout.Label("MICROALGAE HUNTER", heading, GUILayout.Height(42));
             GUILayout.Label("FOR SCIENCE • FOR NATURE • FOR HUMANITY", sub, GUILayout.Height(28));
             GUILayout.Space(14);
-            if (showControls)
+            if (showCharacterSelect)
+            {
+                GUILayout.Label("CHOOSE YOUR RESEARCHER", heading, GUILayout.Height(38));
+                GUILayout.Label("Pilih watak untuk ekspedisi. Dr. Z ialah protagonis utama cerita.", sub, GUILayout.Height(34));
+                GUILayout.Space(8);
+                for (int i = 0; i < CharacterNames.Length; i++)
+                {
+                    string choiceLabel = CharacterNames[i] + "  —  " + CharacterRoles[i] +
+                        (i == selectedCharacterIndex ? "  [SELECTED]" : "");
+                    if (GUILayout.Button(choiceLabel, GUILayout.Height(48)))
+                    {
+                        selectedCharacterIndex = i;
+                        PlayerPrefs.SetInt(SelectedCharacterKey, selectedCharacterIndex);
+                        PlayerPrefs.Save();
+                    }
+                    GUILayout.Label(CharacterDescriptions[i], sub, GUILayout.Height(24));
+                }
+                GUILayout.Space(8);
+                GUILayout.Label("Selected: " + CharacterNames[selectedCharacterIndex], sub, GUILayout.Height(24));
+                if (GUILayout.Button("BACK TO MENU", GUILayout.Height(42)))
+                    showCharacterSelect = false;
+            }
+            else if (showControls)
             {
                 GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
                 GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
@@ -280,12 +324,19 @@ public class SarawakFirstPersonController : MonoBehaviour
             }
             else
             {
+                GUILayout.Label("SELECTED RESEARCHER: " + CharacterNames[selectedCharacterIndex], sub, GUILayout.Height(24));
+                if (GUILayout.Button("CHOOSE RESEARCHER", GUILayout.Height(42)))
+                {
+                    showCharacterSelect = true;
+                    showControls = false;
+                }
                 if (GUILayout.Button(gameStarted ? "RESUME EXPEDITION" : "START EXPEDITION", GUILayout.Height(48))) StartGame();
                 if (GUILayout.Button("HOW TO PLAY / CONTROLS", GUILayout.Height(42))) showControls = true;
                 if (gameStarted && GUILayout.Button("RETURN TO TITLE MENU", GUILayout.Height(42)))
                 {
                     gameStarted = false;
                     showControls = false;
+                    showCharacterSelect = false;
                     Time.timeScale = 0f;
                     CaptureCursor(false);
                 }
