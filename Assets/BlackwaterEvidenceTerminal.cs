@@ -11,6 +11,7 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private float previousTimeScale = 1f;
     private CursorLockMode previousLock;
     private bool previousVisible;
+    private Vector2 evidenceScrollPosition;
 
     private void Awake()
     {
@@ -127,7 +128,7 @@ This document and the engineered-culture incident are fictional game narrative. 
         string progressNote = EvidenceTransmitted ? "\n\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
             EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
             "\n\nMISSION UPDATE: Recover this log, then transmit the evidence to GREEN LAB.";
-        GUI.Label(new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 155f), evidence + progressNote, body);
+        Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 155f);\n        float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + progressNote), evidenceArea.width - 18f) + 12f);\n        Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);\n        evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);\n        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + progressNote, body);\n        GUI.EndScrollView();
         string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
             EvidenceRecovered ? "TRANSMIT TO GREEN LAB" : "RECOVER FIELD LOG";
         if (GUI.Button(new Rect(panel.x + width * 0.22f, panel.yMax - 48f,
