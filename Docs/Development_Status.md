@@ -243,3 +243,10 @@ A feature is not considered complete merely because its C# source exists. It mus
 - `MicroscopeStation` performs one center-screen interaction raycast per Update and reuses the result for its E prompt and panel interaction. `OnGUI` now only renders the cached prompt and performs no raycast.
 - Sample collection requirements, scanner-only observation, water-meter readouts, journal records, simulated-data cautions, microscope analysis and research progression are unchanged.
 - Source-level checks only; Unity Play Mode, UI layout and performance profiling remain outstanding.
+
+
+## Latest source-maintenance pass
+
+- Fixed the BLACKWATER evidence terminal scroll-view label to use its declared cached `bodyStyle`, removing an invalid style identifier in the source.
+- Moved the shared four-researcher rescue HUD target raycast from `OnGUI` into the single HUD-owner `Update` path. `OnGUI` now draws cached prompt text only; the existing centre-ray occlusion, configured interaction-distance check, evidence-transmission gate and unique rescue tracking are retained.
+- Source-level checks only. Unity compilation, Play Mode, scene-transition and visual validation remain outstanding.
