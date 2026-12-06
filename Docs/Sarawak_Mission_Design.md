@@ -106,3 +106,7 @@ The source implementation is not equivalent to a verified playable build. Unity 
 - Correct decisions: keep people and animals away and do not touch or taste a suspected bloom; treat scanner output as preliminary screening rather than toxin confirmation; follow permissions, trained protocols, suitable PPE, clean labelled containers and competent laboratory/authority guidance.
 - Incorrect answers can be retried. Completing the drill enables a separate report-filing action; the drill can be reopened to file the report if the player exits early.
 - This is a safety and evidence-literacy exercise only. No bloom diagnosis, toxin result, field collection or new scene object is generated.
+
+## Mission 08 — Microscope Morphology Calibration
+
+Unlocks only after Mission 07 Bloom Response Readiness has been filed. The player completes three retryable interpretation decisions: describe a chain-like cell arrangement without naming a species; recognise that a rigid patterned wall may be consistent with a silica-containing diatom frustule without claiming toxicity or habitat; and record uncertainty while consulting diagnostic references when basic microscopy is inconclusive. The three correct decisions unlock a one-time report filing action. This is a simulated learning exercise, not a real species identification or laboratory result.
