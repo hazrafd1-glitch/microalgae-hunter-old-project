@@ -145,7 +145,6 @@ public class SarawakResearchBoatController : MonoBehaviour
 
         playerCamera = firstPerson.playerCamera;
         if (characterController != null) characterController.enabled = false;
-        firstPerson.enabled = false;
         playerCamera.SetParent(cameraAnchor != null ? cameraAnchor : transform, false);
         playerCamera.localPosition = new Vector3(0f, 2.4f, -6.2f);
         playerCamera.localRotation = Quaternion.identity;
