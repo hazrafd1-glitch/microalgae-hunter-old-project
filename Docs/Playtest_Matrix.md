@@ -130,3 +130,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - BLACKWATER door/equipment HUD regression: approach the security door with and without research clearance; verify the same prompt, status feedback and E interaction still work. Confirm the door uses the current MainCamera after scene startup and safely handles a temporarily missing camera. Resize the Game view and change GUI skin to verify cached door and equipment styles refresh; test multiple resolutions. Cycle all four research tools with number keys and Q, confirm active tool labels and crosshair remain correct, and inspect Profiler allocations during repeated GUI draws. Runtime and visual checks require Unity Play Mode.
+
+
+- GREEN LAB microscope GUI cache regression: open and close the station prompt, then inspect every panel (samples, slide review, codex, sampling protocol, sources, field report, missions, transects, story dossier and post-rescue evidence review). Confirm navigation, scroll positions, text colours, button states and research progression are unchanged. Resize the Game view and change the active GUI skin; verify the cached styles refresh and text remains readable. Repeated GUI events should not construct new GUIStyle objects outside the cache initializer. Check Profiler allocations and test at low and high resolutions in Unity Play Mode.
