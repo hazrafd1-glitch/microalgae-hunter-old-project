@@ -307,3 +307,7 @@ A feature is not considered complete merely because its C# source exists. It mus
 ## Mission 08 — Microscope Morphology Calibration
 
 Unlocks only after Mission 07 Bloom Response Readiness has been filed. The player completes three retryable interpretation decisions: describe a chain-like cell arrangement without naming a species; recognise that a rigid patterned wall may be consistent with a silica-containing diatom frustule without claiming toxicity or habitat; and record uncertainty while consulting diagnostic references when basic microscopy is inconclusive. The three correct decisions unlock a one-time report filing action. This is a simulated learning exercise, not a real species identification or laboratory result.
+
+## Player accessibility — science for everyone
+
+Microalgae Hunter is designed for curious players, not only science students. Mission 09 introduces microalgae in plain language, explains unfamiliar words through everyday comparisons, offers optional hints and allows retries without penalties. Players should be able to follow the expedition through observation, exploration and story even if they have never studied biology. Accuracy remains essential: simple visual clues never become unsupported claims about exact species, toxins or water safety. A non-science-background playtest is required before calling this experience accessible.
