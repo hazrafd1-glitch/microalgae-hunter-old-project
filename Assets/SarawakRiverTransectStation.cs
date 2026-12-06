@@ -15,14 +15,20 @@ public class SarawakRiverTransectStation : MonoBehaviour
     [Min(1f)] public float interactionDistance = 13f;
 
     private SarawakResearchBoatController boat;
+    private Camera playerCamera;
     private bool recorded;
+
+    private void Start()
+    {
+        boat = FindFirstObjectByType<SarawakResearchBoatController>();
+        playerCamera = Camera.main;
+    }
 
     private void Update()
     {
         if (recorded || Time.timeScale <= 0f) return;
-        if (boat == null) boat = FindFirstObjectByType<SarawakResearchBoatController>();
-        if (boat == null || !boat.IsOccupied || Camera.main == null) return;
-        if (Vector3.Distance(Camera.main.transform.position, transform.position) > interactionDistance) return;
+        if (boat == null || !boat.IsOccupied || playerCamera == null) return;
+        if (Vector3.Distance(boat.transform.position, transform.position) > interactionDistance) return;
         if (ObservePressed())
         {
             CollectAlgae.RecordRiverTransect(stationId, stationName, habitatNote);
@@ -42,9 +48,8 @@ public class SarawakRiverTransectStation : MonoBehaviour
     private void OnGUI()
     {
         if (recorded || Time.timeScale <= 0f) return;
-        if (boat == null) boat = FindFirstObjectByType<SarawakResearchBoatController>();
-        if (boat == null || !boat.IsOccupied || Camera.main == null) return;
-        if (Vector3.Distance(Camera.main.transform.position, transform.position) > interactionDistance) return;
+        if (boat == null || !boat.IsOccupied || playerCamera == null) return;
+        if (Vector3.Distance(boat.transform.position, transform.position) > interactionDistance) return;
 
         GUI.Box(new Rect(Screen.width * 0.5f - 190f, Screen.height - 145f, 380f, 54f),
             "RIVER TRANSECT  |  " + stationName + "\nPress B to log habitat transect");
