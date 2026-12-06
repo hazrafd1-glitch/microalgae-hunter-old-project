@@ -21,6 +21,11 @@ public class WeaponSwitch : MonoBehaviour
         if (createScannerIfHolderEmpty && transform.childCount == 0 && gameObject.name == "Weapon_Holder")
             CreateFieldResearchKit();
 
+        // Authored equipment holders need the scanner behaviour too; do not rely
+        // on the fallback-kit creation path to attach the pulse component.
+        if (GetComponent<GunShoot>() == null)
+            gameObject.AddComponent<GunShoot>();
+
         SelectWeapon();
     }
 
@@ -57,8 +62,6 @@ public class WeaponSwitch : MonoBehaviour
         CreatePart(meter.transform, PrimitiveType.Cube, "Meter_Button_Right", new Vector3(0.045f, -0.075f, 0.39f), new Vector3(0.035f, 0.025f, 0.018f), metal);
         CreatePart(meter.transform, PrimitiveType.Cylinder, "Meter_Probe", new Vector3(0f, -0.18f, 0.08f), new Vector3(0.018f, 0.11f, 0.018f), metal, new Vector3(90f, 0f, 0f));
 
-        if (GetComponent<GunShoot>() == null)
-            gameObject.AddComponent<GunShoot>();
     }
 
     private GameObject NewTool(string toolName)
