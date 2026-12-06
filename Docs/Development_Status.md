@@ -97,3 +97,5 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Added four optional boat-based river transect stations along the generated river corridor: Upper Canopy Reach, Forest Bend, Peatland Transition and Lower Estuary Reach. When aboard the research skiff and within station range, press V to log a one-time station observation in the Field Journal. Entries describe habitat context and the observation method only; they do not fabricate water-quality readings, specimen collection or species identification. Stations use lightweight buoy markers and do not add physics colliders. The existing wildlife V observation remains available on foot and from the boat. Unity scene placement, station visibility, interaction range and input overlap require Play Mode verification.
+
+- Input clarity refinement: boat transect stations now use B to log a habitat transect, leaving V dedicated to wildlife sightings. This prevents a single keypress near a buoy and wildlife agent from unintentionally creating two different records. Unity input backend and HUD prompt still require Play Mode verification.
