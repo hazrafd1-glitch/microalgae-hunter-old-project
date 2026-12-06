@@ -220,3 +220,9 @@ A feature is not considered complete merely because its C# source exists. It mus
 - The coordinator now retries MainCamera acquisition on a two-second unscaled-time interval, including when no camera exists at startup or a cached camera becomes inactive/destroyed.
 - The same cached reference is shared by head-attention and interaction-prompt logic; disabling the coordinator clears the cache and retry deadline.
 - This avoids repeated Camera.main lookups every frame while preserving late-camera recovery. Unity Play Mode checks for late creation, replacement and prompt/head tracking remain outstanding.
+
+
+## Environment HUD responsive style refresh
+- The Sarawak world-clock/weather HUD now rebuilds its cached IMGUI styles only when the active GUISkin or Game view dimensions change.
+- Font sizes scale within small bounds for narrow and wide Game views; normal frames continue reusing the cached styles.
+- Visual legibility across aspect ratios and runtime skin changes still requires Unity Play Mode validation.
