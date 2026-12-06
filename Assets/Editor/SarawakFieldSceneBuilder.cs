@@ -54,6 +54,7 @@ public static class SarawakFieldSceneBuilder
         // not only when the optional forest-upgrade menu is run later.
         BuildForestTrail();
         BuildSarawakWildlife();
+        BuildTidalMangroveReserve();
         BuildLighting();
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -1687,6 +1688,115 @@ public static class SarawakFieldSceneBuilder
         EditorUtility.DisplayDialog("Sarawak Environment Added",
             "A 20-minute day/night cycle and T-key clear/mist ambience toggle have been added to the active scene.",
             "OK");
+    }
+
+    [MenuItem("Microalgae Hunter/Environment/Add Tidal Mangrove Reserve to Current Scene")]
+    public static void AddTidalMangroveReserveToCurrentScene()
+    {
+        if (Object.FindAnyObjectByType<Terrain>() == null)
+        {
+            EditorUtility.DisplayDialog("Tidal Mangrove Reserve",
+                "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+
+        BuildTidalMangroveReserve();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Tidal Mangrove Reserve Added",
+            "The mangrove boardwalk, estuary observation point, collared kingfisher and mudskipper have been added. Wildlife is observation-only.",
+            "OK");
+    }
+
+    private static void BuildTidalMangroveReserve()
+    {
+        GameObject oldRoot = GameObject.Find("Tidal Mangrove Reserve - Mission 03");
+        if (oldRoot != null) Object.DestroyImmediate(oldRoot);
+
+        GameObject root = new GameObject("Tidal Mangrove Reserve - Mission 03");
+        Vector3 centre = new Vector3(205f, SampleTerrainHeight(205f, -220f), -220f);
+
+        CreateBlock(root.transform, "Mangrove Boardwalk Foundation",
+            centre + new Vector3(0f, 0.18f, 0f), new Vector3(22f, 0.35f, 5f),
+            new Color(0.34f, 0.24f, 0.15f));
+        CreateBlock(root.transform, "Mangrove Boardwalk North",
+            centre + new Vector3(-8f, 0.28f, 4.2f), new Vector3(5f, 0.3f, 12f),
+            new Color(0.39f, 0.29f, 0.18f));
+        CreateBlock(root.transform, "Estuary Observation Deck",
+            centre + new Vector3(10f, 0.42f, 6f), new Vector3(9f, 0.45f, 8f),
+            new Color(0.42f, 0.31f, 0.20f));
+        CreateSign(root.transform, "TIDAL MANGROVE RESERVE  |  MISSION 03",
+            centre + new Vector3(0f, 3.1f, -4.5f), 0.42f, new Color(0.72f, 1f, 0.82f));
+        CreateSign(root.transform, "OBSERVE ONLY  •  KEEP TO THE BOARDWALK",
+            centre + new Vector3(10f, 2.8f, 10f), 0.28f, Color.white);
+
+        Material bark = CreateWildlifeMaterial("Mangrove Reserve Bark", new Color(0.24f, 0.16f, 0.10f));
+        Material leaves = CreateWildlifeMaterial("Mangrove Reserve Leaves", new Color(0.16f, 0.34f, 0.20f));
+        for (int i = 0; i < 7; i++)
+        {
+            float x = -15f + i * 5f;
+            float z = (i % 2 == 0) ? -10f : 12f;
+            Vector3 treePosition = centre + new Vector3(x, 0f, z);
+            GameObject tree = new GameObject("Mangrove Tree " + (i + 1));
+            tree.transform.SetParent(root.transform, false);
+            tree.transform.position = treePosition;
+            WildlifePart(tree.transform, "Trunk", PrimitiveType.Cylinder,
+                new Vector3(0f, 2.1f, 0f), new Vector3(0.42f, 2.1f, 0.42f), bark);
+            WildlifePart(tree.transform, "Canopy", PrimitiveType.Sphere,
+                new Vector3(0f, 4.3f, 0f), new Vector3(3.2f, 1.5f, 2.8f), leaves);
+            for (int rootIndex = -1; rootIndex <= 1; rootIndex++)
+            {
+                GameObject propRoot = WildlifePart(tree.transform, "Prop Root",
+                    PrimitiveType.Cylinder, new Vector3(rootIndex * 0.8f, 0.65f, 0.45f),
+                    new Vector3(0.10f, 0.85f, 0.10f), bark);
+                propRoot.transform.localRotation = Quaternion.Euler(0f, 0f, rootIndex * 28f);
+            }
+        }
+
+        Material birdDark = CreateWildlifeMaterial("Collared Kingfisher Blue", new Color(0.08f, 0.30f, 0.42f));
+        Material birdCream = CreateWildlifeMaterial("Collared Kingfisher Cream", new Color(0.82f, 0.76f, 0.58f));
+        Material birdBill = CreateWildlifeMaterial("Collared Kingfisher Bill", new Color(0.78f, 0.34f, 0.10f));
+        Material mud = CreateWildlifeMaterial("Mudskipper Olive", new Color(0.34f, 0.38f, 0.22f));
+        Material eye = CreateWildlifeMaterial("Tidal Wildlife Eyes", new Color(0.02f, 0.02f, 0.015f));
+
+        Vector3 birdPosition = centre + new Vector3(3f, 0f, 15f);
+        birdPosition.y = SampleTerrainHeight(birdPosition.x, birdPosition.z);
+        GameObject bird = CreateWildlifeRoot(root.transform, "Collared Kingfisher - Mangrove Perch",
+            birdPosition, 5f, 0.65f);
+        SarawakWildlifeAgent birdGuide = bird.GetComponent<SarawakWildlifeAgent>();
+        birdGuide.commonName = "Collared Kingfisher";
+        birdGuide.scientificName = "Todiramphus chloris";
+        birdGuide.observationNote = "A coastal and mangrove-edge kingfisher. Observe quietly; do not approach nests or disturb feeding birds.";
+        WildlifePart(bird.transform, "Body", PrimitiveType.Sphere, new Vector3(0f, 0.82f, 0f),
+            new Vector3(0.38f, 0.42f, 0.68f), birdDark);
+        WildlifePart(bird.transform, "Breast", PrimitiveType.Sphere, new Vector3(0f, 0.77f, 0.30f),
+            new Vector3(0.30f, 0.32f, 0.35f), birdCream);
+        WildlifePart(bird.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 1.30f, 0.32f),
+            new Vector3(0.31f, 0.30f, 0.32f), birdDark);
+        WildlifePart(bird.transform, "Bill", PrimitiveType.Cube, new Vector3(0f, 1.25f, 0.67f),
+            new Vector3(0.12f, 0.13f, 0.38f), birdBill);
+        for (int side = -1; side <= 1; side += 2)
+            WildlifePart(bird.transform, "Eye", PrimitiveType.Sphere,
+                new Vector3(side * 0.13f, 1.34f, 0.58f), new Vector3(0.045f, 0.045f, 0.045f), eye);
+
+        Vector3 mudPosition = centre + new Vector3(-11f, 0f, 8f);
+        mudPosition.y = SampleTerrainHeight(mudPosition.x, mudPosition.z);
+        GameObject mudskipper = CreateWildlifeRoot(root.transform, "Mudskipper - Estuary Mudflat",
+            mudPosition, 3.5f, 0.35f);
+        SarawakWildlifeAgent mudGuide = mudskipper.GetComponent<SarawakWildlifeAgent>();
+        mudGuide.commonName = "Mudskipper";
+        mudGuide.scientificName = "Periophthalmus argentilineatus";
+        mudGuide.observationNote = "An amphibious goby associated with intertidal mudflats. Watch from the boardwalk and never handle wildlife.";
+        WildlifePart(mudskipper.transform, "Body", PrimitiveType.Sphere, new Vector3(0f, 0.25f, 0f),
+            new Vector3(0.42f, 0.22f, 0.78f), mud);
+        WildlifePart(mudskipper.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 0.32f, 0.40f),
+            new Vector3(0.34f, 0.25f, 0.36f), mud);
+        WildlifePart(mudskipper.transform, "Tail", PrimitiveType.Capsule, new Vector3(0f, 0.23f, -0.52f),
+            new Vector3(0.08f, 0.28f, 0.08f), mud).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        for (int side = -1; side <= 1; side += 2)
+            WildlifePart(mudskipper.transform, "Raised Eye", PrimitiveType.Sphere,
+                new Vector3(side * 0.13f, 0.52f, 0.47f), new Vector3(0.08f, 0.08f, 0.08f), eye);
     }
 
     [MenuItem("Microalgae Hunter/Environment/Add Sarawak Wildlife to Current Scene")]
