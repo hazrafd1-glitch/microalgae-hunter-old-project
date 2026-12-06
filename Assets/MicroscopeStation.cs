@@ -14,6 +14,7 @@ public class MicroscopeStation : MonoBehaviour
     private static MicroscopeStation activeStation;
     private bool panelOpen;
     private bool showFieldCodex;
+    private bool showScientificReferences;
     private bool showSamplingProtocol;
     private bool showResearchMissions;
     private bool showFieldReport;
@@ -23,6 +24,7 @@ public class MicroscopeStation : MonoBehaviour
     private static Vector2 missionScrollPosition;
     private static Vector2 protocolScrollPosition;
     private static Vector2 codexScrollPosition;
+    private static Vector2 referencesScrollPosition;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
@@ -261,6 +263,24 @@ public class MicroscopeStation : MonoBehaviour
             return;
         }
 
+        if (showScientificReferences)
+        {
+            string references = "SCIENTIFIC REFERENCES & RESPONSIBLE RESEARCH\\n\\n" +
+                "These sources support the educational science in Microalgae Hunter. They are provided so players and educators can check the original material.\\n\\n" +
+                "1. UNESCO-IOC / IAEA (2016)\\nGuide for Designing and Implementing a Plan to Monitor Toxin-Producing Microalgae, 2nd edition. IOC Manuals and Guides No. 59. Covers monitoring design, sampling sites, plankton nets, water-sampling bottles, preservation and analysis.\\nhttps://unesdoc.unesco.org/ark:/48223/pf0000214510_eng\\n\\n" +
+                "2. WORLD HEALTH ORGANIZATION (2021)\\nToxic Cyanobacteria in Water, 2nd edition. Guidance on cyanobacteria, toxins, monitoring and public-health risk management.\\nhttps://www.who.int/publications/m/item/toxic-cyanobacteria-in-water---second-edition\\n\\n" +
+                "3. IOC-UNESCO HARMFUL ALGAL BLOOM PROGRAMME\\nOfficial publication and reference hub for harmful algal bloom science, including the IOC-IAEA microalgae monitoring guide.\\nhttps://hab.ioc-unesco.org/publications/\\n\\n" +
+                "4. WORLD REGISTER OF MARINE SPECIES (WoRMS)\\nTaxonomic database for checking marine organism names and classification. Taxonomy can change; check the accepted name and cited taxonomic sources.\\nhttps://www.marinespecies.org/\\n\\n" +
+                "RESPONSIBLE USE & FIELD ETHICS\\n• The game does not authorise collecting organisms from real rivers, wetlands or protected areas. Obtain landowner and relevant authority permission before any real sampling.\\n• Never collect from protected habitats or remove more material than an approved study requires. Follow local laws, permits, institutional procedures and trained-supervisor instructions.\\n• Do not release cultured organisms, aquarium water or laboratory material into the environment. Prevent transfer of organisms between waterways; clean and decontaminate equipment using an approved protocol.\\n• Never touch, taste or take home suspected harmful blooms. Keep a safe distance and report concerns to the appropriate authority.\\n• Benefits described in the codex are research or commercial applications, not instructions to harvest wild biomass or medical claims.\\n\\n" +
+                "SCIENCE / FICTION BOUNDARY\\nScientific facts and cited guidance are educational. BLACKWATER, its facility and its story events are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data.";
+            GUIStyle referencesStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f), references, referencesStyle, ref referencesScrollPosition);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+                width * 0.3f, 30f), "BACK TO LAB"))
+                showScientificReferences = false;
+            return;
+        }
+
         if (showSamplingProtocol)
         {
             string protocol = "FIELD SAMPLING PROTOCOL | FROM RIVER TO LAB\n\n" +
@@ -337,14 +357,17 @@ public class MicroscopeStation : MonoBehaviour
             statusMessage, note);
 
         float buttonY = panel.yMax - 38f;
-        float buttonWidth = (width - 48f) / 4f;
+        float buttonWidth = (width - 60f) / 5f;
+        float buttonGap = 9f;
         if (GUI.Button(new Rect(panel.x + 12f, buttonY, buttonWidth, 30f), "CODEX"))
             showFieldCodex = true;
-        if (GUI.Button(new Rect(panel.x + 24f + buttonWidth, buttonY, buttonWidth, 30f), "FIELD REPORT"))
+        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap), buttonY, buttonWidth, 30f), "SOURCES"))
+            showScientificReferences = true;
+        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap) * 2f, buttonY, buttonWidth, 30f), "REPORT"))
             showFieldReport = true;
-        if (GUI.Button(new Rect(panel.x + 36f + buttonWidth * 2f, buttonY, buttonWidth, 30f), "MISSIONS"))
+        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap) * 3f, buttonY, buttonWidth, 30f), "MISSIONS"))
             showResearchMissions = true;
-        if (GUI.Button(new Rect(panel.x + 48f + buttonWidth * 3f, buttonY, buttonWidth, 30f), "CLOSE"))
+        if (GUI.Button(new Rect(panel.x + 12f + (buttonWidth + buttonGap) * 4f, buttonY, buttonWidth, 30f), "CLOSE"))
             ClosePanel();
     }
 
