@@ -48,6 +48,8 @@ public class MicroscopeStation : MonoBehaviour
     private bool taxonomyMissionReportFiled;
     private bool showFieldDiscovery;
     private bool fieldDiscoveryReportFiled;
+    private bool showLabEvidenceReview;
+    private bool labEvidenceReviewReportFiled;
     private int taxonomyQuestionIndex;
     private string taxonomyFeedback = "No science background needed — use the clues and take your time.";
     private int bloomResponseQuestionIndex;
@@ -784,13 +786,25 @@ public class MicroscopeStation : MonoBehaviour
                 int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
                 int discoveryScanHabitats = CountUniqueHabitats(discoveryObservations);
                 bool discoveryReady = records.Length >= 3 && habitatCount >= 3 && discoveryScans >= 3 && discoveryScanHabitats >= 3;
-                missions += "\\n\\nMISSION 10 | MICROALGAE FIELD DISCOVERY\\n" +
+                missions += "\n\nMISSION 10 | MICROALGAE FIELD DISCOVERY\n" +
                     (fieldDiscoveryReportFiled ? "[COMPLETE] " : discoveryReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
                     "Explore three habitats and compare field clues\\n" +
                     (records.Length >= 3 && habitatCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Secure samples from at least three different habitat types. Progress: " + Mathf.Min(records.Length, 3) + " samples / " + Mathf.Min(habitatCount, 3) + " habitats\\n" +
                     (discoveryScans >= 3 && discoveryScanHabitats >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Use the bio-scanner for three preliminary observations across three habitats. Progress: " + Mathf.Min(discoveryScans, 3) + " scans / " + Mathf.Min(discoveryScanHabitats, 3) + " habitats\\n" +
                     "3. Compare your notes in the Field Journal. Look for differences; do not guess an exact species from colour or scanner output.\\n\\n" +
                     (fieldDiscoveryReportFiled ? "REPORT FILED — Your field-discovery comparison is archived." : discoveryReady ? "DISCOVERY COMPLETE — Submit the Mission 10 report in the field-discovery panel." : "NEW DEPLOYMENT — Explore at your own pace. Existing valid field records count; use J to review your Field Journal.");
+                if (fieldDiscoveryReportFiled)
+                {
+                    int reviewedSlides = AnalysedSampleCount;
+                    bool labReviewReady = ResearchPrerequisitesComplete;
+                    missions += "\\n\\nMISSION 11 | MICROSCOPE EVIDENCE REVIEW\\n" +
+                        (labEvidenceReviewReportFiled ? "[COMPLETE] " : labReviewReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                        "Connect field samples with microscope observations\\n" +
+                        (reviewedSlides >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Review at least three collected slides at the digital microscope. Progress: " + Mathf.Min(reviewedSlides, 3) + " / 3\\n" +
+                        (labReviewReady ? "[COMPLETE] " : "[NEXT] ") + "2. Make sure your reviewed samples represent at least three habitat types.\\n" +
+                        "3. Compare field records with visible structures on the training slides. Keep observations and interpretations separate.\\n\\n" +
+                        (labEvidenceReviewReportFiled ? "REPORT FILED — GREEN LAB has archived the field-to-microscope evidence review." : labReviewReady ? "REVIEW READY — Open the Mission 11 panel and file the evidence review." : "RETURN TO THE DIGITAL MICROSCOPE — Existing sample records count; no new collection is required.");
+                }
             }
             GUIStyle missionStyle = this.missionStyle;
             float missionScrollHeight = height - 205f;
@@ -802,6 +816,7 @@ public class MicroscopeStation : MonoBehaviour
             if (bloomPreparednessReportFiled) missionScrollHeight -= 32f;
             if (morphologyCalibrationReportFiled) missionScrollHeight -= 32f;
             if (taxonomyMissionReportFiled) missionScrollHeight -= 32f;
+            if (fieldDiscoveryReportFiled) missionScrollHeight -= 32f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -916,6 +931,17 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), fieldDiscoveryReportFiled ? "FIELD DISCOVERY REPORT FILED" : "OPEN MICROALGAE FIELD DISCOVERY"))
                 {
                     showFieldDiscovery = true;
+                    showResearchMissions = false;
+                }
+                GUI.enabled = true;
+            }
+            if (fieldDiscoveryReportFiled)
+            {
+                GUI.enabled = !labEvidenceReviewReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 330f,
+                    width * 0.60f, 28f), labEvidenceReviewReportFiled ? "MICROSCOPE REVIEW REPORT FILED" : "OPEN MICROSCOPE EVIDENCE REVIEW"))
+                {
+                    showLabEvidenceReview = true;
                     showResearchMissions = false;
                 }
                 GUI.enabled = true;
@@ -1177,6 +1203,55 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f), "BACK TO MISSIONS"))
             {
                 showFieldDiscovery = false;
+                showResearchMissions = true;
+            }
+            return;
+        }
+
+        if (showLabEvidenceReview)
+        {
+            string[] labRecords = CollectAlgae.GetCollectedSampleRecords();
+            int reviewedCount = AnalysedSampleCount;
+            bool reviewReady = ResearchPrerequisitesComplete;
+            HashSet<string> reviewedHabitats = new HashSet<string>();
+            string evidenceList = "REVIEWED SLIDES\n";
+            foreach (string record in labRecords)
+            {
+                if (!analysedRecords.Contains(record)) continue;
+                string[] recordLines = record.Split('\n');
+                string sampleTitle = recordLines.Length > 0 ? recordLines[0] : "Unnamed sample";
+                string habitatName = "Habitat not recorded";
+                foreach (string recordLine in recordLines)
+                {
+                    if (!recordLine.StartsWith("HABITAT: ")) continue;
+                    habitatName = recordLine.Substring("HABITAT: ".Length).Trim();
+                    break;
+                }
+                if (!reviewedHabitats.Add(habitatName)) continue;
+                evidenceList += "• " + sampleTitle + " — " + habitatName + "\n";
+            }
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, width - 44f, 46f),
+                "MISSION 11 | MICROSCOPE EVIDENCE REVIEW", heading);
+            GUI.Label(new Rect(panel.x + 30f, panel.y + 118f, width - 60f, 265f),
+                "FROM FIELD TO MICROSCOPE\n\n" +
+                "A field sample tells you where and how water was collected. A microscope slide lets you examine visible structures. The two records answer different questions, so compare them without jumping to an exact species name.\n\n" +
+                evidenceList + "\nSLIDES REVIEWED: " + Mathf.Min(reviewedCount, 3) + "/3  |  HABITATS REPRESENTED: " + Mathf.Min(reviewedHabitats.Count, 3) + "/3\n\n" +
+                (reviewReady ? "READY — Three or more slides have been reviewed across at least three habitat types." : "NOT READY YET — Visit the digital microscope and review samples from three different habitats. Existing records count."), body);
+            GUI.enabled = reviewReady && !labEvidenceReviewReportFiled;
+            if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
+                labEvidenceReviewReportFiled ? "MISSION 11 REPORT FILED" : "FILE MISSION 11 REVIEW"))
+            {
+                labEvidenceReviewReportFiled = true;
+                statusMessage = "MISSION 11 COMPLETE — GREEN LAB has archived the field-to-microscope evidence review.";
+                showLabEvidenceReview = false;
+                showResearchMissions = true;
+            }
+            GUI.enabled = true;
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 72f, width - 48f, 28f),
+                "A microscope clue is not, by itself, a confirmed species identification.", noteStyle);
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f), "BACK TO MISSIONS"))
+            {
+                showLabEvidenceReview = false;
                 showResearchMissions = true;
             }
             return;
