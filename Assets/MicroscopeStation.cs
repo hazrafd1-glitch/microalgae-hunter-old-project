@@ -359,8 +359,8 @@ public class MicroscopeStation : MonoBehaviour
                         ? "\n\nMISSION 04 COMPLETE — GREEN LAB has archived the Canopy Watch rainforest biodiversity training report."
                         : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nThe rainforest field team has requested a canopy and river-edge biodiversity watch. Visit the existing forest clearings and log a Proboscis Monkey and a Rhinoceros Hornbill using V. An optional Asian Water Monitor observation is available near a wetland edge. Keep your distance, never feed wildlife and do not approach nests. Submit the Canopy Watch report at GREEN LAB after both required records are filed. These are simulated training encounters, not a real wildlife census.") +
                     (peatlandPulseReportFiled
-                        ? "\\n\\nMISSION 05 COMPLETE — GREEN LAB has archived the Peatland Pulse comparison training report."
-                        : "\\n\\nNEXT DEPLOYMENT | MISSION 05 — PEATLAND PULSE\\nCompare water-quality context and preliminary bio-scanner observations across at least two habitat types. Record two meter observations and two scanner screenings using the existing field tools, then submit the report at GREEN LAB. These are simulated training values, not real environmental measurements. A meter reading or scanner signal cannot identify a species or prove pollution or toxin presence.")
+                        ? "\\n\\nMISSION 05 COMPLETE — GREEN LAB has archived the Waterway Pulse comparison training report."
+                        : "\\n\\nNEXT DEPLOYMENT | MISSION 05 — WATERWAY PULSE\\nCompare water-quality context and preliminary bio-scanner observations across at least two habitat types. Record two meter observations and two scanner screenings using the existing field tools, then submit the report at GREEN LAB. These are simulated training values, not real environmental measurements. A meter reading or scanner signal cannot identify a species or prove pollution or toxin presence.")
                     : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
@@ -682,7 +682,7 @@ public class MicroscopeStation : MonoBehaviour
                         int scannerCount = CountObservationType(observations, "BIO-SCANNER SCREENING");
                         int habitatCountForPulse = CountUniqueHabitats(observations);
                         bool peatlandSurveyComplete = meterCount >= 2 && scannerCount >= 2 && habitatCountForPulse >= 2;
-                        missions += "\\n\\nMISSION 05 | PEATLAND PULSE\\n" +
+                        missions += "\\n\\nMISSION 05 | WATERWAY PULSE\\n" +
                             (peatlandPulseReportFiled ? "[COMPLETE] " : peatlandSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
                             "Peatland water-context and screening comparison\\n" +
                             (meterCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
@@ -693,10 +693,10 @@ public class MicroscopeStation : MonoBehaviour
                             "3. Compare at least two distinct habitat contexts. Progress: " + Mathf.Min(habitatCountForPulse, 2) + " / 2\\n" +
                             "Use existing field tools at suitable sample points. Meter values and scanner outputs are simulated training data; neither identifies species nor proves pollution or toxin presence.\\n\\n" +
                             (peatlandPulseReportFiled
-                                ? "REPORT FILED — GREEN LAB has archived the peatland comparison training record. Mission 05 is complete."
+                                ? "REPORT FILED — GREEN LAB has archived the waterway comparison training record. Mission 05 is complete."
                                 : peatlandSurveyComplete
-                                    ? "SURVEY COMPLETE — The required meter and screening records span at least two habitat contexts. Submit the Peatland Pulse report below."
-                                    : "NEW DEPLOYMENT — Compare water context and preliminary screening across at least two habitats. You need two meter observations and two scanner screenings; existing records count. This is not a real peatland assessment.");
+                                    ? "SURVEY COMPLETE — The required meter and screening records span at least two habitat contexts. Submit the Waterway Pulse report below."
+                                    : "NEW DEPLOYMENT — Compare water context and preliminary screening across at least two habitats. You need two meter observations and two scanner screenings; existing records count. This is not a real waterway assessment.");
                     }
                 }
             }
@@ -758,10 +758,10 @@ public class MicroscopeStation : MonoBehaviour
                 bool pulseReady = meterCount >= 2 && scannerCount >= 2 && habitatCountForPulse >= 2;
                 GUI.enabled = pulseReady && !peatlandPulseReportFiled;
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 138f,
-                    width * 0.60f, 28f), peatlandPulseReportFiled ? "PEATLAND PULSE REPORT FILED" : "SUBMIT PEATLAND PULSE REPORT"))
+                    width * 0.60f, 28f), peatlandPulseReportFiled ? "WATERWAY PULSE REPORT FILED" : "SUBMIT WATERWAY PULSE REPORT"))
                 {
                     peatlandPulseReportFiled = true;
-                    statusMessage = "PEATLAND PULSE COMPLETE — GREEN LAB has received the comparative field training report.";
+                    statusMessage = "WATERWAY PULSE COMPLETE — GREEN LAB has received the comparative field training report.";
                 }
                 GUI.enabled = true;
             }
