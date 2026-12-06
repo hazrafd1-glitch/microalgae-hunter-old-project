@@ -1094,11 +1094,32 @@ public static class SarawakFieldSceneBuilder
         // Disembark onto the fixed jetty, never into the river beside the moving boat.
         controller.exitPoint = dockPoint;
         controller.dockPoint = dockPoint;
-        controller.riverWaypoints = GetRiverPath();
+        controller.riverWaypoints = BuildRiverNavigationPath();
         controller.boardingDistance = 8.5f;
         controller.disembarkDockDistance = 14f;
         controller.forwardSpeed = 7.5f;
         controller.reverseSpeed = 3f;
+    }
+
+    private static Vector3[] BuildRiverNavigationPath()
+    {
+        Vector3[] control = GetRiverPath();
+        System.Collections.Generic.List<Vector3> samples =
+            new System.Collections.Generic.List<Vector3>();
+        const int stepsPerCurve = 12;
+
+        for (int i = 0; i < control.Length - 1; i++)
+        {
+            Vector3 p0 = control[Mathf.Max(0, i - 1)];
+            Vector3 p1 = control[i];
+            Vector3 p2 = control[i + 1];
+            Vector3 p3 = control[Mathf.Min(control.Length - 1, i + 2)];
+            for (int step = 0; step < stepsPerCurve; step++)
+                samples.Add(CatmullRom(p0, p1, p2, p3, step / (float)stepsPerCurve));
+        }
+
+        samples.Add(control[control.Length - 1]);
+        return samples.ToArray();
     }
 
     private static void BuildResearchCamp()
