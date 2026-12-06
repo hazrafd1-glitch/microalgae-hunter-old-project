@@ -32,6 +32,7 @@ This page distinguishes source-level implementation from features that still req
 - Scrollable field journal and long GREEN LAB research panels.
 - Field journal now records both portable water-quality meter readings and preliminary bio-scanner observations separately from collected specimens; these entries are clearly labelled as simulated or screening-only and do not count as secured samples. Scanner observation entries use readable line breaks in the journal.
 - Player incapacitation feedback and recovery at the last safe position.
+- Field codex and scientific protocol now include *Scenedesmus obliquus* morphology context and *Microcystis aeruginosa* harmful-bloom safety guidance, explicitly noting that toxin production is strain-dependent and cannot be diagnosed visually.
 - Scientific and release documentation.
 
 ## Must still be verified in Unity
