@@ -665,15 +665,28 @@ public class MicroscopeStation : MonoBehaviour
     {
         string[] transects = CollectAlgae.GetRiverTransectRecords();
         string[] wildlife = CollectAlgae.GetWildlifeObservationRecords();
+        string[] fieldObservations = CollectAlgae.GetFieldObservationRecords();
+        int waterQualityCount = 0;
+        int scannerCount = 0;
+        foreach (string observation in fieldObservations)
+        {
+            if (observation.StartsWith("WATER-QUALITY OBSERVATION"))
+                waterQualityCount++;
+            else if (observation.StartsWith("BIO-SCANNER SCREENING"))
+                scannerCount++;
+        }
+
         string report = "SARAWAK EXPEDITION | CONSOLIDATED FIELD REPORT\n" +
             "SECURED SAMPLES: " + records.Length + "\n" +
             "DISTINCT SAMPLE HABITATS: " + CountUniqueHabitats(records) + "\n" +
+            "WATER-QUALITY OBSERVATIONS: " + waterQualityCount + "\n" +
+            "BIO-SCANNER SCREENINGS: " + scannerCount + "\n" +
             "RIVER TRANSECT STATIONS: " + transects.Length + " / 4\n" +
             "WILDLIFE SIGHTINGS: " + wildlife.Length + "\n\n";
 
         report += "A. SPECIMEN RECORDS\n";
         if (records.Length == 0)
-            report += "No specimens secured during this session. Transect and wildlife observations can still be reviewed below.\n";
+            report += "No specimens secured during this session. Other observation categories remain available below.\n";
         else
         {
             foreach (string record in records)
@@ -705,22 +718,29 @@ public class MicroscopeStation : MonoBehaviour
             }
         }
 
-        report += "\nB. RIVER TRANSECT OBSERVATIONS\n";
+        report += "\nB. WATER-QUALITY & BIO-SCANNER OBSERVATIONS\n";
+        if (fieldObservations.Length == 0)
+            report += "No meter readouts or scanner screenings recorded. Use the appropriate field tool to create a separate observation; these actions do not collect a specimen.\n";
+        else
+            for (int i = 0; i < fieldObservations.Length; i++)
+                report += "\n" + (i + 1) + ". " + fieldObservations[i] + "\n";
+
+        report += "\nC. RIVER TRANSECT OBSERVATIONS\n";
         if (transects.Length == 0)
             report += "No transect stations recorded. Board the research skiff and use B at a marked buoy.\n";
         else
             for (int i = 0; i < transects.Length; i++)
                 report += "\n" + (i + 1) + ". " + transects[i] + "\n";
 
-        report += "\nC. WILDLIFE OBSERVATIONS\n";
+        report += "\nD. WILDLIFE OBSERVATIONS\n";
         if (wildlife.Length == 0)
             report += "No wildlife sightings logged. Observe from a respectful distance and use V near a wildlife prompt.\n";
         else
             for (int i = 0; i < wildlife.Length; i++)
                 report += "\n" + (i + 1) + ". " + wildlife[i] + "\n";
 
-        report += "\nD. INTERPRETATION & DATA INTEGRITY\n" +
-            "Compare temperature, pH, salinity and turbidity only where a sample record contains those readings. They describe environmental context; they do not identify a microalgae species or prove pollution. Real monitoring may also require sampling-time and tide context, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, where relevant, toxin tests.\n\n" +
+        report += "\nE. INTERPRETATION & DATA INTEGRITY\n" +
+            "Compare temperature, pH, salinity and turbidity only where a sample or meter record contains those readings. They describe environmental context; they do not identify a microalgae species or prove pollution. Scanner entries are preliminary screening observations, not species identifications. Real monitoring may also require sampling-time and tide context, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, where relevant, toxin tests.\n\n" +
             "All numerical field readings in this game are illustrative scenario values, not real Sarawak measurements. River transects are visual training observations and do not provide water chemistry, species identity or toxin status. Wildlife entries are sightings only; no animal specimen was collected. Do not treat this report as evidence about a real waterway.";
         return report;
     }
