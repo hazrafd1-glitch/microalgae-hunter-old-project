@@ -169,3 +169,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - GREEN LAB story-to-rescue continuity and camera cache: the microscope station now caches its player camera for both E interaction and the station prompt, retrying when no valid MainCamera is available and clearing the cached reference when disabled. The story dossier still unlocks from the three research prerequisites; evidence transmission gates the four rescues; the post-rescue evidence review remains gated behind all four unique researcher assists. Unity scene-transition, camera replacement and end-to-end campaign tests remain outstanding.
+
+
+- Sarawak field-coordinator optimisation: Nara's interaction and head-attention behaviour now share a lazily cached player-camera reference, which is cleared when the coordinator is disabled. The contracts panel caches its title, body and contract-heading GUI styles and rebuilds them only when the GUI skin or screen dimensions change. Contract acceptance, wildlife/sample progress, one-time reward claims and pause/cursor restoration are retained. Unity camera replacement, visual layout and Profiler checks remain outstanding.
