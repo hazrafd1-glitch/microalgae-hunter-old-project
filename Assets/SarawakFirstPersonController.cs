@@ -327,7 +327,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             else if (showControls)
             {
                 GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nG — Enter / Exit field 4x4     |     M — World Map     |     T — Clear / Mist     |     V — Log Wildlife Observation\nAim at Field Coordinator Nara and press E; 7 — Accept wildlife survey, 8 — Accept sample contract, C — Claim rewards\nVehicle: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nG — Enter / Exit field 4x4 or river research skiff     |     M — World Map     |     T — Clear / Mist     |     V — Log Wildlife Observation\nAim at Field Coordinator Nara and press E; 7 — Accept wildlife survey, 8 — Accept sample contract, C — Claim rewards\n4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nRiver skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
@@ -366,7 +366,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         help.normal.textColor = Color.white;
         GUI.Box(new Rect(18f, Screen.height - 70f, 560f, 52f),
             "RESEARCHER: " + CharacterNames[selectedCharacterIndex] +
-            "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | G Vehicle | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", help);
+            "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", help);
     }
 
 
