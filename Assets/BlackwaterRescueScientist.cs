@@ -25,6 +25,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private static string latestRescueMessage = "";
     private static float latestRescueMessageTime;
     private static BlackwaterRescueScientist guiOwner;
+    private static Camera cachedPlayerCamera;
     private bool rescued;
     private string researcherId;
 
@@ -39,6 +40,14 @@ public class BlackwaterRescueScientist : MonoBehaviour
         latestRescueMessage = "";
         latestRescueMessageTime = 0f;
         guiOwner = null;
+        cachedPlayerCamera = null;
+    }
+
+    private static Camera GetPlayerCamera()
+    {
+        if (cachedPlayerCamera == null)
+            cachedPlayerCamera = Camera.main;
+        return cachedPlayerCamera;
     }
 
     private void Awake()
@@ -53,7 +62,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (rescued || Time.timeScale <= 0f || !InteractPressed())
             return;
 
-        Camera cam = Camera.main;
+        Camera cam = GetPlayerCamera();
         if (cam == null) return;
 
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -96,7 +105,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
             "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount +
             (AllResearchersRescued ? "\nALL FOUR RESEARCHERS SAFE — MISSION COMPLETE" : "\nLocate and assist the remaining researchers"));
 
-        Camera cam = Camera.main;
+        Camera cam = GetPlayerCamera();
         if (cam != null)
         {
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -104,7 +113,9 @@ public class BlackwaterRescueScientist : MonoBehaviour
             {
                 BlackwaterRescueScientist target =
                     hit.collider.GetComponentInParent<BlackwaterRescueScientist>();
-                if (target != null && !target.rescued)
+                if (target != null && !target.rescued &&
+                    (cam.transform.position - target.transform.position).sqrMagnitude <=
+                    target.interactionDistance * target.interactionDistance)
                 {
                     string prompt = target.requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted
                         ? target.researcherName.ToUpper() + " — TRANSMIT FIELD LOG TO UNLOCK RESCUE"
