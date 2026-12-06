@@ -89,3 +89,12 @@ The source implementation is not equivalent to a verified playable build. Unity 
 - The combined observation set must represent at least two distinct habitat contexts. Existing field observations count toward the objectives.
 - The report is enabled only when all three conditions are met and can be filed once per session.
 - All readings and scanner outputs are simulated training data. A meter reading or preliminary scanner signal cannot identify a species, establish toxin presence or prove pollution.
+
+### Mission 06 — River-to-Estuary Synthesis
+
+- Unlocks only after the Mission 05 Waterway Pulse report is filed.
+- Integrates the existing four river transect records with the initial microscopy research prerequisites.
+- Requires all four visual transect records and at least three analysed sample slides representing at least three habitat types.
+- The player compares field habitat notes with simulated microscope morphology exercises, keeping observations separate from interpretation.
+- No additional specimen collection or new scene objects are required. The report is filed once per session.
+- Transects are visual training records and microscope exercises are simulated morphology practice; neither confirms species identity, toxins, pollution or real Sarawak environmental conditions.
