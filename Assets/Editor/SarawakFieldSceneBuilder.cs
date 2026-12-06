@@ -43,6 +43,7 @@ public static class SarawakFieldSceneBuilder
         BuildRiverBanks();
         BuildWoodenRiverBridge();
         BuildResearchCamp();
+        BuildFieldVehicle();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
         BuildResearcherRescueBay();
@@ -731,6 +732,104 @@ public static class SarawakFieldSceneBuilder
         part.transform.localPosition = localPosition;
         part.transform.localScale = localScale;
         part.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    private static void BuildFieldVehicle()
+    {
+        GameObject previous = GameObject.Find("Sarawak Field 4x4");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        Vector3 position = new Vector3(23f, 0f, 7f);
+        position.y = terrain.SampleHeight(position) + terrain.transform.position.y + 0.05f;
+
+        GameObject vehicle = new GameObject("Sarawak Field 4x4");
+        vehicle.transform.position = position;
+        vehicle.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+
+        BoxCollider collider = vehicle.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, 0.9f, 0f);
+        collider.size = new Vector3(2f, 1.7f, 3.9f);
+
+        Rigidbody body = vehicle.AddComponent<Rigidbody>();
+        body.mass = 1250f;
+        body.drag = 0.35f;
+        body.angularDrag = 2.5f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
+        Material bodyMaterial = new Material(FindCompatibleShader());
+        bodyMaterial.name = "Field 4x4 Forest Green";
+        bodyMaterial.color = new Color(0.16f, 0.25f, 0.19f);
+        SaveMaterialAsset(bodyMaterial, "Field4x4ForestGreen.mat");
+
+        Material trimMaterial = new Material(FindCompatibleShader());
+        trimMaterial.name = "Field 4x4 Dark Trim";
+        trimMaterial.color = new Color(0.075f, 0.085f, 0.08f);
+        SaveMaterialAsset(trimMaterial, "Field4x4DarkTrim.mat");
+
+        Material glassMaterial = new Material(FindCompatibleShader());
+        glassMaterial.name = "Field 4x4 Window Tint";
+        glassMaterial.color = new Color(0.16f, 0.25f, 0.27f, 0.82f);
+        SaveMaterialAsset(glassMaterial, "Field4x4WindowTint.mat");
+
+        GameObject chassis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        chassis.name = "4x4 Chassis";
+        chassis.transform.SetParent(vehicle.transform, false);
+        chassis.transform.localPosition = new Vector3(0f, 0.78f, 0f);
+        chassis.transform.localScale = new Vector3(1.9f, 0.72f, 3.65f);
+        chassis.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
+        Object.DestroyImmediate(chassis.GetComponent<Collider>());
+
+        GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cabin.name = "Research Cabin";
+        cabin.transform.SetParent(vehicle.transform, false);
+        cabin.transform.localPosition = new Vector3(0f, 1.48f, -0.2f);
+        cabin.transform.localScale = new Vector3(1.52f, 0.78f, 1.78f);
+        cabin.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
+        Object.DestroyImmediate(cabin.GetComponent<Collider>());
+
+        GameObject windshield = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        windshield.name = "Front Windscreen";
+        windshield.transform.SetParent(vehicle.transform, false);
+        windshield.transform.localPosition = new Vector3(0f, 1.52f, 0.72f);
+        windshield.transform.localScale = new Vector3(1.38f, 0.55f, 0.035f);
+        windshield.GetComponent<Renderer>().sharedMaterial = glassMaterial;
+        Object.DestroyImmediate(windshield.GetComponent<Collider>());
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int axle = -1; axle <= 1; axle += 2)
+            {
+                GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wheel.name = "All-Terrain Wheel";
+                wheel.transform.SetParent(vehicle.transform, false);
+                wheel.transform.localPosition = new Vector3(side * 0.98f, 0.43f, axle * 1.18f);
+                wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wheel.transform.localScale = new Vector3(0.72f, 0.27f, 0.72f);
+                wheel.GetComponent<Renderer>().sharedMaterial = trimMaterial;
+                Object.DestroyImmediate(wheel.GetComponent<Collider>());
+            }
+        }
+
+        Transform seat = new GameObject("Driver Seat").transform;
+        seat.SetParent(vehicle.transform, false);
+        seat.localPosition = new Vector3(0f, 1.2f, -0.25f);
+
+        Transform cameraAnchor = new GameObject("Driving Camera Anchor").transform;
+        cameraAnchor.SetParent(vehicle.transform, false);
+        cameraAnchor.localPosition = new Vector3(0f, 2.35f, -5.1f);
+
+        Transform exitPoint = new GameObject("Driver Exit Point").transform;
+        exitPoint.SetParent(vehicle.transform, false);
+        exitPoint.localPosition = new Vector3(1.8f, 0.25f, 0.2f);
+
+        FieldVehicleController driving = vehicle.AddComponent<FieldVehicleController>();
+        driving.driverSeat = seat;
+        driving.cameraAnchor = cameraAnchor;
+        driving.exitPoint = exitPoint;
     }
 
     private static void BuildResearchCamp()
