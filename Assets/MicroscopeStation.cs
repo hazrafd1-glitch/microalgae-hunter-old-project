@@ -39,6 +39,119 @@ public class MicroscopeStation : MonoBehaviour
     private bool previousCursorVisible;
     private string statusMessage = "Secure field samples first, then analyse them here.";
 
+    private GUIStyle headingStyle;
+    private GUIStyle bodyStyle;
+    private GUIStyle dossierStyle;
+    private GUIStyle investigationHeadingStyle;
+    private GUIStyle investigationPromptStyle;
+    private GUIStyle investigationFeedbackStyle;
+    private GUIStyle transectStyle;
+    private GUIStyle reportStyle;
+    private GUIStyle missionStyle;
+    private GUIStyle referencesStyle;
+    private GUIStyle protocolStyle;
+    private GUIStyle codexStyle;
+    private GUIStyle reviewTitleStyle;
+    private GUIStyle answerStyle;
+    private GUIStyle reviewFeedbackStyle;
+    private GUIStyle noteStyle;
+    private GUIStyle stationPromptStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedGuiWidth = -1;
+    private int cachedGuiHeight = -1;
+
+    private void EnsureGuiStyles()
+    {
+        if (bodyStyle != null && cachedGuiSkin == GUI.skin &&
+            cachedGuiWidth == Screen.width && cachedGuiHeight == Screen.height) return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedGuiWidth = Screen.width;
+        cachedGuiHeight = Screen.height;
+
+        headingStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 24,
+            fontStyle = FontStyle.Bold
+        };
+        headingStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        bodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.width / 100, 12, 16),
+            alignment = TextAnchor.UpperLeft
+        };
+        bodyStyle.normal.textColor = Color.white;
+
+        dossierStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+        investigationHeadingStyle = new GUIStyle(bodyStyle)
+        {
+            fontSize = 17,
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleLeft
+        };
+        investigationHeadingStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        investigationPromptStyle = new GUIStyle(bodyStyle)
+        {
+            fontSize = 15,
+            fontStyle = FontStyle.Bold,
+            wordWrap = true
+        };
+        investigationFeedbackStyle = new GUIStyle(bodyStyle)
+        {
+            wordWrap = true,
+            fontStyle = FontStyle.Bold
+        };
+        investigationFeedbackStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        transectStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+        reportStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+        missionStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+        referencesStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+        protocolStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+        codexStyle = new GUIStyle(bodyStyle) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+
+        reviewTitleStyle = new GUIStyle(bodyStyle)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 75, 16, 22),
+            fontStyle = FontStyle.Bold
+        };
+        reviewTitleStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        answerStyle = new GUIStyle(GUI.skin.button)
+        {
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.width / 110, 12, 15)
+        };
+
+        reviewFeedbackStyle = new GUIStyle(bodyStyle)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true,
+            fontSize = 12
+        };
+        reviewFeedbackStyle.normal.textColor = new Color(0.65f, 1f, 0.83f);
+
+        noteStyle = new GUIStyle(bodyStyle)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 12,
+            wordWrap = true
+        };
+        noteStyle.normal.textColor = new Color(0.65f, 1f, 0.83f);
+
+        stationPromptStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 17,
+            fontStyle = FontStyle.Bold
+        };
+    }
+
     public static bool ResearchPrerequisitesComplete
     {
         get
@@ -155,6 +268,7 @@ public class MicroscopeStation : MonoBehaviour
     private void OnGUI()
     {
         ExpeditionUITheme.Apply();
+        EnsureGuiStyles();
         if (!panelOpen)
         {
             DrawPrompt();
@@ -169,23 +283,11 @@ public class MicroscopeStation : MonoBehaviour
         GUI.Box(panel, GUIContent.none);
         GUI.color = Color.white;
 
-        GUIStyle heading = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 24,
-            fontStyle = FontStyle.Bold
-        };
-        heading.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        GUIStyle heading = headingStyle;
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 36f),
             "GREEN LAB  |  DIGITAL MICROSCOPE", heading);
 
-        GUIStyle body = new GUIStyle(GUI.skin.label)
-        {
-            wordWrap = true,
-            fontSize = Mathf.Clamp(Screen.width / 100, 12, 16),
-            alignment = TextAnchor.UpperLeft
-        };
-        body.normal.textColor = Color.white;
+        GUIStyle body = bodyStyle;
 
         string[] records = CollectAlgae.GetCollectedSampleRecords();
         int analysed = 0;
@@ -224,7 +326,7 @@ public class MicroscopeStation : MonoBehaviour
                       "EVIDENCE STANDARD\\nThe witness accounts are fictional narrative testimony. Separate direct observations, recorded documents and inference. The relay audit may establish an event without identifying its author; further corroboration is required before assigning responsibility.\\n\\n"
                     : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\\n\\n") +
                 "SCIENCE VS FICTION\\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data.";
-            GUIStyle dossierStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+            GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
             if (rescueComplete)
             {
@@ -250,13 +352,7 @@ public class MicroscopeStation : MonoBehaviour
                 return;
             }
 
-            GUIStyle investigationHeading = new GUIStyle(body)
-            {
-                fontSize = 17,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleLeft
-            };
-            investigationHeading.normal.textColor = new Color(0.35f, 1f, 0.78f);
+            GUIStyle investigationHeading = investigationHeadingStyle;
             GUI.Label(new Rect(panel.x + 24f, panel.y + 62f, width - 48f, 30f),
                 "POST-RESCUE EVIDENCE REVIEW  |  " +
                 InvestigationCompletionCount() + "/3 CONCLUSIONS VERIFIED", investigationHeading);
@@ -313,12 +409,7 @@ public class MicroscopeStation : MonoBehaviour
                     break;
             }
 
-            GUIStyle promptStyle = new GUIStyle(body)
-            {
-                fontSize = 15,
-                fontStyle = FontStyle.Bold,
-                wordWrap = true
-            };
+            GUIStyle promptStyle = investigationPromptStyle;
             GUI.Label(new Rect(panel.x + 26f, panel.y + 151f, width - 52f, 78f),
                 prompt, promptStyle);
 
@@ -343,11 +434,7 @@ public class MicroscopeStation : MonoBehaviour
             }
             GUI.enabled = true;
 
-            GUIStyle feedbackStyle = new GUIStyle(body)
-            {
-                wordWrap = true,
-                fontStyle = FontStyle.Bold
-            };
+            GUIStyle feedbackStyle = investigationFeedbackStyle;
             feedbackStyle.normal.textColor = investigationComplete[selectedInvestigationIndex]
                 ? new Color(0.35f, 1f, 0.78f)
                 : new Color(1f, 0.82f, 0.42f);
@@ -386,7 +473,7 @@ public class MicroscopeStation : MonoBehaviour
                 for (int i = 0; i < transects.Length; i++)
                     review += "\n\n" + (i + 1) + ". " + transects[i];
 
-            GUIStyle transectStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            GUIStyle transectStyle = this.transectStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f),
                 review, transectStyle, ref transectScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
@@ -398,7 +485,7 @@ public class MicroscopeStation : MonoBehaviour
         if (showFieldReport)
         {
             string report = BuildFieldReport(records);
-            GUIStyle reportStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            GUIStyle reportStyle = this.reportStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle, ref reportScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO SAMPLES"))
@@ -442,7 +529,7 @@ public class MicroscopeStation : MonoBehaviour
                             : "\n[NEXT] Locate the lower-access holding bay and assist the missing researchers. Progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4.")
                         : "");
             }
-            GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+            GUIStyle missionStyle = this.missionStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle, ref missionScrollPosition);
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
                 width * 0.42f, 30f), "BACK TO SAMPLES"))
@@ -469,7 +556,7 @@ public class MicroscopeStation : MonoBehaviour
                 "RESEARCH LIMITATION\nThese are review papers, not instructions to culture, harvest or process organisms. They summarize research; commercial suitability, safety and composition vary by strain, production conditions and regulation. No medical benefit is promised.\n\n" +
                 "RESPONSIBLE USE & FIELD ETHICS\n• The game does not authorise collecting organisms from real rivers, wetlands or protected areas. Obtain landowner and relevant authority permission before any real sampling.\n• Never collect from protected habitats or remove more material than an approved study requires. Follow local laws, permits, institutional procedures and trained-supervisor instructions.\n• Do not release cultured organisms, aquarium water or laboratory material into the environment. Prevent transfer of organisms between waterways; clean and decontaminate equipment using an approved protocol.\n• Never touch, taste or take home suspected harmful blooms. Keep a safe distance and report concerns to the appropriate authority.\n• Benefits described in the codex are research or commercial applications, not instructions to harvest wild biomass or medical claims.\n\n" +
                 "SCIENCE / FICTION BOUNDARY\nScientific facts and cited guidance are educational. BLACKWATER, its facility and its story events are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data.";
-            GUIStyle referencesStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            GUIStyle referencesStyle = this.referencesStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f), references, referencesStyle, ref referencesScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO LAB"))
@@ -486,7 +573,7 @@ public class MicroscopeStation : MonoBehaviour
                 "4. RETURN TO GREEN LAB\nLog the sample, prepare a suitable microscope slide and compare cell shape, size and colony arrangement with reliable references. Field colour and basic water readings are clues, not species identification. Some identifications need expert or molecular confirmation.\n\n" +
                 "SAFETY FIRST\nNever taste wild water or handle suspected harmful algal blooms. If water is discoloured or fish appear distressed, keep your distance, record observations and report the event. Follow trained-supervisor and local sampling procedures.\n\n" +
                 "GAME DATA NOTE: measurements in this expedition are simulated practice values, not real Sarawak monitoring data.";
-            GUIStyle protocolStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
+            GUIStyle protocolStyle = this.protocolStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f), protocol, protocolStyle, ref protocolScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO CODEX"))
@@ -509,7 +596,7 @@ public class MicroscopeStation : MonoBehaviour
                 "WHY MICROALGAE MATTER IN NATURE\nPhotosynthetic microalgae form the base of many aquatic food webs, fix carbon and release oxygen. Their growth can also be used in research on nutrient recovery and wastewater treatment, but performance depends on species, strain and controlled conditions.\n\n" +
                 "SCIENTIFIC SAFETY NOTE\nThese are representative research or commercial examples, not claims that they were found in the Sarawak samples. Benefits are potential uses, not medical promises. Never eat or handle wild samples as food: some blooms contain harmful organisms or toxins. Real species identification requires microscopy and, where needed, molecular tests and expert verification.\n\n" +
                 "SCIENTIFIC REFERENCE BASIS\nField sampling principles: UNESCO-IOC, Guide for Designing and Implementing a Plan to Monitor Toxin-Producing Microalgae (2016).\nCyanobacteria and toxin-risk guidance: World Health Organization, Toxic Cyanobacteria in Water, 2nd edition (2021).\nHarmful microalgae taxonomy: IOC-UNESCO Taxonomic Reference List of Harmful Microalgae, hosted by WoRMS.\nThese references inform educational guidance; the game is not a substitute for laboratory protocols or expert identification.";
-            GUIStyle codexStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
+            GUIStyle codexStyle = this.codexStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle, ref codexScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.08f, panel.yMax - 38f,
                 width * 0.38f, 30f), "BACK TO SAMPLES"))
@@ -542,24 +629,14 @@ public class MicroscopeStation : MonoBehaviour
                 "NO — screening is preliminary; use microscopy, references and confirmation where needed."
             };
             int correctAnswer = reviewQuestionIndex == 1 ? 0 : 1;
-            GUIStyle reviewTitle = new GUIStyle(body)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = Mathf.Clamp(Screen.width / 75, 16, 22),
-                fontStyle = FontStyle.Bold
-            };
-            reviewTitle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+            GUIStyle reviewTitle = reviewTitleStyle;
             GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 42f),
                 "MICROSCOPE TRAINING  |  " + sampleName, reviewTitle);
             GUI.Label(new Rect(panel.x + 42f, panel.y + 194f, width - 84f, 24f),
                 "EVIDENCE CHECK " + (reviewQuestionIndex + 1) + " / 3", body);
             GUI.Label(new Rect(panel.x + 42f, panel.y + 222f, width - 84f, 82f),
                 questions[reviewQuestionIndex], body);
-            GUIStyle answerStyle = new GUIStyle(GUI.skin.button)
-            {
-                wordWrap = true,
-                fontSize = Mathf.Clamp(Screen.width / 110, 12, 15)
-            };
+            GUIStyle answerStyle = this.answerStyle;
             bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 312f, width - 84f, 52f),
                 answerA[reviewQuestionIndex], answerStyle);
             bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 372f, width - 84f, 58f),
@@ -590,8 +667,7 @@ public class MicroscopeStation : MonoBehaviour
                         : "NOT QUITE. Screening is not definitive identification. Check morphology and use appropriate expert or molecular confirmation.";
                 }
             }
-            GUIStyle feedbackStyle = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontSize = 12 };
-            feedbackStyle.normal.textColor = new Color(0.65f, 1f, 0.83f);
+            GUIStyle feedbackStyle = reviewFeedbackStyle;
             GUI.Label(new Rect(panel.x + 36f, panel.y + 438f, width - 72f, 62f), reviewFeedback, feedbackStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f, width * 0.3f, 30f), "BACK TO SAMPLES"))
             {
@@ -624,13 +700,7 @@ public class MicroscopeStation : MonoBehaviour
             }
         }
 
-        GUIStyle note = new GUIStyle(body)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 12,
-            wordWrap = true
-        };
-        note.normal.textColor = new Color(0.65f, 1f, 0.83f);
+        GUIStyle note = noteStyle;
         GUI.Label(new Rect(panel.x + 24f, panel.y + height - 105f, width - 48f, 62f),
             statusMessage, note);
 
@@ -799,12 +869,7 @@ public class MicroscopeStation : MonoBehaviour
             hit.collider.GetComponentInParent<MicroscopeStation>() != this)
             return;
 
-        GUIStyle prompt = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 17,
-            fontStyle = FontStyle.Bold
-        };
+        GUIStyle prompt = stationPromptStyle;
         GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.72f,
             Screen.width * 0.4f, 42f), "[E]  USE DIGITAL MICROSCOPE", prompt);
     }
