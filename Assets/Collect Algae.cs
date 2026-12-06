@@ -243,8 +243,8 @@ public class CollectAlgae : MonoBehaviour
 
         nextScannerObservationTime = Time.unscaledTime + 1.25f;
         string observation = "BIO-SCANNER SCREENING — " + sampleName +
-            "\\nHABITAT: " + habitatType +
-            "\\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
+            "\nHABITAT: " + habitatType +
+            "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
         if (!fieldObservationEntries.Contains(observation))
             fieldObservationEntries.Add(observation);
         latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
