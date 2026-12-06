@@ -38,6 +38,14 @@ public class FieldVehicleController : MonoBehaviour
     private float cameraYaw;
     private float cameraPitch;
     private bool showEntryPrompt;
+    private float nextPlayerRetryTime;
+
+    private void CachePlayerIfNeeded()
+    {
+        if (player != null || Time.time < nextPlayerRetryTime) return;
+        nextPlayerRetryTime = Time.time + 2f;
+        player = GameObject.Find("Sarawak Field Player");
+    }
 
     private void Awake()
     {
@@ -55,7 +63,7 @@ public class FieldVehicleController : MonoBehaviour
         if (Time.timeScale <= 0f) return;
         if (!occupied)
         {
-            if (player == null) player = GameObject.Find("Sarawak Field Player");
+            CachePlayerIfNeeded();
             float interactionDistanceSqr = interactionDistance * interactionDistance;
             showEntryPrompt = player != null &&
                 (player.transform.position - transform.position).sqrMagnitude <= interactionDistanceSqr;
