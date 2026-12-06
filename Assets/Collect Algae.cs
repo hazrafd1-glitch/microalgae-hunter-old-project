@@ -282,8 +282,16 @@ public class CollectAlgae : MonoBehaviour
             ? "PLANKTON NET — concentrates plankton from a water sample; mesh size affects what is retained."
             : "WATER SAMPLING BOTTLE — collect a labelled water sample for laboratory processing.";
         string sampleId = "FIELD-" + registrationOrder.ToString("000");
+        string fieldTime = "T+" + Time.timeSinceLevelLoad.ToString("0") + " s (scenario elapsed time)";
+        string handlingChecklist = "FIELD HANDLING: Label the container with sample ID, habitat, date/time and collector details in a real survey. Keep samples appropriately preserved for the target analysis, record any deviations, and rinse equipment between sites to reduce cross-contamination.";
+        string qualityCaution = collectionTool == "Plankton_Net"
+            ? "NET LIMITATION: A net concentrates organisms retained by its mesh; very small cells may pass through. Record mesh size in a real survey and do not treat a net sample as a complete census."
+            : "BOTTLE LIMITATION: A bottle captures water from one place and moment. Mix or subsample only according to the laboratory protocol; a single grab sample may not represent the whole habitat.";
         fieldJournalEntries.Add(sampleName + "\nSAMPLE ID: " + sampleId + "\nHABITAT: " + habitatType +
+            "\nSCENARIO TIME: " + fieldTime +
             "\nCOLLECTION EQUIPMENT: " + toolDisplayName + "\nMETHOD NOTE: " + collectionMethod +
+            "\nSAMPLE QUALITY NOTE: " + qualityCaution +
+            "\n" + handlingChecklist +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
