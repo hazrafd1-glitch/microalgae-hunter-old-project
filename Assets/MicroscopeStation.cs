@@ -332,7 +332,7 @@ public class MicroscopeStation : MonoBehaviour
 
         if (!string.IsNullOrEmpty(activeReviewRecord))
         {
-            string sampleName = activeReviewRecord.Split('\\n')[0];
+            string sampleName = activeReviewRecord.Split('\n')[0];
             GUIStyle reviewTitle = new GUIStyle(body)
             {
                 alignment = TextAnchor.MiddleCenter,
