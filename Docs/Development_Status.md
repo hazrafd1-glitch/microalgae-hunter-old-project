@@ -122,3 +122,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Optimised the Sarawak field map by caching the 4x4 and research-skiff references once at startup instead of searching the scene during every GUI draw. The live YOU marker continues to follow the occupied transport (`YOU / 4x4` or `YOU / SKIFF`) and returns to the player transform on foot. Source-level checks passed; map visibility, scene setup and runtime transport switching still require Unity Play Mode verification.
+
+
+- Hardened the Sarawak world clock against invalid runtime duration/hour values by enforcing a safe minimum full-day duration and wrapping the starting hour. Cached the clock and weather-hint IMGUI styles so the environment HUD does not recreate those styles on every GUI event. Source-level checks passed; day/night visuals, weather switching and low-spec performance still require Unity Play Mode verification.
