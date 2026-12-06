@@ -663,45 +663,65 @@ public class MicroscopeStation : MonoBehaviour
 
     private string BuildFieldReport(string[] records)
     {
-        string report = "SARAWAK EXPEDITION | FIELD DATA REPORT\n" +
+        string[] transects = CollectAlgae.GetRiverTransectRecords();
+        string[] wildlife = CollectAlgae.GetWildlifeObservationRecords();
+        string report = "SARAWAK EXPEDITION | CONSOLIDATED FIELD REPORT\n" +
             "SECURED SAMPLES: " + records.Length + "\n" +
-            "DISTINCT HABITATS: " + CountUniqueHabitats(records) + "\n\n";
+            "DISTINCT SAMPLE HABITATS: " + CountUniqueHabitats(records) + "\n" +
+            "RIVER TRANSECT STATIONS: " + transects.Length + " / 4\n" +
+            "WILDLIFE SIGHTINGS: " + wildlife.Length + "\n\n";
 
+        report += "A. SPECIMEN RECORDS\n";
         if (records.Length == 0)
-            return report + "No samples recorded yet. Return to the field and secure samples from different aquatic habitats.";
-
-        report += "SAMPLE COMPARISON\n";
-        foreach (string record in records)
+            report += "No specimens secured during this session. Transect and wildlife observations can still be reviewed below.\n";
+        else
         {
-            string[] lines = record.Split('\n');
-            string sampleName = lines.Length > 0 ? lines[0] : "Unknown sample";
-            string sampleId = "ID not recorded";
-            string habitat = "Habitat not recorded";
-            string equipment = "Equipment not recorded";
-            string method = "Collection method not recorded";
-            string scenarioTime = "Scenario time not recorded";
-            string qualityNote = "No sample-quality note recorded";
-            string readings = "No field readings recorded";
-            foreach (string line in lines)
+            foreach (string record in records)
             {
-                if (line.StartsWith("SAMPLE ID: ")) sampleId = line.Substring("SAMPLE ID: ".Length);
-                if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
-                if (line.StartsWith("COLLECTION EQUIPMENT: ")) equipment = line.Substring("COLLECTION EQUIPMENT: ".Length);
-                if (line.StartsWith("METHOD NOTE: ")) method = line.Substring("METHOD NOTE: ".Length);
-                if (line.StartsWith("SCENARIO TIME: ")) scenarioTime = line.Substring("SCENARIO TIME: ".Length);
-                if (line.StartsWith("SAMPLE QUALITY NOTE: ")) qualityNote = line.Substring("SAMPLE QUALITY NOTE: ".Length);
-                if (line.StartsWith("SIMULATED FIELD READINGS: ")) readings = line.Substring("SIMULATED FIELD READINGS: ".Length);
+                string[] lines = record.Split('\n');
+                string sampleName = lines.Length > 0 ? lines[0] : "Unknown sample";
+                string sampleId = "ID not recorded";
+                string habitat = "Habitat not recorded";
+                string equipment = "Equipment not recorded";
+                string method = "Collection method not recorded";
+                string scenarioTime = "Scenario time not recorded";
+                string qualityNote = "No sample-quality note recorded";
+                string readings = "No field readings recorded";
+                foreach (string line in lines)
+                {
+                    if (line.StartsWith("SAMPLE ID: ")) sampleId = line.Substring("SAMPLE ID: ".Length);
+                    if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
+                    if (line.StartsWith("COLLECTION EQUIPMENT: ")) equipment = line.Substring("COLLECTION EQUIPMENT: ".Length);
+                    if (line.StartsWith("METHOD NOTE: ")) method = line.Substring("METHOD NOTE: ".Length);
+                    if (line.StartsWith("SCENARIO TIME: ")) scenarioTime = line.Substring("SCENARIO TIME: ".Length);
+                    if (line.StartsWith("SAMPLE QUALITY NOTE: ")) qualityNote = line.Substring("SAMPLE QUALITY NOTE: ".Length);
+                    if (line.StartsWith("SIMULATED FIELD READINGS: ")) readings = line.Substring("SIMULATED FIELD READINGS: ".Length);
+                }
+                report += "\n" + sampleName + "  |  " + sampleId +
+                    "\n" + habitat + "  |  " + scenarioTime +
+                    "\n" + equipment + " — " + method +
+                    "\nSAMPLE QUALITY: " + qualityNote +
+                    "\n" + readings + "\n";
             }
-            report += "\n" + sampleName + "  |  " + sampleId +
-                "\n" + habitat + "  |  " + scenarioTime +
-                "\n" + equipment + " — " + method +
-                "\nSAMPLE QUALITY: " + qualityNote +
-                "\n" + readings + "\n";
         }
 
-        report += "\nINTERPRETATION GUIDE\n" +
-            "Compare temperature, pH, salinity and turbidity across habitats. These measurements describe the sample's environmental context; they do not identify a microalgae species or prove that a site is polluted. Real monitoring also considers sampling method, time, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, when relevant, toxin tests.\n\n" +
-            "DATA INTEGRITY\nAll numerical readings shown here are illustrative game scenario values, not real Sarawak field measurements. Treat them as practice data, not evidence about an actual river or coast.";
+        report += "\nB. RIVER TRANSECT OBSERVATIONS\n";
+        if (transects.Length == 0)
+            report += "No transect stations recorded. Board the research skiff and use B at a marked buoy.\n";
+        else
+            for (int i = 0; i < transects.Length; i++)
+                report += "\n" + (i + 1) + ". " + transects[i] + "\n";
+
+        report += "\nC. WILDLIFE OBSERVATIONS\n";
+        if (wildlife.Length == 0)
+            report += "No wildlife sightings logged. Observe from a respectful distance and use V near a wildlife prompt.\n";
+        else
+            for (int i = 0; i < wildlife.Length; i++)
+                report += "\n" + (i + 1) + ". " + wildlife[i] + "\n";
+
+        report += "\nD. INTERPRETATION & DATA INTEGRITY\n" +
+            "Compare temperature, pH, salinity and turbidity only where a sample record contains those readings. They describe environmental context; they do not identify a microalgae species or prove pollution. Real monitoring may also require sampling-time and tide context, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, where relevant, toxin tests.\n\n" +
+            "All numerical field readings in this game are illustrative scenario values, not real Sarawak measurements. River transects are visual training observations and do not provide water chemistry, species identity or toxin status. Wildlife entries are sightings only; no animal specimen was collected. Do not treat this report as evidence about a real waterway.";
         return report;
     }
 
