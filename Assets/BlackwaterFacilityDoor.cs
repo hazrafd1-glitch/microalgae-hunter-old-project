@@ -51,7 +51,7 @@ public class BlackwaterFacilityDoor : MonoBehaviour
             Vector3 target = closedPosition + Vector3.up * 7f;
             transform.localPosition = Vector3.MoveTowards(transform.localPosition,
                 target, 4f * Time.deltaTime);
-            if (Vector3.Distance(transform.localPosition, target) < 0.02f)
+            if ((transform.localPosition - target).sqrMagnitude < 0.0004f)
                 opening = false;
         }
 
