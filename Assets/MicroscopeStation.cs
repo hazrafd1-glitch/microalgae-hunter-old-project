@@ -205,7 +205,9 @@ public class MicroscopeStation : MonoBehaviour
                 "DR. MEI LIN | BIOTECHNOLOGIST\nWorked on the facility culture-monitoring programme. A sealed notebook suggests she challenged the project containment decisions.\n\n" +
                 "DR. ARMAN | VETERAN ECOLOGIST\nA senior researcher who raised concerns about ecological safeguards. His most recent entry refers to restricted lower-level access.\n\n" +
                 "PERSON OF INTEREST — DR. VIKTOR KADE\nChief Director of BLACKWATER. Recovered messages suggest he authorised the restricted project and suppressed internal safety concerns. His motives and the full chain of responsibility remain to be uncovered.\n\n" +
-                "These personnel files are fictional story material. Their rescue locations and playable rescue objectives belong to a future chapter and are not yet implemented.\n\n" +
+                "These personnel files are fictional story material. The lower-access holding bay is now part of the generated Sarawak field scene. Rescue progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4 researchers safe.\n\n" +
+                (BlackwaterRescueScientist.AllResearchersRescued ? "RESCUE DEBRIEF — All four researchers have been assisted. Compare their statements with the recovered facility evidence. The next investigation is to establish who authorised the relay shutdown and whether the culture incident was preventable.\n\n" : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers.\n\n") +
+                "SCIENCE VS FICTION +
                 "SCIENCE VS FICTION\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. The secret facility, engineered organism plot and missing researchers are fictional adventure elements. Do not interpret the story as evidence that real Sarawak waters or research facilities are involved.";
             GUIStyle dossierStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
@@ -257,7 +259,7 @@ public class MicroscopeStation : MonoBehaviour
                         ? "[COMPLETE] Evidence transmitted to GREEN LAB"
                         : "[PENDING] Return to the terminal and transmit the recovered evidence") +
                     (BlackwaterEvidenceTerminal.EvidenceTransmitted
-                        ? "\n[NEXT STORY LEAD — FUTURE CHAPTER] Investigate the lower access area; the search-and-rescue sequence is not yet playable."
+                        ? " + (BlackwaterRescueScientist.AllResearchersRescued ? "\\n[COMPLETE] All four missing researchers assisted (4/4).\\n[NEXT] Return to GREEN LAB and review the rescue debrief in the story dossier." : "\\n[NEXT] Locate the lower-access holding bay and assist the missing researchers. Progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4.") + "
                         : "");
             }
             GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
