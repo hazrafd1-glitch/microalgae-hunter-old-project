@@ -821,6 +821,7 @@ public static class SarawakFieldSceneBuilder
         SarawakFieldCoordinator coordinator = npc.AddComponent<SarawakFieldCoordinator>();
         coordinator.coordinatorName = "NARA";
         coordinator.interactionDistance = 4f;
+        coordinator.headTransform = head.transform;
 
         CreateSign(npc.transform, "FIELD COORDINATOR  |  CONTRACTS",
             position + new Vector3(0f, 3.0f, 0f), 0.85f, new Color(0.35f, 1f, 0.78f));
