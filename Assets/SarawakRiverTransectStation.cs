@@ -33,9 +33,9 @@ public class SarawakRiverTransectStation : MonoBehaviour
     private bool ObservePressed()
     {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame;
+        return Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.V);
+        return Input.GetKeyDown(KeyCode.B);
 #endif
     }
 
@@ -47,6 +47,6 @@ public class SarawakRiverTransectStation : MonoBehaviour
         if (Vector3.Distance(Camera.main.transform.position, transform.position) > interactionDistance) return;
 
         GUI.Box(new Rect(Screen.width * 0.5f - 190f, Screen.height - 145f, 380f, 54f),
-            "RIVER TRANSECT  |  " + stationName + "\nPress V to log habitat observation");
+            "RIVER TRANSECT  |  " + stationName + "\nPress B to log habitat transect");
     }
 }
