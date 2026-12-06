@@ -27,6 +27,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private Transform playerTransform;
     private Camera playerCamera;
     private FieldVehicleController vehicleController;
+    private SarawakResearchBoatController researchBoatController;
     private bool sceneReferencesSearched;
 
     private void Start()
@@ -68,9 +69,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
         if (Time.timeScale <= 0f || string.IsNullOrEmpty(commonName)) return;
         CacheSceneReferences();
         if (playerTransform == null || playerCamera == null) return;
-        Vector3 observerPosition = vehicleController != null && vehicleController.IsOccupied
-            ? vehicleController.transform.position
-            : playerTransform.position;
+        Vector3 observerPosition = GetObserverPosition();
         float distance = Vector3.Distance(observerPosition, transform.position);
         if (distance > observationDistance) return;
 
@@ -91,6 +90,17 @@ public class SarawakWildlifeAgent : MonoBehaviour
         if (player != null) playerTransform = player.transform;
         playerCamera = Camera.main;
         vehicleController = Object.FindFirstObjectByType<FieldVehicleController>();
+        researchBoatController = Object.FindFirstObjectByType<SarawakResearchBoatController>();
+    }
+
+    private Vector3 GetObserverPosition()
+    {
+        if (researchBoatController != null && researchBoatController.IsOccupied)
+            return researchBoatController.transform.position;
+        if (vehicleController != null && vehicleController.IsOccupied)
+            return vehicleController.transform.position;
+        return playerTransform != null ? playerTransform.position :
+            (playerCamera != null ? playerCamera.transform.position : transform.position);
     }
 
     private void TryLogObservation()
@@ -98,9 +108,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
         if (observationLogged || !ObservationPressed()) return;
         CacheSceneReferences();
         if (playerCamera == null) return;
-        Vector3 observerPosition = vehicleController != null && vehicleController.IsOccupied
-            ? vehicleController.transform.position
-            : playerCamera.transform.position;
+        Vector3 observerPosition = GetObserverPosition();
         if (Vector3.Distance(observerPosition, transform.position) > observationDistance)
             return;
 
