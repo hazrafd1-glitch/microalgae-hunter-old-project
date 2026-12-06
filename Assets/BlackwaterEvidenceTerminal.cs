@@ -142,11 +142,11 @@ The lower-level message suggests that members of the research team may still nee
 
 STORY NOTE
 This document and the engineered-culture incident are fictional game narrative. They are not a real Sarawak research record or a claim about actual microalgae facilities.";
-        string reviewProgress = "\\n\\nEVIDENCE REVIEW: " + ReviewedClueCount() + "/3 fragments examined.";
-        string progressNote = EvidenceTransmitted ? "\\n\\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
-            EvidenceRecovered ? "\\n\\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
-            ReviewedClueCount() == 3 ? "\\n\\nMISSION UPDATE: All evidence reviewed. Recover the field log to proceed." :
-            "\\n\\nMISSION UPDATE: Review all evidence fragments before recovering the field log.";
+        string reviewProgress = "\n\nEVIDENCE REVIEW: " + ReviewedClueCount() + "/3 fragments examined.";
+        string progressNote = EvidenceTransmitted ? "\n\nMISSION UPDATE: Evidence successfully transmitted to GREEN LAB. The Blackwater field-log objective is complete." :
+            EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
+            ReviewedClueCount() == 3 ? "\n\nMISSION UPDATE: All evidence reviewed. Recover the field log to proceed." :
+            "\n\nMISSION UPDATE: Review all evidence fragments before recovering the field log.";
         Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 174f, width - 56f, height - 261f);
         float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 18f) + 12f);
         Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);
@@ -173,7 +173,7 @@ This document and the engineered-culture incident are fictional game narrative. 
             normal = { textColor = new Color(0.35f, 0.9f, 0.72f) }
         };
         GUI.Label(new Rect(panel.x + 30f, panel.y + 105f, width - 60f, 64f),
-            ClueTitles[selectedClueIndex] + "\\n" + ClueDetails[selectedClueIndex], clueStyle);
+            ClueTitles[selectedClueIndex] + "\n" + ClueDetails[selectedClueIndex], clueStyle);
 
         string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
             EvidenceRecovered ? "TRANSMIT TO GREEN LAB" :
