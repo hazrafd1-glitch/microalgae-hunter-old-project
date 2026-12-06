@@ -49,8 +49,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
             if (panelOwner != this) return;
             if (InteractPressed())
             {
-                panelOpen = false;
-                panelOwner = null;
+                ClosePanel();
                 return;
             }
             if (FirstContractPressed()) wildlifeContractAccepted = true;
@@ -65,8 +64,36 @@ public class SarawakFieldCoordinator : MonoBehaviour
         if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance)) return;
         if (hit.collider.GetComponentInParent<SarawakFieldCoordinator>() != this) return;
 
+        OpenPanel();
+    }
+
+    private void OpenPanel()
+    {
+        if (panelOpen) return;
         panelOwner = this;
         panelOpen = true;
+        previousTimeScale = Time.timeScale;
+        previousCursorLock = Cursor.lockState;
+        previousCursorVisible = Cursor.visible;
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void ClosePanel()
+    {
+        if (panelOwner != this) return;
+        panelOpen = false;
+        panelOwner = null;
+        Time.timeScale = previousTimeScale;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
+    }
+
+    private void OnDisable()
+    {
+        if (panelOwner == this)
+            ClosePanel();
     }
 
     private void UpdateHeadAttention()
@@ -163,11 +190,12 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Time.timeScale <= 0f) return;
         Camera cam = Camera.main;
         if (cam == null) return;
 
         if (!panelOpen)
+        {
+            if (Time.timeScale <= 0f) return;
         {
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
