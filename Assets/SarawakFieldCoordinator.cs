@@ -30,6 +30,49 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static int WildlifeProgress { get { return CollectAlgae.WildlifeObservationCount; } }
     private static int SampleProgress { get { return CollectAlgae.CollectedSampleCount; } }
 
+    private Camera playerCamera;
+    private GUIStyle titleStyle;
+    private GUIStyle bodyStyle;
+    private GUIStyle contractHeadingStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedGuiWidth = -1;
+    private int cachedGuiHeight = -1;
+
+    private void CachePlayerCamera()
+    {
+        if (playerCamera == null)
+            playerCamera = Camera.main;
+    }
+
+    private void EnsureGuiStyles()
+    {
+        if (titleStyle != null && bodyStyle != null && contractHeadingStyle != null &&
+            cachedGuiSkin == GUI.skin && cachedGuiWidth == Screen.width &&
+            cachedGuiHeight == Screen.height) return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedGuiWidth = Screen.width;
+        cachedGuiHeight = Screen.height;
+
+        titleStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 85, 18, 22),
+            fontStyle = FontStyle.Bold
+        };
+        titleStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        bodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.width / 125, 12, 14)
+        };
+        bodyStyle.normal.textColor = Color.white;
+
+        contractHeadingStyle = new GUIStyle(bodyStyle) { fontStyle = FontStyle.Bold };
+        contractHeadingStyle.normal.textColor = new Color(0.45f, 0.95f, 0.82f);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetMissionSession()
     {
@@ -61,7 +104,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
             return;
         }
 
-        Camera cam = Camera.main;
+        CachePlayerCamera();
+        Camera cam = playerCamera;
         if (cam == null || !InteractPressed()) return;
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance)) return;
@@ -97,15 +141,17 @@ public class SarawakFieldCoordinator : MonoBehaviour
     {
         if (panelOwner == this)
             ClosePanel();
+        playerCamera = null;
     }
 
     private void UpdateHeadAttention()
     {
         if (headTransform == null) return;
-        Camera playerCamera = Camera.main;
-        if (playerCamera == null) return;
+        CachePlayerCamera();
+        Camera cam = playerCamera;
+        if (cam == null) return;
 
-        Vector3 direction = playerCamera.transform.position - headTransform.position;
+        Vector3 direction = cam.transform.position - headTransform.position;
         direction.y = 0f;
         if (direction.sqrMagnitude < 0.01f) return;
 
@@ -193,7 +239,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     private void OnGUI()
     {
-        Camera cam = Camera.main;
+        CachePlayerCamera();
+        Camera cam = playerCamera;
         if (cam == null) return;
 
         if (!panelOpen)
@@ -215,18 +262,12 @@ public class SarawakFieldCoordinator : MonoBehaviour
         Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
         GUI.Box(panel, GUIContent.none);
 
-        GUIStyle title = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 22,
-            fontStyle = FontStyle.Bold
-        };
-        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        EnsureGuiStyles();
+        GUIStyle title = titleStyle;
         GUI.Label(new Rect(panel.x + 18f, panel.y + 14f, width - 36f, 34f),
             "SARAWAK FIELD CONTRACTS", title);
 
-        GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 14 };
-        body.normal.textColor = Color.white;
+        GUIStyle body = bodyStyle;
         float y = panel.y + 58f;
         GUI.Label(new Rect(panel.x + 24f, y, width - 48f, 42f),
             "NARA: " + GetPersonalBriefing(), body);
@@ -253,8 +294,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static void DrawContract(GUIStyle body, float x, float y, float width,
         string heading, string description, int progress, int required, bool accepted, bool claimed)
     {
-        GUIStyle headingStyle = new GUIStyle(body) { fontStyle = FontStyle.Bold };
-        headingStyle.normal.textColor = new Color(0.45f, 0.95f, 0.82f);
+        GUIStyle headingStyle = contractHeadingStyle;
         GUI.Label(new Rect(x, y, width, 22f), heading, headingStyle);
         GUI.Label(new Rect(x, y + 24f, width, 38f), description, body);
         string status = claimed ? "REWARD CLAIMED" :
