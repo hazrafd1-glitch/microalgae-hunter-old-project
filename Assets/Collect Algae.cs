@@ -37,6 +37,7 @@ public class CollectAlgae : MonoBehaviour
     private static int collectedCount;
     private static string latestCollectionMessage = "";
     private static readonly List<string> fieldJournalEntries = new List<string>();
+    private static readonly List<string> fieldObservationEntries = new List<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -66,6 +67,7 @@ public class CollectAlgae : MonoBehaviour
             latestCollectionMessage = "";
             latestCollectionMessageTime = 0f;
             fieldJournalEntries.Clear();
+            fieldObservationEntries.Clear();
             fieldJournalOpen = false;
             MicroscopeStation.ResetAnalysisProgress();
         }
@@ -255,6 +257,12 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         if (measurementOnly)
         {
+            fieldObservationEntries.Add("WATER-QUALITY OBSERVATION — " + sampleName +
+                "\nHABITAT: " + habitatType +
+                "\nSIMULATED READINGS: " + FormatMeasurements() +
+                "\nINTERPRETATION: These readings describe this training scenario only. Compare sites and sampling conditions; do not use pH, salinity or turbidity alone to identify organisms or diagnose pollution.");
+            latestCollectionMessage = "WATER-QUALITY OBSERVATION RECORDED — " + sampleName;
+            latestCollectionMessageTime = Time.unscaledTime;
             measurementOnly = false;
             Time.timeScale = previousTimeScale;
             Cursor.lockState = previousCursorLock;
@@ -400,9 +408,17 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", heading);
         GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft };
         body.normal.textColor = Color.white;
-        string content = fieldJournalEntries.Count == 0 ? "No samples secured yet. Explore the habitats and press E to inspect a field sample." : "";
+        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0
+            ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
+            : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
-            content += "\n\n" + (i + 1) + ". " + fieldJournalEntries[i];
+            content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
+        if (fieldObservationEntries.Count > 0)
+        {
+            content += "\n\nWATER-QUALITY OBSERVATIONS";
+            for (int i = 0; i < fieldObservationEntries.Count; i++)
+                content += "\n\n" + (i + 1) + ". " + fieldObservationEntries[i];
+        }
         Rect journalArea = new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f);
         float contentHeight = Mathf.Max(journalArea.height,
             body.CalcHeight(new GUIContent(content), Mathf.Max(80f, journalArea.width - 24f)) + 16f);
