@@ -32,6 +32,7 @@ public class MicroscopeStation : MonoBehaviour
     private bool riverRecoveryReportFiled;
     private bool tidalMangroveReportFiled;
     private bool canopyWatchReportFiled;
+    private bool peatlandPulseReportFiled;
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -356,7 +357,10 @@ public class MicroscopeStation : MonoBehaviour
                     "\n\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census." +
                     (canopyWatchReportFiled
                         ? "\n\nMISSION 04 COMPLETE — GREEN LAB has archived the Canopy Watch rainforest biodiversity training report."
-                        : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nThe rainforest field team has requested a canopy and river-edge biodiversity watch. Visit the existing forest clearings and log a Proboscis Monkey and a Rhinoceros Hornbill using V. An optional Asian Water Monitor observation is available near a wetland edge. Keep your distance, never feed wildlife and do not approach nests. Submit the Canopy Watch report at GREEN LAB after both required records are filed. These are simulated training encounters, not a real wildlife census.")
+                        : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nThe rainforest field team has requested a canopy and river-edge biodiversity watch. Visit the existing forest clearings and log a Proboscis Monkey and a Rhinoceros Hornbill using V. An optional Asian Water Monitor observation is available near a wetland edge. Keep your distance, never feed wildlife and do not approach nests. Submit the Canopy Watch report at GREEN LAB after both required records are filed. These are simulated training encounters, not a real wildlife census.") +
+                    (peatlandPulseReportFiled
+                        ? "\\n\\nMISSION 05 COMPLETE — GREEN LAB has archived the Peatland Pulse comparison training report."
+                        : "\\n\\nNEXT DEPLOYMENT | MISSION 05 — PEATLAND PULSE\\nCompare water-quality context and preliminary bio-scanner observations across at least two habitat types. Record two meter observations and two scanner screenings using the existing field tools, then submit the report at GREEN LAB. These are simulated training values, not real environmental measurements. A meter reading or scanner signal cannot identify a species or prove pollution or toxin presence.")
                     : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
@@ -671,12 +675,36 @@ public class MicroscopeStation : MonoBehaviour
                                     ? "SURVEY COMPLETE — Both target observations are recorded. Submit the Canopy Watch report below."
                                     : "NEW DEPLOYMENT — Explore the existing forest clearings and river-edge habitats. These simulated encounters are not a real wildlife census.");
                     }
+                    if (canopyWatchReportFiled)
+                    {
+                        string[] observations = CollectAlgae.GetFieldObservationRecords();
+                        int meterCount = CountObservationType(observations, "WATER-QUALITY OBSERVATION");
+                        int scannerCount = CountObservationType(observations, "BIO-SCANNER SCREENING");
+                        int habitatCountForPulse = CountUniqueHabitats(observations);
+                        bool peatlandSurveyComplete = meterCount >= 2 && scannerCount >= 2 && habitatCountForPulse >= 2;
+                        missions += "\\n\\nMISSION 05 | PEATLAND PULSE\\n" +
+                            (peatlandPulseReportFiled ? "[COMPLETE] " : peatlandSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                            "Peatland water-context and screening comparison\\n" +
+                            (meterCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
+                            "1. Record two portable water-quality meter observations. Progress: " + Mathf.Min(meterCount, 2) + " / 2\\n" +
+                            (scannerCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
+                            "2. Record two preliminary bio-scanner screenings. Progress: " + Mathf.Min(scannerCount, 2) + " / 2\\n" +
+                            (habitatCountForPulse >= 2 ? "[COMPLETE] " : "[NEXT] ") +
+                            "3. Compare at least two distinct habitat contexts. Progress: " + Mathf.Min(habitatCountForPulse, 2) + " / 2\\n" +
+                            "Use existing field tools at suitable sample points. Meter values and scanner outputs are simulated training data; neither identifies species nor proves pollution or toxin presence.\\n\\n" +
+                            (peatlandPulseReportFiled
+                                ? "REPORT FILED — GREEN LAB has archived the peatland comparison training record. Mission 05 is complete."
+                                : peatlandSurveyComplete
+                                    ? "SURVEY COMPLETE — The required meter and screening records span at least two habitat contexts. Submit the Peatland Pulse report below."
+                                    : "NEW DEPLOYMENT — Compare water context and preliminary screening across at least two habitats. You need two meter observations and two scanner screenings; existing records count. This is not a real peatland assessment.");
+                    }
                 }
             }
             GUIStyle missionStyle = this.missionStyle;
             float missionScrollHeight = height - 205f;
             if (riverRecoveryReportFiled) missionScrollHeight -= 46f;
             if (tidalMangroveReportFiled) missionScrollHeight -= 46f;
+            if (canopyWatchReportFiled) missionScrollHeight -= 46f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -718,6 +746,22 @@ public class MicroscopeStation : MonoBehaviour
                 {
                     canopyWatchReportFiled = true;
                     statusMessage = "CANOPY WATCH COMPLETE — GREEN LAB has received the rainforest biodiversity training report.";
+                }
+                GUI.enabled = true;
+            }
+            if (canopyWatchReportFiled)
+            {
+                string[] pulseObservations = CollectAlgae.GetFieldObservationRecords();
+                int meterCount = CountObservationType(pulseObservations, "WATER-QUALITY OBSERVATION");
+                int scannerCount = CountObservationType(pulseObservations, "BIO-SCANNER SCREENING");
+                int habitatCountForPulse = CountUniqueHabitats(pulseObservations);
+                bool pulseReady = meterCount >= 2 && scannerCount >= 2 && habitatCountForPulse >= 2;
+                GUI.enabled = pulseReady && !peatlandPulseReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 138f,
+                    width * 0.60f, 28f), peatlandPulseReportFiled ? "PEATLAND PULSE REPORT FILED" : "SUBMIT PEATLAND PULSE REPORT"))
+                {
+                    peatlandPulseReportFiled = true;
+                    statusMessage = "PEATLAND PULSE COMPLETE — GREEN LAB has received the comparative field training report.";
                 }
                 GUI.enabled = true;
             }
@@ -1003,6 +1047,15 @@ public class MicroscopeStation : MonoBehaviour
             "Compare temperature, pH, salinity and turbidity only where a sample or meter record contains those readings. They describe environmental context; they do not identify a microalgae species or prove pollution. Scanner entries are preliminary screening observations, not species identifications. Real monitoring may also require sampling-time and tide context, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, where relevant, toxin tests.\n\n" +
             "All numerical field readings in this game are illustrative scenario values, not real Sarawak measurements. River transects are visual training observations and do not provide water chemistry, species identity or toxin status. Wildlife entries are sightings only; no animal specimen was collected. Do not treat this report as evidence about a real waterway.";
         return report;
+    }
+
+    private int CountObservationType(string[] observations, string prefix)
+    {
+        int count = 0;
+        foreach (string observation in observations)
+            if (observation.StartsWith(prefix))
+                count++;
+        return count;
     }
 
     private int InvestigationCompletionCount()
