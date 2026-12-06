@@ -280,6 +280,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         gameStarted = true;
         menuOpen = false;
         showControls = false;
+        ApplySelectedCharacterVisual();
         Time.timeScale = 1f;
         CaptureCursor(true);
     }
