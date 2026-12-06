@@ -38,6 +38,7 @@ public class CollectAlgae : MonoBehaviour
     private static string latestCollectionMessage = "";
     private static readonly List<string> fieldJournalEntries = new List<string>();
     private static bool fieldJournalOpen;
+    private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
@@ -369,7 +370,13 @@ public class CollectAlgae : MonoBehaviour
         string content = fieldJournalEntries.Count == 0 ? "No samples secured yet. Explore the habitats and press E to inspect a field sample." : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
             content += "\n\n" + (i + 1) + ". " + fieldJournalEntries[i];
-        GUI.Label(new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f), content, body);
+        Rect journalArea = new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f);
+        float contentHeight = Mathf.Max(journalArea.height,
+            body.CalcHeight(new GUIContent(content), Mathf.Max(80f, journalArea.width - 24f)) + 16f);
+        Rect contentRect = new Rect(0f, 0f, Mathf.Max(80f, journalArea.width - 18f), contentHeight);
+        fieldJournalScrollPosition = GUI.BeginScrollView(journalArea, fieldJournalScrollPosition, contentRect);
+        GUI.Label(new Rect(6f, 6f, contentRect.width - 12f, contentHeight - 12f), content, body);
+        GUI.EndScrollView();
         if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.y + height - 48f, width * 0.3f, 32f), "CLOSE  [J]"))
             fieldJournalOpen = false;
     }
