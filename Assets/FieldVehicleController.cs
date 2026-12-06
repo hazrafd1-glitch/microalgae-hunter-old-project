@@ -17,6 +17,8 @@ public class FieldVehicleController : MonoBehaviour
     [Min(1f)] public float steeringSpeed = 68f;
     [Min(0f)] public float brakeStrength = 5f;
     [Min(1f)] public float interactionDistance = 4.5f;
+    [Range(0.02f, 1f)] public float cameraSensitivity = 0.12f;
+    [Range(-5f, 35f)] public float startingCameraPitch = 10f;
 
     [Header("Seat and Camera")]
     public Transform driverSeat;
@@ -32,6 +34,8 @@ public class FieldVehicleController : MonoBehaviour
     private float throttle;
     private float steering;
     private bool braking;
+    private float cameraYaw;
+    private float cameraPitch;
 
     private void Awake()
     {
@@ -56,6 +60,7 @@ public class FieldVehicleController : MonoBehaviour
         }
 
         ReadDrivingInput();
+        UpdateDrivingCamera();
         if (InteractPressed()) ExitVehicle();
     }
 
@@ -109,6 +114,10 @@ public class FieldVehicleController : MonoBehaviour
         playerCamera.localPosition = Vector3.zero;
         playerCamera.localRotation = Quaternion.identity;
         occupied = true;
+        cameraYaw = 0f;
+        cameraPitch = startingCameraPitch;
+        if (cameraAnchor != null) cameraAnchor.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
+        playerCamera.localPosition = new Vector3(0f, 0f, -5.1f);
         throttle = steering = 0f;
         braking = false;
         Cursor.lockState = CursorLockMode.Locked;
@@ -122,12 +131,31 @@ public class FieldVehicleController : MonoBehaviour
         playerCamera.SetParent(player.transform, false);
         playerCamera.localPosition = new Vector3(0f, 1.6f, 0f);
         playerCamera.localRotation = Quaternion.identity;
+        if (cameraAnchor != null) cameraAnchor.localRotation = Quaternion.identity;
         player.transform.SetPositionAndRotation(destination, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
         if (characterController != null) characterController.enabled = true;
         if (firstPerson != null) firstPerson.enabled = true;
         occupied = false;
         throttle = steering = 0f;
         braking = false;
+    }
+
+    private void UpdateDrivingCamera()
+    {
+        if (cameraAnchor == null) return;
+        Vector2 look = ReadLookInput();
+        cameraYaw += look.x * cameraSensitivity;
+        cameraPitch = Mathf.Clamp(cameraPitch - look.y * cameraSensitivity, -5f, 35f);
+        cameraAnchor.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
+    }
+
+    private Vector2 ReadLookInput()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+#else
+        return new Vector2(Input.GetAxis("Mouse X") * 10f, Input.GetAxis("Mouse Y") * 10f);
+#endif
     }
 
     private void ReadDrivingInput()
@@ -159,7 +187,7 @@ public class FieldVehicleController : MonoBehaviour
         if (occupied)
         {
             GUI.Box(new Rect(Screen.width * 0.5f - 145f, Screen.height - 78f, 290f, 52f),
-                "FIELD 4x4  |  W/S Drive  •  A/D Steer\nSPACE Brake  •  G Exit");
+                "FIELD 4x4  |  W/S Drive  •  A/D Steer\nMouse Look  •  SPACE Brake  •  G Exit");
             return;
         }
 
