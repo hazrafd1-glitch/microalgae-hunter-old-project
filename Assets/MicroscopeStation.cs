@@ -19,6 +19,10 @@ public class MicroscopeStation : MonoBehaviour
     private bool showResearchMissions;
     private bool showFieldReport;
     private bool showStoryDossier;
+    private bool showEvidenceInvestigation;
+    private int selectedInvestigationIndex;
+    private readonly bool[] investigationComplete = new bool[3];
+    private string investigationFeedback = "Select an evidence question and choose the conclusion supported by the record.";
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -220,9 +224,143 @@ public class MicroscopeStation : MonoBehaviour
                 "SCIENCE VS FICTION\\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data.";
             GUIStyle dossierStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
-            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+            if (rescueComplete)
+            {
+                if (GUI.Button(new Rect(panel.x + 20f, panel.yMax - 38f,
+                    width * 0.48f, 30f), "BACK TO MISSIONS"))
+                    showStoryDossier = false;
+                if (GUI.Button(new Rect(panel.x + width * 0.52f, panel.yMax - 38f,
+                    width * 0.45f, 30f), "OPEN EVIDENCE REVIEW"))
+                    showEvidenceInvestigation = true;
+            }
+            else if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO MISSIONS"))
                 showStoryDossier = false;
+            return;
+        }
+
+        if (showEvidenceInvestigation)
+        {
+            if (!BlackwaterRescueScientist.AllResearchersRescued)
+            {
+                showEvidenceInvestigation = false;
+                return;
+            }
+
+            GUIStyle investigationHeading = new GUIStyle(body)
+            {
+                fontSize = 17,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            investigationHeading.normal.textColor = new Color(0.35f, 1f, 0.78f);
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 62f, width - 48f, 30f),
+                "POST-RESCUE EVIDENCE REVIEW  |  " +
+                InvestigationCompletionCount() + "/3 CONCLUSIONS VERIFIED", investigationHeading);
+
+            float tabY = panel.y + 102f;
+            float tabWidth = (width - 60f) / 3f;
+            string[] investigationTabs = { "CULTURE REPORT", "RELAY AUDIT", "ACCESS MESSAGE" };
+            for (int i = 0; i < investigationTabs.Length; i++)
+            {
+                string tabLabel = investigationTabs[i] +
+                    (investigationComplete[i] ? "  ✓" : "");
+                if (GUI.Button(new Rect(panel.x + 20f + i * (tabWidth + 10f),
+                    tabY, tabWidth, 34f), tabLabel))
+                {
+                    selectedInvestigationIndex = i;
+                    investigationFeedback = "Choose the conclusion supported by this record.";
+                }
+            }
+
+            string prompt;
+            string[] answers;
+            int correctAnswer;
+            switch (selectedInvestigationIndex)
+            {
+                case 0:
+                    prompt = "DR. LIYANA + CULTURE VESSEL REPORT\nThe report records abnormal growth in isolated vessels. What can the team responsibly conclude?";
+                    answers = new string[]
+                    {
+                        "The report proves the organism was toxic.",
+                        "The report records abnormal growth, but species identity and toxin status remain unconfirmed.",
+                        "The report proves the field samples caused the incident."
+                    };
+                    correctAnswer = 1;
+                    break;
+                case 1:
+                    prompt = "DR. HAFIZ + POWER RELAY AUDIT\nThe audit records a manual relay shutdown before the alarm. What remains unknown?";
+                    answers = new string[]
+                    {
+                        "Whether the relay was disabled manually.",
+                        "Whether an outage occurred.",
+                        "Who authorised the shutdown and why it was done."
+                    };
+                    correctAnswer = 2;
+                    break;
+                default:
+                    prompt = "DR. ARMAN + LOWER-LEVEL MESSAGE\nThe message is partial and Arman recalls restricted access. What is the sound next step?";
+                    answers = new string[]
+                    {
+                        "Treat the director as guilty based on the message alone.",
+                        "Cross-check the recollection against access logs and other independent records.",
+                        "Assume the message confirms every missing researcher's condition."
+                    };
+                    correctAnswer = 1;
+                    break;
+            }
+
+            GUIStyle promptStyle = new GUIStyle(body)
+            {
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
+            };
+            GUI.Label(new Rect(panel.x + 26f, panel.y + 151f, width - 52f, 78f),
+                prompt, promptStyle);
+
+            float answerY = panel.y + 240f;
+            float answerHeight = 48f;
+            for (int i = 0; i < answers.Length; i++)
+            {
+                GUI.enabled = !investigationComplete[selectedInvestigationIndex];
+                if (GUI.Button(new Rect(panel.x + 28f,
+                    answerY + i * (answerHeight + 8f), width - 56f, answerHeight), answers[i]))
+                {
+                    if (i == correctAnswer)
+                    {
+                        investigationComplete[selectedInvestigationIndex] = true;
+                        investigationFeedback = "SUPPORTED CONCLUSION — This interpretation matches the limits of the record. Keep the distinction between observation and inference.";
+                    }
+                    else
+                    {
+                        investigationFeedback = "NOT SUPPORTED — Re-read the record. Do not infer toxin status, authorisation or personnel condition from incomplete evidence.";
+                    }
+                }
+            }
+            GUI.enabled = true;
+
+            GUIStyle feedbackStyle = new GUIStyle(body)
+            {
+                wordWrap = true,
+                fontStyle = FontStyle.Bold
+            };
+            feedbackStyle.normal.textColor = investigationComplete[selectedInvestigationIndex]
+                ? new Color(0.35f, 1f, 0.78f)
+                : new Color(1f, 0.82f, 0.42f);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 420f, width - 56f, 48f),
+                investigationFeedback, feedbackStyle);
+
+            if (InvestigationCompletionCount() == 3)
+            {
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 468f, width - 56f, 42f),
+                    "REVIEW COMPLETE — The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved.",
+                    body);
+            }
+
+            if (GUI.Button(new Rect(panel.x + width * 0.28f, panel.yMax - 38f,
+                width * 0.44f, 30f), "BACK TO STORY DOSSIER"))
+                showEvidenceInvestigation = false;
             return;
         }
 
@@ -529,6 +667,14 @@ public class MicroscopeStation : MonoBehaviour
             "Compare temperature, pH, salinity and turbidity across habitats. These measurements describe the sample's environmental context; they do not identify a microalgae species or prove that a site is polluted. Real monitoring also considers sampling method, time, nutrients, dissolved oxygen, chlorophyll-a, microscopy and, when relevant, toxin tests.\n\n" +
             "DATA INTEGRITY\nAll numerical readings shown here are illustrative game scenario values, not real Sarawak field measurements. Treat them as practice data, not evidence about an actual river or coast.";
         return report;
+    }
+
+    private int InvestigationCompletionCount()
+    {
+        int count = 0;
+        for (int i = 0; i < investigationComplete.Length; i++)
+            if (investigationComplete[i]) count++;
+        return count;
     }
 
     private int CountUniqueHabitats(string[] records)
