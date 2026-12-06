@@ -28,6 +28,10 @@ public class SarawakEnvironmentDirector : MonoBehaviour
     private bool originalFogEnabled;
     private float originalFogDensity;
     private FogMode originalFogMode;
+    private UnityEngine.Rendering.AmbientMode originalAmbientMode;
+    private float originalSunIntensity;
+    private Color originalSunColor;
+    private Quaternion originalSunRotation;
 
     private void Awake()
     {
@@ -39,6 +43,11 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         originalFogEnabled = RenderSettings.fog;
         originalFogDensity = RenderSettings.fogDensity;
         originalFogMode = RenderSettings.fogMode;
+        originalAmbientMode = RenderSettings.ambientMode;
+        originalSunIntensity = sun.intensity;
+        originalSunColor = sun.color;
+        originalSunRotation = transform.rotation;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
         ApplyEnvironment();
@@ -78,7 +87,6 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         transform.rotation = Quaternion.Euler(sunAngle, -32f, 0f);
 
         float daylight = Mathf.Clamp01(Mathf.Sin((hour - 6f) / 12f * Mathf.PI));
-        float twilight = Mathf.Clamp01(1f - Mathf.Abs(hour - 12f) / 12f);
         float intensity = Mathf.Lerp(0.035f, 1.2f, Mathf.Pow(daylight, 0.65f));
         sun.intensity = intensity;
         sun.color = Color.Lerp(new Color(0.30f, 0.38f, 0.58f), new Color(1f, 0.91f, 0.76f), daylight);
@@ -119,5 +127,12 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         RenderSettings.fog = originalFogEnabled;
         RenderSettings.fogDensity = originalFogDensity;
         RenderSettings.fogMode = originalFogMode;
+        RenderSettings.ambientMode = originalAmbientMode;
+        if (sun != null)
+        {
+            sun.intensity = originalSunIntensity;
+            sun.color = originalSunColor;
+            transform.rotation = originalSunRotation;
+        }
     }
 }
