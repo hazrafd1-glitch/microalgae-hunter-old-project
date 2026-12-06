@@ -11,6 +11,8 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     private string statusMessage = "";
     private float statusMessageUntil;
     private Camera playerCamera;
+    private float nextCameraRetryTime;
+    private const float CameraRetryInterval = 2f;
     private GUIStyle promptStyle;
     private GUISkin cachedGuiSkin;
     private int cachedGuiWidth = -1;
@@ -21,12 +23,21 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     {
         closedPosition = transform.localPosition;
         IsOpen = false;
-        CachePlayerCamera();
+        CachePlayerCamera(true);
     }
 
-    private void CachePlayerCamera()
+    private void CachePlayerCamera(bool force = false)
     {
-        if (playerCamera == null) playerCamera = Camera.main;
+        if (!force && Time.unscaledTime < nextCameraRetryTime)
+            return;
+
+        nextCameraRetryTime = Time.unscaledTime + CameraRetryInterval;
+        if (playerCamera == null || !playerCamera.gameObject.activeInHierarchy)
+        {
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null)
+                playerCamera = mainCamera;
+        }
     }
 
     private void EnsurePromptStyle()
@@ -124,5 +135,6 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     {
         showInteractionPrompt = false;
         playerCamera = null;
+        nextCameraRetryTime = 0f;
     }
 }
