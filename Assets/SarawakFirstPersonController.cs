@@ -291,7 +291,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         if (menuOpen)
         {
             float panelWidth = Mathf.Min(560f, Screen.width - 40f);
-            float panelHeight = showControls ? 390f : (showCharacterSelect ? 610f : 430f);
+            float panelHeight = showControls ? 430f : (showCharacterSelect ? 610f : 430f);
             Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
                 (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
             GUI.Box(panel, GUIContent.none);
@@ -327,7 +327,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             else if (showControls)
             {
                 GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nG — Enter / Exit field 4x4 or river research skiff     |     M — World Map     |     T — Clear / Mist     |     V — Log Wildlife Observation\nAim at Field Coordinator Nara and press E; 7 — Accept wildlife survey, 8 — Accept sample contract, C — Claim rewards\n4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nRiver skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(170));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nG — Enter / Exit field 4x4 or river research skiff     |     M — World Map     |     T — Clear / Mist     |     V — Log Wildlife Observation\nAim at Field Coordinator Nara and press E; 7 — Accept wildlife survey, 8 — Accept sample contract, C — Claim rewards\n4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nRiver skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(210));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
