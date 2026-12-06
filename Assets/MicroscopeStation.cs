@@ -19,6 +19,8 @@ public class MicroscopeStation : MonoBehaviour
     private bool showResearchMissions;
     private bool showFieldReport;
     private bool showStoryDossier;
+    private string activeReviewRecord;
+    private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private static Vector2 dossierScrollPosition;
     private static Vector2 reportScrollPosition;
     private static Vector2 missionScrollPosition;
@@ -328,6 +330,44 @@ public class MicroscopeStation : MonoBehaviour
             return;
         }
 
+        if (!string.IsNullOrEmpty(activeReviewRecord))
+        {
+            string sampleName = activeReviewRecord.Split('\\n')[0];
+            GUIStyle reviewTitle = new GUIStyle(body)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.Clamp(Screen.width / 75, 16, 22),
+                fontStyle = FontStyle.Bold
+            };
+            reviewTitle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 42f),
+                "MICROSCOPE TRAINING  |  " + sampleName, reviewTitle);
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 205f, width - 84f, 95f),
+                "A field record lists the habitat where this sample was collected. Can habitat alone confirm the exact microalgae species?", body);
+            GUIStyle answerStyle = new GUIStyle(GUI.skin.button)
+            {
+                wordWrap = true,
+                fontSize = Mathf.Clamp(Screen.width / 110, 12, 15)
+            };
+            if (GUI.Button(new Rect(panel.x + 42f, panel.y + 315f, width - 84f, 48f),
+                "YES — habitat is enough to identify the species.", answerStyle))
+                reviewFeedback = "NOT QUITE. Many different organisms can share a habitat. Use observable morphology and suitable taxonomic references; expert or molecular confirmation may be needed.";
+            if (GUI.Button(new Rect(panel.x + 42f, panel.y + 372f, width - 84f, 58f),
+                "NO — habitat is a clue, not proof. More evidence is needed.", answerStyle))
+            {
+                analysedRecords.Add(activeReviewRecord);
+                statusMessage = BuildMorphologyNote(activeReviewRecord);
+                activeReviewRecord = null;
+                reviewFeedback = "Correct. Slide review recorded with an identification caution.";
+            }
+            GUIStyle feedbackStyle = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontSize = 12 };
+            feedbackStyle.normal.textColor = new Color(0.65f, 1f, 0.83f);
+            GUI.Label(new Rect(panel.x + 36f, panel.y + 438f, width - 72f, 62f), reviewFeedback, feedbackStyle);
+            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f, width * 0.3f, 30f), "BACK TO SAMPLES"))
+                activeReviewRecord = null;
+            return;
+        }
+
         float listY = panel.y + 140f;
         float rowHeight = 48f;
         float listBottom = panel.y + height - 104f;
@@ -345,8 +385,8 @@ public class MicroscopeStation : MonoBehaviour
                 sampleName + (isAnalysed ? "  [ANALYSED]" : ""), body);
             if (!isAnalysed && GUI.Button(new Rect(row.xMax - 148f, row.y + 4f, 138f, 32f), "VIEW SLIDE"))
             {
-                analysedRecords.Add(record);
-                statusMessage = BuildMorphologyNote(record);
+                activeReviewRecord = record;
+                reviewFeedback = "Choose the scientifically sound interpretation.";
             }
         }
 
