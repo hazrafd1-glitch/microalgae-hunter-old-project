@@ -166,3 +166,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - BLACKWATER researcher-rescue interaction optimisation: the four rescue proxies now share a cached main-camera reference instead of each resolving `Camera.main` during Update/OnGUI. The rescue prompt checks the target researcher's configured interaction radius, while the actual E interaction still uses that researcher's raycast range. Evidence-transmission gating, unique researcher IDs, session reset and 0/4–4/4 progress remain intact. Unity camera replacement and Play Mode interaction tests remain outstanding.
+
+
+- GREEN LAB story-to-rescue continuity and camera cache: the microscope station now caches its player camera for both E interaction and the station prompt, retrying when no valid MainCamera is available and clearing the cached reference when disabled. The story dossier still unlocks from the three research prerequisites; evidence transmission gates the four rescues; the post-rescue evidence review remains gated behind all four unique researcher assists. Unity scene-transition, camera replacement and end-to-end campaign tests remain outstanding.
