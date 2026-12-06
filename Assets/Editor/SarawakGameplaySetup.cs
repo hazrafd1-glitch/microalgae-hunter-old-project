@@ -132,8 +132,9 @@ public static class SarawakGameplaySetup
             Undo.RegisterCreatedObjectUndo(samplesRoot, "Create Sarawak Field Samples");
         }
 
-        // Keep existing specimens and only generate the set when the root is empty.
-        if (samplesRoot.transform.childCount == 0)
+        // Count actual sample components, not arbitrary decorative children.
+        // This keeps setup repeatable even if the root contains labels or other props.
+        if (samplesRoot.GetComponentsInChildren<CollectAlgae>(true).Length == 0)
             CreateSamples(samplesRoot.transform, terrain);
         else
             RefreshExistingSampleProfiles(samplesRoot.transform);
@@ -180,9 +181,10 @@ public static class SarawakGameplaySetup
             "Mangrove creeks are dynamic estuarine habitats. Record tide state and water conditions because salinity can vary substantially."
         };
 
-        for (int i = 0; i < parent.childCount && i < names.Length; i++)
+        CollectAlgae[] existingSamples = parent.GetComponentsInChildren<CollectAlgae>(true);
+        for (int i = 0; i < existingSamples.Length && i < names.Length; i++)
         {
-            CollectAlgae sample = parent.GetChild(i).GetComponent<CollectAlgae>();
+            CollectAlgae sample = existingSamples[i];
             if (sample == null) continue;
             sample.sampleName = names[i];
             sample.habitatType = habitats[i];
