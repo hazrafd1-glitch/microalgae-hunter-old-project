@@ -1803,6 +1803,34 @@ public static class SarawakFieldSceneBuilder
         for (int side = -1; side <= 1; side += 2)
             WildlifePart(mudskipper.transform, "Raised Eye", PrimitiveType.Sphere,
                 new Vector3(side * 0.13f, 0.52f, 0.47f), new Vector3(0.08f, 0.08f, 0.08f), eye);
+
+        // Optional third observation: a common estuary wader, not required for report filing.
+        Material egretWhite = CreateWildlifeMaterial("Little Egret White", new Color(0.88f, 0.89f, 0.84f));
+        Material egretBlack = CreateWildlifeMaterial("Little Egret Black", new Color(0.035f, 0.04f, 0.035f));
+        Material egretBill = CreateWildlifeMaterial("Little Egret Bill", new Color(0.16f, 0.22f, 0.13f));
+        Vector3 egretPosition = centre + new Vector3(17f, 0f, -10f);
+        egretPosition.y = SampleTerrainHeight(egretPosition.x, egretPosition.z);
+        GameObject egret = CreateWildlifeRoot(root.transform, "Little Egret - Tidal Pool",
+            egretPosition, 4f, 0.55f);
+        SarawakWildlifeAgent egretGuide = egret.GetComponent<SarawakWildlifeAgent>();
+        egretGuide.commonName = "Little Egret";
+        egretGuide.scientificName = "Egretta garzetta";
+        egretGuide.observationNote = "A wetland and coastal wader. Watch feeding behaviour from the boardwalk and keep clear of resting birds.";
+        WildlifePart(egret.transform, "Body", PrimitiveType.Sphere, new Vector3(0f, 0.88f, 0f),
+            new Vector3(0.34f, 0.40f, 0.62f), egretWhite);
+        WildlifePart(egret.transform, "Neck", PrimitiveType.Capsule, new Vector3(0f, 1.34f, 0.38f),
+            new Vector3(0.12f, 0.43f, 0.12f), egretWhite);
+        WildlifePart(egret.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 1.70f, 0.43f),
+            new Vector3(0.19f, 0.18f, 0.20f), egretWhite);
+        WildlifePart(egret.transform, "Bill", PrimitiveType.Cube, new Vector3(0f, 1.67f, 0.68f),
+            new Vector3(0.07f, 0.07f, 0.34f), egretBlack);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            WildlifePart(egret.transform, "Leg", PrimitiveType.Cylinder,
+                new Vector3(side * 0.12f, 0.34f, 0.08f), new Vector3(0.035f, 0.42f, 0.035f), egretBlack);
+            WildlifePart(egret.transform, "Wing", PrimitiveType.Sphere,
+                new Vector3(side * 0.24f, 0.92f, -0.04f), new Vector3(0.13f, 0.24f, 0.48f), egretWhite);
+        }
     }
 
     [MenuItem("Microalgae Hunter/Environment/Add Sarawak Wildlife to Current Scene")]
