@@ -15,6 +15,7 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     private GUISkin cachedGuiSkin;
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
+    private bool showInteractionPrompt;
 
     private void Awake()
     {
@@ -46,6 +47,7 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
     private void Update()
     {
+        showInteractionPrompt = false;
         if (opening)
         {
             Vector3 target = closedPosition + Vector3.up * 7f;
@@ -55,12 +57,16 @@ public class BlackwaterFacilityDoor : MonoBehaviour
                 opening = false;
         }
 
-        if (Time.timeScale <= 0f || !InteractPressed()) return;
+        if (Time.timeScale <= 0f) return;
         CachePlayerCamera();
         if (playerCamera == null) return;
+
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, 4f) ||
-            hit.collider.GetComponentInParent<BlackwaterFacilityDoor>() != this) return;
+        showInteractionPrompt =
+            Physics.Raycast(ray, out RaycastHit hit, 5f) &&
+            hit.collider.GetComponentInParent<BlackwaterFacilityDoor>() == this;
+
+        if (!showInteractionPrompt || !InteractPressed()) return;
 
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
@@ -89,12 +95,7 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Time.timeScale <= 0f) return;
-        CachePlayerCamera();
-        if (playerCamera == null) return;
-        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, 5f) ||
-            hit.collider.GetComponentInParent<BlackwaterFacilityDoor>() != this) return;
+        if (!showInteractionPrompt) return;
 
         EnsurePromptStyle();
         string prompt;
@@ -117,5 +118,11 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
         GUI.Box(new Rect(Screen.width * 0.18f, Screen.height * 0.76f,
             Screen.width * 0.64f, 72f), prompt, promptStyle);
+    }
+
+    private void OnDisable()
+    {
+        showInteractionPrompt = false;
+        playerCamera = null;
     }
 }
