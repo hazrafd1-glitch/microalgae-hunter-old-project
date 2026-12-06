@@ -125,3 +125,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Hardened the Sarawak world clock against invalid runtime duration/hour values by enforcing a safe minimum full-day duration and wrapping the starting hour. Cached the clock and weather-hint IMGUI styles so the environment HUD does not recreate those styles on every GUI event. Source-level checks passed; day/night visuals, weather switching and low-spec performance still require Unity Play Mode verification.
+
+
+- Optimised the first-person controller's health-state checks by caching the optional `PlayerHealth` component once during `Awake`. Per-frame death checks and incapacitation recovery now reuse the cached reference rather than calling `GetComponent` repeatedly. The controller remains compatible with player rigs that do not have a `PlayerHealth` component. Source-level checks passed; Unity compilation and death/recovery Play Mode behaviour remain to be verified.
