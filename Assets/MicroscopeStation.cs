@@ -46,6 +46,8 @@ public class MicroscopeStation : MonoBehaviour
     private bool showTaxonomyHint;
     private bool taxonomyMissionComplete;
     private bool taxonomyMissionReportFiled;
+    private bool showFieldDiscovery;
+    private bool fieldDiscoveryReportFiled;
     private int taxonomyQuestionIndex;
     private string taxonomyFeedback = "No science background needed — use the clues and take your time.";
     private int bloomResponseQuestionIndex;
@@ -776,6 +778,20 @@ public class MicroscopeStation : MonoBehaviour
                     (taxonomyQuestionIndex >= 3 ? "[COMPLETE] " : "[NEXT] ") + "3. Cyanobacteria are photosynthetic bacteria, not true algae.\n\n" +
                     (taxonomyMissionReportFiled ? "REPORT FILED — The beginner-friendly identification lesson is complete." : taxonomyMissionComplete ? "LESSON COMPLETE — File the Mission 09 report below." : "OPEN THE BEGINNER LESSON — Plain-language clues, optional hints and retryable questions.");
             }
+            if (taxonomyMissionReportFiled)
+            {
+                string[] discoveryObservations = CollectAlgae.GetFieldObservationRecords();
+                int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
+                int discoveryScanHabitats = CountUniqueHabitats(discoveryObservations);
+                bool discoveryReady = records.Length >= 3 && habitatCount >= 3 && discoveryScans >= 3 && discoveryScanHabitats >= 3;
+                missions += "\\n\\nMISSION 10 | MICROALGAE FIELD DISCOVERY\\n" +
+                    (fieldDiscoveryReportFiled ? "[COMPLETE] " : discoveryReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                    "Explore three habitats and compare field clues\\n" +
+                    (records.Length >= 3 && habitatCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Secure samples from at least three different habitat types. Progress: " + Mathf.Min(records.Length, 3) + " samples / " + Mathf.Min(habitatCount, 3) + " habitats\\n" +
+                    (discoveryScans >= 3 && discoveryScanHabitats >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Use the bio-scanner for three preliminary observations across three habitats. Progress: " + Mathf.Min(discoveryScans, 3) + " scans / " + Mathf.Min(discoveryScanHabitats, 3) + " habitats\\n" +
+                    "3. Compare your notes in the Field Journal. Look for differences; do not guess an exact species from colour or scanner output.\\n\\n" +
+                    (fieldDiscoveryReportFiled ? "REPORT FILED — Your field-discovery comparison is archived." : discoveryReady ? "DISCOVERY COMPLETE — Submit the Mission 10 report in the field-discovery panel." : "NEW DEPLOYMENT — Explore at your own pace. Existing valid field records count; use J to review your Field Journal.");
+            }
             GUIStyle missionStyle = this.missionStyle;
             float missionScrollHeight = height - 205f;
             if (riverRecoveryReportFiled) missionScrollHeight -= 46f;
@@ -785,6 +801,7 @@ public class MicroscopeStation : MonoBehaviour
             if (riverEstuarySynthesisReportFiled) missionScrollHeight -= 32f;
             if (bloomPreparednessReportFiled) missionScrollHeight -= 32f;
             if (morphologyCalibrationReportFiled) missionScrollHeight -= 32f;
+            if (taxonomyMissionReportFiled) missionScrollHeight -= 32f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -889,6 +906,17 @@ public class MicroscopeStation : MonoBehaviour
                     showTaxonomyPrimer = true;
                     showResearchMissions = false;
                     showTaxonomyHint = false;
+                }
+                GUI.enabled = true;
+            }
+            if (taxonomyMissionReportFiled)
+            {
+                GUI.enabled = !fieldDiscoveryReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 298f,
+                    width * 0.60f, 28f), fieldDiscoveryReportFiled ? "FIELD DISCOVERY REPORT FILED" : "OPEN MICROALGAE FIELD DISCOVERY"))
+                {
+                    showFieldDiscovery = true;
+                    showResearchMissions = false;
                 }
                 GUI.enabled = true;
             }
@@ -1109,6 +1137,46 @@ public class MicroscopeStation : MonoBehaviour
                 "BACK TO MISSIONS"))
             {
                 showTaxonomyPrimer = false;
+                showResearchMissions = true;
+            }
+            return;
+        }
+
+        if (showFieldDiscovery)
+        {
+            string[] discoveryRecords = CollectAlgae.GetCollectedSampleRecords();
+            string[] discoveryObservations = CollectAlgae.GetFieldObservationRecords();
+            int discoveryHabitats = CountUniqueHabitats(discoveryRecords);
+            int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
+            int discoveryScanHabitats = CountUniqueHabitats(discoveryObservations);
+            bool samplesReady = discoveryRecords.Length >= 3 && discoveryHabitats >= 3;
+            bool scansReady = discoveryScans >= 3 && discoveryScanHabitats >= 3;
+            bool discoveryReady = samplesReady && scansReady;
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, width - 44f, 46f),
+                "MISSION 10 | MICROALGAE FIELD DISCOVERY", heading);
+            GUI.Label(new Rect(panel.x + 30f, panel.y + 124f, width - 60f, 230f),
+                "YOUR FIELD DISCOVERY\n\n" +
+                "1. Explore the Sarawak habitats and secure at least three water samples from three different habitat types. Use the water bottle or plankton net.\n\n" +
+                "2. At three habitat types, select the bio-scanner and make a preliminary observation. The scanner is a clue-gathering tool, not a species test.\n\n" +
+                "3. Press J to open the Field Journal. Compare habitat notes, sample methods and scanner observations. You do not need to memorise scientific names.\n\n" +
+                "SAMPLES: " + Mathf.Min(discoveryRecords.Length, 3) + "/3  |  SAMPLE HABITATS: " + Mathf.Min(discoveryHabitats, 3) + "/3\n" +
+                "SCANNER OBSERVATIONS: " + Mathf.Min(discoveryScans, 3) + "/3  |  SCANNED HABITATS: " + Mathf.Min(discoveryScanHabitats, 3) + "/3\n\n" +
+                (discoveryReady ? "READY — Your field records cover the required three habitats. Review the Journal, then file the report." : "KEEP EXPLORING — Your existing records count, so you can continue from where you left off."), body);
+            GUI.enabled = discoveryReady && !fieldDiscoveryReportFiled;
+            if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
+                fieldDiscoveryReportFiled ? "MISSION 10 REPORT FILED" : "FILE MISSION 10 FIELD REPORT"))
+            {
+                fieldDiscoveryReportFiled = true;
+                statusMessage = "MISSION 10 COMPLETE — GREEN LAB has archived the three-habitat field-discovery comparison.";
+                showFieldDiscovery = false;
+                showResearchMissions = true;
+            }
+            GUI.enabled = true;
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 72f, width - 48f, 28f),
+                "Field clues help guide investigation; they do not prove exact identity, toxins or water safety.", noteStyle);
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f), "BACK TO MISSIONS"))
+            {
+                showFieldDiscovery = false;
                 showResearchMissions = true;
             }
             return;
