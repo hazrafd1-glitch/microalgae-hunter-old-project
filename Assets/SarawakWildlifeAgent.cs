@@ -30,6 +30,9 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private SarawakResearchBoatController researchBoatController;
     private bool sceneReferencesSearched;
     private float nextReferenceRetryTime;
+    private bool showObservationPrompt;
+    private Vector2 observationPromptPosition;
+    private string observationPromptText;
 
     private void Start()
     {
@@ -42,7 +45,10 @@ public class SarawakWildlifeAgent : MonoBehaviour
 
     private void Update()
     {
+        showObservationPrompt = false;
         if (Time.timeScale <= 0f) return;
+        CacheSceneReferences();
+        UpdateObservationPrompt();
         TryLogObservation();
         if (Time.time < pauseUntil) return;
 
@@ -64,21 +70,32 @@ public class SarawakWildlifeAgent : MonoBehaviour
         transform.position = new Vector3(transform.position.x, next.y + bob, transform.position.z);
     }
 
-    private void OnGUI()
+    private void UpdateObservationPrompt()
     {
-        if (Time.timeScale <= 0f || string.IsNullOrEmpty(commonName)) return;
-        CacheSceneReferences();
-        if (playerTransform == null || playerCamera == null) return;
+        if (string.IsNullOrEmpty(commonName) || playerTransform == null || playerCamera == null)
+            return;
+
         Vector3 observerPosition = GetObserverPosition();
         float observationDistanceSqr = observationDistance * observationDistance;
-        if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr) return;
+        if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr)
+            return;
 
         Vector3 screen = playerCamera.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
         if (screen.z <= 0f) return;
-        float x = Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f);
-        float y = Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f);
-        GUI.Box(new Rect(x, y, 264f, 82f), commonName + "\n" + scientificName +
-            "\n" + observationNote + "\nV  LOG OBSERVATION  |  Keep a respectful distance");
+
+        observationPromptPosition = new Vector2(
+            Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f),
+            Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f));
+        observationPromptText = commonName + "\n" + scientificName +
+            "\n" + observationNote + "\nV  LOG OBSERVATION  |  Keep a respectful distance";
+        showObservationPrompt = true;
+    }
+
+    private void OnGUI()
+    {
+        if (Time.timeScale <= 0f || !showObservationPrompt) return;
+        GUI.Box(new Rect(observationPromptPosition.x, observationPromptPosition.y, 264f, 82f),
+            observationPromptText);
     }
 
     private void CacheSceneReferences()
