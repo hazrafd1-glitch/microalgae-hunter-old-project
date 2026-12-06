@@ -26,6 +26,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
+    private bool showInteractionPrompt;
 
     private static int WildlifeProgress { get { return CollectAlgae.WildlifeObservationCount; } }
     private static int SampleProgress { get { return CollectAlgae.CollectedSampleCount; } }
@@ -87,6 +88,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     private void Update()
     {
+        showInteractionPrompt = false;
         UpdateHeadAttention();
         if (Time.timeScale <= 0f) return;
 
@@ -106,12 +108,15 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
         CachePlayerCamera();
         Camera cam = playerCamera;
-        if (cam == null || !InteractPressed()) return;
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance)) return;
-        if (hit.collider.GetComponentInParent<SarawakFieldCoordinator>() != this) return;
+        if (cam == null) return;
 
-        OpenPanel();
+        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        showInteractionPrompt =
+            Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
+            hit.collider.GetComponentInParent<SarawakFieldCoordinator>() == this;
+
+        if (showInteractionPrompt && InteractPressed())
+            OpenPanel();
     }
 
     private void OpenPanel()
@@ -142,6 +147,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
         if (panelOwner == this)
             ClosePanel();
         playerCamera = null;
+        showInteractionPrompt = false;
     }
 
     private void UpdateHeadAttention()
@@ -239,16 +245,9 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     private void OnGUI()
     {
-        CachePlayerCamera();
-        Camera cam = playerCamera;
-        if (cam == null) return;
-
         if (!panelOpen)
         {
-            if (Time.timeScale <= 0f) return;
-            Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
-                hit.collider.GetComponentInParent<SarawakFieldCoordinator>() == this)
+            if (showInteractionPrompt)
             {
                 GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.72f, 340f, 48f),
                     "[E] SPEAK TO " + coordinatorName);
