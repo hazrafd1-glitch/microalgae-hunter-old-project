@@ -154,3 +154,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - First-person menu and HUD style refresh: `SarawakFirstPersonController` now tracks the active GUI skin and Game view width/height. Its three cached menu/help styles are rebuilt only when one of those values changes, so heading/body/help typography adapts after resolution or skin changes without per-event style allocation. Runtime layout and Profiler validation remain outstanding.
+
+
+- Field transport prompt distance optimisation: the 4x4 entry prompt, research-skiff boarding prompt and dock-only disembark hint now compare squared distances against squared interaction radii. This avoids repeated square-root distance calculations in their per-frame proximity checks while preserving the configured ranges, prompt timing and G-key interactions. Unity Play Mode and Profiler validation remain outstanding.
