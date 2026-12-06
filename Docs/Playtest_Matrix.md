@@ -39,6 +39,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Application literature | Open SOURCES and review application bibliography | Peer-reviewed reviews, publication details, DOI/PMC links and strain/condition caveats are readable |
 | Responsible field ethics | Read SOURCES guidance | Permission, protected-habitat, decontamination, non-release and harmful-bloom precautions are visible |
 
+- BLACKWATER debrief closure: after rescuing all four researchers, open the dossier and complete all three evidence questions; confirm the final-debrief action remains unavailable until 3/3, file it once, return to missions and verify the campaign chapter is marked closed. Confirm the text does not claim the evidence proves Dr. Kade authorised the relay shutdown.
 
 - BLACKWATER shared rescue controller: confirm only one owner performs the prompt raycast and E-key check; disable the current HUD-owner component during Play Mode and verify another active researcher takes over without losing rescue progress. Aim at each researcher, verify occlusion and interaction distance, and confirm one rescue per unique researcher after evidence transmission.
 
