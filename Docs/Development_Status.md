@@ -280,7 +280,7 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Report flags remain session/component state; no persistent save-system behaviour is claimed. Unity Play Mode, scene availability, observation reachability and visual validation remain outstanding.
 
 
-## Mission 05 — Peatland Pulse (source implementation)
+## Mission 05 — Waterway Pulse (source implementation)
 
 - Added campaign progression after the Mission 04 Canopy Watch report is filed.
 - Requires two WATER-QUALITY OBSERVATION entries, two BIO-SCANNER SCREENING entries and at least two distinct habitat labels across the observation records.
