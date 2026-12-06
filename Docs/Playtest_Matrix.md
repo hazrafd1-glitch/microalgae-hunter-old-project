@@ -116,3 +116,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - First-person controller health-reference regression: inspect that `PlayerHealth` is looked up once during `Awake`, then reused by the per-frame incapacitation check and recovery action. Test with and without a `PlayerHealth` component; movement should continue normally when absent, while a dead player remains unable to move and recovery restores health when present. Verify no null-reference errors after scene reload/disable and test both input backends. Do not count source inspection as a Play Mode pass.
+
+
+- First-person menu/HUD GUI allocation regression: verify menu heading, body and gameplay-help styles are initialised once and reused across repeated `OnGUI` events. Confirm title menu, character selection, controls panel and in-game help render correctly at 1280×720 and 1920×1080. Check style readability after the UI theme is applied and after a screen-resolution change; if the help font size does not adapt, refresh the cached style on resolution change. Use the Unity Profiler to compare GUI allocations during repeated menu/HUD draws. Source inspection is not a visual or profiler pass.
