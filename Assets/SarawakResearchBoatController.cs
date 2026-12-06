@@ -38,6 +38,7 @@ public class SarawakResearchBoatController : MonoBehaviour
     private float cameraYaw;
     private float cameraPitch = 12f;
     private bool showBoardPrompt;
+    private bool showDisembarkHint;
 
     public bool IsOccupied { get { return occupied; } }
 
@@ -78,13 +79,12 @@ public class SarawakResearchBoatController : MonoBehaviour
         }
         showBoardPrompt = false;
 
+        showDisembarkHint = dockPoint != null &&
+            Vector3.Distance(transform.position, dockPoint.position) <= disembarkDockDistance;
         ReadDrivingInput();
         UpdateBoatCamera();
-        if (InteractPressed())
-        {
-            if (dockPoint != null && Vector3.Distance(transform.position, dockPoint.position) <= disembarkDockDistance)
-                ExitBoat();
-        }
+        if (InteractPressed() && showDisembarkHint)
+            ExitBoat();
     }
 
     private void FixedUpdate()
@@ -153,6 +153,7 @@ public class SarawakResearchBoatController : MonoBehaviour
         playerCamera.localRotation = Quaternion.identity;
         occupied = true;
         showBoardPrompt = false;
+        showDisembarkHint = false;
         cameraYaw = 0f;
         cameraPitch = 12f;
         if (cameraAnchor != null) cameraAnchor.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
@@ -221,9 +222,7 @@ public class SarawakResearchBoatController : MonoBehaviour
     {
         if (occupied)
         {
-            bool nearDock = dockPoint != null &&
-                Vector3.Distance(transform.position, dockPoint.position) <= disembarkDockDistance;
-            string exitHint = nearDock ? "G Disembark" : "Return to jetty to disembark";
+            string exitHint = showDisembarkHint ? "G Disembark" : "Return to jetty to disembark";
             GUI.Box(new Rect(Screen.width * 0.5f - 180f, Screen.height - 82f, 360f, 56f),
                 "RESEARCH SKIFF  |  W/S Move  •  A/D Steer\nMouse Look  •  " + exitHint);
             return;
