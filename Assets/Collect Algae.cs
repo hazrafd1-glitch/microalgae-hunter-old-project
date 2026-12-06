@@ -39,6 +39,8 @@ public class CollectAlgae : MonoBehaviour
     private static readonly List<string> fieldJournalEntries = new List<string>();
     private static readonly List<string> fieldObservationEntries = new List<string>();
     private static readonly List<string> wildlifeObservationEntries = new List<string>();
+    private static readonly List<string> riverTransectEntries = new List<string>();
+    private static readonly HashSet<string> recordedRiverTransects = new HashSet<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -53,6 +55,17 @@ public class CollectAlgae : MonoBehaviour
 
     public static int CollectedSampleCount { get { return collectedCount; } }
     public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
+    public static int RiverTransectCount { get { return riverTransectEntries.Count; } }
+
+    public static void RecordRiverTransect(string stationId, string stationName, string habitatNote)
+    {
+        if (string.IsNullOrWhiteSpace(stationId) || !recordedRiverTransects.Add(stationId)) return;
+        riverTransectEntries.Add(stationName + "\\nHABITAT: " + habitatNote +
+            "\\nMETHOD: Boat-based visual transect stop; no specimen collected." +
+            "\\nDATA STATUS: Training scenario observation only. No real water-quality measurement or species identification is implied.");
+        latestCollectionMessage = "RIVER TRANSECT LOGGED — " + stationName;
+        latestCollectionMessageTime = Time.unscaledTime;
+    }
 
     public static string[] GetCollectedSampleRecords()
     {
@@ -79,6 +92,8 @@ public class CollectAlgae : MonoBehaviour
             fieldJournalEntries.Clear();
             fieldObservationEntries.Clear();
             wildlifeObservationEntries.Clear();
+            riverTransectEntries.Clear();
+            recordedRiverTransects.Clear();
             fieldJournalOpen = false;
             MicroscopeStation.ResetAnalysisProgress();
         }
@@ -430,7 +445,7 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", heading);
         GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft };
         body.normal.textColor = Color.white;
-        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0
+        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0 && riverTransectEntries.Count == 0
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
@@ -440,6 +455,12 @@ public class CollectAlgae : MonoBehaviour
             content += "\n\nWILDLIFE OBSERVATIONS";
             for (int i = 0; i < wildlifeObservationEntries.Count; i++)
                 content += "\n\n" + (i + 1) + ". " + wildlifeObservationEntries[i];
+        }
+        if (riverTransectEntries.Count > 0)
+        {
+            content += "\\n\\nRIVER TRANSECT OBSERVATIONS";
+            for (int i = 0; i < riverTransectEntries.Count; i++)
+                content += "\\n\\n" + (i + 1) + ". " + riverTransectEntries[i];
         }
         if (fieldObservationEntries.Count > 0)
         {
