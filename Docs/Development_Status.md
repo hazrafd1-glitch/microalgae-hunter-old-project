@@ -58,3 +58,4 @@ This page distinguishes source-level implementation from features that still req
 ## Release principle
 
 A feature is not considered complete merely because its C# source exists. It must be attached to the correct scene objects, tested in Play Mode and included in a working standalone build before being described as release-ready.
+- Added an in-game scientific reference note and a traceable source-policy section citing UNESCO-IOC microalgae monitoring guidance, WHO cyanobacteria guidance and the IOC-UNESCO/WoRMS harmful-microalgae taxonomy reference. Species claims and simulated readings remain explicitly distinguished.
