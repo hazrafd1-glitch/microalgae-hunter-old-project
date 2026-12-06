@@ -8,6 +8,8 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     public static bool IsOpen { get; private set; }
     private Vector3 closedPosition;
     private bool opening;
+    private string statusMessage = "";
+    private float statusMessageUntil;
 
     private void Awake()
     {
@@ -35,6 +37,8 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
+            statusMessage = "CLEARANCE DENIED — Complete all three GREEN LAB research objectives.";
+            statusMessageUntil = Time.unscaledTime + 3f;
             return;
         }
 
@@ -42,6 +46,8 @@ public class BlackwaterFacilityDoor : MonoBehaviour
         {
             IsOpen = true;
             opening = true;
+            statusMessage = "CLEARANCE ACCEPTED — BLACKWATER security door unlocking.";
+            statusMessageUntil = Time.unscaledTime + 3f;
         }
     }
 
@@ -83,8 +89,11 @@ public class BlackwaterFacilityDoor : MonoBehaviour
                 MicroscopeStation.GetResearchProgressSummary();
         }
 
+        if (Time.unscaledTime < statusMessageUntil && !string.IsNullOrEmpty(statusMessage))
+            prompt += "\\n" + statusMessage;
+
         GUI.Box(new Rect(Screen.width * 0.18f, Screen.height * 0.76f,
-            Screen.width * 0.64f, 58f), prompt, style);
+            Screen.width * 0.64f, 72f), prompt, style);
     }
 }
 
