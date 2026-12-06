@@ -46,6 +46,9 @@ public static class SarawakFieldSceneBuilder
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
         ScatterVegetation();
+        // Include the riverbank expedition trail in first-time scene generation,
+        // not only when the optional forest-upgrade menu is run later.
+        BuildForestTrail();
         BuildLighting();
 
         EditorSceneManager.MarkSceneDirty(scene);
