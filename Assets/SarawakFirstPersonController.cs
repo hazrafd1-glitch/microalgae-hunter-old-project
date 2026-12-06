@@ -39,6 +39,9 @@ public class SarawakFirstPersonController : MonoBehaviour
     private int selectedCharacterIndex;
     private FieldVehicleController cachedFieldVehicle;
     private SarawakResearchBoatController cachedResearchBoat;
+    private GUIStyle menuHeadingStyle;
+    private GUIStyle menuBodyStyle;
+    private GUIStyle gameplayHelpStyle;
 
     // Playable roster: Dr. Z remains the story's central protagonist and default choice.
     // Portrait/model assets are not yet wired to this lightweight selection screen.
@@ -293,6 +296,7 @@ public class SarawakFirstPersonController : MonoBehaviour
     private void OnGUI()
     {
         ExpeditionUITheme.Apply();
+        EnsureGuiStyles();
         if (menuOpen)
         {
             float panelWidth = Mathf.Min(560f, Screen.width - 40f);
@@ -301,15 +305,13 @@ public class SarawakFirstPersonController : MonoBehaviour
                 (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
             GUI.Box(panel, GUIContent.none);
             GUILayout.BeginArea(new Rect(panel.x + 24f, panel.y + 18f, panel.width - 48f, panel.height - 36f));
-            GUIStyle heading = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 27, fontStyle = FontStyle.Bold };
-            GUIStyle sub = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 13, wordWrap = true };
-            GUILayout.Label("MICROALGAE HUNTER", heading, GUILayout.Height(42));
-            GUILayout.Label("FOR SCIENCE • FOR NATURE • FOR HUMANITY", sub, GUILayout.Height(28));
+            GUILayout.Label("MICROALGAE HUNTER", menuHeadingStyle, GUILayout.Height(42));
+            GUILayout.Label("FOR SCIENCE • FOR NATURE • FOR HUMANITY", menuBodyStyle, GUILayout.Height(28));
             GUILayout.Space(14);
             if (showCharacterSelect)
             {
-                GUILayout.Label("CHOOSE YOUR RESEARCHER", heading, GUILayout.Height(38));
-                GUILayout.Label("Pilih watak untuk ekspedisi. Dr. Z ialah protagonis utama cerita.", sub, GUILayout.Height(34));
+                GUILayout.Label("CHOOSE YOUR RESEARCHER", menuHeadingStyle, GUILayout.Height(38));
+                GUILayout.Label("Pilih watak untuk ekspedisi. Dr. Z ialah protagonis utama cerita.", menuBodyStyle, GUILayout.Height(34));
                 GUILayout.Space(8);
                 for (int i = 0; i < CharacterNames.Length; i++)
                 {
@@ -322,22 +324,22 @@ public class SarawakFirstPersonController : MonoBehaviour
                         PlayerPrefs.Save();
                         ApplySelectedCharacterVisual();
                     }
-                    GUILayout.Label(CharacterDescriptions[i], sub, GUILayout.Height(24));
+                    GUILayout.Label(CharacterDescriptions[i], menuBodyStyle, GUILayout.Height(24));
                 }
                 GUILayout.Space(8);
-                GUILayout.Label("Selected: " + CharacterNames[selectedCharacterIndex], sub, GUILayout.Height(24));
+                GUILayout.Label("Selected: " + CharacterNames[selectedCharacterIndex], menuBodyStyle, GUILayout.Height(24));
                 if (GUILayout.Button("BACK TO MENU", GUILayout.Height(42)))
                     showCharacterSelect = false;
             }
             else if (showControls)
             {
-                GUILayout.Label("PC CONTROLS", heading, GUILayout.Height(34));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nG — Enter / Exit field 4x4 or river research skiff     |     M — World Map     |     T — Clear / Mist     |     V — Log Wildlife Observation\nAim at Field Coordinator Nara and press E; 7 — Accept wildlife survey, 8 — Accept sample contract, C — Claim rewards\n4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nRiver skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", sub, GUILayout.Height(210));
+                GUILayout.Label("PC CONTROLS", menuHeadingStyle, GUILayout.Height(34));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nE — Interact / Collect     |     Left Click / F — Non-lethal Bio-Scanner pulse (briefly disrupts threats; no damage)\nR — Rescue to safe ground     |     J — Field Journal\nG — Enter / Exit field 4x4 or river research skiff     |     M — World Map     |     T — Clear / Mist     |     V — Log Wildlife Observation\nAim at Field Coordinator Nara and press E; 7 — Accept wildlife survey, 8 — Accept sample contract, C — Claim rewards\n4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nRiver skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark\nIf incapacitated — click RECOVER EXPEDITION to restore health at a safe position\nESC — Pause / Menu\n\nExplore habitats, collect field samples and analyse them in GREEN LAB. Combat is limited to restricted facility areas.\nMobile controls are not configured yet; this build is designed for PC.", menuBodyStyle, GUILayout.Height(210));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
             {
-                GUILayout.Label("SELECTED RESEARCHER: " + CharacterNames[selectedCharacterIndex], sub, GUILayout.Height(24));
+                GUILayout.Label("SELECTED RESEARCHER: " + CharacterNames[selectedCharacterIndex], menuBodyStyle, GUILayout.Height(24));
                 if (GUILayout.Button("CHOOSE RESEARCHER", GUILayout.Height(42)))
                 {
                     showCharacterSelect = true;
@@ -355,7 +357,7 @@ public class SarawakFirstPersonController : MonoBehaviour
                 }
                 if (!gameStarted && GUILayout.Button("QUIT GAME", GUILayout.Height(38))) QuitGame();
                 GUILayout.Space(6);
-                GUILayout.Label("An open-world scientific adventure through the ecosystems of Sarawak.", sub, GUILayout.Height(38));
+                GUILayout.Label("An open-world scientific adventure through the ecosystems of Sarawak.", menuBodyStyle, GUILayout.Height(38));
             }
             GUILayout.EndArea();
             return;
@@ -363,19 +365,46 @@ public class SarawakFirstPersonController : MonoBehaviour
 
         if (IsInTransport()) return;
 
-        GUIStyle help = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleLeft,
-            fontSize = Mathf.Clamp(Screen.width / 115, 11, 14),
-            padding = new RectOffset(10, 10, 6, 6),
-            wordWrap = true
-        };
-        help.normal.textColor = Color.white;
         GUI.Box(new Rect(18f, Screen.height - 70f, 560f, 52f),
             "RESEARCHER: " + CharacterNames[selectedCharacterIndex] +
-            "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", help);
+            "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", gameplayHelpStyle);
     }
 
+
+    private void EnsureGuiStyles()
+    {
+        if (menuHeadingStyle == null)
+        {
+            menuHeadingStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 27,
+                fontStyle = FontStyle.Bold
+            };
+        }
+
+        if (menuBodyStyle == null)
+        {
+            menuBodyStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 13,
+                wordWrap = true
+            };
+        }
+
+        if (gameplayHelpStyle == null)
+        {
+            gameplayHelpStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = Mathf.Clamp(Screen.width / 115, 11, 14),
+                padding = new RectOffset(10, 10, 6, 6),
+                wordWrap = true
+            };
+            gameplayHelpStyle.normal.textColor = Color.white;
+        }
+    }
 
     private bool IsInTransport()
     {
