@@ -29,13 +29,13 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private FieldVehicleController vehicleController;
     private SarawakResearchBoatController researchBoatController;
     private bool sceneReferencesSearched;
+    private float nextReferenceRetryTime;
 
     private void Start()
     {
         CacheSceneReferences();
         home = transform.position;
         destination = home;
-        terrain = Object.FindFirstObjectByType<Terrain>();
         seed = Random.value * 10f;
         pauseUntil = Time.time + Random.Range(0.5f, 2f);
     }
@@ -70,8 +70,8 @@ public class SarawakWildlifeAgent : MonoBehaviour
         CacheSceneReferences();
         if (playerTransform == null || playerCamera == null) return;
         Vector3 observerPosition = GetObserverPosition();
-        float distance = Vector3.Distance(observerPosition, transform.position);
-        if (distance > observationDistance) return;
+        float observationDistanceSqr = observationDistance * observationDistance;
+        if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr) return;
 
         Vector3 screen = playerCamera.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
         if (screen.z <= 0f) return;
@@ -83,14 +83,26 @@ public class SarawakWildlifeAgent : MonoBehaviour
 
     private void CacheSceneReferences()
     {
-        if (sceneReferencesSearched) return;
-        sceneReferencesSearched = true;
+        bool referencesComplete = playerTransform != null && playerCamera != null &&
+            vehicleController != null && researchBoatController != null && terrain != null;
+        if (sceneReferencesSearched && (referencesComplete || Time.time < nextReferenceRetryTime))
+            return;
 
-        GameObject player = GameObject.Find("Sarawak Field Player");
-        if (player != null) playerTransform = player.transform;
-        playerCamera = Camera.main;
-        vehicleController = Object.FindFirstObjectByType<FieldVehicleController>();
-        researchBoatController = Object.FindFirstObjectByType<SarawakResearchBoatController>();
+        sceneReferencesSearched = true;
+        nextReferenceRetryTime = Time.time + 2f;
+
+        if (playerTransform == null)
+        {
+            GameObject player = GameObject.Find("Sarawak Field Player");
+            if (player != null) playerTransform = player.transform;
+        }
+        if (playerCamera == null) playerCamera = Camera.main;
+        if (vehicleController == null)
+            vehicleController = Object.FindFirstObjectByType<FieldVehicleController>();
+        if (researchBoatController == null)
+            researchBoatController = Object.FindFirstObjectByType<SarawakResearchBoatController>();
+        if (terrain == null)
+            terrain = Object.FindFirstObjectByType<Terrain>();
     }
 
     private Vector3 GetObserverPosition()
@@ -109,7 +121,8 @@ public class SarawakWildlifeAgent : MonoBehaviour
         CacheSceneReferences();
         if (playerCamera == null) return;
         Vector3 observerPosition = GetObserverPosition();
-        if (Vector3.Distance(observerPosition, transform.position) > observationDistance)
+        float observationDistanceSqr = observationDistance * observationDistance;
+        if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr)
             return;
 
         string record = commonName + " (" + scientificName + "): " + observationNote +
