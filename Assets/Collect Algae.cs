@@ -52,6 +52,19 @@ public class CollectAlgae : MonoBehaviour
     private float nextScannerObservationTime;
     private int registrationOrder;
     private static int nextRegistrationOrder;
+    private GUIStyle fieldLogPanelStyle;
+    private GUIStyle fieldLogMessageStyle;
+    private GUIStyle journalHeadingStyle;
+    private GUIStyle journalBodyStyle;
+    private GUIStyle habitatGuideTitleStyle;
+    private GUIStyle habitatGuideBodyStyle;
+    private GUIStyle fallbackPromptStyle;
+    private GUIStyle fallbackCardTitleStyle;
+    private GUIStyle fallbackCardBodyStyle;
+    private GUIStyle fallbackCardButtonStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedGuiWidth = -1;
+    private int cachedGuiHeight = -1;
 
     public static int CollectedSampleCount { get { return collectedCount; } }
     public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
@@ -362,9 +375,95 @@ public class CollectAlgae : MonoBehaviour
         return owner;
     }
 
+    private void EnsureGuiStyles()
+    {
+        if (cachedGuiSkin == GUI.skin && cachedGuiWidth == Screen.width &&
+            cachedGuiHeight == Screen.height && fieldLogPanelStyle != null)
+            return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedGuiWidth = Screen.width;
+        cachedGuiHeight = Screen.height;
+
+        fieldLogPanelStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 75, 14, 22),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(14, 14, 8, 8)
+        };
+        fieldLogPanelStyle.normal.textColor = Color.white;
+
+        fieldLogMessageStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 90, 13, 19),
+            fontStyle = FontStyle.Bold
+        };
+        fieldLogMessageStyle.normal.textColor = new Color(0.45f, 1f, 0.78f);
+
+        journalHeadingStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter, fontSize = 22, fontStyle = FontStyle.Bold
+        };
+        journalHeadingStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        journalBodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft
+        };
+        journalBodyStyle.normal.textColor = Color.white;
+
+        habitatGuideTitleStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 85, 13, 18),
+            fontStyle = FontStyle.Bold
+        };
+        habitatGuideTitleStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        habitatGuideBodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
+            wordWrap = true
+        };
+        habitatGuideBodyStyle.normal.textColor = Color.white;
+
+        fallbackPromptStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 45, 16, 24),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(18, 18, 10, 10)
+        };
+        fallbackPromptStyle.normal.textColor = Color.white;
+
+        fallbackCardTitleStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 30, 22, 34),
+            fontStyle = FontStyle.Bold
+        };
+        fallbackCardTitleStyle.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        fallbackCardBodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20)
+        };
+        fallbackCardBodyStyle.normal.textColor = Color.white;
+
+        fallbackCardButtonStyle = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20),
+            fontStyle = FontStyle.Bold
+        };
+    }
+
     private void OnGUI()
     {
         ExpeditionUITheme.Apply();
+        EnsureGuiStyles();
         // Always provide a visible fallback prompt/card when scene UI references
         // have not yet been assigned in the Inspector.
         if (activeReader == this)
@@ -392,15 +491,6 @@ public class CollectAlgae : MonoBehaviour
 
         int totalSamples = activeSamples.Count;
         if (totalSamples <= 0) return;
-
-        GUIStyle panelStyle = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleLeft,
-            fontSize = Mathf.Clamp(Screen.width / 75, 14, 22),
-            fontStyle = FontStyle.Bold,
-            padding = new RectOffset(14, 14, 8, 8)
-        };
-        panelStyle.normal.textColor = Color.white;
 
         float panelWidth = Mathf.Min(310f, Screen.width * 0.42f);
         Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 58f);
@@ -435,15 +525,8 @@ public class CollectAlgae : MonoBehaviour
         if (!string.IsNullOrEmpty(latestCollectionMessage) &&
             Time.unscaledTime - latestCollectionMessageTime < 3.5f)
         {
-            GUIStyle messageStyle = new GUIStyle(GUI.skin.box)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = Mathf.Clamp(Screen.width / 90, 13, 19),
-                fontStyle = FontStyle.Bold
-            };
-            messageStyle.normal.textColor = new Color(0.45f, 1f, 0.78f);
             GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
-                Screen.width * 0.5f, 42f), latestCollectionMessage, messageStyle);
+                Screen.width * 0.5f, 42f), latestCollectionMessage, fieldLogMessageStyle);
         }
     }
 
@@ -455,11 +538,7 @@ public class CollectAlgae : MonoBehaviour
         GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.97f);
         GUI.Box(panel, GUIContent.none);
         GUI.color = Color.white;
-        GUIStyle heading = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 22, fontStyle = FontStyle.Bold };
-        heading.normal.textColor = new Color(0.35f, 1f, 0.78f);
-        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", heading);
-        GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft };
-        body.normal.textColor = Color.white;
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", journalHeadingStyle);
         string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0 && riverTransectEntries.Count == 0
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
@@ -485,10 +564,10 @@ public class CollectAlgae : MonoBehaviour
         }
         Rect journalArea = new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f);
         float contentHeight = Mathf.Max(journalArea.height,
-            body.CalcHeight(new GUIContent(content), Mathf.Max(80f, journalArea.width - 24f)) + 16f);
+            journalBodyStyle.CalcHeight(new GUIContent(content), Mathf.Max(80f, journalArea.width - 24f)) + 16f);
         Rect contentRect = new Rect(0f, 0f, Mathf.Max(80f, journalArea.width - 18f), contentHeight);
         fieldJournalScrollPosition = GUI.BeginScrollView(journalArea, fieldJournalScrollPosition, contentRect);
-        GUI.Label(new Rect(6f, 6f, contentRect.width - 12f, contentHeight - 12f), content, body);
+        GUI.Label(new Rect(6f, 6f, contentRect.width - 12f, contentHeight - 12f), content, journalBodyStyle);
         GUI.EndScrollView();
         if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.y + height - 48f, width * 0.3f, 32f), "CLOSE  [J]"))
             fieldJournalOpen = false;
@@ -511,24 +590,11 @@ public class CollectAlgae : MonoBehaviour
         }
         if (next == null) return;
 
-        GUIStyle title = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = Mathf.Clamp(Screen.width / 85, 13, 18),
-            fontStyle = FontStyle.Bold
-        };
-        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
-        GUIStyle body = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
-            wordWrap = true
-        };
-        body.normal.textColor = Color.white;
-
         float width = Mathf.Min(350f, Screen.width * 0.4f);
         Rect panel = new Rect(18f, 18f, width, 166f);
         GUI.Box(panel, GUIContent.none);
         GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
-            "FIELD GUIDE  •  HABITAT CLUE", title);
+            "FIELD GUIDE  •  HABITAT CLUE", habitatGuideTitleStyle);
 
         string distanceHint = nearestDistance <= 6f
             ? "VERY CLOSE — look around the nearby water edge."
@@ -550,19 +616,11 @@ public class CollectAlgae : MonoBehaviour
             "\n" + toolHint +
             "\nNavigation is by habitat clues, not an exact GPS marker.";
         GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 124f),
-            guideText, body);
+            guideText, habitatGuideBodyStyle);
     }
 
     private void DrawFallbackInteractionPrompt()
     {
-        GUIStyle style = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Clamp(Screen.height / 45, 16, 24),
-            fontStyle = FontStyle.Bold,
-            padding = new RectOffset(18, 18, 10, 10)
-        };
-        style.normal.textColor = Color.white;
         float width = Mathf.Min(440f, Screen.width * 0.7f);
         string activeTool = WeaponSwitch.ActiveToolName;
         string prompt = activeTool == "Microalgae_Scanner"
@@ -573,7 +631,7 @@ public class CollectAlgae : MonoBehaviour
                     ? "[E]  COLLECT FIELD SAMPLE  •  " + sampleName
                     : "SELECT WATER BOTTLE OR PLANKTON NET TO COLLECT";
         GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.72f,
-            width, 48f), prompt, style);
+            width, 48f), prompt, fallbackPromptStyle);
     }
 
     private string FormatMeasurements()
@@ -594,24 +652,8 @@ public class CollectAlgae : MonoBehaviour
         GUI.Box(panel, GUIContent.none);
         GUI.color = Color.white;
 
-        GUIStyle title = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Clamp(Screen.height / 30, 22, 34),
-            fontStyle = FontStyle.Bold
-        };
-        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
-
-        GUIStyle body = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            wordWrap = true,
-            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20)
-        };
-        body.normal.textColor = Color.white;
-
         GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
-            measurementOnly ? "PORTABLE WATER-QUALITY METER" : "FIELD SPECIMEN ANALYSIS", title);
+            measurementOnly ? "PORTABLE WATER-QUALITY METER" : "FIELD SPECIMEN ANALYSIS", fallbackCardTitleStyle);
         GUI.Label(new Rect(panel.x + 32f, panel.y + 78f, width - 64f, 210f),
             sampleName + "\n\nHABITAT: " + habitatType +
             "\n\nSIMULATED FIELD READINGS\n" + FormatMeasurements() +
@@ -621,13 +663,8 @@ public class CollectAlgae : MonoBehaviour
                 : "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed."),
             body);
 
-        GUIStyle button = new GUIStyle(GUI.skin.button)
-        {
-            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20),
-            fontStyle = FontStyle.Bold
-        };
         if (GUI.Button(new Rect(panel.x + width * 0.2f, panel.y + height - 62f,
-            width * 0.6f, 42f), measurementOnly ? "CLOSE READOUT  [E]" : "SECURE SAMPLE  [E]", button))
+            width * 0.6f, 42f), measurementOnly ? "CLOSE READOUT  [E]" : "SECURE SAMPLE  [E]", fallbackCardButtonStyle))
         {
             CloseInfoCard();
         }
