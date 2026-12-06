@@ -74,7 +74,7 @@ public class MicroscopeStation : MonoBehaviour
             int start = record.IndexOf("HABITAT: ");
             if (start < 0) continue;
             start += "HABITAT: ".Length;
-            int end = record.IndexOf('\\n', start);
+            int end = record.IndexOf('\n', start);
             string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
             if (!string.IsNullOrWhiteSpace(habitat))
                 habitats.Add(habitat.Trim());
