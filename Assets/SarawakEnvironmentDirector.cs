@@ -129,7 +129,7 @@ public class SarawakEnvironmentDirector : MonoBehaviour
             hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 10 };
             hintStyle.normal.textColor = new Color(0.9f, 0.95f, 0.9f);
         }
-        GUI.Box(new Rect(16f, 18f, 166f, 48f), "SARAWAK  " + clock + "\\n" + phase + "  |  " + weather, clockStyle);
+        GUI.Box(new Rect(16f, 18f, 166f, 48f), "SARAWAK  " + clock + "\n" + phase + "  |  " + weather, clockStyle);
         GUI.Label(new Rect(20f, 68f, 190f, 18f), "T  Change weather ambience", hintStyle);
     }
 
