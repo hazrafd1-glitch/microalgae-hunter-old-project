@@ -7,6 +7,8 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Startup | Enter Play Mode | Title menu visible; time paused; cursor visible |
 | Character selection | Open CHOOSE RESEARCHER | Four choices appear with names, roles and concise descriptions; no origin/nationality labels |
 | Character persistence | Select Dr. Ren, return to title and reopen selection | Dr. Ren remains selected after menu navigation and app restart |
+| Avatar slot integration | Add a CharacterVisuals child with DrZ, DrRen, DrAya and DrSfiso child objects | Only the selected avatar child is active; absent slots do not break gameplay |
+| Researcher HUD | Start an expedition after selecting each character | HUD shows the selected researcher name without origin or nationality labels |
 | Default protagonist | Clear saved selection and launch | Dr. Z is the default selection and remains identified as the central story protagonist |
 | Movement | Start and move with WASD | Player moves relative to facing direction |
 | Camera | Move mouse | Camera pitch and player yaw respond; pitch remains clamped |
@@ -47,3 +49,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - Do not mark a test as passed based only on source inspection. Run it in Unity Play Mode.
 
 - Character selection currently stores the selected researcher and displays their role. Portrait assets, 3D avatar swapping, and character-specific animation are not yet implemented; do not mark those tests as passed until connected and verified in Unity.
+
+- The avatar-slot test is conditional on real character models being assigned. A successful name selection alone does not prove the correct 3D avatar, portrait, rig or animation is present.
