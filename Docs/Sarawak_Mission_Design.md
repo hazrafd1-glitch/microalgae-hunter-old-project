@@ -110,3 +110,14 @@ The source implementation is not equivalent to a verified playable build. Unity 
 ## Mission 08 — Microscope Morphology Calibration
 
 Unlocks only after Mission 07 Bloom Response Readiness has been filed. The player completes three retryable interpretation decisions: describe a chain-like cell arrangement without naming a species; recognise that a rigid patterned wall may be consistent with a silica-containing diatom frustule without claiming toxicity or habitat; and record uncertainty while consulting diagnostic references when basic microscopy is inconclusive. The three correct decisions unlock a one-time report filing action. This is a simulated learning exercise, not a real species identification or laboratory result.
+
+## Mission 09 — Microalgae Identification for Everyone
+
+Mission 09 is a plain-language introduction intended for players with no science background. It starts with a short definition of microalgae and uses three retryable, optional-hint questions: green colour is a clue rather than a species identification; a patterned glass-like wall may indicate a diatom frustule; and cyanobacteria are photosynthetic bacteria, not true algae. Correct answers advance the lesson; wrong answers have no penalty. The player files a report only after completing all three. The lesson explicitly avoids claiming exact species, toxicity or water safety from colour or appearance.
+
+### Accessibility and learning approach
+- Explain unfamiliar terms in everyday language before expecting players to use them.
+- Use short sentences, clear objectives and concrete observations instead of unexplained jargon.
+- Provide optional hints and retryable choices without time pressure or score penalties.
+- Let curiosity and exploration lead; no prior biology knowledge or memorisation should be required.
+- Keep scientific accuracy: simple explanations must not turn a clue into a definitive species or safety claim.
