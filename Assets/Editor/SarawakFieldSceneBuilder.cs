@@ -1758,7 +1758,13 @@ public static class SarawakFieldSceneBuilder
         Material birdCream = CreateWildlifeMaterial("Collared Kingfisher Cream", new Color(0.82f, 0.76f, 0.58f));
         Material birdBill = CreateWildlifeMaterial("Collared Kingfisher Bill", new Color(0.78f, 0.34f, 0.10f));
         Material mud = CreateWildlifeMaterial("Mudskipper Olive", new Color(0.34f, 0.38f, 0.22f));
+        Material mudflat = CreateWildlifeMaterial("Tidal Estuary Mudflat", new Color(0.28f, 0.25f, 0.17f));
+        Material tidalWater = CreateWildlifeMaterial("Tidal Pool Water", new Color(0.18f, 0.39f, 0.40f));
         Material eye = CreateWildlifeMaterial("Tidal Wildlife Eyes", new Color(0.02f, 0.02f, 0.015f));
+        WildlifePart(root.transform, "Intertidal Mudflat", PrimitiveType.Cube,
+            centre + new Vector3(-11f, 0.015f, 8f), new Vector3(14f, 0.12f, 10f), mudflat);
+        WildlifePart(root.transform, "Shallow Tidal Pool", PrimitiveType.Cube,
+            centre + new Vector3(13f, -0.16f, -8f), new Vector3(15f, 0.10f, 8f), tidalWater);
 
         Vector3 birdPosition = centre + new Vector3(3f, 0f, 15f);
         birdPosition.y = SampleTerrainHeight(birdPosition.x, birdPosition.z);
