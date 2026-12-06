@@ -23,6 +23,9 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static int researchCredits;
     private static bool panelOpen;
     private static SarawakFieldCoordinator panelOwner;
+    private float previousTimeScale = 1f;
+    private CursorLockMode previousCursorLock;
+    private bool previousCursorVisible;
 
     private static int WildlifeProgress { get { return CollectAlgae.WildlifeObservationCount; } }
     private static int SampleProgress { get { return CollectAlgae.CollectedSampleCount; } }
@@ -196,7 +199,6 @@ public class SarawakFieldCoordinator : MonoBehaviour
         if (!panelOpen)
         {
             if (Time.timeScale <= 0f) return;
-        {
             Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
                 hit.collider.GetComponentInParent<SarawakFieldCoordinator>() == this)
