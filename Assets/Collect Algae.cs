@@ -38,6 +38,7 @@ public class CollectAlgae : MonoBehaviour
     private static string latestCollectionMessage = "";
     private static readonly List<string> fieldJournalEntries = new List<string>();
     private static readonly List<string> fieldObservationEntries = new List<string>();
+    private static readonly List<string> wildlifeObservationEntries = new List<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -57,6 +58,14 @@ public class CollectAlgae : MonoBehaviour
         return fieldJournalEntries.ToArray();
     }
 
+    public static void RecordWildlifeObservation(string entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry) || wildlifeObservationEntries.Contains(entry)) return;
+        wildlifeObservationEntries.Add(entry);
+        latestCollectionMessage = "WILDLIFE OBSERVATION LOGGED";
+        latestCollectionMessageTime = Time.time;
+    }
+
     private void OnEnable()
     {
         // A fresh scene/session starts a fresh field survey.
@@ -68,6 +77,7 @@ public class CollectAlgae : MonoBehaviour
             latestCollectionMessageTime = 0f;
             fieldJournalEntries.Clear();
             fieldObservationEntries.Clear();
+            wildlifeObservationEntries.Clear();
             fieldJournalOpen = false;
             MicroscopeStation.ResetAnalysisProgress();
         }
@@ -424,6 +434,12 @@ public class CollectAlgae : MonoBehaviour
             : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
             content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
+        if (wildlifeObservationEntries.Count > 0)
+        {
+            content += "\\n\\nWILDLIFE OBSERVATIONS";
+            for (int i = 0; i < wildlifeObservationEntries.Count; i++)
+                content += "\\n\\n" + (i + 1) + ". " + wildlifeObservationEntries[i];
+        }
         if (fieldObservationEntries.Count > 0)
         {
             content += "\n\nWATER-QUALITY OBSERVATIONS";
