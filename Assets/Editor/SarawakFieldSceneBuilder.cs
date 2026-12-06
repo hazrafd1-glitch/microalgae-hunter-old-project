@@ -1089,17 +1089,14 @@ public static class SarawakFieldSceneBuilder
         dockPoint.SetParent(jetty.transform, false);
         dockPoint.localPosition = new Vector3(0f, 0.2f, 0f);
 
-        Transform exitPoint = new GameObject("Skiff Exit Point").transform;
-        exitPoint.SetParent(boat.transform, false);
-        exitPoint.localPosition = new Vector3(1.6f, 0.5f, -0.2f);
-
         SarawakResearchBoatController controller = boat.AddComponent<SarawakResearchBoatController>();
         controller.cameraAnchor = cameraAnchor;
-        controller.exitPoint = exitPoint;
+        // Disembark onto the fixed jetty, never into the river beside the moving boat.
+        controller.exitPoint = dockPoint;
         controller.dockPoint = dockPoint;
         controller.riverWaypoints = GetRiverPath();
         controller.boardingDistance = 8.5f;
-        controller.disembarkDockDistance = 12f;
+        controller.disembarkDockDistance = 14f;
         controller.forwardSpeed = 7.5f;
         controller.reverseSpeed = 3f;
     }
