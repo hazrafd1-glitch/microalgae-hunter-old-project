@@ -100,9 +100,20 @@ public static class SarawakFieldSceneBuilder
         }
         data.SetHeights(0, 0, heights);
         string terrainDataPath = SceneFolder + "/SarawakTerrainData.asset";
-        if (AssetDatabase.LoadAssetAtPath<TerrainData>(terrainDataPath) != null)
-            AssetDatabase.DeleteAsset(terrainDataPath);
-        AssetDatabase.CreateAsset(data, terrainDataPath);
+        TerrainData existingTerrainData = AssetDatabase.LoadAssetAtPath<TerrainData>(terrainDataPath);
+        if (existingTerrainData != null)
+        {
+            // Keep the persistent TerrainData asset GUID stable. Other scenes may
+            // already reference this asset, so never delete/recreate it on rebuild.
+            EditorUtility.CopySerialized(data, existingTerrainData);
+            EditorUtility.SetDirty(existingTerrainData);
+            Object.DestroyImmediate(data);
+            data = existingTerrainData;
+        }
+        else
+        {
+            AssetDatabase.CreateAsset(data, terrainDataPath);
+        }
         Terrain terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
         terrain.name = "Sarawak Rainforest Terrain";
         terrain.transform.position = new Vector3(-300f, 0f, -300f);
