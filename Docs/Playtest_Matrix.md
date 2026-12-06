@@ -113,3 +113,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Environment clock/HUD regression: set the full-day duration to its minimum and test a runtime value below 60 seconds; confirm the clock remains finite and advances without jumping to invalid values. Test starting-hour values at and beyond the 0–24 boundary and confirm wrapping. Pause/resume and verify the clock stops while paused. Toggle T repeatedly and confirm clear/mist fog and HUD state remain synchronised. Use the Profiler or source inspection to confirm clock and hint GUI styles are cached rather than recreated on each OnGUI event. Check HUD readability at 1280×720 and 1920×1080; source inspection alone does not pass visual/runtime tests.
+
+
+- First-person controller health-reference regression: inspect that `PlayerHealth` is looked up once during `Awake`, then reused by the per-frame incapacitation check and recovery action. Test with and without a `PlayerHealth` component; movement should continue normally when absent, while a dead player remains unable to move and recovery restores health when present. Verify no null-reference errors after scene reload/disable and test both input backends. Do not count source inspection as a Play Mode pass.
