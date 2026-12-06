@@ -166,3 +166,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Research skiff late-terrain regression: start the skiff before the Terrain exists, board it, and confirm it remains controllable at its current height instead of freezing. Create/enable the Terrain and confirm the controller reacquires it within the retry interval and follows sampled terrain height plus water offset. Check river corridor limits at the centre and both banks, including waypoint segment boundaries. Confirm G only disembarks within the configured dock radius, and test normal terrain-present startup. Use Play Mode to inspect waterline jitter, Rigidbody interpolation and collisions; source checks do not establish runtime behavior.
+
+
+- Field-kit material lifecycle regression: force the fallback kit to generate, verify all four tools render with URP Lit, Standard or Unlit/Color as available, then destroy/reload the holder repeatedly and inspect the Memory Profiler for stale generated materials. Simulate a missing shader in a controlled test and confirm a clear error is logged without a null-shader Material construction exception. Confirm tool switching, scanner pulse, and material appearance remain correct in Play Mode.
