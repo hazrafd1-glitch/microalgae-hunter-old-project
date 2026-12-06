@@ -12,6 +12,14 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private CursorLockMode previousLock;
     private bool previousVisible;
 
+    private void Awake()
+    {
+        // A newly loaded expedition begins with a clean story-evidence state.
+        EvidenceRecovered = false;
+        EvidenceTransmitted = false;
+        panelOpen = false;
+    }
+
     private void Update()
     {
         if (panelOpen)
