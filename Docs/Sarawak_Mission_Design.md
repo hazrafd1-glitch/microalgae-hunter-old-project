@@ -98,3 +98,11 @@ The source implementation is not equivalent to a verified playable build. Unity 
 - The player compares field habitat notes with simulated microscope morphology exercises, keeping observations separate from interpretation.
 - No additional specimen collection or new scene objects are required. The report is filed once per session.
 - Transects are visual training records and microscope exercises are simulated morphology practice; neither confirms species identity, toxins, pollution or real Sarawak environmental conditions.
+
+### Mission 07 — Bloom Response Readiness
+
+- Unlocks after the Mission 06 River-to-Estuary Synthesis report is filed.
+- A three-decision GREEN LAB training drill covers precautionary response to a suspected harmful algal bloom, limits of handheld screening, and responsible sampling practice.
+- Correct decisions: keep people and animals away and do not touch or taste a suspected bloom; treat scanner output as preliminary screening rather than toxin confirmation; follow permissions, trained protocols, suitable PPE, clean labelled containers and competent laboratory/authority guidance.
+- Incorrect answers can be retried. Completing the drill enables a separate report-filing action; the drill can be reopened to file the report if the player exits early.
+- This is a safety and evidence-literacy exercise only. No bloom diagnosis, toxin result, field collection or new scene object is generated.
