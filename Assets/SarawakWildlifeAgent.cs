@@ -85,18 +85,23 @@ public class SarawakWildlifeAgent : MonoBehaviour
     {
         bool referencesComplete = playerTransform != null && playerCamera != null &&
             vehicleController != null && researchBoatController != null && terrain != null;
-        if (sceneReferencesSearched && (referencesComplete || Time.time < nextReferenceRetryTime))
+        if (sceneReferencesSearched && (referencesComplete || Time.unscaledTime < nextReferenceRetryTime))
             return;
 
         sceneReferencesSearched = true;
-        nextReferenceRetryTime = Time.time + 2f;
+        nextReferenceRetryTime = Time.unscaledTime + 2f;
 
         if (playerTransform == null)
         {
             GameObject player = GameObject.Find("Sarawak Field Player");
             if (player != null) playerTransform = player.transform;
         }
-        if (playerCamera == null) playerCamera = Camera.main;
+        if (playerCamera == null || !playerCamera.gameObject.activeInHierarchy)
+        {
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null)
+                playerCamera = mainCamera;
+        }
         if (vehicleController == null)
             vehicleController = Object.FindFirstObjectByType<FieldVehicleController>();
         if (researchBoatController == null)
