@@ -96,3 +96,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Consolidated GREEN LAB Field Report: test with no records, samples only, transects only, wildlife only and all three record categories. Confirm the summary counts update, every sample retains its ID/equipment/method/quality note/readings, each transect and wildlife entry appears once, and the report remains readable and scrollable at 1280×720 and 1920×1080. Confirm an empty specimen list does not hide transect or wildlife observations. Verify training-data disclaimers distinguish simulated sample readings, visual transect notes and wildlife sightings; no real Sarawak measurements, water chemistry, species identification or toxin status are implied.
+
+
+- GREEN LAB consolidated report extension: test no observations, meter-only, scanner-only, mixed meter/scanner, and all report categories. Confirm water-quality and scanner counts classify entries by their record prefixes; observations appear separately from specimens, transects and wildlife; empty sections show useful instructions; and the report clearly labels simulated values and screening-only results. Confirm scroll behaviour at 1280×720 and 1920×1080.
