@@ -128,3 +128,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Optimised the first-person controller's health-state checks by caching the optional `PlayerHealth` component once during `Awake`. Per-frame death checks and incapacitation recovery now reuse the cached reference rather than calling `GetComponent` repeatedly. The controller remains compatible with player rigs that do not have a `PlayerHealth` component. Source-level checks passed; Unity compilation and death/recovery Play Mode behaviour remain to be verified.
+
+
+- Optimised the first-person controller's IMGUI by caching the title/menu heading, body text and gameplay help GUI styles. `OnGUI()` now ensures the styles exist once and reuses them across GUI events instead of constructing new GUIStyle instances during each draw. Style sizing remains responsive to the initial screen width; visual checks at multiple resolutions and after UI skin changes are still required in Unity.
