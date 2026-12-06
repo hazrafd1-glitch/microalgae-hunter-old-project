@@ -91,18 +91,18 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private bool FirstContractPressed()
     {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame;
+        return Keyboard.current != null && Keyboard.current.digit7Key.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.Alpha1);
+        return Input.GetKeyDown(KeyCode.Alpha7);
 #endif
     }
 
     private bool SecondContractPressed()
     {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.digit2Key.wasPressedThisFrame;
+        return Keyboard.current != null && Keyboard.current.digit8Key.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.Alpha2);
+        return Input.GetKeyDown(KeyCode.Alpha8);
 #endif
     }
 
@@ -168,7 +168,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
             SampleProgress, 3, sampleContractAccepted, sampleRewardClaimed);
 
         GUI.Label(new Rect(panel.x + 24f, panel.y + height - 43f, width - 48f, 28f),
-            "[1] ACCEPT WILDLIFE   [2] ACCEPT SAMPLES   [C] CLAIM   [E] CLOSE", body);
+            "[7] ACCEPT WILDLIFE   [8] ACCEPT SAMPLES   [C] CLAIM   [E] CLOSE", body);
     }
 
     private static void DrawContract(GUIStyle body, float x, float y, float width,
