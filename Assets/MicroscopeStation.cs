@@ -561,7 +561,20 @@ public class MicroscopeStation : MonoBehaviour
                             : "\n[NEXT] Locate the lower-access holding bay and assist the missing researchers. Progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4.")
                         : "");
             }
-            if (debriefFiled)\n            {\n                int wildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;\n                bool recoverySurveyComplete = transectsDone && wildlifeCount >= 3;\n                missions += "\\n\\nMISSION 02 | RIVER RECOVERY\\n" +\n                    (recoverySurveyComplete ? "[COMPLETE] " : "[ACTIVE] ") + "Independent ecological baseline survey\\n" +\n                    (transectsDone ? "[COMPLETE] " : "[NEXT] ") + "1. Record all four river transect stations aboard the research skiff. Progress: " + Mathf.Min(transectCount, 4) + " / 4\\n" +\n                    (wildlifeCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Log three wildlife sightings from a respectful distance. Progress: " + Mathf.Min(wildlifeCount, 3) + " / 3\\n" +\n                    "[INFO] 3. Review TRANSECTS and REPORT in GREEN LAB. Existing records count; no new specimen collection is required.\\n\\n" +\n                    (recoverySurveyComplete\n                        ? "SURVEY COMPLETE — The four habitat stations and three wildlife sightings are recorded. Open the consolidated field report in GREEN LAB for review. These are simulated training records, not real-world environmental findings."\n                        : "GREEN LAB REQUEST — Establish a cautious post-incident baseline. Compare habitat context only; do not infer pollution, species identity or toxin status from visual observations.");\n            }\n            GUIStyle missionStyle = this.missionStyle;
+            if (debriefFiled)
+            {
+                int wildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
+                bool recoverySurveyComplete = transectsDone && wildlifeCount >= 3;
+                missions += "\n\nMISSION 02 | RIVER RECOVERY\n" +
+                    (recoverySurveyComplete ? "[COMPLETE] " : "[ACTIVE] ") + "Independent ecological baseline survey\n" +
+                    (transectsDone ? "[COMPLETE] " : "[NEXT] ") + "1. Record all four river transect stations aboard the research skiff. Progress: " + Mathf.Min(transectCount, 4) + " / 4\n" +
+                    (wildlifeCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Log three wildlife sightings from a respectful distance. Progress: " + Mathf.Min(wildlifeCount, 3) + " / 3\n" +
+                    "[INFO] 3. Review TRANSECTS and REPORT in GREEN LAB. Existing records count; no new specimen collection is required.\n\n" +
+                    (recoverySurveyComplete
+                        ? "SURVEY COMPLETE — The four habitat stations and three wildlife sightings are recorded. Open the consolidated field report in GREEN LAB for review. These are simulated training records, not real-world environmental findings."
+                        : "GREEN LAB REQUEST — Establish a cautious post-incident baseline. Compare habitat context only; do not infer pollution, species identity or toxin status from visual observations.");
+            }
+            GUIStyle missionStyle = this.missionStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle, ref missionScrollPosition);
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
                 width * 0.42f, 30f), "BACK TO SAMPLES"))
