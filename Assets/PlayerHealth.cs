@@ -12,6 +12,13 @@ public class PlayerHealth : MonoBehaviour
     public float CurrentHealth => currentHealth;
     public bool IsDead => isDead;
 
+    public void RestoreFullHealth()
+    {
+        currentHealth = maxHealth;
+        isDead = false;
+        damageFlashUntil = 0f;
+    }
+
     private void Awake()
     {
         currentHealth = Mathf.Clamp(currentHealth <= 0f ? maxHealth : currentHealth, 0f, maxHealth);
@@ -60,7 +67,16 @@ public class PlayerHealth : MonoBehaviour
             style.alignment = TextAnchor.MiddleCenter;
             style.fontSize = Mathf.Clamp(Screen.height / 22, 22, 42);
             style.fontStyle = FontStyle.Bold;
-            GUI.Label(new Rect(0f, Screen.height * 0.4f, Screen.width, 70f), "YOU WERE OVERRUN\nRestart the level to try again", style);
+            GUI.Label(new Rect(0f, Screen.height * 0.35f, Screen.width, 70f), "YOU WERE OVERRUN\nRecover at your last safe field position", style);
+            if (GUI.Button(new Rect(Screen.width * 0.38f, Screen.height * 0.55f,
+                Screen.width * 0.24f, 42f), "RECOVER EXPEDITION"))
+            {
+                SarawakFirstPersonController controller = GetComponent<SarawakFirstPersonController>();
+                if (controller != null)
+                    controller.RecoverFromIncapacitation();
+                else
+                    RestoreFullHealth();
+            }
         }
     }
 }
