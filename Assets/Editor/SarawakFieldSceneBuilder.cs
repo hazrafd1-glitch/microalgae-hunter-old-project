@@ -734,6 +734,25 @@ public static class SarawakFieldSceneBuilder
         part.GetComponent<Renderer>().sharedMaterial = material;
     }
 
+    [MenuItem("Microalgae Hunter/Gameplay/Add Field 4x4 to Current Scene")]
+    public static void AddFieldVehicleToCurrentScene()
+    {
+        if (Object.FindAnyObjectByType<Terrain>() == null)
+        {
+            EditorUtility.DisplayDialog("Field 4x4",
+                "Open SarawakFieldScene first. No Terrain was found in the active scene.", "OK");
+            return;
+        }
+
+        BuildFieldVehicle();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Field 4x4 Added",
+            "A drivable research 4x4 has been added beside the Sarawak field outpost. Press G nearby to enter; use WASD and SPACE to drive and brake.",
+            "OK");
+    }
+
     private static void BuildFieldVehicle()
     {
         GameObject previous = GameObject.Find("Sarawak Field 4x4");
