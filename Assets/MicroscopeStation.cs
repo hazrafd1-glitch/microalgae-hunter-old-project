@@ -65,6 +65,26 @@ public class MicroscopeStation : MonoBehaviour
         }
     }
 
+    public static string GetResearchProgressSummary()
+    {
+        string[] records = CollectAlgae.GetCollectedSampleRecords();
+        HashSet<string> habitats = new HashSet<string>();
+        foreach (string record in records)
+        {
+            int start = record.IndexOf("HABITAT: ");
+            if (start < 0) continue;
+            start += "HABITAT: ".Length;
+            int end = record.IndexOf('\\n', start);
+            string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
+            if (!string.IsNullOrWhiteSpace(habitat))
+                habitats.Add(habitat.Trim());
+        }
+
+        return "FIELD SAMPLES " + Mathf.Min(records.Length, 3) + "/3  |  " +
+            "SLIDES REVIEWED " + Mathf.Min(AnalysedSampleCount, 3) + "/3  |  " +
+            "HABITATS " + Mathf.Min(habitats.Count, 3) + "/3";
+    }
+
     private void Update()
     {
         if (panelOpen)
