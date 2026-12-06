@@ -148,3 +148,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - BLACKWATER evidence-terminal cache regression: open the terminal repeatedly and confirm the main camera is cached rather than resolved through `Camera.main` on every Update/OnGUI event. Verify the prompt, title, body and clue styles are reused at a stable GUI skin/resolution, then refreshed after changing the skin or Game view dimensions. Review all three clue tabs, confirm recovery remains disabled until all are reviewed, recover the field log, transmit it to GREEN LAB and close the panel. Confirm time scale and cursor state restore correctly on E-close and object disable. Test 1280×720 and 1920×1080 and use the Profiler; source inspection is not a Unity runtime or visual pass.
+
+
+- BLACKWATER door animation regression: unlock the door with all GREEN LAB prerequisites complete and confirm it moves to the same raised target, stops within the original 0.02-unit tolerance and does not oscillate. Confirm locked-door feedback, E interaction, camera targeting and pause behaviour remain unchanged. Source inspection confirms the threshold uses squared magnitude; verify the animation in Unity Play Mode before marking it passed.
