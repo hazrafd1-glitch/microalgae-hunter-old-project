@@ -22,6 +22,7 @@ This page distinguishes source-level implementation from features that still req
 - BLACKWATER campaign status tracking for door access, field-log recovery and evidence transmission; evidence state resets for a new expedition. The lower-access search-and-rescue lead is clearly marked as a future chapter, not a completed playable mission.
 - Scrollable BLACKWATER evidence terminal text for longer story records and mission updates; terminal objective wording matches the playable recover-and-transmit sequence.
 - Scrollable field journal and long GREEN LAB research panels.
+- Field journal now records both portable water-quality meter readings and preliminary bio-scanner observations separately from collected specimens; these entries are clearly labelled as simulated or screening-only and do not count as secured samples.
 - Player incapacitation feedback and recovery at the last safe position.
 - Scientific and release documentation.
 
