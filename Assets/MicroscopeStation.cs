@@ -13,6 +13,7 @@ public class MicroscopeStation : MonoBehaviour
     private static readonly HashSet<string> analysedRecords = new HashSet<string>();
     private static MicroscopeStation activeStation;
     private Camera playerCamera;
+    private bool showStationPrompt;
     private bool panelOpen;
     private bool showFieldCodex;
     private bool showScientificReferences;
@@ -218,6 +219,7 @@ public class MicroscopeStation : MonoBehaviour
 
     private void Update()
     {
+        showStationPrompt = false;
         if (panelOpen)
         {
             if (InteractPressed()) ClosePanel();
@@ -228,15 +230,13 @@ public class MicroscopeStation : MonoBehaviour
 
         CachePlayerCamera();
         Camera cam = playerCamera;
-        if (cam == null || !InteractPressed())
-            return;
+        if (cam == null) return;
 
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
-            hit.collider.GetComponentInParent<MicroscopeStation>() == this)
-        {
+        showStationPrompt = Physics.Raycast(ray, out RaycastHit hit, 4f) &&
+            hit.collider.GetComponentInParent<MicroscopeStation>() == this;
+        if (showStationPrompt && InteractPressed())
             OpenPanel();
-        }
     }
 
     private bool InteractPressed()
@@ -869,15 +869,7 @@ public class MicroscopeStation : MonoBehaviour
 
     private void DrawPrompt()
     {
-        if (Time.timeScale <= 0f) return;
-        CachePlayerCamera();
-        Camera cam = playerCamera;
-        if (cam == null) return;
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, 4f) ||
-            hit.collider.GetComponentInParent<MicroscopeStation>() != this)
-            return;
-
+        if (Time.timeScale <= 0f || !showStationPrompt) return;
         GUIStyle prompt = stationPromptStyle;
         GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.72f,
             Screen.width * 0.4f, 42f), "[E]  USE DIGITAL MICROSCOPE", prompt);
@@ -885,6 +877,7 @@ public class MicroscopeStation : MonoBehaviour
 
     private void OnDisable()
     {
+        showStationPrompt = false;
         if (panelOpen)
             ClosePanel();
         playerCamera = null;
