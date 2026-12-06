@@ -231,7 +231,7 @@ public class MicroscopeStation : MonoBehaviour
                     showStoryDossier = false;
                 if (GUI.Button(new Rect(panel.x + width * 0.52f, panel.yMax - 38f,
                     width * 0.45f, 30f), "OPEN EVIDENCE REVIEW"))
-                    showEvidenceInvestigation = true;
+                    { showStoryDossier = false; showEvidenceInvestigation = true; }
             }
             else if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO MISSIONS"))
@@ -244,6 +244,7 @@ public class MicroscopeStation : MonoBehaviour
             if (!BlackwaterRescueScientist.AllResearchersRescued)
             {
                 showEvidenceInvestigation = false;
+                showStoryDossier = true;
                 return;
             }
 
@@ -360,7 +361,7 @@ public class MicroscopeStation : MonoBehaviour
 
             if (GUI.Button(new Rect(panel.x + width * 0.28f, panel.yMax - 38f,
                 width * 0.44f, 30f), "BACK TO STORY DOSSIER"))
-                showEvidenceInvestigation = false;
+                { showEvidenceInvestigation = false; showStoryDossier = true; }
             return;
         }
 
