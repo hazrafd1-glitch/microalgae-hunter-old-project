@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Lightweight, non-combat interaction for a missing BLACKWATER researcher.
-/// Attach to an NPC root with a collider on the root or a child.
+/// One active instance owns the shared prompt and performs the single interaction raycast.
 /// Rescue is unlocked only after the field log has been transmitted to GREEN LAB.
 /// </summary>
 public class BlackwaterRescueScientist : MonoBehaviour
@@ -28,6 +28,9 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private static Camera cachedPlayerCamera;
     private bool rescued;
     private string researcherId;
+    private bool showRescuePrompt;
+    private string cachedRescuePrompt = "";
+    private BlackwaterRescueScientist promptedRescueTarget;
 
     public const int RequiredResearcherCount = 4;
     public static int RescuedResearcherCount { get { return rescuedResearcherIds.Count; } }
@@ -45,7 +48,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
     private static Camera GetPlayerCamera()
     {
-        if (cachedPlayerCamera == null)
+        if (cachedPlayerCamera == null || !cachedPlayerCamera.gameObject.activeInHierarchy)
             cachedPlayerCamera = Camera.main;
         return cachedPlayerCamera;
     }
@@ -57,45 +60,46 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (guiOwner == null) guiOwner = this;
     }
 
-    private bool showRescuePrompt;
-    private string cachedRescuePrompt = "";
+    private void OnEnable()
+    {
+        if (guiOwner == null) guiOwner = this;
+    }
 
     private void Update()
     {
-        if (guiOwner == this)
-            RefreshRescuePrompt();
+        // Only the shared HUD owner performs a camera lookup, raycast and input check.
+        if (guiOwner != this) return;
 
-        if (rescued || Time.timeScale <= 0f || !InteractPressed())
+        RefreshRescuePrompt();
+        if (promptedRescueTarget != null && InteractPressed())
+            TryRescue(promptedRescueTarget);
+    }
+
+    private void TryRescue(BlackwaterRescueScientist target)
+    {
+        if (target == null || target.rescued || Time.timeScale <= 0f)
             return;
 
-        Camera cam = GetPlayerCamera();
-        if (cam == null) return;
-
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
-            return;
-
-        BlackwaterRescueScientist target = hit.collider.GetComponentInParent<BlackwaterRescueScientist>();
-        if (target != this) return;
-
-        if (requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted)
+        if (target.requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted)
         {
             latestRescueMessage = "RESEARCHER RESCUE LOCKED — TRANSMIT THE FIELD LOG TO GREEN LAB FIRST.";
             latestRescueMessageTime = Time.unscaledTime;
             return;
         }
 
-        rescued = true;
-        rescuedResearcherIds.Add(researcherId);
-        latestRescueMessage = researcherName.ToUpper() + " RESCUED — " + rescueMessage +
+        target.rescued = true;
+        rescuedResearcherIds.Add(target.researcherId);
+        latestRescueMessage = target.researcherName.ToUpper() + " RESCUED — " + target.rescueMessage +
             "  (" + RescuedResearcherCount + " RESEARCHER(S) SAFE)";
         latestRescueMessageTime = Time.unscaledTime;
+        RefreshRescuePrompt();
     }
 
     private void RefreshRescuePrompt()
     {
         showRescuePrompt = false;
         cachedRescuePrompt = "";
+        promptedRescueTarget = null;
         if (Time.timeScale <= 0f) return;
 
         Camera cam = GetPlayerCamera();
@@ -110,6 +114,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
             (cam.transform.position - target.transform.position).sqrMagnitude >
             target.interactionDistance * target.interactionDistance) return;
 
+        promptedRescueTarget = target;
         cachedRescuePrompt = target.requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted
             ? target.researcherName.ToUpper() + " — TRANSMIT FIELD LOG TO UNLOCK RESCUE"
             : "[E] ASSIST " + target.researcherName.ToUpper() + "  |  " + target.researcherRole.ToUpper();
@@ -127,8 +132,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
     private void OnGUI()
     {
-        // Only one component draws the shared HUD, avoiding overlapping copies.
-        if (guiOwner == null) guiOwner = this;
+        if (guiOwner == null && isActiveAndEnabled) guiOwner = this;
         if (guiOwner != this || Time.timeScale <= 0f) return;
 
         GUI.Box(new Rect(18f, 18f, 340f, 58f),
@@ -146,6 +150,23 @@ public class BlackwaterRescueScientist : MonoBehaviour
         {
             GUI.Box(new Rect(Screen.width * 0.2f, Screen.height * 0.86f,
                 Screen.width * 0.6f, 48f), latestRescueMessage);
+        }
+    }
+
+    private void OnDisable()
+    {
+        showRescuePrompt = false;
+        cachedRescuePrompt = "";
+        promptedRescueTarget = null;
+        if (guiOwner != this) return;
+
+        guiOwner = null;
+        BlackwaterRescueScientist[] candidates = FindObjectsOfType<BlackwaterRescueScientist>();
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            if (candidates[i] == null || !candidates[i].isActiveAndEnabled) continue;
+            guiOwner = candidates[i];
+            break;
         }
     }
 }
