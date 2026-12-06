@@ -495,7 +495,7 @@ public class CollectAlgae : MonoBehaviour
         float panelWidth = Mathf.Min(310f, Screen.width * 0.42f);
         Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 58f);
         string objective;
-        int securedSamples = CollectAlgae.GetCollectedSampleRecords().Length;
+        int securedSamples = collectedCount;
         if (securedSamples < 3)
         {
             objective = "OBJECTIVE  •  EXPLORE HABITATS & SECURE 3 SAMPLES";
