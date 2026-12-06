@@ -18,6 +18,11 @@ public class MicroscopeStation : MonoBehaviour
     private bool showResearchMissions;
     private bool showFieldReport;
     private bool showStoryDossier;
+    private static Vector2 dossierScrollPosition;
+    private static Vector2 reportScrollPosition;
+    private static Vector2 missionScrollPosition;
+    private static Vector2 protocolScrollPosition;
+    private static Vector2 codexScrollPosition;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
@@ -171,7 +176,7 @@ public class MicroscopeStation : MonoBehaviour
                 "MISSION 01 | THE BLACKWATER SIGNAL\n1. Reach the restricted facility.\n2. Search for the missing research team.\n3. Recover the field log and transmit evidence to GREEN LAB.\n\n" +
                 "SCIENCE VS FICTION\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. The secret facility, engineered organism plot and missing researchers are fictional adventure elements. Do not interpret the story as evidence that real Sarawak waters or research facilities are involved.";
             GUIStyle dossierStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle);
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO MISSIONS"))
                 showStoryDossier = false;
@@ -182,7 +187,7 @@ public class MicroscopeStation : MonoBehaviour
         {
             string report = BuildFieldReport(records);
             GUIStyle reportStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle);
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle, ref reportScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO SAMPLES"))
                 showFieldReport = false;
@@ -208,7 +213,7 @@ public class MicroscopeStation : MonoBehaviour
                 ? "All research prerequisites complete. A confidential field dossier is now available."
                 : "Complete all three research objectives to unlock the first story dossier.");
             GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle);
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle, ref missionScrollPosition);
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
                 width * 0.42f, 30f), "BACK TO SAMPLES"))
                 showResearchMissions = false;
@@ -230,7 +235,7 @@ public class MicroscopeStation : MonoBehaviour
                 "SAFETY FIRST\nNever taste wild water or handle suspected harmful algal blooms. If water is discoloured or fish appear distressed, keep your distance, record observations and report the event. Follow trained-supervisor and local sampling procedures.\n\n" +
                 "GAME DATA NOTE: measurements in this expedition are simulated practice values, not real Sarawak monitoring data.";
             GUIStyle protocolStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 120, 11, 14) };
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f), protocol, protocolStyle);
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 74f, width - 48f, height - 132f), protocol, protocolStyle, ref protocolScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO CODEX"))
                 showSamplingProtocol = false;
@@ -250,7 +255,7 @@ public class MicroscopeStation : MonoBehaviour
                 "WHY MICROALGAE MATTER IN NATURE\nPhotosynthetic microalgae form the base of many aquatic food webs, fix carbon and release oxygen. Their growth can also be used in research on nutrient recovery and wastewater treatment, but performance depends on species, strain and controlled conditions.\n\n" +
                 "SCIENTIFIC SAFETY NOTE\nThese are representative research or commercial examples, not claims that they were found in the Sarawak samples. Benefits are potential uses, not medical promises. Never eat or handle wild samples as food: some blooms contain harmful organisms or toxins. Real species identification requires microscopy and, where needed, molecular tests and expert verification.";
             GUIStyle codexStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle);
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), codex, codexStyle, ref codexScrollPosition);
             if (GUI.Button(new Rect(panel.x + width * 0.08f, panel.yMax - 38f,
                 width * 0.38f, 30f), "BACK TO SAMPLES"))
                 showFieldCodex = false;
@@ -302,6 +307,16 @@ public class MicroscopeStation : MonoBehaviour
             showResearchMissions = true;
         if (GUI.Button(new Rect(panel.x + 48f + buttonWidth * 3f, buttonY, buttonWidth, 30f), "CLOSE"))
             ClosePanel();
+    }
+
+    private void DrawScrollableText(Rect area, string content, GUIStyle style, ref Vector2 scrollPosition)
+    {
+        float contentHeight = Mathf.Max(area.height,
+            style.CalcHeight(new GUIContent(content), Mathf.Max(80f, area.width - 24f)) + 12f);
+        Rect contentRect = new Rect(0f, 0f, Mathf.Max(80f, area.width - 18f), contentHeight);
+        scrollPosition = GUI.BeginScrollView(area, scrollPosition, contentRect);
+        GUI.Label(new Rect(6f, 4f, contentRect.width - 12f, contentHeight - 8f), content, style);
+        GUI.EndScrollView();
     }
 
     private string BuildFieldReport(string[] records)
