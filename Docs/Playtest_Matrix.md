@@ -179,3 +179,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - Vegetation repeat-generation regression: run the vegetation/forest upgrade twice in the same scene. Confirm exactly one `Borneo Tropical Vegetation (...)` root remains, generated plants do not double in density, river/camp/GREEN LAB/BLACKWATER/sample clearings remain open, and the forest trail is present only once. Confirm unrelated scene roots are not deleted. Validate visually in Unity Editor.
 
 - Environment regeneration regression: invoke scene builder/upgrades repeatedly. Confirm one river mesh, one field outpost, one GREEN LAB, one directional sun and one instance per named area light. Confirm unrelated scene roots and gameplay state are preserved; inspect shadows, fog, lighting intensity and lab interactions in Unity.
+
+- Procedural mesh lifecycle regression: rebuild the river and forest trail repeatedly. Confirm previous transient MeshFilter/MeshCollider meshes are released, asset-backed meshes remain intact, river and trail render correctly after replacement, and no missing mesh references appear. Compare Editor memory before and after repeated rebuilds.
