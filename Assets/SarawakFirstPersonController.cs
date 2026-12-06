@@ -42,6 +42,9 @@ public class SarawakFirstPersonController : MonoBehaviour
     private GUIStyle menuHeadingStyle;
     private GUIStyle menuBodyStyle;
     private GUIStyle gameplayHelpStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedScreenWidth;
+    private int cachedScreenHeight;
 
     // Playable roster: Dr. Z remains the story's central protagonist and default choice.
     // Portrait/model assets are not yet wired to this lightweight selection screen.
@@ -373,37 +376,40 @@ public class SarawakFirstPersonController : MonoBehaviour
 
     private void EnsureGuiStyles()
     {
-        if (menuHeadingStyle == null)
-        {
-            menuHeadingStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 27,
-                fontStyle = FontStyle.Bold
-            };
-        }
+        if (menuHeadingStyle != null &&
+            menuBodyStyle != null &&
+            gameplayHelpStyle != null &&
+            cachedGuiSkin == GUI.skin &&
+            cachedScreenWidth == Screen.width &&
+            cachedScreenHeight == Screen.height)
+            return;
 
-        if (menuBodyStyle == null)
-        {
-            menuBodyStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = 13,
-                wordWrap = true
-            };
-        }
+        cachedGuiSkin = GUI.skin;
+        cachedScreenWidth = Screen.width;
+        cachedScreenHeight = Screen.height;
 
-        if (gameplayHelpStyle == null)
+        menuHeadingStyle = new GUIStyle(GUI.skin.label)
         {
-            gameplayHelpStyle = new GUIStyle(GUI.skin.box)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                fontSize = Mathf.Clamp(Screen.width / 115, 11, 14),
-                padding = new RectOffset(10, 10, 6, 6),
-                wordWrap = true
-            };
-            gameplayHelpStyle.normal.textColor = Color.white;
-        }
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 52, 22, 30),
+            fontStyle = FontStyle.Bold
+        };
+
+        menuBodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 110, 12, 15),
+            wordWrap = true
+        };
+
+        gameplayHelpStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 115, 11, 14),
+            padding = new RectOffset(10, 10, 6, 6),
+            wordWrap = true
+        };
+        gameplayHelpStyle.normal.textColor = Color.white;
     }
 
     private bool IsInTransport()
