@@ -957,7 +957,7 @@ public class MicroscopeStation : MonoBehaviour
             if (morphologyCalibrationQuestionIndex < 3)
             {
                 GUI.Label(new Rect(panel.x + 28f, panel.y + 128f, width - 56f, 96f),
-                    "OBSERVATION " + (morphologyCalibrationQuestionIndex + 1) + " / 3\\n" + questions[morphologyCalibrationQuestionIndex], body);
+                    "OBSERVATION " + (morphologyCalibrationQuestionIndex + 1) + " / 3\n" + questions[morphologyCalibrationQuestionIndex], body);
                 for (int option = 0; option < 3; option++)
                 {
                     int capturedOption = option;
@@ -983,7 +983,7 @@ public class MicroscopeStation : MonoBehaviour
             else
             {
                 GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 110f),
-                    "CALIBRATION COMPLETE\\nYou distinguished cell arrangement, a possible diatom frustule feature and the need for cautious identification. This is a training exercise; it does not identify a real collected organism.", body);
+                    "CALIBRATION COMPLETE\nYou distinguished cell arrangement, a possible diatom frustule feature and the need for cautious identification. This is a training exercise; it does not identify a real collected organism.", body);
                 if (!morphologyCalibrationReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 300f,
                     width - 140f, 42f), "FILE MISSION 08 REPORT"))
                 {
