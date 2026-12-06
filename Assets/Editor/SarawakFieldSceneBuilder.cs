@@ -45,6 +45,7 @@ public static class SarawakFieldSceneBuilder
         BuildResearchCamp();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
+        BuildResearcherRescueBay();
         ScatterVegetation();
         // Include the riverbank expedition trail in first-time scene generation,
         // not only when the optional forest-upgrade menu is run later.
@@ -890,6 +891,61 @@ public static class SarawakFieldSceneBuilder
             centre + new Vector3(0f, 4.2f, -8f), 1.0f, new Color(0.25f, 1f, 0.85f));
         CreateAreaLight("Blackwater Red Warning Light",
             centre + new Vector3(0f, 10f, 14f), new Color(1f, 0.08f, 0.04f), 8f, 24f);
+    }
+
+    // Creates lightweight interaction proxies for the four missing researchers.
+    // These are deliberate blockout placeholders, not final character models.
+    private static void BuildResearcherRescueBay()
+    {
+        GameObject existing = GameObject.Find("BLACKWATER - Lower Access Researcher Holding Bay");
+        if (existing != null) Object.DestroyImmediate(existing);
+
+        GameObject bay = new GameObject("BLACKWATER - Lower Access Researcher Holding Bay");
+        Vector3 centre = new Vector3(-145f, 0f, 170f);
+        CreateBlock(bay.transform, "Researcher Holding Bay Floor",
+            centre + new Vector3(0f, 1.08f, 4.8f),
+            new Vector3(30f, 0.16f, 11f), new Color(0.10f, 0.14f, 0.15f));
+        CreateBlock(bay.transform, "Holding Bay Observation Partition",
+            centre + new Vector3(0f, 2.8f, -1.2f),
+            new Vector3(28f, 3.4f, 0.18f), new Color(0.12f, 0.22f, 0.22f));
+        CreateSign(bay.transform, "LOWER ACCESS  |  PERSONNEL HOLDING BAY",
+            centre + new Vector3(0f, 4.2f, 9.8f), 1.2f, new Color(0.35f, 1f, 0.82f));
+
+        string[] names = { "Dr. Liyana", "Dr. Hafiz", "Dr. Mei Lin", "Dr. Arman" };
+        string[] roles = { "Phycologist", "Environmental Scientist", "Biotechnologist", "Veteran Ecologist" };
+        string[] messages = {
+            "I can verify the culture records. The original identification needs review.",
+            "The field monitoring data must be checked against the river conditions.",
+            "I secured the culture notes. Do not assume the samples are safe.",
+            "We need to document the ecological impact before anyone moves the cultures."
+        };
+        Color[] proxyColors = {
+            new Color(0.72f, 0.78f, 0.70f), new Color(0.62f, 0.72f, 0.78f),
+            new Color(0.78f, 0.70f, 0.62f), new Color(0.66f, 0.72f, 0.66f)
+        };
+        for (int i = 0; i < names.Length; i++)
+        {
+            float x = (i - 1.5f) * 6.2f;
+            GameObject npc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            npc.name = names[i] + " - Rescue Placeholder";
+            npc.transform.SetParent(bay.transform);
+            npc.transform.position = centre + new Vector3(x, 2.25f, 5.0f);
+            npc.transform.localScale = new Vector3(0.78f, 1.15f, 0.78f);
+            Material proxyMaterial = new Material(FindCompatibleShader());
+            proxyMaterial.name = names[i].Replace(" ", "") + "RescuePlaceholderMaterial";
+            proxyMaterial.color = proxyColors[i];
+            SaveMaterialAsset(proxyMaterial, names[i].Replace(" ", "") + "RescuePlaceholder.mat");
+            npc.GetComponent<Renderer>().sharedMaterial = proxyMaterial;
+            BlackwaterRescueScientist rescue = npc.AddComponent<BlackwaterRescueScientist>();
+            rescue.researcherName = names[i];
+            rescue.researcherRole = roles[i];
+            rescue.rescueMessage = messages[i];
+            rescue.requiresEvidenceTransmission = true;
+            rescue.interactionDistance = 3.5f;
+        }
+
+        CreateAreaLight("BLACKWATER Holding Bay Cyan Work Light",
+            centre + new Vector3(0f, 5.5f, 4.5f), new Color(0.12f, 0.85f, 0.78f), 3.2f, 16f);
     }
 
     [MenuItem("Microalgae Hunter/Gameplay/Upgrade Blackwater Mission")]
