@@ -35,6 +35,9 @@ This page distinguishes source-level implementation from features that still req
 - Field codex and scientific protocol now include *Scenedesmus obliquus* morphology context and *Microcystis aeruginosa* harmful-bloom safety guidance, explicitly noting that toxin production is strain-dependent and cannot be diagnosed visually.
 - Scientific and release documentation.
 
+
+- BLACKWATER rescue interactions now use one active shared controller for the four researcher proxies: one camera lookup/raycast and one E-key check per frame, with prompt ownership handed to another active researcher if the current HUD owner is disabled. Rescue gating, unique researcher IDs and the four-person count remain intact. Source-level checks completed; Unity Play Mode validation is still required.
+
 ## Must still be verified in Unity
 
 - Open and save the generated Sarawak scene.
