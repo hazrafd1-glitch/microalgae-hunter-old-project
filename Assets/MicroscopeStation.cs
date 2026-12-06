@@ -37,6 +37,11 @@ public class MicroscopeStation : MonoBehaviour
     private bool showBloomResponseDrill;
     private bool bloomResponseDrillComplete;
     private bool bloomPreparednessReportFiled;
+    private bool showMorphologyCalibration;
+    private bool morphologyCalibrationComplete;
+    private bool morphologyCalibrationReportFiled;
+    private int morphologyCalibrationQuestionIndex;
+    private string morphologyCalibrationFeedback = "Choose the interpretation supported by visible cell structure.";
     private int bloomResponseQuestionIndex;
     private string bloomResponseFeedback = "Choose the safest evidence-based response.";
     private string activeReviewRecord;
@@ -836,6 +841,17 @@ public class MicroscopeStation : MonoBehaviour
                 }
                 GUI.enabled = true;
             }
+            if (bloomPreparednessReportFiled)
+            {
+                GUI.enabled = !morphologyCalibrationReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 234f,
+                    width * 0.60f, 28f), morphologyCalibrationReportFiled ? "MORPHOLOGY REPORT FILED" : morphologyCalibrationComplete ? "RESUME / FILE MORPHOLOGY REPORT" : "OPEN MORPHOLOGY CALIBRATION"))
+                {
+                    showMorphologyCalibration = true;
+                    showResearchMissions = false;
+                }
+                GUI.enabled = true;
+            }
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
                 width * 0.42f, 30f), "BACK TO SAMPLES"))
                 showResearchMissions = false;
@@ -907,6 +923,71 @@ public class MicroscopeStation : MonoBehaviour
                 "BACK TO MISSIONS"))
             {
                 showBloomResponseDrill = false;
+                showResearchMissions = true;
+            }
+            return;
+        }
+
+        if (showMorphologyCalibration)
+        {
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, width - 44f, 46f),
+                "MISSION 08 | MICROSCOPE MORPHOLOGY CALIBRATION", heading);
+            string[] questions = {
+                "A prepared slide shows long chains of attached cells. Which description is the safest first record?",
+                "A sample contains rigid, geometrically patterned cell walls. What can this observation support?",
+                "Two organisms look similar under a basic field microscope. What is the best next step before naming either one?"
+            };
+            string[,] choices = {
+                { "Record a filament or chain-like arrangement and note the observed cell shape.", "Name a species from the chain shape alone.", "Assume every chain-forming organism is a cyanobacterium." },
+                { "It proves the organism is toxic.", "It may be consistent with a silica-containing diatom frustule; confirm using diagnostic features and references.", "It proves the sample came from seawater." },
+                { "Choose the name that looks most familiar.", "Use habitat colour as the deciding test.", "Record uncertainty, compare diagnostic morphology and consult suitable taxonomic references or expert confirmation." }
+            };
+            int[] correct = { 0, 1, 2 };
+            if (morphologyCalibrationQuestionIndex < 3)
+            {
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 128f, width - 56f, 96f),
+                    "OBSERVATION " + (morphologyCalibrationQuestionIndex + 1) + " / 3\\n" + questions[morphologyCalibrationQuestionIndex], body);
+                for (int option = 0; option < 3; option++)
+                {
+                    int capturedOption = option;
+                    if (GUI.Button(new Rect(panel.x + 28f, panel.y + 235f + option * 58f,
+                        width - 56f, 48f), choices[morphologyCalibrationQuestionIndex, option]))
+                    {
+                        if (capturedOption == correct[morphologyCalibrationQuestionIndex])
+                        {
+                            morphologyCalibrationQuestionIndex++;
+                            morphologyCalibrationFeedback = morphologyCalibrationQuestionIndex >= 3
+                                ? "ALL THREE OBSERVATIONS CORRECT — File the Mission 08 training report."
+                                : "CORRECT — Describe what is visible before making an identification.";
+                            if (morphologyCalibrationQuestionIndex >= 3)
+                                morphologyCalibrationComplete = true;
+                        }
+                        else
+                        {
+                            morphologyCalibrationFeedback = "NOT QUITE — Separate direct morphology observations from assumptions about identity, habitat or toxicity.";
+                        }
+                    }
+                }
+            }
+            else
+            {
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 110f),
+                    "CALIBRATION COMPLETE\\nYou distinguished cell arrangement, a possible diatom frustule feature and the need for cautious identification. This is a training exercise; it does not identify a real collected organism.", body);
+                if (!morphologyCalibrationReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 300f,
+                    width - 140f, 42f), "FILE MISSION 08 REPORT"))
+                {
+                    morphologyCalibrationReportFiled = true;
+                    statusMessage = "MISSION 08 COMPLETE — GREEN LAB has archived the microscope morphology calibration report.";
+                    showMorphologyCalibration = false;
+                    showResearchMissions = true;
+                }
+            }
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 105f, width - 48f, 48f),
+                morphologyCalibrationFeedback, noteStyle);
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f),
+                "BACK TO MISSIONS"))
+            {
+                showMorphologyCalibration = false;
                 showResearchMissions = true;
             }
             return;
