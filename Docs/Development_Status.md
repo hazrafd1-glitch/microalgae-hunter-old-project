@@ -160,3 +160,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - BLACKWATER evidence-terminal UI optimisation: `BlackwaterEvidenceTerminal` now caches its main-camera reference and four IMGUI styles, refreshing styles only when the active GUI skin or Game view dimensions change. The access prompt, evidence panel, clue review and recover-then-transmit progression are retained. Unity compilation, camera replacement, resolution/skin changes and Profiler validation remain outstanding.
+
+
+- BLACKWATER door animation threshold optimisation: the final door-opening proximity-to-target check now uses squared magnitude instead of `Vector3.Distance`, preserving the 0.02-unit stopping tolerance without a square-root calculation. Door clearance, interaction range and opening speed are unchanged. Unity animation/Play Mode validation remains outstanding.
