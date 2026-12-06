@@ -111,3 +111,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Consolidated GREEN LAB report extension: REPORT now includes the separate Field Observation journal category, with counts for water-quality meter readouts and preliminary bio-scanner screenings. These are distinct from collected specimens, transect stops and wildlife sightings. The report states that scanner screening is not species identification and all meter values are illustrative. Source-level only; verify report layout and record categories in Unity Play Mode.
+
+
+- Optimised the ambient Sarawak wildlife field-guide prompts: player, main-camera and field-vehicle references are cached once per wildlife agent instead of repeatedly searching the scene during every GUI frame. The observation card now uses real line breaks between common name, scientific name, habitat note and the V observation instruction. Wildlife remains observation-only and uses the existing lightweight local roaming behaviour. Source-level change only; verify prompt placement, vehicle tracking, observation input and low-spec performance in Unity Play Mode.
