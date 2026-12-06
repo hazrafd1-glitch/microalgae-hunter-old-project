@@ -54,3 +54,20 @@ Never taste wild water, touch suspected harmful blooms, or collect potentially h
 ## Data integrity rule for developers
 
 Every UI or report containing generated field readings must label them as simulated/illustrative. Do not attach real Sarawak place names, dates or monitoring claims to generated values. Habitat clues are exploration guidance, not species identification.
+
+## Scientific references and source policy
+
+The following authoritative resources underpin the sampling, taxonomy and harmful-bloom guidance in this project. They are references for educational design, not a claim that the game reproduces a complete professional monitoring programme.
+
+1. Reguera, B., Alonso, R., Moreira, A., Méndez, S. & Dechraoui-Bottein, M.-Y. (Eds.). (2016). *Guide for Designing and Implementing a Plan to Monitor Toxin-Producing Microalgae* (2nd ed.). UNESCO Intergovernmental Oceanographic Commission, Manuals and Guides No. 59. Covers sampling-site planning, environmental measurements, plankton nets, water-sampling bottles, sample preservation and toxin analysis. https://unesdoc.unesco.org/ark:/48223/pf0000214510_eng
+2. World Health Organization. (2021). *Toxic Cyanobacteria in Water: A Guide to Their Public Health Consequences, Monitoring and Management* (2nd ed.). Supports cyanobacteria identification, monitoring and public-health precautions; notes that morphology alone cannot establish toxin content for a strain. https://www.who.int/publications/m/item/toxic-cyanobacteria-in-water---second-edition
+3. IOC-UNESCO. *Taxonomic Reference List of Harmful Microalgae*. World Register of Marine Species (WoRMS). Use for harmful-microalgae names, taxonomic notes and documented effects; verify the individual taxon page and its references before adding species-specific claims. https://www.marinespecies.org/hab/
+4. WoRMS. *World Register of Marine Species*. Use as a taxonomic cross-check for marine names and accepted nomenclature. https://www.marinespecies.org/
+
+### How references are applied
+
+- Species names and taxonomy must be checked against current specialist databases; names may change as taxonomy is revised.
+- Claims about toxins must be strain- and evidence-aware. Do not infer toxin presence from water colour, a bloom's appearance or a species name alone.
+- Sampling instructions must remain general in-game guidance unless a specific laboratory method and its preservation requirements are cited.
+- Scientific facts, illustrative game readings and fictional BLACKWATER story elements must remain clearly separated.
+- When a species profile is added, record the supporting reference(s) and avoid presenting research potential as guaranteed benefit.
