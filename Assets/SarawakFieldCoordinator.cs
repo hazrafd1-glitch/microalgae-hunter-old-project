@@ -43,8 +43,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     private void CachePlayerCamera(bool force = false)
     {
-        if (!force && Time.unscaledTime < nextCameraRetryTime &&
-            playerCamera != null && playerCamera.gameObject.activeInHierarchy)
+        if (!force && Time.unscaledTime < nextCameraRetryTime)
             return;
 
         nextCameraRetryTime = Time.unscaledTime + CameraRetryInterval;
