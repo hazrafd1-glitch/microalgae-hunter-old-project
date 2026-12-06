@@ -18,6 +18,10 @@ public class SarawakFirstPersonController : MonoBehaviour
 
     [Header("Look")]
     public Transform playerCamera;
+
+    [Header("Playable Character Visuals")]
+    [Tooltip("Optional parent containing child objects named DrZ, DrRen, DrAya and DrSfiso.")]
+    public Transform characterVisualRoot;
     [Min(10f)] public float mouseSensitivity = 0.12f;
     [Range(45f, 89f)] public float verticalLimit = 82f;
 
@@ -61,6 +65,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             playerCamera = Camera.main.transform;
         menuOpen = true;
         selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
+        ApplySelectedCharacterVisual();
         Time.timeScale = 0f;
         CaptureCursor(false);
     }
@@ -162,6 +167,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         gameStarted = true;
         menuOpen = false;
         showControls = false;
+        ApplySelectedCharacterVisual();
         Time.timeScale = 1f;
         CaptureCursor(true);
     }
@@ -284,7 +290,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         if (menuOpen)
         {
             float panelWidth = Mathf.Min(560f, Screen.width - 40f);
-            float panelHeight = showControls ? 390f : (showCharacterSelect ? 510f : 430f);
+            float panelHeight = showControls ? 390f : (showCharacterSelect ? 610f : 430f);
             Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
                 (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
             GUI.Box(panel, GUIContent.none);
@@ -308,6 +314,7 @@ public class SarawakFirstPersonController : MonoBehaviour
                         selectedCharacterIndex = i;
                         PlayerPrefs.SetInt(SelectedCharacterKey, selectedCharacterIndex);
                         PlayerPrefs.Save();
+                        ApplySelectedCharacterVisual();
                     }
                     GUILayout.Label(CharacterDescriptions[i], sub, GUILayout.Height(24));
                 }
@@ -356,8 +363,27 @@ public class SarawakFirstPersonController : MonoBehaviour
             wordWrap = true
         };
         help.normal.textColor = Color.white;
-        GUI.Box(new Rect(18f, Screen.height - 70f, 500f, 52f),
-            "WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | ESC Menu", help);
+        GUI.Box(new Rect(18f, Screen.height - 70f, 560f, 52f),
+            "RESEARCHER: " + CharacterNames[selectedCharacterIndex] +
+            "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | ESC Menu", help);
+    }
+
+
+    private void ApplySelectedCharacterVisual()
+    {
+        if (characterVisualRoot == null)
+            characterVisualRoot = transform.Find("CharacterVisuals");
+
+        if (characterVisualRoot == null)
+            return;
+
+        string[] visualNames = { "DrZ", "DrRen", "DrAya", "DrSfiso" };
+        for (int i = 0; i < visualNames.Length; i++)
+        {
+            Transform visual = characterVisualRoot.Find(visualNames[i]);
+            if (visual != null)
+                visual.gameObject.SetActive(i == selectedCharacterIndex);
+        }
     }
 
     private void OnDisable()
