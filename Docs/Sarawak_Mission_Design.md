@@ -79,3 +79,13 @@ The source implementation is not equivalent to a verified playable build. Unity 
 - Optional bonus record: Asian Water Monitor (*Varanus salvator*).
 - The player records each sighting with V from a respectful distance. Do not feed wildlife, approach nests or handle animals.
 - The report is enabled only after both required records exist and can be filed once per session. It is a simulated training record, not a real wildlife census.
+
+
+### Mission 05 — Peatland Pulse
+
+- Unlocks only after the Mission 04 Canopy Watch report is filed.
+- Uses the existing portable water-quality meter and bio-scanner observation actions; no new sample or scene objects are required.
+- Required records: at least two water-quality observations and two preliminary bio-scanner screenings.
+- The combined observation set must represent at least two distinct habitat contexts. Existing field observations count toward the objectives.
+- The report is enabled only when all three conditions are met and can be filed once per session.
+- All readings and scanner outputs are simulated training data. A meter reading or preliminary scanner signal cannot identify a species, establish toxin presence or prove pollution.
