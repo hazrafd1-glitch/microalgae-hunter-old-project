@@ -193,3 +193,10 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Repeat-safe environment generation: river mesh, field outpost, GREEN LAB, directional sun and named area lights now replace their own previous generated objects before recreation. This prevents common duplicate roots/lights when builder methods are re-run, while leaving unrelated scene objects untouched. Source checks passed; inspect lighting and scene appearance after repeated generation in Unity.
 
 - Procedural mesh cleanup: the river and riverbank trail generators now release transient meshes attached to their previous generated roots before replacement. Cleanup checks child MeshFilters and MeshColliders, deduplicates mesh references and skips meshes stored as project assets, preventing repeated editor upgrades from accumulating orphaned procedural mesh objects. Source checks passed; confirm mesh memory remains stable after repeated upgrades in Unity Editor.
+
+
+## Field coordinator interaction-query optimisation
+- Moved the coordinator's centre-screen interaction raycast from `OnGUI` into `Update`, evaluating it once per frame and caching the prompt-visible state for GUI rendering.
+- The prompt cache is cleared while paused, while a contracts panel is open, when no player camera is available, and when the coordinator is disabled.
+- The E interaction now uses the same cached hit result that drives the visible prompt, preventing prompt/interaction range disagreement caused by separate GUI-event raycasts.
+- Source-level verification only; Unity Play Mode, camera replacement, collider/occlusion and visual checks remain outstanding.
