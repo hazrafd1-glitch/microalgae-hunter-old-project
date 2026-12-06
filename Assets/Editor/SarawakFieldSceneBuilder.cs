@@ -351,6 +351,8 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildWaterway()
     {
+        GameObject previousRiver = GameObject.Find("Sarawak Main River - Northwest to Southeast");
+        if (previousRiver != null) Object.DestroyImmediate(previousRiver);
         Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null)
         {
@@ -1189,6 +1191,8 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildResearchCamp()
     {
+        GameObject previousCamp = GameObject.Find("Sarawak Field Research Outpost");
+        if (previousCamp != null) Object.DestroyImmediate(previousCamp);
         GameObject camp = new GameObject("Sarawak Field Research Outpost");
         CreateBlock(camp.transform, "Main Research Lab", new Vector3(0f, 2f, 35f),
             new Vector3(18f, 4f, 12f), new Color(0.72f, 0.76f, 0.68f));
@@ -1219,6 +1223,8 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildEcoLaboratory()
     {
+        GameObject previousLab = GameObject.Find("GREEN LAB - Sarawak Eco Research Centre");
+        if (previousLab != null) Object.DestroyImmediate(previousLab);
         GameObject lab = new GameObject("GREEN LAB - Sarawak Eco Research Centre");
         Vector3 centre = new Vector3(92f, 0f, -105f);
 
@@ -1471,6 +1477,8 @@ public static class SarawakFieldSceneBuilder
     private static void CreateAreaLight(string objectName, Vector3 position,
         Color color, float intensity, float range)
     {
+        GameObject previousLight = GameObject.Find(objectName);
+        if (previousLight != null) Object.DestroyImmediate(previousLight);
         GameObject lightObject = new GameObject(objectName);
         lightObject.transform.position = position;
         Light light = lightObject.AddComponent<Light>();
@@ -1829,6 +1837,8 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildLighting()
     {
+        GameObject previousSun = GameObject.Find("Sarawak Tropical Sun");
+        if (previousSun != null) Object.DestroyImmediate(previousSun);
         GameObject sun = new GameObject("Sarawak Tropical Sun");
         Light light = sun.AddComponent<Light>();
         light.type = LightType.Directional;
