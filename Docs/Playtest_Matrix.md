@@ -5,6 +5,9 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Area | Test | Expected result |
 |---|---|---|
 | Startup | Enter Play Mode | Title menu visible; time paused; cursor visible |
+| Character selection | Open CHOOSE RESEARCHER | Four choices appear with names, roles and concise descriptions; no origin/nationality labels |
+| Character persistence | Select Dr. Ren, return to title and reopen selection | Dr. Ren remains selected after menu navigation and app restart |
+| Default protagonist | Clear saved selection and launch | Dr. Z is the default selection and remains identified as the central story protagonist |
 | Movement | Start and move with WASD | Player moves relative to facing direction |
 | Camera | Move mouse | Camera pitch and player yaw respond; pitch remains clamped |
 | Recovery | Press R near a fall or unsafe edge | Player returns to last safe ground or spawn |
@@ -42,3 +45,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - Research progression requires at least three secured samples, three reviewed samples and three distinct habitat labels.
 - Blackwater story evidence is fictional narrative, separate from real scientific data.
 - Do not mark a test as passed based only on source inspection. Run it in Unity Play Mode.
+
+- Character selection currently stores the selected researcher and displays their role. Portrait assets, 3D avatar swapping, and character-specific animation are not yet implemented; do not mark those tests as passed until connected and verified in Unity.
