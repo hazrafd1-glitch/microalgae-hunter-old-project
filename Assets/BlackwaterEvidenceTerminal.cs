@@ -129,7 +129,8 @@ This document and the engineered-culture incident are fictional game narrative. 
             EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
             "\n\nMISSION UPDATE: Recover this log, then transmit the evidence to GREEN LAB.";
         Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 70f, width - 56f, height - 155f);
-        float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + progressNote), evidenceArea.width - 18f) + 12f);\n        Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);\n        evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);\n        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + progressNote, body);\n        GUI.EndScrollView();
+        float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + progressNote), evidenceArea.width - 18f) + 12f);
+        Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);\n        evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);\n        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + progressNote, body);\n        GUI.EndScrollView();
         string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
             EvidenceRecovered ? "TRANSMIT TO GREEN LAB" : "RECOVER FIELD LOG";
         if (GUI.Button(new Rect(panel.x + width * 0.22f, panel.yMax - 48f,
