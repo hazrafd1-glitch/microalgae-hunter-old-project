@@ -320,3 +320,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The GREEN LAB panel explains the three steps in plain language, displays sample/scanner progress and links the work to the Field Journal (J). The report action is enabled only when both evidence groups meet the thresholds.
 - Scanner output remains preliminary and cannot establish species identity, toxin presence or water safety. Sample and scanner records remain simulated training data.
 - Report state is component/session state. Unity Play Mode, accessibility, UI layout, save persistence and Windows build remain unverified.
+
+
+## Mission 11 — Microscope Evidence Review
+
+- Unlocks after Mission 10 Field Discovery is filed. Players connect field sample context with microscope slide observations in a plain-language GREEN LAB review panel.
+- Requires at least three analysed slides and sample records representing at least three habitat types. Existing analysed records count; no additional collection is required.
+- The panel lists reviewed sample/habitat pairs, shows progress and explains the difference between collection context and visible microscope structure. It explicitly avoids claiming exact species identification from a clue.
+- The report is a one-time session-level milestone. Unity Play Mode, UI layout, accessibility and save persistence remain unverified.
