@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -20,6 +21,7 @@ public class WeaponSwitch : MonoBehaviour
     private GUISkin cachedGuiSkin;
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
+    private readonly List<Material> runtimeMaterials = new List<Material>(4);
 
     private void Start()
     {
@@ -82,8 +84,16 @@ public class WeaponSwitch : MonoBehaviour
     {
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader == null)
+        {
+            Debug.LogError("Microalgae Hunter: No supported shader found for the generated field kit material.", this);
+            return null;
+        }
+
         Material material = new Material(shader);
         material.color = color;
+        runtimeMaterials.Add(material);
         if (emission && material.HasProperty("_EmissionColor"))
         {
             material.EnableKeyword("_EMISSION");
@@ -103,7 +113,19 @@ public class WeaponSwitch : MonoBehaviour
         Collider collider = part.GetComponent<Collider>();
         if (collider != null) Destroy(collider);
         Renderer renderer = part.GetComponent<Renderer>();
-        if (renderer != null) renderer.material = material;
+        if (renderer != null && material != null) renderer.material = material;
+    }
+
+    private void OnDestroy()
+    {
+        for (int i = 0; i < runtimeMaterials.Count; i++)
+        {
+            Material material = runtimeMaterials[i];
+            if (material == null) continue;
+            if (Application.isPlaying) Destroy(material);
+            else DestroyImmediate(material);
+        }
+        runtimeMaterials.Clear();
     }
 
     private void EnsureKitStyle()
