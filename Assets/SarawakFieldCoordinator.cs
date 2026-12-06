@@ -32,6 +32,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static int SampleProgress { get { return CollectAlgae.CollectedSampleCount; } }
 
     private Camera playerCamera;
+    private float nextCameraRetryTime;
+    private const float CameraRetryInterval = 2f;
     private GUIStyle titleStyle;
     private GUIStyle bodyStyle;
     private GUIStyle contractHeadingStyle;
@@ -39,10 +41,19 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
 
-    private void CachePlayerCamera()
+    private void CachePlayerCamera(bool force = false)
     {
-        if (playerCamera == null)
-            playerCamera = Camera.main;
+        if (!force && Time.unscaledTime < nextCameraRetryTime &&
+            playerCamera != null && playerCamera.gameObject.activeInHierarchy)
+            return;
+
+        nextCameraRetryTime = Time.unscaledTime + CameraRetryInterval;
+        if (playerCamera == null || !playerCamera.gameObject.activeInHierarchy)
+        {
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null)
+                playerCamera = mainCamera;
+        }
     }
 
     private void EnsureGuiStyles()
@@ -147,6 +158,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
         if (panelOwner == this)
             ClosePanel();
         playerCamera = null;
+        nextCameraRetryTime = 0f;
         showInteractionPrompt = false;
     }
 
