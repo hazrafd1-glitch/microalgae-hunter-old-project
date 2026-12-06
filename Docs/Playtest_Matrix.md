@@ -200,3 +200,10 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Wildlife field-guide HUD regression: approach and leave several animals at the configured observation range; verify species labels, notes, V-key logging and respectful-distance wording remain correct. Check animals behind the camera, near screen edges, and during pause/resume. Confirm each agent computes its projected prompt once per Update, OnGUI only draws cached state, and no stale prompt remains after leaving range or pausing. Test late MainCamera creation/replacement and terrain/vehicle/skiff references; profile scenes with many wildlife agents.
+
+### Vehicle reference recovery
+- [ ] Start a scene before `Sarawak Field Player` exists; confirm the 4x4 and research skiff recover the player reference after it spawns.
+- [ ] Confirm missing-player lookup is retried at roughly two-second intervals, not every frame.
+- [ ] Verify 4x4 entry/exit, WASD steering, braking and camera look.
+- [ ] Verify skiff boarding, river-corridor constraint, camera look and dock-only disembark.
+- [ ] Repeat after respawn or scene reload and check for stale player references.
