@@ -181,3 +181,5 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Generated field-kit material lifecycle: the fallback equipment kit now tracks its four runtime-created materials and releases them when the WeaponSwitch component is destroyed, avoiding accumulation when the generated kit is repeatedly rebuilt across scene/session lifecycles. Shader selection now tries URP Lit, Standard and Unlit/Color in order; if none is available, it logs a clear error and safely skips assigning a missing material rather than constructing Material with a null shader. Existing tool creation, selection and scanner behavior are retained. Validate repeated scene reloads and supported render pipelines in Unity.
+
+- Sarawak environment HUD correction: the day/night clock now uses an actual line break between the time and the DAY/NIGHT plus weather status, rather than rendering the literal `\n` characters. The weather toggle, clock timing, lighting and fog calculations are unchanged. Verify the two-line HUD visually in Unity at supported resolutions; source inspection is not a visual/runtime pass.
