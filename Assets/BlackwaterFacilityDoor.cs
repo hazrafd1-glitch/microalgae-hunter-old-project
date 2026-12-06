@@ -10,11 +10,38 @@ public class BlackwaterFacilityDoor : MonoBehaviour
     private bool opening;
     private string statusMessage = "";
     private float statusMessageUntil;
+    private Camera playerCamera;
+    private GUIStyle promptStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedGuiWidth = -1;
+    private int cachedGuiHeight = -1;
 
     private void Awake()
     {
         closedPosition = transform.localPosition;
         IsOpen = false;
+        CachePlayerCamera();
+    }
+
+    private void CachePlayerCamera()
+    {
+        if (playerCamera == null) playerCamera = Camera.main;
+    }
+
+    private void EnsurePromptStyle()
+    {
+        if (promptStyle != null && cachedGuiSkin == GUI.skin &&
+            cachedGuiWidth == Screen.width && cachedGuiHeight == Screen.height) return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedGuiWidth = Screen.width;
+        cachedGuiHeight = Screen.height;
+        promptStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 85, 13, 17),
+            wordWrap = true
+        };
     }
 
     private void Update()
@@ -29,9 +56,9 @@ public class BlackwaterFacilityDoor : MonoBehaviour
         }
 
         if (Time.timeScale <= 0f || !InteractPressed()) return;
-        Camera cam = Camera.main;
-        if (cam == null) return;
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        CachePlayerCamera();
+        if (playerCamera == null) return;
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (!Physics.Raycast(ray, out RaycastHit hit, 4f) ||
             hit.collider.GetComponentInParent<BlackwaterFacilityDoor>() != this) return;
 
@@ -62,18 +89,14 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
     private void OnGUI()
     {
-        Camera cam = Camera.main;
-        if (cam == null || Time.timeScale <= 0f) return;
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        if (Time.timeScale <= 0f) return;
+        CachePlayerCamera();
+        if (playerCamera == null) return;
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (!Physics.Raycast(ray, out RaycastHit hit, 5f) ||
             hit.collider.GetComponentInParent<BlackwaterFacilityDoor>() != this) return;
 
-        GUIStyle style = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 15,
-            wordWrap = true
-        };
+        EnsurePromptStyle();
         string prompt;
         if (IsOpen)
         {
@@ -93,6 +116,6 @@ public class BlackwaterFacilityDoor : MonoBehaviour
             prompt += "\n" + statusMessage;
 
         GUI.Box(new Rect(Screen.width * 0.18f, Screen.height * 0.76f,
-            Screen.width * 0.64f, 72f), prompt, style);
+            Screen.width * 0.64f, 72f), prompt, promptStyle);
     }
 }
