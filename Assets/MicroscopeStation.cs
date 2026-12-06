@@ -257,8 +257,8 @@ public class MicroscopeStation : MonoBehaviour
                         : "[PENDING] Recover the field log from the facility terminal") + "\n" +
                     (BlackwaterEvidenceTerminal.EvidenceTransmitted
                         ? (BlackwaterRescueScientist.AllResearchersRescued
-                            ? "\\n[COMPLETE] All four missing researchers assisted (4/4).\\n[NEXT] Return to GREEN LAB and review the rescue debrief in the story dossier."
-                            : "\\n[NEXT] Locate the lower-access holding bay and assist the missing researchers. Progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4.")
+                            ? "\n[COMPLETE] All four missing researchers assisted (4/4).\n[NEXT] Return to GREEN LAB and review the rescue debrief in the story dossier."
+                            : "\n[NEXT] Locate the lower-access holding bay and assist the missing researchers. Progress: " + BlackwaterRescueScientist.RescuedResearcherCount + "/4.")
                         : "");
             }
             GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
