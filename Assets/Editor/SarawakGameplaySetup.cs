@@ -1,4 +1,6 @@
 using UnityEditor;
+using System.Collections.Generic;
+using System.IO;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,6 +13,38 @@ public static class SarawakGameplaySetup
 {
     private const string PlayerName = "Sarawak Field Player";
     private const string SamplesName = "Sarawak Microalgae Field Samples";
+
+    [MenuItem("Microalgae Hunter/Build/Set Sarawak as Startup Scene")]
+    public static void SetSarawakAsStartupScene()
+    {
+        const string scenePath = "Assets/Scenes/Sarawak/SarawakFieldScene.unity";
+        if (!File.Exists(scenePath))
+        {
+            EditorUtility.DisplayDialog("Sarawak Build Setup",
+                "Build and save SarawakFieldScene first. The scene file was not found at:\n" + scenePath,
+                "OK");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog("Set Windows Startup Scene",
+            "This places SarawakFieldScene first in Build Settings and keeps the other enabled scenes. Continue?",
+            "Set Startup Scene", "Cancel"))
+            return;
+
+        List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>();
+        scenes.Add(new EditorBuildSettingsScene(scenePath, true));
+
+        foreach (EditorBuildSettingsScene existing in EditorBuildSettings.scenes)
+        {
+            if (existing.path == scenePath) continue;
+            scenes.Add(existing);
+        }
+
+        EditorBuildSettings.scenes = scenes.ToArray();
+        EditorUtility.DisplayDialog("Build Settings Updated",
+            "SarawakFieldScene is now the first startup scene. Build a Windows 64-bit player from Build Profiles when ready.",
+            "OK");
+    }
 
     [MenuItem("Microalgae Hunter/Gameplay/Setup Playable FPS + Field Samples")]
     public static void SetupPlayableScene()
