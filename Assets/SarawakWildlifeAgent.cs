@@ -23,6 +23,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private float pauseUntil;
     private Terrain terrain;
     private float seed;
+    private bool observationLogged;
 
     private void Start()
     {
@@ -35,7 +36,9 @@ public class SarawakWildlifeAgent : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale <= 0f || Time.time < pauseUntil) return;
+        if (Time.timeScale <= 0f) return;
+        TryLogObservation();
+        if (Time.time < pauseUntil) return;
 
         Vector3 flatTarget = destination - transform.position;
         flatTarget.y = 0f;
@@ -71,7 +74,29 @@ public class SarawakWildlifeAgent : MonoBehaviour
         float x = Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f);
         float y = Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f);
         GUI.Box(new Rect(x, y, 264f, 82f), commonName + "\\n" + scientificName +
-            "\\n" + observationNote + "\\nOBSERVE ONLY  |  Keep a respectful distance");
+            "\\n" + observationNote + "\\nV  LOG OBSERVATION  |  Keep a respectful distance");
+    }
+
+    private void TryLogObservation()
+    {
+        if (observationLogged || !ObservationPressed()) return;
+        Camera view = Camera.main;
+        if (view == null || Vector3.Distance(view.transform.position, transform.position) > observationDistance)
+            return;
+
+        string record = commonName + " (" + scientificName + "): " + observationNote +
+            " Observed in the field from a respectful distance; no specimen collected.";
+        CollectAlgae.RecordWildlifeObservation(record);
+        observationLogged = true;
+    }
+
+    private bool ObservationPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.V);
+#endif
     }
 
     private void ChooseDestination()
