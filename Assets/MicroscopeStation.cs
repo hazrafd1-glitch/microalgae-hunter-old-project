@@ -31,6 +31,7 @@ public class MicroscopeStation : MonoBehaviour
     private bool debriefFiled;
     private bool riverRecoveryReportFiled;
     private bool tidalMangroveReportFiled;
+    private bool canopyWatchReportFiled;
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -635,11 +636,44 @@ public class MicroscopeStation : MonoBehaviour
                             : tidalSurveyComplete
                                 ? "SURVEY COMPLETE — Both target observations are in the Field Journal. Submit the Tidal Frontier report below."
                                 : "NEW DEPLOYMENT — Visit the Tidal Mangrove Reserve, observe both target species and record each once. These are simulated training encounters, not a real wildlife census.");
+                    if (tidalMangroveReportFiled)
+                    {
+                        bool monkeyLogged = false;
+                        bool hornbillLogged = false;
+                        bool monitorLogged = false;
+                        foreach (string wildlifeRecord in wildlifeRecords)
+                        {
+                            if (wildlifeRecord.IndexOf("Proboscis Monkey", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                                monkeyLogged = true;
+                            if (wildlifeRecord.IndexOf("Rhinoceros Hornbill", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                                hornbillLogged = true;
+                            if (wildlifeRecord.IndexOf("Asian Water Monitor", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                wildlifeRecord.IndexOf("Water Monitor", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                                monitorLogged = true;
+                        }
+                        bool canopySurveyComplete = monkeyLogged && hornbillLogged;
+                        missions += "\\n\\nMISSION 04 | CANOPY WATCH\\n" +
+                            (canopyWatchReportFiled ? "[COMPLETE] " : canopySurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                            "Rainforest canopy and river-edge wildlife survey\\n" +
+                            (monkeyLogged ? "[COMPLETE] " : "[NEXT] ") +
+                            "1. Record a Proboscis Monkey in the riverine forest.\\n" +
+                            (hornbillLogged ? "[COMPLETE] " : "[NEXT] ") +
+                            "2. Observe a Rhinoceros Hornbill in a forest clearing.\\n" +
+                            (monitorLogged ? "[OPTIONAL COMPLETE] " : "[OPTIONAL] ") +
+                            "Record an Asian Water Monitor near the wetland edge for a bonus Field Journal entry.\\n" +
+                            "Use V from a respectful distance. Never feed, approach nests or attempt to handle wildlife.\\n\\n" +
+                            (canopyWatchReportFiled
+                                ? "REPORT FILED — GREEN LAB has archived the rainforest biodiversity training record. Mission 04 is complete."
+                                : canopySurveyComplete
+                                    ? "SURVEY COMPLETE — Both target observations are recorded. Submit the Canopy Watch report below."
+                                    : "NEW DEPLOYMENT — Explore the existing forest clearings and river-edge habitats. These simulated encounters are not a real wildlife census.");
+                    }
                 }
             }
             GUIStyle missionStyle = this.missionStyle;
             float missionScrollHeight = height - 205f;
             if (riverRecoveryReportFiled) missionScrollHeight -= 46f;
+            if (tidalMangroveReportFiled) missionScrollHeight -= 46f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -660,6 +694,27 @@ public class MicroscopeStation : MonoBehaviour
                 {
                     tidalMangroveReportFiled = true;
                     statusMessage = "TIDAL FRONTIER COMPLETE — GREEN LAB has received the mangrove biodiversity training report.";
+                }
+                GUI.enabled = true;
+            }
+            if (tidalMangroveReportFiled)
+            {
+                string[] canopyRecords = CollectAlgae.GetWildlifeObservationRecords();
+                bool monkeyLogged = false;
+                bool hornbillLogged = false;
+                foreach (string wildlifeRecord in canopyRecords)
+                {
+                    if (wildlifeRecord.IndexOf("Proboscis Monkey", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        monkeyLogged = true;
+                    if (wildlifeRecord.IndexOf("Rhinoceros Hornbill", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        hornbillLogged = true;
+                }
+                GUI.enabled = monkeyLogged && hornbillLogged && !canopyWatchReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 106f,
+                    width * 0.60f, 28f), canopyWatchReportFiled ? "CANOPY WATCH REPORT FILED" : "SUBMIT CANOPY WATCH REPORT"))
+                {
+                    canopyWatchReportFiled = true;
+                    statusMessage = "CANOPY WATCH COMPLETE — GREEN LAB has received the rainforest biodiversity training report.";
                 }
                 GUI.enabled = true;
             }
