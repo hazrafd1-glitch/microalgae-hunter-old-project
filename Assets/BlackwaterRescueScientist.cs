@@ -110,9 +110,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
         BlackwaterRescueScientist target =
             hit.collider.GetComponentInParent<BlackwaterRescueScientist>();
-        if (target == null || target.rescued ||
-            (cam.transform.position - target.transform.position).sqrMagnitude >
-            target.interactionDistance * target.interactionDistance) return;
+        if (target == null || target.rescued || hit.distance > target.interactionDistance) return;
 
         promptedRescueTarget = target;
         cachedRescuePrompt = target.requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted
