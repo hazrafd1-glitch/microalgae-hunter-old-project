@@ -18,6 +18,8 @@ public class EnemyHealth : MonoBehaviour
     private Renderer[] enemyRenderers;
     private Color[] originalColors;
     private Coroutine hitFlashRoutine;
+    private Coroutine disruptionRoutine;
+    private bool isDisrupted;
     private bool isDead;
     [Header("Attack")]
     [Min(0f)] public float attackDamage = 12f;
@@ -43,7 +45,7 @@ public class EnemyHealth : MonoBehaviour
 
     private void Update()
     {
-        if (isDead || Time.timeScale <= 0f)
+        if (isDead || isDisrupted || Time.timeScale <= 0f)
             return;
 
         if (player == null)
@@ -86,6 +88,23 @@ public class EnemyHealth : MonoBehaviour
         Camera mainCamera = Camera.main;
         if (mainCamera != null)
             player = mainCamera.transform;
+    }
+
+    public void ApplyScannerDisruption(float duration)
+    {
+        if (isDead || duration <= 0f) return;
+        if (disruptionRoutine != null) StopCoroutine(disruptionRoutine);
+        disruptionRoutine = StartCoroutine(ScannerDisruption(duration));
+    }
+
+    private IEnumerator ScannerDisruption(float duration)
+    {
+        isDisrupted = true;
+        SetEnemyColor(new Color(0.25f, 0.9f, 1f));
+        yield return new WaitForSeconds(duration);
+        RestoreEnemyColors();
+        isDisrupted = false;
+        disruptionRoutine = null;
     }
 
     public void TakeDamage(float amount)
@@ -140,6 +159,8 @@ public class EnemyHealth : MonoBehaviour
 
         if (hitFlashRoutine != null)
             StopCoroutine(hitFlashRoutine);
+        if (disruptionRoutine != null)
+            StopCoroutine(disruptionRoutine);
 
         Destroy(gameObject);
     }
