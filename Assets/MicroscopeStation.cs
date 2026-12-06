@@ -232,6 +232,19 @@ public class MicroscopeStation : MonoBehaviour
             missions += "\n\nSTORY CAMPAIGN\n" + (storyUnlocked
                 ? "All research prerequisites complete. A confidential field dossier is now available."
                 : "Complete all three research objectives to unlock the first story dossier.");
+            if (storyUnlocked)
+            {
+                missions += "\n\nBLACKWATER STORY PROGRESS\n" +
+                    (BlackwaterFacilityDoor.IsOpen
+                        ? "[COMPLETE] Security door opened"
+                        : "[NEXT] Locate the restricted facility and open its security door") + "\n" +
+                    (BlackwaterEvidenceTerminal.EvidenceRecovered
+                        ? "[COMPLETE] Restricted field log recovered"
+                        : "[PENDING] Recover the field log from the facility terminal") + "\n" +
+                    (BlackwaterEvidenceTerminal.EvidenceTransmitted
+                        ? "[COMPLETE] Evidence transmitted to GREEN LAB"
+                        : "[PENDING] Return to the terminal and transmit the recovered evidence");
+            }
             GUIStyle missionStyle = new GUIStyle(body) { fontSize = Mathf.Clamp(Screen.width / 115, 11, 14) };
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle, ref missionScrollPosition);
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
