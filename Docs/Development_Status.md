@@ -9,6 +9,7 @@ This page distinguishes source-level implementation from features that still req
 - Generated tropical vegetation leaves clear approach space around all six field-sample locations so foliage is less likely to hide specimens or obstruct sampling.
 - Vegetation placement is weighted by river distance: grasses and shrubs are more common along the water margins, while palms are more common in the forest interior. The editor's random state is restored after deterministic placement.
 - The expedition trail offset now follows the river's widening profile, keeping the lower-estuary path on the bank instead of overlapping the water mesh.
+- Generated field specimens now receive a slim emissive ground halo using the existing shared marker material. The halo has no collider or runtime animation, improving visibility with minimal gameplay overhead.
 - Optional editor-applied tropical daylight atmosphere preset with canopy-toned ambient light and inexpensive distance haze; no runtime foliage, particles or post-processing overhead.
 - Editor setup for a first-person player, camera, field kit and six habitat samples.
 - Gameplay setup checks for actual CollectAlgae components rather than assuming every child under the sample root is a specimen, so decorative child objects do not prevent initial sample creation or shift profile assignment.
