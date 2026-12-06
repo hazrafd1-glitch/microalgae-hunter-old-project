@@ -36,6 +36,8 @@ public class SarawakFirstPersonController : MonoBehaviour
     private bool showCharacterSelect;
     private bool gameStarted;
     private int selectedCharacterIndex;
+    private FieldVehicleController cachedFieldVehicle;
+    private SarawakResearchBoatController cachedResearchBoat;
 
     // Playable roster: Dr. Z remains the story's central protagonist and default choice.
     // Portrait/model assets are not yet wired to this lightweight selection screen.
@@ -59,6 +61,8 @@ public class SarawakFirstPersonController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        cachedFieldVehicle = FindFirstObjectByType<FieldVehicleController>();
+        cachedResearchBoat = FindFirstObjectByType<SarawakResearchBoatController>();
         spawnPosition = transform.position;
         lastSafePosition = spawnPosition;
         if (playerCamera == null && Camera.main != null)
@@ -375,10 +379,8 @@ public class SarawakFirstPersonController : MonoBehaviour
 
     private bool IsInTransport()
     {
-        FieldVehicleController vehicle = FindFirstObjectByType<FieldVehicleController>();
-        if (vehicle != null && vehicle.IsOccupied) return true;
-        SarawakResearchBoatController boat = FindFirstObjectByType<SarawakResearchBoatController>();
-        return boat != null && boat.IsOccupied;
+        return (cachedFieldVehicle != null && cachedFieldVehicle.IsOccupied) ||
+            (cachedResearchBoat != null && cachedResearchBoat.IsOccupied);
     }
 
     private void ApplySelectedCharacterVisual()
