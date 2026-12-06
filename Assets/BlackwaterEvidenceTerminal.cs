@@ -14,6 +14,57 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private Vector2 evidenceScrollPosition;
     private int selectedClueIndex;
     private readonly bool[] cluesReviewed = new bool[3];
+    private Camera playerCamera;
+    private GUIStyle promptStyle;
+    private GUIStyle titleStyle;
+    private GUIStyle bodyStyle;
+    private GUIStyle clueStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedGuiWidth = -1;
+    private int cachedGuiHeight = -1;
+
+    private void CachePlayerCamera()
+    {
+        if (playerCamera == null) playerCamera = Camera.main;
+    }
+
+    private void EnsureGuiStyles()
+    {
+        if (cachedGuiSkin == GUI.skin && cachedGuiWidth == Screen.width &&
+            cachedGuiHeight == Screen.height && promptStyle != null &&
+            titleStyle != null && bodyStyle != null && clueStyle != null) return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedGuiWidth = Screen.width;
+        cachedGuiHeight = Screen.height;
+
+        promptStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.width / 90, 12, 16)
+        };
+        titleStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 84, 18, 23),
+            fontStyle = FontStyle.Bold
+        };
+        titleStyle.normal.textColor = new Color(1f, 0.3f, 0.22f);
+
+        bodyStyle = new GUIStyle(GUI.skin.label)
+        {
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.width / 128, 12, 15),
+            alignment = TextAnchor.UpperLeft
+        };
+        clueStyle = new GUIStyle(bodyStyle)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 148, 11, 13),
+            fontStyle = FontStyle.Bold
+        };
+        clueStyle.normal.textColor = new Color(0.35f, 0.9f, 0.72f);
+    }
 
     private static readonly string[] ClueTitles =
     {
@@ -50,9 +101,9 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         if (Time.timeScale <= 0f || !InteractPressed() || !BlackwaterFacilityDoor.IsOpen)
             return;
 
-        Camera cam = Camera.main;
-        if (cam == null) return;
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        CachePlayerCamera();
+        if (playerCamera == null) return;
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
             hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this)
             OpenPanel();
@@ -89,47 +140,36 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
     private void OnGUI()
     {
         ExpeditionUITheme.Apply();
+        CachePlayerCamera();
         if (!panelOpen)
         {
             if (Time.timeScale > 0f && BlackwaterFacilityDoor.IsOpen)
             {
-                Camera cam = Camera.main;
-                if (cam != null)
+                if (playerCamera != null)
                 {
-                    Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+                    Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                     if (Physics.Raycast(ray, out RaycastHit hit, 4f) &&
                         hit.collider.GetComponentInParent<BlackwaterEvidenceTerminal>() == this)
                     {
                         string prompt = EvidenceTransmitted ? "FIELD LOG TRANSMITTED TO GREEN LAB" :
                             EvidenceRecovered ? "[E] TRANSMIT RECOVERED FIELD LOG" : "[E] ACCESS BLACKWATER FIELD LOG";
+                        EnsureGuiStyles();
                         GUI.Box(new Rect(Screen.width * 0.3f, Screen.height * 0.78f,
-                            Screen.width * 0.4f, 42f), prompt);
+                            Screen.width * 0.4f, 42f), prompt, promptStyle);
                     }
                 }
             }
             return;
         }
 
+        EnsureGuiStyles();
         float width = Mathf.Min(650f, Screen.width - 32f);
         float height = Mathf.Min(520f, Screen.height - 32f);
         Rect panel = new Rect((Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f, width, height);
         GUI.Box(panel, GUIContent.none);
-        GUIStyle title = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 23,
-            fontStyle = FontStyle.Bold
-        };
-        title.normal.textColor = new Color(1f, 0.3f, 0.22f);
         GUI.Label(new Rect(panel.x + 20f, panel.y + 18f, width - 40f, 36f),
-            "BLACKWATER  |  RECOVERED FIELD LOG", title);
-        GUIStyle body = new GUIStyle(GUI.skin.label)
-        {
-            wordWrap = true,
-            fontSize = 15,
-            alignment = TextAnchor.UpperLeft
-        };
+            "BLACKWATER  |  RECOVERED FIELD LOG", titleStyle);
         string evidence = @"FILE: BW-07 / RESTRICTED
 
 The research team reported uncontrolled growth in an engineered culture system after a containment and power-management failure. The last transmission requests evacuation and independent review of the facility records.
@@ -148,7 +188,7 @@ This document and the engineered-culture incident are fictional game narrative. 
             ReviewedClueCount() == 3 ? "\n\nMISSION UPDATE: All evidence reviewed. Recover the field log to proceed." :
             "\n\nMISSION UPDATE: Review all evidence fragments before recovering the field log.";
         Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 174f, width - 56f, height - 261f);
-        float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 18f) + 12f);
+        float evidenceHeight = Mathf.Max(evidenceArea.height, bodyStyle.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 18f) + 12f);
         Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);
         evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);
         GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + reviewProgress + progressNote, body);
@@ -166,12 +206,6 @@ This document and the engineered-culture incident are fictional game narrative. 
             }
         }
 
-        GUIStyle clueStyle = new GUIStyle(body)
-        {
-            fontSize = 13,
-            fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.35f, 0.9f, 0.72f) }
-        };
         GUI.Label(new Rect(panel.x + 30f, panel.y + 105f, width - 60f, 64f),
             ClueTitles[selectedClueIndex] + "\n" + ClueDetails[selectedClueIndex], clueStyle);
 
