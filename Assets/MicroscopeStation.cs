@@ -375,6 +375,8 @@ public class MicroscopeStation : MonoBehaviour
             string habitat = "Habitat not recorded";
             string equipment = "Equipment not recorded";
             string method = "Collection method not recorded";
+            string scenarioTime = "Scenario time not recorded";
+            string qualityNote = "No sample-quality note recorded";
             string readings = "No field readings recorded";
             foreach (string line in lines)
             {
@@ -382,10 +384,14 @@ public class MicroscopeStation : MonoBehaviour
                 if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
                 if (line.StartsWith("COLLECTION EQUIPMENT: ")) equipment = line.Substring("COLLECTION EQUIPMENT: ".Length);
                 if (line.StartsWith("METHOD NOTE: ")) method = line.Substring("METHOD NOTE: ".Length);
+                if (line.StartsWith("SCENARIO TIME: ")) scenarioTime = line.Substring("SCENARIO TIME: ".Length);
+                if (line.StartsWith("SAMPLE QUALITY NOTE: ")) qualityNote = line.Substring("SAMPLE QUALITY NOTE: ".Length);
                 if (line.StartsWith("SIMULATED FIELD READINGS: ")) readings = line.Substring("SIMULATED FIELD READINGS: ".Length);
             }
             report += "\n" + sampleName + "  |  " + sampleId +
-                "\n" + habitat + "\n" + equipment + " — " + method +
+                "\n" + habitat + "  |  " + scenarioTime +
+                "\n" + equipment + " — " + method +
+                "\nSAMPLE QUALITY: " + qualityNote +
                 "\n" + readings + "\n";
         }
 
