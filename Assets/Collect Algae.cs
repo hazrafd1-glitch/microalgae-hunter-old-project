@@ -442,8 +442,16 @@ public class CollectAlgae : MonoBehaviour
         };
         style.normal.textColor = Color.white;
         float width = Mathf.Min(440f, Screen.width * 0.7f);
+        string activeTool = WeaponSwitch.ActiveToolName;
+        string prompt = activeTool == "Microalgae_Scanner"
+            ? "[LEFT CLICK / F]  SCAN SAMPLE  •  " + sampleName
+            : activeTool == "Water_Quality_Meter"
+                ? "[E]  READ WATER CONDITIONS  •  " + sampleName
+                : activeTool == "Water_Sampling_Bottle" || activeTool == "Plankton_Net"
+                    ? "[E]  COLLECT FIELD SAMPLE  •  " + sampleName
+                    : "SELECT WATER BOTTLE OR PLANKTON NET TO COLLECT";
         GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.72f,
-            width, 48f), "[E]  COLLECT FIELD SAMPLE  •  " + sampleName, style);
+            width, 48f), prompt, style);
     }
 
     private string FormatMeasurements()
