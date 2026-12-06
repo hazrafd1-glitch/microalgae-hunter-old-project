@@ -45,6 +45,7 @@ public class CollectAlgae : MonoBehaviour
     private bool previousCursorVisible;
     private bool collected;
     private bool measurementOnly;
+    private float nextScannerObservationTime;
     private int registrationOrder;
     private static int nextRegistrationOrder;
 
@@ -206,12 +207,20 @@ public class CollectAlgae : MonoBehaviour
         string activeTool = WeaponSwitch.ActiveToolName;
         if (activeTool == "Microalgae_Scanner")
         {
-            latestCollectionMessage = "BIO-SCANNER: FIELD OBSERVATION ONLY  |  USE LEFT CLICK / F TO SCAN";
+            latestCollectionMessage = "BIO-SCANNER: OBSERVATION ONLY  |  LEFT CLICK / F TO SCAN";
             latestCollectionMessageTime = Time.unscaledTime;
             return;
         }
 
         measurementOnly = activeTool == "Water_Quality_Meter";
+        bool validSamplingTool = activeTool == "Water_Sampling_Bottle" ||
+            activeTool == "Plankton_Net";
+        if (!measurementOnly && !validSamplingTool)
+        {
+            latestCollectionMessage = "SELECT WATER BOTTLE OR PLANKTON NET TO COLLECT A SAMPLE";
+            latestCollectionMessageTime = Time.unscaledTime;
+            return;
+        }
         activeReader = this;
         previousTimeScale = Time.timeScale;
         previousCursorLock = Cursor.lockState;
@@ -228,8 +237,9 @@ public class CollectAlgae : MonoBehaviour
     // The bio-scanner provides a preliminary field observation; it never confirms species identity.
     public void DisplayScannerObservation()
     {
-        if (collected) return;
+        if (collected || Time.unscaledTime < nextScannerObservationTime) return;
 
+        nextScannerObservationTime = Time.unscaledTime + 1.25f;
         latestCollectionMessage = "BIO-SCANNER OBSERVATION: " + sampleName +
             "  |  HABITAT: " + habitatType.ToUpper() +
             "  |  SCREENING ONLY — CONFIRM WITH MICROSCOPY";
