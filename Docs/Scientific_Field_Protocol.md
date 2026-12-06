@@ -42,6 +42,8 @@ The codex describes representative research organisms and potential applications
 - *Isochrysis galbana*: haptophyte used as live feed in marine hatchery systems.
 - *Nannochloropsis* spp.: studied for EPA-rich lipids and aquaculture applications.
 - *Arthrospira* spp. (often marketed as Spirulina): photosynthetic cyanobacteria, not a true eukaryotic alga.
+- *Scenedesmus obliquus*: a green microalga that can form coenobia (groups of attached cells); studied in biomass and nutrient-removal research.
+- *Microcystis aeruginosa*: a colony-forming freshwater cyanobacterium associated with some harmful blooms. Only certain strains produce microcystins; visual appearance cannot establish toxin presence, so appropriate laboratory testing is required.
 
 Potential applications depend on species, strain and production conditions. The game must not present research potential as guaranteed commercial performance or a medical claim.
 
