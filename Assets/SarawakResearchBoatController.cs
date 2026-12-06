@@ -40,6 +40,7 @@ public class SarawakResearchBoatController : MonoBehaviour
     private bool showBoardPrompt;
     private bool showDisembarkHint;
     private float nextTerrainRetryTime;
+    private float nextPlayerRetryTime;
 
     public bool IsOccupied { get { return occupied; } }
 
@@ -64,6 +65,13 @@ public class SarawakResearchBoatController : MonoBehaviour
             };
     }
 
+    private void CachePlayerIfNeeded()
+    {
+        if (player != null || Time.time < nextPlayerRetryTime) return;
+        nextPlayerRetryTime = Time.time + 2f;
+        player = GameObject.Find("Sarawak Field Player");
+    }
+
     private void CacheTerrainIfNeeded()
     {
         if (terrain != null || Time.time < nextTerrainRetryTime) return;
@@ -74,7 +82,7 @@ public class SarawakResearchBoatController : MonoBehaviour
     private void Update()
     {
         if (Time.timeScale <= 0f) return;
-        if (player == null) player = GameObject.Find("Sarawak Field Player");
+        CachePlayerIfNeeded();
         if (terrain == null) CacheTerrainIfNeeded();
 
         if (!occupied)
