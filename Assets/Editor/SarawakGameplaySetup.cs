@@ -144,6 +144,9 @@ public static class SarawakGameplaySetup
         if (player.GetComponent<PlayerHealth>() == null)
             Undo.AddComponent<PlayerHealth>(player);
 
+        if (player.GetComponent<SarawakWorldMap>() == null)
+            Undo.AddComponent<SarawakWorldMap>(player);
+
         Transform holder = cam.transform.Find("Weapon_Holder");
         if (holder == null)
         {
