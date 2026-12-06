@@ -287,3 +287,11 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Uses existing portable meter and bio-scanner actions. Existing records count; no new scene geometry or collection components are added.
 - GREEN LAB displays objective progress and enables one-time session report filing only when all requirements are satisfied. Dossier briefing and mission board show the next deployment.
 - Report state remains component/session state, not persistent save data. Unity Play Mode, real scene interaction, UI layout at target resolutions and Windows build remain unverified.
+
+## Mission 06 — River-to-Estuary Synthesis (source implementation)
+
+- Added campaign progression after the Mission 05 Waterway Pulse report is filed.
+- Requires all four existing river transect records and the initial microscopy research prerequisites: at least three analysed sample slides across at least three habitat types.
+- Uses existing Field Journal and microscope records; no new sample collection, scene geometry or fabricated laboratory results are introduced.
+- GREEN LAB shows progress and enables one-time session report filing only when both evidence groups are complete. Mission text keeps visual transects distinct from microscope morphology exercises.
+- Report state remains component/session state, not persistent save data. Unity Play Mode, UI layout, scene availability and Windows build remain unverified.
