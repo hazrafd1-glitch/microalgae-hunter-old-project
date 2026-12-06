@@ -172,3 +172,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Sarawak field-coordinator optimisation: Nara's interaction and head-attention behaviour now share a lazily cached player-camera reference, which is cleared when the coordinator is disabled. The contracts panel caches its title, body and contract-heading GUI styles and rebuilds them only when the GUI skin or screen dimensions change. Contract acceptance, wildlife/sample progress, one-time reward claims and pause/cursor restoration are retained. Unity camera replacement, visual layout and Profiler checks remain outstanding.
+
+
+- Sarawak wildlife observation hardening: wildlife agents now retry missing player, MainCamera, vehicle, skiff and terrain references on a two-second throttle instead of permanently accepting a missing reference after their first lookup. This supports scenes where gameplay objects are created after wildlife Start. Observation-range checks in both the floating field prompt and V-key logging now use squared distances, retaining the configured radius. Respectful-distance observation and journal logging remain unchanged. Unity late-spawn, transport switching and Play Mode validation remain outstanding.
