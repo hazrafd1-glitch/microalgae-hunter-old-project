@@ -6,9 +6,11 @@ using UnityEngine.InputSystem;
 
 public class GunShoot : MonoBehaviour
 {
-    [Header("Weapon")]
-    [Min(0f)] public float damage = 25f;
+    [Header("Bio-Scanner")]
     [Min(1f)] public float range = 100f;
+    [Min(0f)] public float disruptionDuration = 1.5f;
+    [Min(0.1f)] public float pulseCooldown = 2f;
+    private float nextPulseTime;
     public GameObject muzzleFlash;
     [Min(0.01f)] public float muzzleFlashDuration = 0.05f;
 
@@ -16,9 +18,10 @@ public class GunShoot : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale <= 0f || !IsBioScannerSelected() || !ShootPressed())
+        if (Time.timeScale <= 0f || !IsBioScannerSelected() || !ShootPressed() || Time.time < nextPulseTime)
             return;
 
+        nextPulseTime = Time.time + pulseCooldown;
         Shoot();
     }
 
@@ -67,9 +70,11 @@ public class GunShoot : MonoBehaviour
             if (sample != null)
                 sample.DisplayScannerObservation();
 
+            // The bio-scanner is a defensive field instrument, not a firearm.
+            // Its pulse briefly disrupts the fictional facility threat without injuring it.
             EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
             if (enemy != null)
-                enemy.TakeDamage(damage);
+                enemy.ApplyScannerDisruption(disruptionDuration);
         }
     }
 
