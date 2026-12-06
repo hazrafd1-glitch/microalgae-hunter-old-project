@@ -108,3 +108,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Consolidated GREEN LAB Field Report: expanded REPORT to combine secured specimen metadata and simulated readings with the player's river transect notes and wildlife sightings. The report remains useful when no specimens have been collected, clearly separates specimen records, visual transects and wildlife observations, and explicitly states that scenario values are not real Sarawak measurements. Added a read-only wildlife journal accessor for this report. Source-level implementation only; verify scrolling, empty states and all record categories in Unity Play Mode.
+
+
+- Consolidated GREEN LAB report extension: REPORT now includes the separate Field Observation journal category, with counts for water-quality meter readouts and preliminary bio-scanner screenings. These are distinct from collected specimens, transect stops and wildlife sightings. The report states that scanner screening is not species identification and all meter values are illustrative. Source-level only; verify report layout and record categories in Unity Play Mode.
