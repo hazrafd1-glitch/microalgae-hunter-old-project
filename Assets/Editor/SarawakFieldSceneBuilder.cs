@@ -1001,15 +1001,34 @@ public static class SarawakFieldSceneBuilder
         GameObject root = new GameObject("Borneo Tropical Vegetation");
         Random.InitState(2406);
         int placed = 0;
+        // Leave small approach clearings around each field specimen so foliage
+        // does not hide the collectible marker or obstruct the sampling interaction.
+        Vector2[] sampleClearings =
+        {
+            new Vector2(-58f, -128f), new Vector2(-132f, -168f),
+            new Vector2(28f, -72f), new Vector2(104f, -28f),
+            new Vector2(194f, 48f), new Vector2(-204f, 112f)
+        };
         for (int i = 0; i < 220; i++)
         {
             float x = Random.Range(-270f, 270f);
             float z = Random.Range(-270f, 270f);
-            // Keep the research camp and the river channel open for navigation.
+            Vector2 candidate = new Vector2(x, z);
+            // Keep the research camp, river channel and sample approaches open.
             if (Mathf.Abs(x) < 30f && z > -5f && z < 75f) continue;
-            if (DistanceToRiver(new Vector2(x, z)) < 20f) continue;
-            if (Vector2.Distance(new Vector2(x, z), new Vector2(92f, -105f)) < 34f) continue;
-            if (Vector2.Distance(new Vector2(x, z), new Vector2(-145f, 170f)) < 38f) continue;
+            if (DistanceToRiver(candidate) < 20f) continue;
+            if (Vector2.Distance(candidate, new Vector2(92f, -105f)) < 34f) continue;
+            if (Vector2.Distance(candidate, new Vector2(-145f, 170f)) < 38f) continue;
+            bool blocksSampleApproach = false;
+            for (int sampleIndex = 0; sampleIndex < sampleClearings.Length; sampleIndex++)
+            {
+                if (Vector2.Distance(candidate, sampleClearings[sampleIndex]) < 11f)
+                {
+                    blocksSampleApproach = true;
+                    break;
+                }
+            }
+            if (blocksSampleApproach) continue;
 
             int index = Random.Range(0, prefabs.Length);
             if (prefabs[index] == null) continue;
