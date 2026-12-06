@@ -457,7 +457,7 @@ public class MicroscopeStation : MonoBehaviour
             feedbackStyle.normal.textColor = investigationComplete[selectedInvestigationIndex]
                 ? new Color(0.35f, 1f, 0.78f)
                 : new Color(1f, 0.82f, 0.42f);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 420f, width - 56f, 48f),
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 408f, width - 56f, 40f),
                 investigationFeedback, feedbackStyle);
 
             if (InvestigationCompletionCount() == 3)
@@ -465,11 +465,11 @@ public class MicroscopeStation : MonoBehaviour
                 string completionText = debriefFiled
                     ? "DEBRIEF FILED — GREEN LAB has archived the four witness accounts and three reviewed records. The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved."
                     : "REVIEW COMPLETE — All three conclusions are supported. File the debrief to close this campaign chapter; the authorisation chain remains unresolved.";
-                GUI.Label(new Rect(panel.x + 28f, panel.y + 468f, width - 56f, 48f),
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 452f, width - 56f, 34f),
                     completionText, body);
 
                 GUI.enabled = !debriefFiled;
-                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 74f,
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 70f,
                     width * 0.60f, 28f), debriefFiled ? "FIELD DEBRIEF FILED" : "FILE FINAL FIELD DEBRIEF"))
                 {
                     debriefFiled = true;
