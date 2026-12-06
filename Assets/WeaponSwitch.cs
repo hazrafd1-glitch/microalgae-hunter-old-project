@@ -16,6 +16,11 @@ public class WeaponSwitch : MonoBehaviour
 
     public static string ActiveToolName { get; private set; } = "Water_Sampling_Bottle";
 
+    private GUIStyle kitStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedGuiWidth = -1;
+    private int cachedGuiHeight = -1;
+
     private void Start()
     {
         if (createScannerIfHolderEmpty && transform.childCount == 0 && gameObject.name == "Weapon_Holder")
@@ -101,6 +106,24 @@ public class WeaponSwitch : MonoBehaviour
         if (renderer != null) renderer.material = material;
     }
 
+    private void EnsureKitStyle()
+    {
+        if (kitStyle != null && cachedGuiSkin == GUI.skin &&
+            cachedGuiWidth == Screen.width && cachedGuiHeight == Screen.height) return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedGuiWidth = Screen.width;
+        cachedGuiHeight = Screen.height;
+        kitStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
+            fontStyle = FontStyle.Bold,
+            wordWrap = true
+        };
+        kitStyle.normal.textColor = new Color(0.82f, 1f, 0.94f);
+    }
+
     private void OnGUI()
     {
         if (Time.timeScale <= 0f || transform.childCount == 0) return;
@@ -115,14 +138,7 @@ public class WeaponSwitch : MonoBehaviour
         GUI.DrawTexture(new Rect(cx - 9f, cy - 1f, 18f, 2f), Texture2D.whiteTexture);
         GUI.color = Color.white;
 
-        GUIStyle kitStyle = new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
-            fontStyle = FontStyle.Bold,
-            wordWrap = true
-        };
-        kitStyle.normal.textColor = new Color(0.82f, 1f, 0.94f);
+        EnsureKitStyle();
         string toolName = transform.GetChild(selectedWeapon).name;
         string active = FormatToolName(toolName);
         string controls = transform.childCount >= 4
