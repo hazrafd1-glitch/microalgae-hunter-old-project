@@ -51,3 +51,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - Character selection currently stores the selected researcher and displays their role. Portrait assets, 3D avatar swapping, and character-specific animation are not yet implemented; do not mark those tests as passed until connected and verified in Unity.
 
 - The avatar-slot test is conditional on real character models being assigned. A successful name selection alone does not prove the correct 3D avatar, portrait, rig or animation is present.
+
+- Story dossier personnel check: confirm the unlocked dossier identifies Dr. Liyana, Dr. Hafiz, Dr. Mei Lin, Dr. Arman and Dr. Viktor Kade with their narrative roles, and clearly labels rescue gameplay as future content rather than a playable objective in the current build.
