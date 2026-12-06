@@ -197,3 +197,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Environment HUD layout regression: inspect the world clock and weather hint at 16:9, 16:10, 4:3 and narrow Game view sizes. Change the active GUISkin and resolution while running; verify text remains legible, styles refresh once after each change and are reused on steady-state frames. Confirm time, day/night, weather toggle and fog transitions remain unchanged.
+
+
+- Wildlife field-guide HUD regression: approach and leave several animals at the configured observation range; verify species labels, notes, V-key logging and respectful-distance wording remain correct. Check animals behind the camera, near screen edges, and during pause/resume. Confirm each agent computes its projected prompt once per Update, OnGUI only draws cached state, and no stale prompt remains after leaving range or pausing. Test late MainCamera creation/replacement and terrain/vehicle/skiff references; profile scenes with many wildlife agents.
