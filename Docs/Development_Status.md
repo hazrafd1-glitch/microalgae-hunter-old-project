@@ -208,3 +208,9 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Cached prompt state is cleared while paused, when the panel is open, and when the component is disabled; terminal panel cleanup still restores time scale and cursor state.
 - Sample fallback interaction prompt now reuses the nearest-sample squared-distance result, and the habitat guide uses squared distances for nearest-sample selection and its 6/18/40-metre hint bands.
 - Source-level verification only. Unity Play Mode, collider/occlusion, UI rendering, multi-terminal scene setup and Profiler checks remain outstanding.
+
+
+## First-person scene-reference resilience
+- The first-person controller now retries missing or inactive camera references and missing field-vehicle/research-skiff controllers on a two-second unscaled-time interval, rather than relying exclusively on objects existing during player Awake.
+- Reference checks remain throttled and are shared by the normal Update path and transport-state check; existing movement, look input, cursor, rescue and vehicle controls are unchanged.
+- Source-level verification only. Unity Play Mode still needs checks for late camera creation/replacement, inactive cameras, late transport creation and transport entry/exit.
