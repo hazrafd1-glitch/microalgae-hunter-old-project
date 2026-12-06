@@ -30,6 +30,7 @@ public class MicroscopeStation : MonoBehaviour
     private string investigationFeedback = "Select an evidence question and choose the conclusion supported by the record.";
     private bool debriefFiled;
     private bool riverRecoveryReportFiled;
+    private bool tidalMangroveReportFiled;
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -347,7 +348,7 @@ public class MicroscopeStation : MonoBehaviour
                     : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\\n\\n") +
                 "SCIENCE VS FICTION\\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data." +
                 (debriefFiled ? "\\n\\nNEXT DEPLOYMENT | MISSION 02 — RIVER RECOVERY\\nGREEN LAB has authorised an independent ecological baseline survey downstream of the BLACKWATER site. This is a separate environmental task, not proof that the facility caused a real-world impact.\\n\\nFIELD OBJECTIVES\\n1. Revisit all four marked river transect stations aboard the research skiff and record each observation with B.\\n2. Log at least three distinct wildlife sightings using V from a respectful distance.\\n3. Return to GREEN LAB and review TRANSECTS and the FIELD REPORT. Compare habitat context without inventing chemical results or assuming contamination.\\n\\n(riverRecoveryReportFiled
-                    ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report. Await the next deployment briefing."
+                    ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\\n\\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\\nA new biodiversity watch is authorised at the Tidal Mangrove Reserve. Follow the boardwalk to a mangrove-edge observation point and an intertidal mudflat. Record a Collared Kingfisher and a Mudskipper from a respectful distance using V. Do not handle wildlife or enter the mudflat.\\n\\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census."
                     : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
@@ -597,9 +598,62 @@ public class MicroscopeStation : MonoBehaviour
                             ? "REPORT FILED — GREEN LAB has archived the independent baseline training report. Mission 02 is complete; the next deployment briefing will follow."
                             : "SURVEY COMPLETE — The four habitat stations and three wildlife sightings are recorded. Open REPORT in GREEN LAB and submit the River Recovery report. These are simulated training records, not real-world environmental findings.")
                         : "GREEN LAB REQUEST — Establish a cautious post-incident baseline. Compare habitat context only; do not infer pollution, species identity or toxin status from visual observations.");
+
+                if (riverRecoveryReportFiled)
+                {
+                    string[] wildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
+                    bool kingfisherLogged = false;
+                    bool mudskipperLogged = false;
+                    foreach (string wildlifeRecord in wildlifeRecords)
+                    {
+                        if (wildlifeRecord.IndexOf("Collared Kingfisher", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            kingfisherLogged = true;
+                        if (wildlifeRecord.IndexOf("Mudskipper", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            mudskipperLogged = true;
+                    }
+
+                    bool tidalSurveyComplete = kingfisherLogged && mudskipperLogged;
+                    missions += "\\n\\nMISSION 03 | TIDAL FRONTIER\\n" +
+                        (tidalMangroveReportFiled ? "[COMPLETE] " : tidalSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                        "Mangrove and estuary biodiversity watch\\n" +
+                        (kingfisherLogged ? "[COMPLETE] " : "[NEXT] ") +
+                        "1. Observe the Collared Kingfisher from the mangrove boardwalk.\\n" +
+                        (mudskipperLogged ? "[COMPLETE] " : "[NEXT] ") +
+                        "2. Record the Mudskipper on the estuary mudflat.\\n" +
+                        "Use V to log each wildlife observation. Do not handle animals or leave the boardwalk.\\n\\n" +
+                        (tidalMangroveReportFiled
+                            ? "REPORT FILED — GREEN LAB has archived the tidal biodiversity training record. Mission 03 is complete."
+                            : tidalSurveyComplete
+                                ? "SURVEY COMPLETE — Both target observations are in the Field Journal. Submit the Tidal Frontier report below."
+                                : "NEW DEPLOYMENT — Visit the Tidal Mangrove Reserve, observe both target species and record each once. These are simulated training encounters, not a real wildlife census.");
+                }
             }
             GUIStyle missionStyle = this.missionStyle;
-            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), missions, missionStyle, ref missionScrollPosition);
+            float missionScrollHeight = height - 205f;
+            if (riverRecoveryReportFiled) missionScrollHeight -= 46f;
+            DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
+            if (riverRecoveryReportFiled)
+            {
+                string[] wildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
+                bool kingfisherLogged = false;
+                bool mudskipperLogged = false;
+                foreach (string wildlifeRecord in wildlifeRecords)
+                {
+                    if (wildlifeRecord.IndexOf("Collared Kingfisher", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        kingfisherLogged = true;
+                    if (wildlifeRecord.IndexOf("Mudskipper", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        mudskipperLogged = true;
+                }
+                bool tidalSurveyComplete = kingfisherLogged && mudskipperLogged;
+                GUI.enabled = tidalSurveyComplete && !tidalMangroveReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 74f,
+                    width * 0.60f, 28f), tidalMangroveReportFiled ? "TIDAL REPORT FILED" : "SUBMIT TIDAL FRONTIER REPORT"))
+                {
+                    tidalMangroveReportFiled = true;
+                    statusMessage = "TIDAL FRONTIER COMPLETE — GREEN LAB has received the mangrove biodiversity training report.";
+                }
+                GUI.enabled = true;
+            }
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f,
                 width * 0.42f, 30f), "BACK TO SAMPLES"))
                 showResearchMissions = false;
