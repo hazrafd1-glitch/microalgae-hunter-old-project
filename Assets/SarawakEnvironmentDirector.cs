@@ -30,13 +30,15 @@ public class SarawakEnvironmentDirector : MonoBehaviour
     private FogMode originalFogMode;
     private UnityEngine.Rendering.AmbientMode originalAmbientMode;
     private float originalSunIntensity;
+    private GUIStyle clockStyle;
+    private GUIStyle hintStyle;
     private Color originalSunColor;
     private Quaternion originalSunRotation;
 
     private void Awake()
     {
         sun = GetComponent<Light>();
-        hour = startingHour;
+        hour = Mathf.Repeat(startingHour, 24f);
         mist = startWithMist;
         originalFogColor = RenderSettings.fogColor;
         originalAmbient = RenderSettings.ambientLight;
@@ -56,7 +58,11 @@ public class SarawakEnvironmentDirector : MonoBehaviour
     private void Update()
     {
         if (Time.timeScale <= 0f) return;
-        if (timeFlows) hour = (hour + Time.deltaTime * 24f / fullDayDurationSeconds) % 24f;
+        if (timeFlows)
+        {
+            float safeDayDuration = Mathf.Max(60f, fullDayDurationSeconds);
+            hour = Mathf.Repeat(hour + Time.deltaTime * 24f / safeDayDuration, 24f);
+        }
         if (WeatherPressed())
         {
             mist = !mist;
@@ -107,17 +113,24 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         string clock = displayHour.ToString("00") + ":" + displayMinute.ToString("00");
         string phase = hour >= 6f && hour < 18f ? "DAY" : "NIGHT";
         string weather = mist ? "TROPICAL MIST" : "CLEAR";
-        GUIStyle style = new GUIStyle(GUI.skin.box)
+        // Cache IMGUI styles because OnGUI can execute multiple times per frame.
+        if (clockStyle == null)
         {
-            alignment = TextAnchor.MiddleLeft,
-            fontSize = 12,
-            padding = new RectOffset(10, 10, 5, 5)
-        };
-        style.normal.textColor = Color.white;
-        GUI.Box(new Rect(16f, 18f, 166f, 48f), "SARAWAK  " + clock + "\n" + phase + "  |  " + weather, style);
-        GUIStyle hint = new GUIStyle(GUI.skin.label) { fontSize = 10 };
-        hint.normal.textColor = new Color(0.9f, 0.95f, 0.9f);
-        GUI.Label(new Rect(20f, 68f, 190f, 18f), "T  Change weather ambience", hint);
+            clockStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = 12,
+                padding = new RectOffset(10, 10, 5, 5)
+            };
+            clockStyle.normal.textColor = Color.white;
+        }
+        if (hintStyle == null)
+        {
+            hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 10 };
+            hintStyle.normal.textColor = new Color(0.9f, 0.95f, 0.9f);
+        }
+        GUI.Box(new Rect(16f, 18f, 166f, 48f), "SARAWAK  " + clock + "\\n" + phase + "  |  " + weather, clockStyle);
+        GUI.Label(new Rect(20f, 68f, 190f, 18f), "T  Change weather ambience", hintStyle);
     }
 
     private void OnDestroy()
