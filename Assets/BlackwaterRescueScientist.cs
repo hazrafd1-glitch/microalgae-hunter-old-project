@@ -24,15 +24,28 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private static readonly HashSet<string> rescuedResearcherIds = new HashSet<string>();
     private static string latestRescueMessage = "";
     private static float latestRescueMessageTime;
+    private static BlackwaterRescueScientist guiOwner;
     private bool rescued;
     private string researcherId;
 
+    public const int RequiredResearcherCount = 4;
     public static int RescuedResearcherCount { get { return rescuedResearcherIds.Count; } }
+    public static bool AllResearchersRescued { get { return RescuedResearcherCount >= RequiredResearcherCount; } }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSessionProgress()
+    {
+        rescuedResearcherIds.Clear();
+        latestRescueMessage = "";
+        latestRescueMessageTime = 0f;
+        guiOwner = null;
+    }
 
     private void Awake()
     {
         researcherId = string.IsNullOrWhiteSpace(researcherName) ? gameObject.name : researcherName.Trim();
         rescued = rescuedResearcherIds.Contains(researcherId);
+        if (guiOwner == null) guiOwner = this;
     }
 
     private void Update()
@@ -75,20 +88,31 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
     private void OnGUI()
     {
-        if (rescued || Time.timeScale <= 0f) return;
+        // Only one component draws the shared HUD, avoiding overlapping copies.
+        if (guiOwner == null) guiOwner = this;
+        if (guiOwner != this || Time.timeScale <= 0f) return;
+
+        GUI.Box(new Rect(18f, 18f, 340f, 58f),
+            "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount +
+            (AllResearchersRescued ? "\\nALL FOUR RESEARCHERS SAFE — MISSION COMPLETE" : "\\nLocate and assist the remaining researchers"));
 
         Camera cam = Camera.main;
-        if (cam == null) return;
-
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
-            hit.collider.GetComponentInParent<BlackwaterRescueScientist>() == this)
+        if (cam != null)
         {
-            string prompt = requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted
-                ? researcherName.ToUpper() + " — TRANSMIT FIELD LOG TO UNLOCK RESCUE"
-                : "[E] ASSIST " + researcherName.ToUpper() + "  |  " + researcherRole.ToUpper();
-            GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
-                Screen.width * 0.5f, 42f), prompt);
+            Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            if (Physics.Raycast(ray, out RaycastHit hit, 3.5f))
+            {
+                BlackwaterRescueScientist target =
+                    hit.collider.GetComponentInParent<BlackwaterRescueScientist>();
+                if (target != null && !target.rescued)
+                {
+                    string prompt = target.requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted
+                        ? target.researcherName.ToUpper() + " — TRANSMIT FIELD LOG TO UNLOCK RESCUE"
+                        : "[E] ASSIST " + target.researcherName.ToUpper() + "  |  " + target.researcherRole.ToUpper();
+                    GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
+                        Screen.width * 0.5f, 42f), prompt);
+                }
+            }
         }
 
         if (!string.IsNullOrEmpty(latestRescueMessage) &&
