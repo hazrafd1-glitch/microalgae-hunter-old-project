@@ -62,6 +62,11 @@ public class GunShoot : MonoBehaviour
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (Physics.Raycast(ray, out RaycastHit hit, range))
         {
+            // Outside restricted combat areas, the scanner can inspect a field sample.
+            CollectAlgae sample = hit.collider.GetComponentInParent<CollectAlgae>();
+            if (sample != null)
+                sample.DisplayScannerObservation();
+
             EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
             if (enemy != null)
                 enemy.TakeDamage(damage);
