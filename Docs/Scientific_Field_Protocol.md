@@ -71,3 +71,9 @@ The following authoritative resources underpin the sampling, taxonomy and harmfu
 - Sampling instructions must remain general in-game guidance unless a specific laboratory method and its preservation requirements are cited.
 - Scientific facts, illustrative game readings and fictional BLACKWATER story elements must remain clearly separated.
 - When a species profile is added, record the supporting reference(s) and avoid presenting research potential as guaranteed benefit.
+
+5. Tiong, I. K. R., Sunga, Y. Y., Jusoh, M. & Abdul Wahid, M. E. (2020). *Chlorella vulgaris: a perspective on its potential for combining high biomass with high value bioproducts*. Applied Phycology, 1(1). A review of *C. vulgaris* biomass and bioproduct research. https://doi.org/10.1080/26388081.2020.1715256
+6. *Current challenges of microalgae applications: exploiting the potential of non-conventional microalgae species* (2023). Journal of the Science of Food and Agriculture. A review of opportunities and constraints across food, feed and environmental applications. https://doi.org/10.1002/jsfa.13136
+7. *Extracellular Metabolites from Industrial Microalgae and Their Biotechnological Potential* (2016). Marine Drugs, 14(10), 191. Reviews selected industrial microalgae, metabolites and application areas. https://pmc.ncbi.nlm.nih.gov/articles/PMC5082339/
+
+These reviews support broad educational context for the codex; they do not establish that every strain has the same composition, is safe for consumption, or is commercially viable. Do not turn review findings into medical claims or step-by-step wild harvesting/cultivation instructions.
