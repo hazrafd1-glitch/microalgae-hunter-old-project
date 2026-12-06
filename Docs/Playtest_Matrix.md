@@ -119,3 +119,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - First-person menu/HUD GUI allocation regression: verify menu heading, body and gameplay-help styles are initialised once and reused across repeated `OnGUI` events. Confirm title menu, character selection, controls panel and in-game help render correctly at 1280×720 and 1920×1080. Check style readability after the UI theme is applied and after a screen-resolution change; if the help font size does not adapt, refresh the cached style on resolution change. Use the Unity Profiler to compare GUI allocations during repeated menu/HUD draws. Source inspection is not a visual or profiler pass.
+
+
+- Field Journal and sample HUD GUI allocation regression: verify the field-log panel/message, habitat clue guide, journal heading/body and fallback interaction/info-card styles are initialised once and reused during repeated `OnGUI` events. Confirm the cache refreshes when the GUI skin or screen dimensions change; inspect 1280×720 and 1920×1080 layouts, including a live resolution change while the journal or fallback card is open. Test both assigned scene UI references and fallback IMGUI paths, check journal scrolling and sample-card buttons, and use the Unity Profiler to compare GUI allocations. Source inspection is not a compile, visual or profiler pass.
