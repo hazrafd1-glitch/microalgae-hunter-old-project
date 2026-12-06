@@ -37,6 +37,7 @@ public class FieldVehicleController : MonoBehaviour
     private bool braking;
     private float cameraYaw;
     private float cameraPitch;
+    private bool showEntryPrompt;
 
     private void Awake()
     {
@@ -51,14 +52,16 @@ public class FieldVehicleController : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
         if (!occupied)
         {
             if (player == null) player = GameObject.Find("Sarawak Field Player");
-            if (player == null || Vector3.Distance(player.transform.position, transform.position) > interactionDistance)
-                return;
-            if (InteractPressed()) EnterVehicle();
+            showEntryPrompt = player != null &&
+                Vector3.Distance(player.transform.position, transform.position) <= interactionDistance;
+            if (showEntryPrompt && InteractPressed()) EnterVehicle();
             return;
         }
+        showEntryPrompt = false;
 
         ReadDrivingInput();
         UpdateDrivingCamera();
@@ -114,6 +117,7 @@ public class FieldVehicleController : MonoBehaviour
         playerCamera.localPosition = Vector3.zero;
         playerCamera.localRotation = Quaternion.identity;
         occupied = true;
+        showEntryPrompt = false;
         cameraYaw = 0f;
         cameraPitch = startingCameraPitch;
         if (cameraAnchor != null) cameraAnchor.localRotation = Quaternion.Euler(cameraPitch, cameraYaw, 0f);
@@ -191,7 +195,7 @@ public class FieldVehicleController : MonoBehaviour
             return;
         }
 
-        if (player != null && Vector3.Distance(player.transform.position, transform.position) <= interactionDistance)
+        if (Time.timeScale > 0f && showEntryPrompt)
             GUI.Box(new Rect(Screen.width * 0.5f - 150f, Screen.height - 78f, 300f, 52f),
                 "FIELD 4x4  |  Press G to enter\nResearch transport vehicle");
     }
