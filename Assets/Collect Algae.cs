@@ -77,6 +77,11 @@ public class CollectAlgae : MonoBehaviour
         return riverTransectEntries.ToArray();
     }
 
+    public static string[] GetWildlifeObservationRecords()
+    {
+        return wildlifeObservationEntries.ToArray();
+    }
+
     public static void RecordWildlifeObservation(string entry)
     {
         if (string.IsNullOrWhiteSpace(entry) || wildlifeObservationEntries.Contains(entry)) return;
