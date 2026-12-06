@@ -16,7 +16,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Scanner | Aim at sample and pulse | Preliminary observation appears; no collection occurs |
 | Journal | Press J after collecting multiple samples | Entries show IDs, habitats, tools, methods and readings; content scrolls |
 | Microscope | Open GREEN LAB and view a slide | Slide is marked reviewed and a cautious morphology checklist appears |
-| Microscope reasoning check | Open an unreviewed slide and answer the habitat-identification question | Incorrect answer gives corrective feedback; correct answer records the slide as analysed; habitat alone is never treated as species proof |
+| Microscope reasoning check | Open an unreviewed slide and complete all three evidence questions | Incorrect answers give targeted corrective feedback; all three correct answers are required before the slide is recorded as analysed; habitat, visual bloom appearance and preliminary scanner screening are not treated as definitive identification |
 | Repeat review | Select an already reviewed slide | It is not counted twice |
 | Report | Open Field Report | Each sample is traceable by ID and collection metadata |
 | Report traceability | Review a bottle and a plankton-net record in Field Report | Scenario elapsed time, equipment/method, sample-quality limitation and simulated readings appear for each specimen |
