@@ -51,6 +51,7 @@ public static class SarawakFieldSceneBuilder
         // Include the riverbank expedition trail in first-time scene generation,
         // not only when the optional forest-upgrade menu is run later.
         BuildForestTrail();
+        BuildSarawakWildlife();
         BuildLighting();
 
         EditorSceneManager.MarkSceneDirty(scene);
@@ -1292,6 +1293,169 @@ public static class SarawakFieldSceneBuilder
         EditorUtility.DisplayDialog("Sarawak Environment Added",
             "A 20-minute day/night cycle and T-key clear/mist ambience toggle have been added to the active scene.",
             "OK");
+    }
+
+    [MenuItem("Microalgae Hunter/Environment/Add Sarawak Wildlife to Current Scene")]
+    public static void AddSarawakWildlifeToCurrentScene()
+    {
+        if (Object.FindAnyObjectByType<Terrain>() == null)
+        {
+            EditorUtility.DisplayDialog("Sarawak Wildlife", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+        BuildSarawakWildlife();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Sarawak Wildlife Added",
+            "Observation-only proboscis monkeys, hornbills and monitor lizards have been placed in forest clearings. They roam locally and do not attack or chase the player.",
+            "OK");
+    }
+
+    private static void BuildSarawakWildlife()
+    {
+        GameObject oldRoot = GameObject.Find("Sarawak Wildlife - Observation Only");
+        if (oldRoot != null) Object.DestroyImmediate(oldRoot);
+
+        Material fur = CreateWildlifeMaterial("Wildlife Warm Brown", new Color(0.32f, 0.16f, 0.09f));
+        Material dark = CreateWildlifeMaterial("Wildlife Dark Fur", new Color(0.12f, 0.085f, 0.065f));
+        Material cream = CreateWildlifeMaterial("Wildlife Cream", new Color(0.78f, 0.68f, 0.49f));
+        Material beak = CreateWildlifeMaterial("Wildlife Hornbill Beak", new Color(0.92f, 0.48f, 0.08f));
+        Material bill = CreateWildlifeMaterial("Wildlife Hornbill Casque", new Color(0.88f, 0.66f, 0.18f));
+        Material scale = CreateWildlifeMaterial("Wildlife Monitor Scales", new Color(0.22f, 0.27f, 0.19f));
+        Material eye = CreateWildlifeMaterial("Wildlife Eyes", new Color(0.025f, 0.02f, 0.015f));
+
+        GameObject root = new GameObject("Sarawak Wildlife - Observation Only");
+        Vector3[] positions =
+        {
+            new Vector3(-225f, 0f, -42f),
+            new Vector3(220f, 0f, 128f),
+            new Vector3(-188f, 0f, 212f),
+            new Vector3(175f, 0f, -205f),
+            new Vector3(-95f, 0f, 235f),
+            new Vector3(245f, 0f, -95f)
+        };
+        for (int i = 0; i < positions.Length; i++)
+            positions[i].y = SampleTerrainHeight(positions[i].x, positions[i].z);
+
+        CreateProboscisMonkey(root.transform, "Proboscis Monkey - Forest Group A", positions[0], fur, dark, cream, eye);
+        CreateProboscisMonkey(root.transform, "Proboscis Monkey - Forest Group B", positions[1], fur, dark, cream, eye);
+        CreateHornbill(root.transform, "Rhinoceros Hornbill - Forest Clearing A", positions[2], dark, cream, beak, bill, eye);
+        CreateHornbill(root.transform, "Rhinoceros Hornbill - Forest Clearing B", positions[3], dark, cream, beak, bill, eye);
+        CreateMonitorLizard(root.transform, "Water Monitor - Forest Edge A", positions[4], scale, dark, eye);
+        CreateMonitorLizard(root.transform, "Water Monitor - Forest Edge B", positions[5], scale, dark, eye);
+    }
+
+    private static Material CreateWildlifeMaterial(string name, Color color)
+    {
+        Material material = new Material(FindCompatibleShader());
+        material.name = name;
+        material.color = color;
+        SaveMaterialAsset(material, name.Replace(" ", "") + ".mat");
+        return material;
+    }
+
+    private static GameObject WildlifePart(Transform parent, string name, PrimitiveType shape,
+        Vector3 localPosition, Vector3 localScale, Material material)
+    {
+        GameObject part = GameObject.CreatePrimitive(shape);
+        part.name = name;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = localScale;
+        Renderer renderer = part.GetComponent<Renderer>();
+        if (renderer != null) renderer.sharedMaterial = material;
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+        return part;
+    }
+
+    private static GameObject CreateWildlifeRoot(Transform parent, string name, Vector3 position,
+        float radius, float speed)
+    {
+        GameObject animal = new GameObject(name);
+        animal.transform.SetParent(parent);
+        animal.transform.position = position;
+        SarawakWildlifeAgent agent = animal.AddComponent<SarawakWildlifeAgent>();
+        agent.roamRadius = radius;
+        agent.moveSpeed = speed;
+        agent.turnSpeed = 2.2f;
+        agent.pauseMin = 2f;
+        agent.pauseMax = 7f;
+        return animal;
+    }
+
+    private static void CreateProboscisMonkey(Transform parent, string name, Vector3 position,
+        Material fur, Material dark, Material cream, Material eye)
+    {
+        GameObject animal = CreateWildlifeRoot(parent, name, position, 9f, 1.15f);
+        WildlifePart(animal.transform, "Body", PrimitiveType.Capsule, new Vector3(0f, 0.88f, 0f),
+            new Vector3(0.48f, 0.58f, 0.42f), fur);
+        WildlifePart(animal.transform, "Chest", PrimitiveType.Sphere, new Vector3(0f, 0.78f, 0.27f),
+            new Vector3(0.39f, 0.43f, 0.23f), cream);
+        WildlifePart(animal.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 1.57f, 0.12f),
+            new Vector3(0.37f, 0.39f, 0.34f), fur);
+        WildlifePart(animal.transform, "Nose", PrimitiveType.Sphere, new Vector3(0f, 1.48f, 0.42f),
+            new Vector3(0.18f, 0.25f, 0.17f), cream);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            WildlifePart(animal.transform, "Eye", PrimitiveType.Sphere, new Vector3(side * 0.14f, 1.66f, 0.39f),
+                new Vector3(0.07f, 0.07f, 0.05f), eye);
+            WildlifePart(animal.transform, "Arm", PrimitiveType.Capsule, new Vector3(side * 0.39f, 0.91f, 0.12f),
+                new Vector3(0.14f, 0.47f, 0.14f), fur);
+            WildlifePart(animal.transform, "Leg", PrimitiveType.Capsule, new Vector3(side * 0.2f, 0.34f, -0.02f),
+                new Vector3(0.16f, 0.35f, 0.16f), dark);
+        }
+        WildlifePart(animal.transform, "Long Tail", PrimitiveType.Capsule, new Vector3(0f, 0.45f, -0.58f),
+            new Vector3(0.07f, 0.78f, 0.07f), fur).transform.localRotation = Quaternion.Euler(72f, 0f, 0f);
+    }
+
+    private static void CreateHornbill(Transform parent, string name, Vector3 position,
+        Material dark, Material cream, Material beak, Material casque, Material eye)
+    {
+        GameObject animal = CreateWildlifeRoot(parent, name, position, 7f, 0.75f);
+        WildlifePart(animal.transform, "Body", PrimitiveType.Sphere, new Vector3(0f, 0.83f, 0f),
+            new Vector3(0.46f, 0.52f, 0.76f), dark);
+        WildlifePart(animal.transform, "Breast", PrimitiveType.Sphere, new Vector3(0f, 0.77f, 0.43f),
+            new Vector3(0.34f, 0.39f, 0.32f), cream);
+        WildlifePart(animal.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 1.46f, 0.43f),
+            new Vector3(0.34f, 0.36f, 0.34f), dark);
+        WildlifePart(animal.transform, "Bill", PrimitiveType.Cube, new Vector3(0f, 1.42f, 0.83f),
+            new Vector3(0.19f, 0.17f, 0.57f), beak);
+        WildlifePart(animal.transform, "Casque", PrimitiveType.Sphere, new Vector3(0f, 1.69f, 0.52f),
+            new Vector3(0.25f, 0.15f, 0.3f), casque);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            WildlifePart(animal.transform, "Wing", PrimitiveType.Sphere, new Vector3(side * 0.34f, 0.98f, -0.02f),
+                new Vector3(0.19f, 0.25f, 0.55f), dark);
+            WildlifePart(animal.transform, "Eye", PrimitiveType.Sphere, new Vector3(side * 0.16f, 1.51f, 0.68f),
+                new Vector3(0.055f, 0.055f, 0.045f), eye);
+            WildlifePart(animal.transform, "Leg", PrimitiveType.Cylinder, new Vector3(side * 0.16f, 0.3f, 0.08f),
+                new Vector3(0.055f, 0.18f, 0.055f), beak);
+        }
+        WildlifePart(animal.transform, "Tail", PrimitiveType.Cube, new Vector3(0f, 0.78f, -0.69f),
+            new Vector3(0.12f, 0.1f, 0.42f), cream);
+    }
+
+    private static void CreateMonitorLizard(Transform parent, string name, Vector3 position,
+        Material scales, Material dark, Material eye)
+    {
+        GameObject animal = CreateWildlifeRoot(parent, name, position, 10f, 0.95f);
+        WildlifePart(animal.transform, "Long Body", PrimitiveType.Sphere, new Vector3(0f, 0.35f, 0f),
+            new Vector3(0.48f, 0.3f, 1.15f), scales);
+        WildlifePart(animal.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 0.37f, 0.94f),
+            new Vector3(0.31f, 0.23f, 0.43f), scales);
+        WildlifePart(animal.transform, "Tail", PrimitiveType.Capsule, new Vector3(0f, 0.3f, -1.12f),
+            new Vector3(0.12f, 0.86f, 0.12f), dark).transform.localRotation = Quaternion.Euler(82f, 0f, 0f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            WildlifePart(animal.transform, "Eye", PrimitiveType.Sphere, new Vector3(side * 0.21f, 0.47f, 1.05f),
+                new Vector3(0.055f, 0.055f, 0.055f), eye);
+            WildlifePart(animal.transform, "Leg", PrimitiveType.Capsule, new Vector3(side * 0.34f, 0.19f, 0.48f),
+                new Vector3(0.12f, 0.2f, 0.12f), dark);
+            WildlifePart(animal.transform, "Leg", PrimitiveType.Capsule, new Vector3(side * 0.34f, 0.19f, -0.55f),
+                new Vector3(0.12f, 0.2f, 0.12f), dark);
+        }
     }
 
     private static void BuildLighting()
