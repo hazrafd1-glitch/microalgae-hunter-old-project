@@ -207,3 +207,12 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - [ ] Verify 4x4 entry/exit, WASD steering, braking and camera look.
 - [ ] Verify skiff boarding, river-corridor constraint, camera look and dock-only disembark.
 - [ ] Repeat after respawn or scene reload and check for stale player references.
+
+### Field sample camera recovery and GREEN LAB prompt
+- [ ] Start before the player camera exists; confirm field samples recover the main camera after it becomes active.
+- [ ] Confirm missing/inactive camera lookup is throttled to approximately two-second intervals.
+- [ ] Verify nearest-sample prompt, bottle/net collection, scanner observation and water-meter readout.
+- [ ] Verify journal records and sample collection progression remain intact.
+- [ ] Approach GREEN LAB microscope; confirm prompt appears only while the center ray hits the station within 4 metres.
+- [ ] Press E and confirm microscope opens; move aim away and confirm prompt disappears without duplicate raycasts from GUI rendering.
+- [ ] Verify pause, close, cursor restoration and analysis progression.
