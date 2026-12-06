@@ -110,7 +110,6 @@ public class FieldVehicleController : MonoBehaviour
 
         playerCamera = firstPerson.playerCamera;
         if (characterController != null) characterController.enabled = false;
-        firstPerson.enabled = false;
         playerCamera.SetParent(cameraAnchor != null ? cameraAnchor : transform, false);
         playerCamera.localPosition = Vector3.zero;
         playerCamera.localRotation = Quaternion.identity;
