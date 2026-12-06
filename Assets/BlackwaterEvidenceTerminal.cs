@@ -147,8 +147,8 @@ This document and the engineered-culture incident are fictional game narrative. 
             EvidenceRecovered ? "\\n\\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
             ReviewedClueCount() == 3 ? "\\n\\nMISSION UPDATE: All evidence reviewed. Recover the field log to proceed." :
             "\\n\\nMISSION UPDATE: Review all evidence fragments before recovering the field log.";
-        Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 158f, width - 56f, height - 245f);
-        float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + progressNote), evidenceArea.width - 18f) + 12f);
+        Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 174f, width - 56f, height - 261f);
+        float evidenceHeight = Mathf.Max(evidenceArea.height, body.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 18f) + 12f);
         Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);
         evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);
         GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + reviewProgress + progressNote, body);
@@ -172,7 +172,7 @@ This document and the engineered-culture incident are fictional game narrative. 
             fontStyle = FontStyle.Bold,
             normal = { textColor = new Color(0.35f, 0.9f, 0.72f) }
         };
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 105f, width - 60f, 48f),
+        GUI.Label(new Rect(panel.x + 30f, panel.y + 105f, width - 60f, 64f),
             ClueTitles[selectedClueIndex] + "\\n" + ClueDetails[selectedClueIndex], clueStyle);
 
         string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
