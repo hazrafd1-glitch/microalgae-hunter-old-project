@@ -59,3 +59,4 @@ This page distinguishes source-level implementation from features that still req
 
 A feature is not considered complete merely because its C# source exists. It must be attached to the correct scene objects, tested in Play Mode and included in a working standalone build before being described as release-ready.
 - Added an in-game scientific reference note and a traceable source-policy section citing UNESCO-IOC microalgae monitoring guidance, WHO cyanobacteria guidance and the IOC-UNESCO/WoRMS harmful-microalgae taxonomy reference. Species claims and simulated readings remain explicitly distinguished.
+- Added a dedicated GREEN LAB SOURCES screen, separate from the species codex, with traceable UNESCO-IOC/IAEA, WHO, IOC-UNESCO HAB and WoRMS references plus responsible field-research and biosecurity guidance. Added source-menu and ethics regression checks; Unity UI verification remains pending.
