@@ -43,6 +43,12 @@ public class MicroscopeStation : MonoBehaviour
         }
     }
 
+    public static void ResetAnalysisProgress()
+    {
+        analysedRecords.Clear();
+        activeStation = null;
+    }
+
     public static int AnalysedSampleCount
     {
         get
