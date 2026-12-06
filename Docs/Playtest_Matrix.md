@@ -29,6 +29,9 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | UI scaling | Test at 1280×720 and 1920×1080 | Panels remain usable; long content can scroll |
 | Performance | Explore full environment for 20 minutes | No persistent frame-rate collapse, runaway memory growth or repeated allocations visible in Profiler |
 
+| Scientific references | Open SOURCES from GREEN LAB | UNESCO-IOC/IAEA, WHO, IOC-UNESCO HAB and WoRMS references are readable and scrollable |
+| Responsible field ethics | Read SOURCES guidance | Permission, protected-habitat, decontamination, non-release and harmful-bloom precautions are visible |
+
 ## Regression notes
 
 - The scanner is an observation tool, not a collection tool.
