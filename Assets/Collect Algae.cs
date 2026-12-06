@@ -198,6 +198,12 @@ public class CollectAlgae : MonoBehaviour
             return;
         }
 
+        if (Time.timeScale <= 0f)
+        {
+            SetPromptVisible(false);
+            return;
+        }
+
         CollectAlgae nearest = FindNearestSample();
         bool isNearest = nearest == this;
         float interactionRange = Mathf.Max(0.1f, interactDistance);
