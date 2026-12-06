@@ -157,3 +157,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Field transport prompt distance optimisation: the 4x4 entry prompt, research-skiff boarding prompt and dock-only disembark hint now compare squared distances against squared interaction radii. This avoids repeated square-root distance calculations in their per-frame proximity checks while preserving the configured ranges, prompt timing and G-key interactions. Unity Play Mode and Profiler validation remain outstanding.
+
+
+- BLACKWATER evidence-terminal UI optimisation: `BlackwaterEvidenceTerminal` now caches its main-camera reference and four IMGUI styles, refreshing styles only when the active GUI skin or Game view dimensions change. The access prompt, evidence panel, clue review and recover-then-transmit progression are retained. Unity compilation, camera replacement, resolution/skin changes and Profiler validation remain outstanding.
