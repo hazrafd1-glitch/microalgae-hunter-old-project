@@ -660,16 +660,16 @@ public class MicroscopeStation : MonoBehaviour
                                 monitorLogged = true;
                         }
                         bool canopySurveyComplete = monkeyLogged && hornbillLogged;
-                        missions += "\\n\\nMISSION 04 | CANOPY WATCH\\n" +
+                        missions += "\n\nMISSION 04 | CANOPY WATCH\n" +
                             (canopyWatchReportFiled ? "[COMPLETE] " : canopySurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                            "Rainforest canopy and river-edge wildlife survey\\n" +
+                            "Rainforest canopy and river-edge wildlife survey\n" +
                             (monkeyLogged ? "[COMPLETE] " : "[NEXT] ") +
-                            "1. Record a Proboscis Monkey in the riverine forest.\\n" +
+                            "1. Record a Proboscis Monkey in the riverine forest.\n" +
                             (hornbillLogged ? "[COMPLETE] " : "[NEXT] ") +
-                            "2. Observe a Rhinoceros Hornbill in a forest clearing.\\n" +
+                            "2. Observe a Rhinoceros Hornbill in a forest clearing.\n" +
                             (monitorLogged ? "[OPTIONAL COMPLETE] " : "[OPTIONAL] ") +
-                            "Record an Asian Water Monitor near the wetland edge for a bonus Field Journal entry.\\n" +
-                            "Use V from a respectful distance. Never feed, approach nests or attempt to handle wildlife.\\n\\n" +
+                            "Record an Asian Water Monitor near the wetland edge for a bonus Field Journal entry.\n" +
+                            "Use V from a respectful distance. Never feed, approach nests or attempt to handle wildlife.\n\n" +
                             (canopyWatchReportFiled
                                 ? "REPORT FILED — GREEN LAB has archived the rainforest biodiversity training record. Mission 04 is complete."
                                 : canopySurveyComplete
@@ -683,16 +683,16 @@ public class MicroscopeStation : MonoBehaviour
                         int scannerCount = CountObservationType(observations, "BIO-SCANNER SCREENING");
                         int habitatCountForPulse = CountUniqueHabitats(observations);
                         bool waterwayPulseSurveyComplete = meterCount >= 2 && scannerCount >= 2 && habitatCountForPulse >= 2;
-                        missions += "\\n\\nMISSION 05 | WATERWAY PULSE\\n" +
+                        missions += "\n\nMISSION 05 | WATERWAY PULSE\n" +
                             (waterwayPulseReportFiled ? "[COMPLETE] " : waterwayPulseSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                            "Peatland water-context and screening comparison\\n" +
+                            "Peatland water-context and screening comparison\n" +
                             (meterCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
-                            "1. Record two portable water-quality meter observations. Progress: " + Mathf.Min(meterCount, 2) + " / 2\\n" +
+                            "1. Record two portable water-quality meter observations. Progress: " + Mathf.Min(meterCount, 2) + " / 2\n" +
                             (scannerCount >= 2 ? "[COMPLETE] " : "[NEXT] ") +
-                            "2. Record two preliminary bio-scanner screenings. Progress: " + Mathf.Min(scannerCount, 2) + " / 2\\n" +
+                            "2. Record two preliminary bio-scanner screenings. Progress: " + Mathf.Min(scannerCount, 2) + " / 2\n" +
                             (habitatCountForPulse >= 2 ? "[COMPLETE] " : "[NEXT] ") +
-                            "3. Compare at least two distinct habitat contexts. Progress: " + Mathf.Min(habitatCountForPulse, 2) + " / 2\\n" +
-                            "Use existing field tools at suitable sample points. Meter values and scanner outputs are simulated training data; neither identifies species nor proves pollution or toxin presence.\\n\\n" +
+                            "3. Compare at least two distinct habitat contexts. Progress: " + Mathf.Min(habitatCountForPulse, 2) + " / 2\n" +
+                            "Use existing field tools at suitable sample points. Meter values and scanner outputs are simulated training data; neither identifies species nor proves pollution or toxin presence.\n\n" +
                             (waterwayPulseReportFiled
                                 ? "REPORT FILED — GREEN LAB has archived the waterway comparison training record. Mission 05 is complete."
                                 : waterwayPulseSurveyComplete
@@ -703,14 +703,14 @@ public class MicroscopeStation : MonoBehaviour
                             int synthesisTransects = CollectAlgae.RiverTransectCount;
                             int synthesisSamples = AnalysedSampleCount;
                             bool synthesisReady = synthesisTransects >= 4 && ResearchPrerequisitesComplete;
-                            missions += "\\n\\nMISSION 06 | RIVER-TO-ESTUARY SYNTHESIS\\n" +
+                            missions += "\n\nMISSION 06 | RIVER-TO-ESTUARY SYNTHESIS\n" +
                                 (riverEstuarySynthesisReportFiled ? "[COMPLETE] " : synthesisReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                                "Integrated habitat and microscopy evidence review\\n" +
+                                "Integrated habitat and microscopy evidence review\n" +
                                 (synthesisTransects >= 4 ? "[COMPLETE] " : "[NEXT] ") +
-                                "1. Review all four river transect records. Progress: " + Mathf.Min(synthesisTransects, 4) + " / 4\\n" +
+                                "1. Review all four river transect records. Progress: " + Mathf.Min(synthesisTransects, 4) + " / 4\n" +
                                 (synthesisSamples >= 3 && ResearchPrerequisitesComplete ? "[COMPLETE] " : "[NEXT] ") +
-                                "2. Review at least three analysed sample slides representing three habitat types. Progress: " + Mathf.Min(synthesisSamples, 3) + " / 3\\n" +
-                                "3. Compare habitat notes with microscope morphology exercises. Keep field observations separate from laboratory interpretation; neither dataset alone confirms species identity, toxins or pollution.\\n\\n" +
+                                "2. Review at least three analysed sample slides representing three habitat types. Progress: " + Mathf.Min(synthesisSamples, 3) + " / 3\n" +
+                                "3. Compare habitat notes with microscope morphology exercises. Keep field observations separate from laboratory interpretation; neither dataset alone confirms species identity, toxins or pollution.\n\n" +
                                 (riverEstuarySynthesisReportFiled
                                     ? "REPORT FILED — GREEN LAB has archived the river-to-estuary evidence synthesis training report. Mission 06 is complete."
                                     : synthesisReady
