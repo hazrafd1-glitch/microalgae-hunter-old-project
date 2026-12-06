@@ -29,6 +29,7 @@ public class MicroscopeStation : MonoBehaviour
     private readonly bool[] investigationComplete = new bool[3];
     private string investigationFeedback = "Select an evidence question and choose the conclusion supported by the record.";
     private bool debriefFiled;
+    private bool riverRecoveryReportFiled;
     private string activeReviewRecord;
     private string reviewFeedback = "Choose the scientifically sound interpretation.";
     private int reviewQuestionIndex;
@@ -517,7 +518,25 @@ public class MicroscopeStation : MonoBehaviour
             string report = BuildFieldReport(records);
             GUIStyle reportStyle = this.reportStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle, ref reportScrollPosition);
-            if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
+
+            int recoveryWildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
+            bool recoverySurveyComplete = debriefFiled &&
+                CollectAlgae.RiverTransectCount >= 4 && recoveryWildlifeCount >= 3;
+            if (debriefFiled && recoverySurveyComplete)
+            {
+                GUI.enabled = !riverRecoveryReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
+                    width * 0.42f, 30f), riverRecoveryReportFiled ? "REPORT FILED" : "SUBMIT RIVER RECOVERY REPORT"))
+                {
+                    riverRecoveryReportFiled = true;
+                    statusMessage = "RIVER RECOVERY COMPLETE — GREEN LAB has received the independent baseline training report.";
+                }
+                GUI.enabled = true;
+                if (GUI.Button(new Rect(panel.x + 0.02f * width, panel.yMax - 38f,
+                    width * 0.46f, 30f), "BACK TO SAMPLES"))
+                    showFieldReport = false;
+            }
+            else if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f,
                 width * 0.3f, 30f), "BACK TO SAMPLES"))
                 showFieldReport = false;
             return;
@@ -566,12 +585,14 @@ public class MicroscopeStation : MonoBehaviour
                 int wildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
                 bool recoverySurveyComplete = transectsDone && wildlifeCount >= 3;
                 missions += "\n\nMISSION 02 | RIVER RECOVERY\n" +
-                    (recoverySurveyComplete ? "[COMPLETE] " : "[ACTIVE] ") + "Independent ecological baseline survey\n" +
+                    (riverRecoveryReportFiled ? "[COMPLETE] " : recoverySurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") + "Independent ecological baseline survey\n" +
                     (transectsDone ? "[COMPLETE] " : "[NEXT] ") + "1. Record all four river transect stations aboard the research skiff. Progress: " + Mathf.Min(transectCount, 4) + " / 4\n" +
                     (wildlifeCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Log three wildlife sightings from a respectful distance. Progress: " + Mathf.Min(wildlifeCount, 3) + " / 3\n" +
                     "[INFO] 3. Review TRANSECTS and REPORT in GREEN LAB. Existing records count; no new specimen collection is required.\n\n" +
                     (recoverySurveyComplete
-                        ? "SURVEY COMPLETE — The four habitat stations and three wildlife sightings are recorded. Open the consolidated field report in GREEN LAB for review. These are simulated training records, not real-world environmental findings."
+                        ? (riverRecoveryReportFiled
+                            ? "REPORT FILED — GREEN LAB has archived the independent baseline training report. Mission 02 is complete; the next deployment briefing will follow."
+                            : "SURVEY COMPLETE — The four habitat stations and three wildlife sightings are recorded. Open REPORT in GREEN LAB and submit the River Recovery report. These are simulated training records, not real-world environmental findings.")
                         : "GREEN LAB REQUEST — Establish a cautious post-incident baseline. Compare habitat context only; do not infer pollution, species identity or toxin status from visual observations.");
             }
             GUIStyle missionStyle = this.missionStyle;
