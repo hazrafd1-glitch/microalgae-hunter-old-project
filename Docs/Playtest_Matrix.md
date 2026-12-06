@@ -253,3 +253,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Mission 10 Microalgae Field Discovery: verify it remains hidden until Mission 09 is filed. Test 0/1/2/3 secured samples, three versus fewer distinct sample habitats, 0/1/2/3 scanner observations, and scanner records spanning one/two/three habitats. Confirm existing records count, the Field Journal opens with J, the report remains disabled until both evidence groups reach three habitats, filing is one-time, and the mission board/dossier progression remains readable. Confirm scanner text remains preliminary and does not claim species identity, toxin status or water safety. Test players with no science background and inspect at 1280×720 and 1920×1080 in Unity Play Mode; source inspection alone is not a runtime or accessibility pass.
+
+
+- Mission 11 Microscope Evidence Review: verify it remains locked until Mission 10 is filed. Check that three analysed slides from three habitat types unlock the report; one or two slides and fewer than three habitat types do not. Confirm only analysed records appear in the evidence list, duplicate habitats are not counted twice, existing records count, the report is one-time, and the board resumes correctly. Inspect long sample names and 1280×720/1920×1080 layouts in Unity Play Mode; source inspection is not a runtime pass.
