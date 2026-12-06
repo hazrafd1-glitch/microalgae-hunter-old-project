@@ -54,7 +54,9 @@ public class SarawakWorldMap : MonoBehaviour
         DrawMarker(map, new Vector3(0f, 0f, 35f), "FIELD OUTPOST", new Color(0.95f, 0.82f, 0.35f), expanded);
         DrawMarker(map, new Vector3(92f, 0f, -105f), "GREEN LAB", new Color(0.32f, 1f, 0.62f), expanded);
         DrawMarker(map, new Vector3(-145f, 0f, 170f), "BLACKWATER", new Color(1f, 0.42f, 0.32f), expanded);
-        DrawMarker(map, transform.position, "YOU", Color.white, expanded);
+        FieldVehicleController vehicle = FindFirstObjectByType<FieldVehicleController>();
+        Vector3 playerMapPosition = vehicle != null && vehicle.IsOccupied ? vehicle.transform.position : transform.position;
+        DrawMarker(map, playerMapPosition, vehicle != null && vehicle.IsOccupied ? "YOU / 4x4" : "YOU", Color.white, expanded);
         if (expanded)
         {
             GUIStyle note = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true };
