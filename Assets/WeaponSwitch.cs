@@ -105,6 +105,9 @@ public class WeaponSwitch : MonoBehaviour
     {
         if (Time.timeScale <= 0f || transform.childCount == 0) return;
 
+        // Keep the HUD safe if equipment children are changed during Play Mode.
+        selectedWeapon = Mathf.Clamp(selectedWeapon, 0, transform.childCount - 1);
+
         float cx = Screen.width * 0.5f;
         float cy = Screen.height * 0.5f;
         GUI.color = new Color(0.35f, 1f, 0.9f, 0.95f);
