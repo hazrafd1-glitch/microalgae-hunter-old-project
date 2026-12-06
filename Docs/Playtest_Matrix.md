@@ -30,6 +30,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Performance | Explore full environment for 20 minutes | No persistent frame-rate collapse, runaway memory growth or repeated allocations visible in Profiler |
 
 | Scientific references | Open SOURCES from GREEN LAB | UNESCO-IOC/IAEA, WHO, IOC-UNESCO HAB and WoRMS references are readable and scrollable |
+| Application literature | Open SOURCES and review application bibliography | Peer-reviewed reviews, publication details, DOI/PMC links and strain/condition caveats are readable |
 | Responsible field ethics | Read SOURCES guidance | Permission, protected-habitat, decontamination, non-release and harmful-bloom precautions are visible |
 
 ## Regression notes
