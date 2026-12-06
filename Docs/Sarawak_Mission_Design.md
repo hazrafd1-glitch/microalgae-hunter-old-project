@@ -81,7 +81,7 @@ The source implementation is not equivalent to a verified playable build. Unity 
 - The report is enabled only after both required records exist and can be filed once per session. It is a simulated training record, not a real wildlife census.
 
 
-### Mission 05 — Peatland Pulse
+### Mission 05 — Waterway Pulse
 
 - Unlocks only after the Mission 04 Canopy Watch report is filed.
 - Uses the existing portable water-quality meter and bio-scanner observation actions; no new sample or scene objects are required.
