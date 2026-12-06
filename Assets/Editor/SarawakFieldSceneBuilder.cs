@@ -839,7 +839,7 @@ public static class SarawakFieldSceneBuilder
 
         Transform cameraAnchor = new GameObject("Driving Camera Anchor").transform;
         cameraAnchor.SetParent(vehicle.transform, false);
-        cameraAnchor.localPosition = new Vector3(0f, 2.35f, -5.1f);
+        cameraAnchor.localPosition = new Vector3(0f, 1.85f, 0f);
 
         Transform exitPoint = new GameObject("Driver Exit Point").transform;
         exitPoint.SetParent(vehicle.transform, false);
