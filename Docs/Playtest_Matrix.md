@@ -53,3 +53,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - The avatar-slot test is conditional on real character models being assigned. A successful name selection alone does not prove the correct 3D avatar, portrait, rig or animation is present.
 
 - Story dossier personnel check: confirm the unlocked dossier identifies Dr. Liyana, Dr. Hafiz, Dr. Mei Lin, Dr. Arman and Dr. Viktor Kade with their narrative roles, and clearly labels rescue gameplay as future content rather than a playable objective in the current build.
+
+- Evidence terminal investigation: confirm the three clue tabs can each be opened and marked reviewed; the recovery action remains unavailable until all three are reviewed; after recovery, transmission to GREEN LAB is available; transmitted state displays completion. Check narrow-window scrolling and button layout.
