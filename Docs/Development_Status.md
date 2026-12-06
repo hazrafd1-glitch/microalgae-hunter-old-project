@@ -12,6 +12,8 @@ This page distinguishes source-level implementation from features that still req
 - Unique expedition sample IDs and field journal records.
 - GREEN LAB slide-review progression, field report, codex, sampling protocol and research objectives.
 - BLACKWATER access prerequisites and fictional evidence recovery/transmission.
+- Live GREEN LAB clearance progress at the BLACKWATER security door (samples, slide reviews and habitat diversity).
+- BLACKWATER campaign status tracking for door access, field-log recovery and evidence transmission; evidence state resets for a new expedition.
 - Scrollable field journal and long GREEN LAB research panels.
 - Player incapacitation feedback and recovery at the last safe position.
 - Scientific and release documentation.
