@@ -131,3 +131,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Optimised the first-person controller's IMGUI by caching the title/menu heading, body text and gameplay help GUI styles. `OnGUI()` now ensures the styles exist once and reuses them across GUI events instead of constructing new GUIStyle instances during each draw. Style sizing remains responsive to the initial screen width; visual checks at multiple resolutions and after UI skin changes are still required in Unity.
+
+
+- Optimised the sample collection HUD and Sarawak Field Journal IMGUI: cached the field-log panel/message, journal heading/body, habitat guide and fallback prompt/card GUI styles instead of allocating them on every `OnGUI` draw. Cached styles are rebuilt only when the active GUI skin or screen dimensions change, preserving responsive font sizing after a resolution change. Source-level checks confirm all ten style constructions are inside the one-time refresh method and draw methods reuse cached references. Unity compilation, visual layout and Profiler allocation checks remain outstanding.
