@@ -94,7 +94,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
         GUI.Box(new Rect(18f, 18f, 340f, 58f),
             "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount +
-            (AllResearchersRescued ? "\\nALL FOUR RESEARCHERS SAFE — MISSION COMPLETE" : "\\nLocate and assist the remaining researchers"));
+            (AllResearchersRescued ? "\nALL FOUR RESEARCHERS SAFE — MISSION COMPLETE" : "\nLocate and assist the remaining researchers"));
 
         Camera cam = Camera.main;
         if (cam != null)
