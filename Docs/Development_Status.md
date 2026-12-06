@@ -41,6 +41,9 @@ This page distinguishes source-level implementation from features that still req
 
 - GREEN LAB now provides a final BLACKWATER campaign closure step: after all four researchers are assisted, players must verify three evidence conclusions and explicitly file the final field debrief. The mission board distinguishes rescue completion from chapter closure and retains the unresolved-authorisation evidence standard. Source checks only; Unity UI/Play Mode validation remains pending.
 
+- Added Mission 03, Tidal Frontier, as the next GREEN LAB deployment after the River Recovery report is filed. The generated Sarawak field scene now includes an optional Tidal Mangrove Reserve upgrade with a boardwalk, observation deck, mangrove-style vegetation, a Collared Kingfisher (*Todiramphus chloris*) and a Mudskipper (*Periophthalmus argentilineatus*). Both animals use the existing observation-only wildlife system; players must log each once from a respectful distance and submit the Tidal Frontier report from MISSIONS. This is a simulated training encounter, not a real wildlife census. The reserve can be added to an existing scene from the Environment menu. Source-level implementation only; scene appearance, species model quality, pathing and Play Mode progression remain unverified.
+- Mission 03 report state currently lives in the active GREEN LAB component/session and is not saved across scene reloads. Persistent campaign save data remains a separate task.
+
 ## Must still be verified in Unity
 
 - Open and save the generated Sarawak scene.
