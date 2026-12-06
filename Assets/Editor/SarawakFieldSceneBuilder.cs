@@ -1498,6 +1498,16 @@ public static class SarawakFieldSceneBuilder
 
     private static void ScatterVegetation()
     {
+        // Make vegetation generation safe to repeat from any builder entry point.
+        // Remove only this generator's own root objects in the active scene.
+        GameObject[] previousRoots = SceneManager.GetActiveScene().GetRootGameObjects();
+        foreach (GameObject previousRoot in previousRoots)
+        {
+            if (previousRoot != null &&
+                previousRoot.name.StartsWith("Borneo Tropical Vegetation"))
+                Object.DestroyImmediate(previousRoot);
+        }
+
         string[] prefabPaths = {
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_01_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_02_Prefab.prefab",
