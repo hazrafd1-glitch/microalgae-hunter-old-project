@@ -71,16 +71,18 @@ public class SarawakResearchBoatController : MonoBehaviour
         if (!occupied)
         {
             throttle = steering = 0f;
+            float boardingDistanceSqr = boardingDistance * boardingDistance;
             showBoardPrompt = player != null &&
-                Vector3.Distance(player.transform.position, transform.position) <= boardingDistance;
+                (player.transform.position - transform.position).sqrMagnitude <= boardingDistanceSqr;
             if (showBoardPrompt && InteractPressed())
                 EnterBoat();
             return;
         }
         showBoardPrompt = false;
 
+        float disembarkDistanceSqr = disembarkDockDistance * disembarkDockDistance;
         showDisembarkHint = dockPoint != null &&
-            Vector3.Distance(transform.position, dockPoint.position) <= disembarkDockDistance;
+            (transform.position - dockPoint.position).sqrMagnitude <= disembarkDistanceSqr;
         ReadDrivingInput();
         UpdateBoatCamera();
         if (InteractPressed() && showDisembarkHint)
