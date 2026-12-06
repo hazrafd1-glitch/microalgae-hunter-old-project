@@ -777,10 +777,11 @@ public static class SarawakFieldSceneBuilder
         GameObject old = GameObject.Find("Sarawak Field Coordinator - Nara");
         if (old != null) Object.DestroyImmediate(old);
 
-        Vector3 position = new Vector3(-22f, SampleTerrainHeight(-22f, 18f), 18f);
+        Vector3 position = new Vector3(-22f, SampleTerrainHeight(-22f, 18f) + 1.05f, 18f);
         GameObject npc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         npc.name = "Sarawak Field Coordinator - Nara";
         npc.transform.position = position;
+        npc.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
         npc.transform.localScale = new Vector3(0.78f, 1.05f, 0.78f);
 
         Material uniform = new Material(FindCompatibleShader());
