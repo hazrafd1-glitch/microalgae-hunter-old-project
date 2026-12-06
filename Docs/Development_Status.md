@@ -134,3 +134,5 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - Optimised the sample collection HUD and Sarawak Field Journal IMGUI: cached the field-log panel/message, journal heading/body, habitat guide and fallback prompt/card GUI styles instead of allocating them on every `OnGUI` draw. Cached styles are rebuilt only when the active GUI skin or screen dimensions change, preserving responsive font sizing after a resolution change. Source-level checks confirm all ten style constructions are inside the one-time refresh method and draw methods reuse cached references. Unity compilation, visual layout and Profiler allocation checks remain outstanding.
+
+- Removed another recurring HUD allocation: the objective progress label now reads the existing `collectedCount` field instead of creating a fresh sample-record array just to obtain its length on every GUI draw. The journal/report APIs still return record snapshots when callers explicitly request them.
