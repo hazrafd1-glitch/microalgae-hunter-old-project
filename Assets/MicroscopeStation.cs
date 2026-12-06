@@ -313,14 +313,22 @@ public class MicroscopeStation : MonoBehaviour
         {
             string[] lines = record.Split('\n');
             string sampleName = lines.Length > 0 ? lines[0] : "Unknown sample";
+            string sampleId = "ID not recorded";
             string habitat = "Habitat not recorded";
+            string equipment = "Equipment not recorded";
+            string method = "Collection method not recorded";
             string readings = "No field readings recorded";
             foreach (string line in lines)
             {
+                if (line.StartsWith("SAMPLE ID: ")) sampleId = line.Substring("SAMPLE ID: ".Length);
                 if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
+                if (line.StartsWith("COLLECTION EQUIPMENT: ")) equipment = line.Substring("COLLECTION EQUIPMENT: ".Length);
+                if (line.StartsWith("METHOD NOTE: ")) method = line.Substring("METHOD NOTE: ".Length);
                 if (line.StartsWith("SIMULATED FIELD READINGS: ")) readings = line.Substring("SIMULATED FIELD READINGS: ".Length);
             }
-            report += "\n" + sampleName + "\n" + habitat + " | " + readings + "\n";
+            report += "\n" + sampleName + "  |  " + sampleId +
+                "\n" + habitat + "\n" + equipment + " — " + method +
+                "\n" + readings + "\n";
         }
 
         report += "\nINTERPRETATION GUIDE\n" +
@@ -347,18 +355,22 @@ public class MicroscopeStation : MonoBehaviour
 
     private string BuildMorphologyNote(string record)
     {
+        string sampleId = "ID not recorded";
         string habitat = "unknown";
-        int habitatIndex = record.IndexOf("HABITAT: ");
-        if (habitatIndex >= 0)
+        string equipment = "collection tool not recorded";
+        string[] lines = record.Split('\n');
+        foreach (string line in lines)
         {
-            int start = habitatIndex + "HABITAT: ".Length;
-            int end = record.IndexOf('\n', start);
-            habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
+            if (line.StartsWith("SAMPLE ID: ")) sampleId = line.Substring("SAMPLE ID: ".Length);
+            else if (line.StartsWith("HABITAT: ")) habitat = line.Substring("HABITAT: ".Length);
+            else if (line.StartsWith("COLLECTION EQUIPMENT: ")) equipment = line.Substring("COLLECTION EQUIPMENT: ".Length);
         }
 
-        return "SLIDE REVIEW COMPLETE\nHabitat context: " + habitat +
-            ". Compare cell shape, size, colony arrangement and visible structures. " +
-            "This training simulation does not determine a real species; reliable identification requires suitable microscopy, references and expert verification.";
+        return "SLIDE REVIEW COMPLETE  |  " + sampleId +
+            "\nHabitat: " + habitat + "  |  Collected with: " + equipment +
+            "\nTRAINING CHECKLIST: note cell shape, relative size, single cells vs. chains/colonies, pigment or visible structures, and movement only if observable. " +
+            "Record what you can actually see; do not infer a species from habitat alone. " +
+            "SIMULATED REVIEW — not a real microscope image or confirmed identification. Use reference keys and expert or molecular confirmation when needed.";
     }
 
     private void DrawPrompt()
