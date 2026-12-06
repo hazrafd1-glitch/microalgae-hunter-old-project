@@ -353,7 +353,10 @@ public class MicroscopeStation : MonoBehaviour
                     ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\n\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\nA new biodiversity watch is authorised at the Tidal Mangrove Reserve. Follow the boardwalk to a mangrove-edge observation point and an intertidal mudflat. Record a Collared Kingfisher and a Mudskipper from a respectful distance using V. Do not handle wildlife or enter the mudflat. An optional Little Egret observation is available at the tidal pool.\n\n" + (tidalMangroveReportFiled
                         ? "MISSION 03 COMPLETE — GREEN LAB has archived the tidal biodiversity training report."
                         : "MISSION 03 STATUS — Both target wildlife observations must be logged before the Tidal Frontier report can be filed.") +
-                    "\n\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census."
+                    "\n\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census." +
+                    (canopyWatchReportFiled
+                        ? "\n\nMISSION 04 COMPLETE — GREEN LAB has archived the Canopy Watch rainforest biodiversity training report."
+                        : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nThe rainforest field team has requested a canopy and river-edge biodiversity watch. Visit the existing forest clearings and log a Proboscis Monkey and a Rhinoceros Hornbill using V. An optional Asian Water Monitor observation is available near a wetland edge. Keep your distance, never feed wildlife and do not approach nests. Submit the Canopy Watch report at GREEN LAB after both required records are filed. These are simulated training encounters, not a real wildlife census.")
                     : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
