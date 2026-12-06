@@ -34,6 +34,10 @@ public class CollectAlgae : MonoBehaviour
     private Transform playerTransform;
     private static CollectAlgae activeReader;
     private static readonly HashSet<CollectAlgae> activeSamples = new HashSet<CollectAlgae>();
+    private static int nearestSampleCacheFrame = -1;
+    private static Transform nearestSampleCachePlayer;
+    private static CollectAlgae cachedNearestSample;
+    private static float cachedNearestSampleSqrDistance = float.MaxValue;
     private static int collectedCount;
     private static string latestCollectionMessage = "";
     private static readonly List<string> fieldJournalEntries = new List<string>();
@@ -127,7 +131,10 @@ public class CollectAlgae : MonoBehaviour
         }
 
         if (!collected && activeSamples.Add(this))
+        {
             registrationOrder = nextRegistrationOrder++;
+            InvalidateNearestSampleCache();
+        }
     }
 
     private void Start()
@@ -193,14 +200,22 @@ public class CollectAlgae : MonoBehaviour
 
         CollectAlgae nearest = FindNearestSample();
         bool isNearest = nearest == this;
-        bool inRange = Vector3.Distance(transform.position, playerTransform.position) <= interactDistance;
-        bool canInteract = isNearest && inRange;
+        float interactionRange = Mathf.Max(0.1f, interactDistance);
+        bool canInteract = isNearest &&
+            cachedNearestSampleSqrDistance <= interactionRange * interactionRange;
 
-        if (isNearest || nearest == null)
-            SetPromptVisible(canInteract);
+        SetPromptVisible(canInteract);
 
         if (canInteract && InteractPressed())
             OpenInfoCard();
+    }
+
+    private static void InvalidateNearestSampleCache()
+    {
+        nearestSampleCacheFrame = -1;
+        nearestSampleCachePlayer = null;
+        cachedNearestSample = null;
+        cachedNearestSampleSqrDistance = float.MaxValue;
     }
 
     private void CachePlayerCamera()
@@ -212,22 +227,31 @@ public class CollectAlgae : MonoBehaviour
 
     private CollectAlgae FindNearestSample()
     {
-        CollectAlgae nearest = null;
-        float nearestDistance = float.MaxValue;
+        if (nearestSampleCacheFrame == Time.frameCount &&
+            nearestSampleCachePlayer == playerTransform)
+            return cachedNearestSample;
+
+        cachedNearestSample = null;
+        cachedNearestSampleSqrDistance = float.MaxValue;
+        Vector3 playerPosition = playerTransform.position;
 
         foreach (CollectAlgae sample in activeSamples)
         {
             if (sample == null || sample.collected) continue;
 
-            float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
-            if (distance <= sample.interactDistance && distance < nearestDistance)
+            float sqrDistance = (sample.transform.position - playerPosition).sqrMagnitude;
+            float interactionRange = Mathf.Max(0.1f, sample.interactDistance);
+            if (sqrDistance <= interactionRange * interactionRange &&
+                sqrDistance < cachedNearestSampleSqrDistance)
             {
-                nearestDistance = distance;
-                nearest = sample;
+                cachedNearestSampleSqrDistance = sqrDistance;
+                cachedNearestSample = sample;
             }
         }
 
-        return nearest;
+        nearestSampleCachePlayer = playerTransform;
+        nearestSampleCacheFrame = Time.frameCount;
+        return cachedNearestSample;
     }
 
     private bool JournalPressed()
@@ -328,6 +352,7 @@ public class CollectAlgae : MonoBehaviour
         }
         collected = true;
         collectedCount++;
+        InvalidateNearestSampleCache();
         string collectionTool = WeaponSwitch.ActiveToolName;
         string toolDisplayName = collectionTool == "Plankton_Net" ? "PLANKTON NET" :
             collectionTool == "Microalgae_Scanner" ? "BIO-SCANNER" :
@@ -672,7 +697,8 @@ public class CollectAlgae : MonoBehaviour
 
     private void OnDisable()
     {
-        activeSamples.Remove(this);
+        if (activeSamples.Remove(this))
+            InvalidateNearestSampleCache();
 
         if (promptTextUI != null) promptTextUI.SetActive(false);
 
