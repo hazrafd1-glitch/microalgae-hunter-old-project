@@ -121,3 +121,8 @@ Mission 09 is a plain-language introduction intended for players with no science
 - Provide optional hints and retryable choices without time pressure or score penalties.
 - Let curiosity and exploration lead; no prior biology knowledge or memorisation should be required.
 - Keep scientific accuracy: simple explanations must not turn a clue into a definitive species or safety claim.
+
+
+## Mission 10 — Microalgae Field Discovery
+
+Unlocked after the beginner-friendly Mission 09 report is filed. Players return to field exploration and compare evidence from three habitat types. The task requires three secured samples spanning three habitats and three preliminary bio-scanner observations spanning three habitats. Existing valid records count, avoiding unnecessary repetition. The GREEN LAB briefing uses plain language and directs players to the Field Journal (J) to compare habitat notes and collection/scanner records. The scanner is explicitly a preliminary clue, never a species, toxin or water-safety confirmation. This mission is designed as an exploration-and-observation activity rather than another quiz; its report flag is session-level until campaign save persistence is implemented.
