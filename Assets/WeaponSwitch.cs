@@ -102,7 +102,8 @@ public class WeaponSwitch : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Time.timeScale <= 0f || !createdFallbackScanner) return;
+        if (Time.timeScale <= 0f || transform.childCount == 0) return;
+
         float cx = Screen.width * 0.5f;
         float cy = Screen.height * 0.5f;
         GUI.color = new Color(0.35f, 1f, 0.9f, 0.95f);
@@ -118,10 +119,25 @@ public class WeaponSwitch : MonoBehaviour
             wordWrap = true
         };
         kitStyle.normal.textColor = new Color(0.82f, 1f, 0.94f);
-        string[] labels = { "1  WATER BOTTLE", "2  PLANKTON NET", "3  BIO-SCANNER", "4  WATER-QUALITY METER" };
-        string active = selectedWeapon >= 0 && selectedWeapon < labels.Length ? labels[selectedWeapon] : labels[0];
+        string toolName = transform.GetChild(selectedWeapon).name;
+        string active = FormatToolName(toolName);
+        string controls = transform.childCount >= 4
+            ? "1 / 2 / 3 / 4 SWITCH  •  Q CYCLE"
+            : "NUMBER KEYS / Q TO SWITCH";
         GUI.Box(new Rect(Screen.width * 0.5f - 210f, Screen.height - 58f, 420f, 34f),
-            active + "     |     1 / 2 / 3 / 4 TO SWITCH  •  Q CYCLE", kitStyle);
+            active + "     |     " + controls, kitStyle);
+    }
+
+    private string FormatToolName(string toolName)
+    {
+        switch (toolName)
+        {
+            case "Water_Sampling_Bottle": return "WATER SAMPLING BOTTLE";
+            case "Plankton_Net": return "PLANKTON NET";
+            case "Microalgae_Scanner": return "BIO-SCANNER";
+            case "Water_Quality_Meter": return "WATER-QUALITY METER";
+            default: return toolName.Replace("_", " ").ToUpper();
+        }
     }
 
     private void Update()
