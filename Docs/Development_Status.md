@@ -38,6 +38,9 @@ This page distinguishes source-level implementation from features that still req
 
 - BLACKWATER rescue interactions now use one active shared controller for the four researcher proxies: one camera lookup/raycast and one E-key check per frame, with prompt ownership handed to another active researcher if the current HUD owner is disabled. Rescue gating, unique researcher IDs and the four-person count remain intact. Source-level checks completed; Unity Play Mode validation is still required.
 
+
+- GREEN LAB now provides a final BLACKWATER campaign closure step: after all four researchers are assisted, players must verify three evidence conclusions and explicitly file the final field debrief. The mission board distinguishes rescue completion from chapter closure and retains the unresolved-authorisation evidence standard. Source checks only; Unity UI/Play Mode validation remains pending.
+
 ## Must still be verified in Unity
 
 - Open and save the generated Sarawak scene.
