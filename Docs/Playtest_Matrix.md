@@ -169,3 +169,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Field-kit material lifecycle regression: force the fallback kit to generate, verify all four tools render with URP Lit, Standard or Unlit/Color as available, then destroy/reload the holder repeatedly and inspect the Memory Profiler for stale generated materials. Simulate a missing shader in a controlled test and confirm a clear error is logged without a null-shader Material construction exception. Confirm tool switching, scanner pulse, and material appearance remain correct in Play Mode.
+
+- Sarawak environment HUD regression: enter the field scene and verify the clock renders on the first line and DAY/NIGHT plus CLEAR/TROPICAL MIST on the second line, with no visible literal `\\n` text. Toggle weather with T and confirm the HUD updates; advance through day/night and check the clock and lighting remain synchronized. Inspect at 1280×720 and 1920×1080. Unity visual/Play Mode validation required.
