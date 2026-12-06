@@ -429,16 +429,16 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", heading);
         GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft };
         body.normal.textColor = Color.white;
-        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0
+        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
             content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
         if (wildlifeObservationEntries.Count > 0)
         {
-            content += "\\n\\nWILDLIFE OBSERVATIONS";
+            content += "\n\nWILDLIFE OBSERVATIONS";
             for (int i = 0; i < wildlifeObservationEntries.Count; i++)
-                content += "\\n\\n" + (i + 1) + ". " + wildlifeObservationEntries[i];
+                content += "\n\n" + (i + 1) + ". " + wildlifeObservationEntries[i];
         }
         if (fieldObservationEntries.Count > 0)
         {
