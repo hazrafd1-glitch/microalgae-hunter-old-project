@@ -797,12 +797,12 @@ public class MicroscopeStation : MonoBehaviour
                 {
                     int reviewedSlides = AnalysedSampleCount;
                     bool labReviewReady = ResearchPrerequisitesComplete;
-                    missions += "\\n\\nMISSION 11 | MICROSCOPE EVIDENCE REVIEW\\n" +
+                    missions += "\n\nMISSION 11 | MICROSCOPE EVIDENCE REVIEW\n" +
                         (labEvidenceReviewReportFiled ? "[COMPLETE] " : labReviewReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                        "Connect field samples with microscope observations\\n" +
-                        (reviewedSlides >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Review at least three collected slides at the digital microscope. Progress: " + Mathf.Min(reviewedSlides, 3) + " / 3\\n" +
-                        (labReviewReady ? "[COMPLETE] " : "[NEXT] ") + "2. Make sure your reviewed samples represent at least three habitat types.\\n" +
-                        "3. Compare field records with visible structures on the training slides. Keep observations and interpretations separate.\\n\\n" +
+                        "Connect field samples with microscope observations\n" +
+                        (reviewedSlides >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Review at least three collected slides at the digital microscope. Progress: " + Mathf.Min(reviewedSlides, 3) + " / 3\n" +
+                        (labReviewReady ? "[COMPLETE] " : "[NEXT] ") + "2. Make sure your reviewed samples represent at least three habitat types.\n" +
+                        "3. Compare field records with visible structures on the training slides. Keep observations and interpretations separate.\n\n" +
                         (labEvidenceReviewReportFiled ? "REPORT FILED — GREEN LAB has archived the field-to-microscope evidence review." : labReviewReady ? "REVIEW READY — Open the Mission 11 panel and file the evidence review." : "RETURN TO THE DIGITAL MICROSCOPE — Existing sample records count; no new collection is required.");
                 }
             }
