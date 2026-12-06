@@ -746,6 +746,16 @@ public class MicroscopeStation : MonoBehaviour
                                     : bloomResponseDrillComplete
                                         ? "DRILL COMPLETE — File the Mission 07 report below."
                                         : "OPEN THE BLOOM RESPONSE DRILL — Complete three short evidence-based decisions. No field collection or contact with a suspected bloom is required.");
+                            if (bloomPreparednessReportFiled)
+                            {
+                                missions += "\n\nMISSION 08 | MICROSCOPE MORPHOLOGY CALIBRATION\n" +
+                                    (morphologyCalibrationReportFiled ? "[COMPLETE] " : morphologyCalibrationComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                                    "Describe visible microalgal structures cautiously\n" +
+                                    (morphologyCalibrationQuestionIndex >= 1 ? "[COMPLETE] " : "[NEXT] ") + "1. Record chain-like cell arrangement without assigning a species name.\n" +
+                                    (morphologyCalibrationQuestionIndex >= 2 ? "[COMPLETE] " : "[NEXT] ") + "2. Recognise a possible silica-containing diatom frustule without inferring toxicity or habitat.\n" +
+                                    (morphologyCalibrationQuestionIndex >= 3 ? "[COMPLETE] " : "[NEXT] ") + "3. Use diagnostic references or expert confirmation when basic microscopy is inconclusive.\n\n" +
+                                    (morphologyCalibrationReportFiled ? "REPORT FILED — The microscope morphology calibration is complete." : morphologyCalibrationComplete ? "CALIBRATION COMPLETE — File the Mission 08 report below." : "OPEN MORPHOLOGY CALIBRATION — Complete three evidence-based observations; no real species identification is claimed.");
+                            }
                         }
                     }
                 }
@@ -757,6 +767,7 @@ public class MicroscopeStation : MonoBehaviour
             if (canopyWatchReportFiled) missionScrollHeight -= 46f;
             if (waterwayPulseReportFiled) missionScrollHeight -= 32f;
             if (riverEstuarySynthesisReportFiled) missionScrollHeight -= 32f;
+            if (bloomPreparednessReportFiled) missionScrollHeight -= 32f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
