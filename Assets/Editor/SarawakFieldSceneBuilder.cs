@@ -45,6 +45,7 @@ public static class SarawakFieldSceneBuilder
         BuildResearchCamp();
         BuildFieldCoordinator();
         BuildFieldVehicle();
+        BuildResearchBoat();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
         BuildResearcherRescueBay();
@@ -923,6 +924,184 @@ public static class SarawakFieldSceneBuilder
         driving.driverSeat = seat;
         driving.cameraAnchor = cameraAnchor;
         driving.exitPoint = exitPoint;
+    }
+
+    [MenuItem("Microalgae Hunter/Gameplay/Add River Research Boat And Jetty")]
+    public static void AddResearchBoatToCurrentScene()
+    {
+        if (Object.FindAnyObjectByType<Terrain>() == null)
+        {
+            EditorUtility.DisplayDialog("River Research Boat",
+                "Open SarawakFieldScene first. No Terrain was found in the active scene.", "OK");
+            return;
+        }
+
+        BuildResearchBoat();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("River Research Boat Added",
+            "A research skiff and timber river jetty have been added. Walk to the jetty and press G near the boat to board. Use WASD and mouse look; return close to the jetty before pressing G to disembark.",
+            "OK");
+    }
+
+    private static void BuildResearchBoat()
+    {
+        GameObject previousBoat = GameObject.Find("Sarawak River Research Skiff");
+        if (previousBoat != null) Object.DestroyImmediate(previousBoat);
+        GameObject previousJetty = GameObject.Find("Sarawak River Research Jetty");
+        if (previousJetty != null) Object.DestroyImmediate(previousJetty);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        Material hullMaterial = new Material(FindCompatibleShader());
+        hullMaterial.name = "River Skiff Deep Teal Hull";
+        hullMaterial.color = new Color(0.055f, 0.20f, 0.20f);
+        SaveMaterialAsset(hullMaterial, "RiverSkiffHull.mat");
+
+        Material deckMaterial = new Material(FindCompatibleShader());
+        deckMaterial.name = "River Skiff Warm Deck";
+        deckMaterial.color = new Color(0.52f, 0.39f, 0.23f);
+        SaveMaterialAsset(deckMaterial, "RiverSkiffDeck.mat");
+
+        Material trimMaterial = new Material(FindCompatibleShader());
+        trimMaterial.name = "River Skiff Dark Trim";
+        trimMaterial.color = new Color(0.09f, 0.12f, 0.12f);
+        SaveMaterialAsset(trimMaterial, "RiverSkiffTrim.mat");
+
+        Material canopyMaterial = new Material(FindCompatibleShader());
+        canopyMaterial.name = "River Skiff Research Canopy";
+        canopyMaterial.color = new Color(0.76f, 0.82f, 0.74f);
+        SaveMaterialAsset(canopyMaterial, "RiverSkiffCanopy.mat");
+
+        Vector3 boatPosition = new Vector3(53f, 0f, 82f);
+        boatPosition.y = terrain.SampleHeight(boatPosition) + terrain.transform.position.y + 0.16f;
+        Vector3 riverDirection = new Vector3(-17f, 0f, 58f).normalized;
+
+        GameObject boat = new GameObject("Sarawak River Research Skiff");
+        boat.transform.position = boatPosition;
+        boat.transform.rotation = Quaternion.LookRotation(riverDirection, Vector3.up);
+
+        BoxCollider hullCollider = boat.AddComponent<BoxCollider>();
+        hullCollider.center = new Vector3(0f, 0.25f, 0f);
+        hullCollider.size = new Vector3(2.25f, 0.65f, 4.8f);
+
+        Rigidbody body = boat.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+
+        GameObject hull = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        hull.name = "Skiff Hull";
+        hull.transform.SetParent(boat.transform, false);
+        hull.transform.localPosition = new Vector3(0f, 0.22f, 0f);
+        hull.transform.localScale = new Vector3(2.15f, 0.55f, 4.65f);
+        hull.GetComponent<Renderer>().sharedMaterial = hullMaterial;
+        Object.DestroyImmediate(hull.GetComponent<Collider>());
+
+        GameObject deck = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        deck.name = "Open Research Deck";
+        deck.transform.SetParent(boat.transform, false);
+        deck.transform.localPosition = new Vector3(0f, 0.53f, 0.05f);
+        deck.transform.localScale = new Vector3(1.85f, 0.12f, 3.7f);
+        deck.GetComponent<Renderer>().sharedMaterial = deckMaterial;
+        Object.DestroyImmediate(deck.GetComponent<Collider>());
+
+        GameObject bow = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bow.name = "Raised Bow";
+        bow.transform.SetParent(boat.transform, false);
+        bow.transform.localPosition = new Vector3(0f, 0.48f, 1.85f);
+        bow.transform.localScale = new Vector3(1.75f, 0.35f, 0.75f);
+        bow.GetComponent<Renderer>().sharedMaterial = hullMaterial;
+        Object.DestroyImmediate(bow.GetComponent<Collider>());
+
+        GameObject console = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        console.name = "Navigation And Sample Console";
+        console.transform.SetParent(boat.transform, false);
+        console.transform.localPosition = new Vector3(0f, 0.95f, -1.05f);
+        console.transform.localScale = new Vector3(0.95f, 0.72f, 0.55f);
+        console.GetComponent<Renderer>().sharedMaterial = trimMaterial;
+        Object.DestroyImmediate(console.GetComponent<Collider>());
+
+        GameObject canopy = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        canopy.name = "Light Research Canopy";
+        canopy.transform.SetParent(boat.transform, false);
+        canopy.transform.localPosition = new Vector3(0f, 1.75f, -0.85f);
+        canopy.transform.localScale = new Vector3(1.75f, 0.12f, 1.7f);
+        canopy.GetComponent<Renderer>().sharedMaterial = canopyMaterial;
+        Object.DestroyImmediate(canopy.GetComponent<Collider>());
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            GameObject support = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            support.name = "Canopy Support";
+            support.transform.SetParent(boat.transform, false);
+            support.transform.localPosition = new Vector3(side * 0.72f, 1.28f, -0.85f);
+            support.transform.localScale = new Vector3(0.055f, 0.48f, 0.055f);
+            support.GetComponent<Renderer>().sharedMaterial = trimMaterial;
+            Object.DestroyImmediate(support.GetComponent<Collider>());
+        }
+
+        Transform cameraAnchor = new GameObject("Skiff Camera Anchor").transform;
+        cameraAnchor.SetParent(boat.transform, false);
+        cameraAnchor.localPosition = new Vector3(0f, 1.1f, 0f);
+
+        Vector3 dockPosition = new Vector3(61f, 0f, 91f);
+        dockPosition.y = terrain.SampleHeight(dockPosition) + terrain.transform.position.y + 0.55f;
+        GameObject jetty = new GameObject("Sarawak River Research Jetty");
+        jetty.transform.position = dockPosition;
+
+        Vector3 walkwayDirection = new Vector3(8f, 0f, 9f).normalized;
+        float walkwayYaw = Mathf.Atan2(walkwayDirection.x, walkwayDirection.z) * Mathf.Rad2Deg;
+        GameObject walkway = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        walkway.name = "Timber Jetty Walkway";
+        walkway.transform.SetParent(jetty.transform, false);
+        walkway.transform.localPosition = new Vector3(-3.5f, -0.1f, -4f);
+        walkway.transform.localRotation = Quaternion.Euler(0f, walkwayYaw, 0f);
+        walkway.transform.localScale = new Vector3(3.2f, 0.32f, 11f);
+        walkway.GetComponent<Renderer>().sharedMaterial = deckMaterial;
+
+        GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        platform.name = "Research Boarding Platform";
+        platform.transform.SetParent(jetty.transform, false);
+        platform.transform.localPosition = new Vector3(0f, 0f, 0f);
+        platform.transform.localScale = new Vector3(5.2f, 0.42f, 6.2f);
+        platform.GetComponent<Renderer>().sharedMaterial = deckMaterial;
+
+        for (int x = -1; x <= 1; x += 2)
+        {
+            for (int z = -1; z <= 1; z += 2)
+            {
+                GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                post.name = "Jetty Support Post";
+                post.transform.SetParent(jetty.transform, false);
+                post.transform.localPosition = new Vector3(x * 2.0f, -0.9f, z * 2.3f);
+                post.transform.localScale = new Vector3(0.22f, 1.0f, 0.22f);
+                post.GetComponent<Renderer>().sharedMaterial = trimMaterial;
+            }
+        }
+
+        CreateSign(jetty.transform, "RIVER RESEARCH JETTY  |  BOARD SKIFF",
+            dockPosition + new Vector3(0f, 2.4f, 0f), 1.0f, new Color(0.72f, 1f, 0.86f));
+
+        Transform dockPoint = new GameObject("Jetty Disembark Point").transform;
+        dockPoint.SetParent(jetty.transform, false);
+        dockPoint.localPosition = new Vector3(0f, 0.2f, 0f);
+
+        Transform exitPoint = new GameObject("Skiff Exit Point").transform;
+        exitPoint.SetParent(boat.transform, false);
+        exitPoint.localPosition = new Vector3(1.6f, 0.5f, -0.2f);
+
+        SarawakResearchBoatController controller = boat.AddComponent<SarawakResearchBoatController>();
+        controller.cameraAnchor = cameraAnchor;
+        controller.exitPoint = exitPoint;
+        controller.dockPoint = dockPoint;
+        controller.riverWaypoints = GetRiverPath();
+        controller.boardingDistance = 8.5f;
+        controller.disembarkDockDistance = 12f;
+        controller.forwardSpeed = 7.5f;
+        controller.reverseSpeed = 3f;
     }
 
     private static void BuildResearchCamp()
