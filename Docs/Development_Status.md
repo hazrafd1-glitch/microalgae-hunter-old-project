@@ -250,3 +250,9 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Fixed the BLACKWATER evidence terminal scroll-view label to use its declared cached `bodyStyle`, removing an invalid style identifier in the source.
 - Moved the shared four-researcher rescue HUD target raycast from `OnGUI` into the single HUD-owner `Update` path. `OnGUI` now draws cached prompt text only; the existing centre-ray occlusion, configured interaction-distance check, evidence-transmission gate and unique rescue tracking are retained.
 - Source-level checks only. Unity compilation, Play Mode, scene-transition and visual validation remain outstanding.
+
+
+## Camera recovery follow-up
+
+- `BlackwaterFacilityDoor` and `MicroscopeStation` now retry missing or inactive MainCamera references at two-second intervals instead of repeatedly querying `Camera.main` each Update. Both clear the cached camera and reset the retry window when disabled; existing prompt, raycast, door-clearance and microscope progression behaviour is retained.
+- Source-level verification only. Camera replacement, late-spawn, scene reload and interaction behaviour still require Unity Play Mode validation.
