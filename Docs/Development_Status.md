@@ -142,3 +142,6 @@ A feature is not considered complete merely because its C# source exists. It mus
 
 
 - BLACKWATER door and equipment HUD optimisation: `BlackwaterFacilityDoor` now caches the active main camera reference and refreshes it only if it becomes unavailable, and reuses a prompt GUI style that is rebuilt only when the GUI skin or screen dimensions change. `WeaponSwitch` similarly caches its field-kit HUD style rather than allocating a new `GUIStyle` for each `OnGUI` event. Door prompt wording, clearance checks, equipment selection and controls remain unchanged. Unity compile, scene-camera replacement, prompt layout and Profiler checks remain outstanding.
+
+
+- GREEN LAB microscope UI optimisation: `MicroscopeStation` now caches the heading, body, dossier, investigation, transect, report, mission, reference, protocol, codex, review, answer, note and station-prompt GUI styles. The cache is refreshed only when the active GUI skin or Game view dimensions change, and is prepared before either the open-panel UI or station prompt is drawn. This removes repeated `GUIStyle` construction from the microscope `OnGUI` path while preserving the existing panels, text, navigation and evidence-review flow. Unity compilation, visual layout at supported resolutions, GUI-skin changes and Profiler checks remain outstanding.
