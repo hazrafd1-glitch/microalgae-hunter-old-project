@@ -295,3 +295,11 @@ A feature is not considered complete merely because its C# source exists. It mus
 - Uses existing Field Journal and microscope records; no new sample collection, scene geometry or fabricated laboratory results are introduced.
 - GREEN LAB shows progress and enables one-time session report filing only when both evidence groups are complete. Mission text keeps visual transects distinct from microscope morphology exercises.
 - Report state remains component/session state, not persistent save data. Unity Play Mode, UI layout, scene availability and Windows build remain unverified.
+
+## Mission 07 — Bloom Response Readiness (source implementation)
+
+- Added after Mission 06 River-to-Estuary Synthesis report filing.
+- A three-question interactive drill teaches precaution around suspected harmful algal blooms, preliminary-screening limitations and responsible, permission-based sampling.
+- Incorrect choices can be retried. Correct answers advance the drill; a separate report action records completion. The completed drill remains resumable until its report is filed.
+- No field sampling or contact with a suspected bloom is requested. Scanner outputs are not treated as toxin confirmation or species identification.
+- Progress/report flags are component-session state, not persistent save data. Unity Play Mode, UI layout, keyboard/mouse flow and Windows build remain unverified.
