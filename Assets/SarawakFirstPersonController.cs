@@ -80,6 +80,7 @@ public class SarawakFirstPersonController : MonoBehaviour
         }
 
         if (menuOpen) return;
+        if (IsInTransport()) return;
 
         PlayerHealth health = GetComponent<PlayerHealth>();
         if (health != null && health.IsDead) return;
@@ -356,6 +357,8 @@ public class SarawakFirstPersonController : MonoBehaviour
             return;
         }
 
+        if (IsInTransport()) return;
+
         GUIStyle help = new GUIStyle(GUI.skin.box)
         {
             alignment = TextAnchor.MiddleLeft,
@@ -369,6 +372,14 @@ public class SarawakFirstPersonController : MonoBehaviour
             "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", help);
     }
 
+
+    private bool IsInTransport()
+    {
+        FieldVehicleController vehicle = FindFirstObjectByType<FieldVehicleController>();
+        if (vehicle != null && vehicle.IsOccupied) return true;
+        SarawakResearchBoatController boat = FindFirstObjectByType<SarawakResearchBoatController>();
+        return boat != null && boat.IsOccupied;
+    }
 
     private void ApplySelectedCharacterVisual()
     {
