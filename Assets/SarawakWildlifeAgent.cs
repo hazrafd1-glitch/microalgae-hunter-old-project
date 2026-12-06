@@ -96,8 +96,12 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private void TryLogObservation()
     {
         if (observationLogged || !ObservationPressed()) return;
-        Camera view = Camera.main;
-        if (view == null || Vector3.Distance(view.transform.position, transform.position) > observationDistance)
+        CacheSceneReferences();
+        if (playerCamera == null) return;
+        Vector3 observerPosition = vehicleController != null && vehicleController.IsOccupied
+            ? vehicleController.transform.position
+            : playerCamera.transform.position;
+        if (Vector3.Distance(observerPosition, transform.position) > observationDistance)
             return;
 
         string record = commonName + " (" + scientificName + "): " + observationNote +
