@@ -827,9 +827,9 @@ public class MicroscopeStation : MonoBehaviour
             }
             if (riverEstuarySynthesisReportFiled)
             {
-                GUI.enabled = !bloomResponseDrillComplete && !bloomPreparednessReportFiled;
+                GUI.enabled = !bloomPreparednessReportFiled;
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 202f,
-                    width * 0.60f, 28f), bloomPreparednessReportFiled ? "BLOOM RESPONSE REPORT FILED" : bloomResponseDrillComplete ? "BLOOM RESPONSE DRILL COMPLETE" : "OPEN BLOOM RESPONSE DRILL"))
+                    width * 0.60f, 28f), bloomPreparednessReportFiled ? "BLOOM RESPONSE REPORT FILED" : bloomResponseDrillComplete ? "RESUME / FILE BLOOM RESPONSE REPORT" : "OPEN BLOOM RESPONSE DRILL"))
                 {
                     showBloomResponseDrill = true;
                     showResearchMissions = false;
