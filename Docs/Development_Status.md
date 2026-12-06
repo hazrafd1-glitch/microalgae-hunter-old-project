@@ -1,0 +1,41 @@
+# Development Status
+
+This page distinguishes source-level implementation from features that still require scene setup or runtime validation.
+
+## Implemented in source
+
+- Separate Sarawak-inspired field-scene generator and gameplay setup menu.
+- Procedural river valley, rainforest terrain styling, research camp and lab/facility environment blockout.
+- Editor setup for a first-person player, camera, field kit and six habitat samples.
+- PC movement, menu, pause, rescue and tool switching.
+- Bottle/net sample collection, scanner-only observation and meter-only readout behaviour.
+- Unique expedition sample IDs and field journal records.
+- GREEN LAB slide-review progression, field report, codex, sampling protocol and research objectives.
+- BLACKWATER access prerequisites and fictional evidence recovery/transmission.
+- Scrollable field journal and long GREEN LAB research panels.
+- Player incapacitation feedback and recovery at the last safe position.
+- Scientific and release documentation.
+
+## Must still be verified in Unity
+
+- Open and save the generated Sarawak scene.
+- Confirm all generated geometry, terrain, colliders, lighting and player spawn work as intended.
+- Confirm the gameplay setup menu can be run more than once without duplicating samples or player objects.
+- Test every control and objective in Play Mode.
+- Confirm the full mission path from first field sample through GREEN LAB and BLACKWATER evidence.
+- Check UI readability at multiple resolutions.
+- Profile CPU, GPU and memory on a modest Windows PC.
+- Resolve any Console warnings/errors or missing asset references.
+
+## Not yet claimed as complete
+
+- A polished final art pass with production-quality tropical vegetation, water, architecture and character animation.
+- A complete audio and music pass.
+- Full enemy navigation, encounter balancing and a complete combat progression loop.
+- Mobile/touch support.
+- Automated build pipeline and signed installer.
+- Public standalone Windows download.
+
+## Release principle
+
+A feature is not considered complete merely because its C# source exists. It must be attached to the correct scene objects, tested in Play Mode and included in a working standalone build before being described as release-ready.
