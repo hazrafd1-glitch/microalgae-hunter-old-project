@@ -54,6 +54,9 @@ public class SarawakFirstPersonController : MonoBehaviour
 
         if (menuOpen) return;
 
+        PlayerHealth health = GetComponent<PlayerHealth>();
+        if (health != null && health.IsDead) return;
+
         // Rescue remains available even when the mouse cursor is unlocked.
         if (RescuePressed())
         {
@@ -115,6 +118,30 @@ public class SarawakFirstPersonController : MonoBehaviour
         // Automatically recover from a missing terrain collider or a deep fall.
         if (transform.position.y < Mathf.Min(lastSafePosition.y, spawnPosition.y) - 10f)
             RescuePlayer();
+    }
+
+    public void RecoverFromIncapacitation()
+    {
+        if (characterController == null)
+            characterController = GetComponent<CharacterController>();
+
+        characterController.enabled = false;
+        Vector3 destination = lastSafePosition.y >= spawnPosition.y - 2.5f
+            ? lastSafePosition
+            : spawnPosition;
+        transform.position = destination + Vector3.up * 0.6f;
+        characterController.enabled = true;
+        verticalVelocity = 0f;
+
+        PlayerHealth health = GetComponent<PlayerHealth>();
+        if (health != null)
+            health.RestoreFullHealth();
+
+        gameStarted = true;
+        menuOpen = false;
+        showControls = false;
+        Time.timeScale = 1f;
+        CaptureCursor(true);
     }
 
     private void RescuePlayer()
