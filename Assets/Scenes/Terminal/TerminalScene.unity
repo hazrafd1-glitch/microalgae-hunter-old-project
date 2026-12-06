@@ -3521,6 +3521,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectAlgae
   infoCardUI: {fileID: 591366098}
   promptTextUI: {fileID: 948067675}
+  sampleName: Field Sample 01
   interactDistance: 3.5
 --- !u!1001 &329542518
 PrefabInstance:
@@ -22589,6 +22590,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectAlgae
   infoCardUI: {fileID: 591366098}
   promptTextUI: {fileID: 948067675}
+  sampleName: Field Sample 02
   interactDistance: 5
 --- !u!135 &1922256217
 SphereCollider:

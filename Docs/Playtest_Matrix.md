@@ -1,0 +1,68 @@
+# Microalgae Hunter — Playtest Matrix
+
+Use this after significant code or scene changes. Record Pass/Fail, Unity version, device and notes for each run.
+
+| Area | Test | Expected result |
+|---|---|---|
+| Startup | Enter Play Mode | Title menu visible; time paused; cursor visible |
+| Character selection | Open CHOOSE RESEARCHER | Four choices appear with names, roles and concise descriptions; no origin/nationality labels |
+| Character persistence | Select Dr. Ren, return to title and reopen selection | Dr. Ren remains selected after menu navigation and app restart |
+| Avatar slot integration | Add a CharacterVisuals child with DrZ, DrRen, DrAya and DrSfiso child objects | Only the selected avatar child is active; absent slots do not break gameplay |
+| Researcher HUD | Start an expedition after selecting each character | HUD shows the selected researcher name without origin or nationality labels |
+| Default protagonist | Clear saved selection and launch | Dr. Z is the default selection and remains identified as the central story protagonist |
+| Movement | Start and move with WASD | Player moves relative to facing direction |
+| Camera | Move mouse | Camera pitch and player yaw respond; pitch remains clamped |
+| Recovery | Press R near a fall or unsafe edge | Player returns to last safe ground or spawn |
+| Pause | Press Escape during play | Menu opens, time pauses and cursor is released |
+| Tools | Press 1, 2, 3, 4 and Q | Correct field tool is visible and active |
+| Bottle | Inspect sample with bottle and confirm | Sample is secured and journal gets one unique record |
+| Net | Inspect sample with net and confirm | Sample is secured and method is recorded as plankton-net collection |
+| Meter | Inspect sample with meter | Readout closes without marking sample as collected |
+| Scanner | Aim at sample and pulse | Preliminary observation appears; no collection occurs |
+| Journal | Press J after collecting multiple samples | Entries show IDs, habitats, tools, methods and readings; content scrolls |
+| Microscope | Open GREEN LAB and view a slide | Slide is marked reviewed and a cautious morphology checklist appears |
+| Microscope reasoning check | Open an unreviewed slide and complete all three evidence questions | Incorrect answers give targeted corrective feedback; all three correct answers are required before the slide is recorded as analysed; habitat, visual bloom appearance and preliminary scanner screening are not treated as definitive identification |
+| Repeat review | Select an already reviewed slide | It is not counted twice |
+| Report | Open Field Report | Each sample is traceable by ID and collection metadata |
+| Report traceability | Review a bottle and a plankton-net record in Field Report | Scenario elapsed time, equipment/method, sample-quality limitation and simulated readings appear for each specimen |
+| Objectives | Complete survey, microscopy and habitat diversity | Three research objectives update correctly |
+| Door | Try BLACKWATER door before prerequisites | Access remains locked with a clear explanation |
+| Door | Complete prerequisites and interact | Door opens |
+| Evidence | Recover and transmit the field log | Both evidence states update in sequence |
+| Damage | Receive enemy damage | Health decreases and damage feedback appears |
+| Incapacitation | Health reaches zero | Movement stops and recovery action appears |
+| Recovery | Select Recover Expedition | Player returns to safe position and health is restored |
+| UI scaling | Test at 1280×720 and 1920×1080 | Panels remain usable; long content can scroll |
+| Performance | Explore full environment for 20 minutes | No persistent frame-rate collapse, runaway memory growth or repeated allocations visible in Profiler |
+
+| Scientific references | Open SOURCES from GREEN LAB | UNESCO-IOC/IAEA, WHO, IOC-UNESCO HAB and WoRMS references are readable and scrollable |
+| Application literature | Open SOURCES and review application bibliography | Peer-reviewed reviews, publication details, DOI/PMC links and strain/condition caveats are readable |
+| Responsible field ethics | Read SOURCES guidance | Permission, protected-habitat, decontamination, non-release and harmful-bloom precautions are visible |
+
+## Regression notes
+
+- The scanner is an observation tool, not a collection tool.
+- The meter is a readout tool, not a collection tool.
+- The field journal and microscope analysis reset at the beginning of a new field survey.
+- Research progression requires at least three secured samples, three reviewed samples and three distinct habitat labels.
+- Blackwater story evidence is fictional narrative, separate from real scientific data.
+- Do not mark a test as passed based only on source inspection. Run it in Unity Play Mode.
+
+- Character selection currently stores the selected researcher and displays their role. Portrait assets, 3D avatar swapping, and character-specific animation are not yet implemented; do not mark those tests as passed until connected and verified in Unity.
+
+- The avatar-slot test is conditional on real character models being assigned. A successful name selection alone does not prove the correct 3D avatar, portrait, rig or animation is present.
+
+- Story dossier personnel check: confirm the unlocked dossier identifies Dr. Liyana, Dr. Hafiz, Dr. Mei Lin, Dr. Arman and Dr. Viktor Kade with their narrative roles, and shows live rescue progress plus the debrief only after all four researchers are assisted.
+
+- Evidence terminal investigation: confirm the three clue tabs can each be opened and marked reviewed; the recovery action remains unavailable until all three are reviewed; after recovery, transmission to GREEN LAB is available; transmitted state displays completion. Check narrow-window scrolling and button layout.
+
+- Missing researcher interaction: after evidence transmission, aim at an NPC with `BlackwaterRescueScientist` and press E; verify the rescue message and count update once. Confirm the shared HUD shows one `0/4` progress display (not four overlapping copies), advances through `4/4`, and announces mission completion. Start a fresh Play Mode session and confirm progress resets to `0/4`. Before evidence transmission, verify interaction is locked and the NPC is not counted. Check duplicate E presses do not increment the same researcher twice. Attach the component to a test NPC with a collider before running this case.
+- GREEN LAB rescue debrief: after field-log transmission, verify mission objectives show the correct rescue count; before 4/4 they direct the player to the lower-access holding bay, and at 4/4 they direct the player back to GREEN LAB for the debrief. Reopen the dossier and confirm the completed debrief discusses investigating the relay shutdown without presenting unverified accusations as established fact.
+- Generated rescue bay: build a fresh Sarawak scene or run the Blackwater mission upgrade; confirm the lower-access holding bay contains four researcher capsule proxies with colliders and `BlackwaterRescueScientist` components. Verify each name/role prompt, evidence-transmission lock, one-time rescue count and no duplicate count. Confirm the proxies are visibly temporary blockout geometry and do not mark character art as complete.
+
+- Witness debrief regression: complete all four rescues and reopen the GREEN LAB story dossier. Verify four separate statements appear (Liyana, Hafiz, Mei Lin and Arman), followed by the four evidence-comparison tasks. Confirm each statement is framed as testimony or a recorded observation, the relay audit is not treated as proof of who ordered the shutdown, and Dr. Viktor Kade is not declared guilty without corroboration. Before 4/4, verify the witness statements remain locked and only the rescue objective/count is shown.
+- Dossier integrity: confirm the SCIENCE VS FICTION heading renders without malformed text, the rescue progress remains 0/4 through 4/4, and no stale text claims the implemented rescue gameplay is future content.
+
+- Interactive evidence review: after 4/4 rescues, open the dossier and select OPEN EVIDENCE REVIEW. Confirm the three tabs cover the culture report, relay audit and lower-level message. For each question, choose an unsupported conclusion and verify corrective feedback without progress; then choose the supported conclusion and verify progress advances exactly once. Confirm 3/3 displays the unresolved-authorisation conclusion, BACK TO STORY DOSSIER returns correctly, and reopening the review retains completion while the GREEN LAB station remains active. Verify the review cannot be opened before all four rescues and check layout at 1280×720 and 1920×1080.
+
+- Field 4x4 vehicle: build or regenerate SarawakFieldScene and verify one vehicle appears beside the research outpost. Approach and press G; confirm first-person movement stops and the follow camera switches behind the vehicle. Test W/S acceleration and reverse, A/D steering, SPACE braking, and G exit. Confirm the player is placed beside the vehicle, first-person camera/control return, scanner F pulse still works on foot, and vehicle collision/terrain contact remain stable on slopes and near camp structures. Test both configured input backends where available and check the on-screen prompts at 1280×720 and 1920×1080.

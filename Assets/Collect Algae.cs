@@ -1,73 +1,598 @@
 using UnityEngine;
+using System.Collections.Generic;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
+/// <summary>
+/// Handles one collectible microalgae sample and tracks field collection progress.
+/// </summary>
 public class CollectAlgae : MonoBehaviour
 {
+    [Header("UI")]
     public GameObject infoCardUI;
     public GameObject promptTextUI;
-    public float interactDistance = 3.5f; // Jarak pengesanan (meter)
+
+    [Header("Sample")]
+    public string sampleName = "Unknown Microalgae";
+    [Tooltip("Freshwater, Brackish, Marine, or Peat Swamp")]
+    public string habitatType = "Freshwater";
+    [TextArea(2, 4)]
+    public string habitatClue = "Search calm, sunlit freshwater near riverbanks and shallow pools.";
+    [TextArea(2, 5)]
+    public string learningNote = "Microalgae are microscopic photosynthetic organisms. Their presence and abundance depend on environmental conditions; a field observation alone cannot identify a species.";
+
+    [Header("Field Measurements - Simulated Scenario Data")]
+    [Tooltip("Illustrative values for gameplay and learning, not real field measurements.")]
+    [Range(0f, 40f)] public float waterTemperatureC = 29f;
+    [Range(0f, 14f)] public float pH = 7f;
+    [Range(0f, 40f)] public float salinityPsu = 0.1f;
+    [Range(0f, 500f)] public float turbidityNtu = 10f;
+
+    [Min(0.1f)] public float interactDistance = 3.5f;
 
     private Transform playerTransform;
-    private bool isReading = false;
+    private static CollectAlgae activeReader;
+    private static readonly HashSet<CollectAlgae> activeSamples = new HashSet<CollectAlgae>();
+    private static int collectedCount;
+    private static string latestCollectionMessage = "";
+    private static readonly List<string> fieldJournalEntries = new List<string>();
+    private static readonly List<string> fieldObservationEntries = new List<string>();
+    private static bool fieldJournalOpen;
+    private static Vector2 fieldJournalScrollPosition;
+    private static float latestCollectionMessageTime;
+    private float previousTimeScale = 1f;
+    private CursorLockMode previousCursorLock;
+    private bool previousCursorVisible;
+    private bool collected;
+    private bool measurementOnly;
+    private float nextScannerObservationTime;
+    private int registrationOrder;
+    private static int nextRegistrationOrder;
 
-    void Start()
+    public static int CollectedSampleCount { get { return collectedCount; } }
+
+    public static string[] GetCollectedSampleRecords()
     {
-        // Cari pemain secara automatik melalui kamera utama
-        if (Camera.main != null)
-            playerTransform = Camera.main.transform;
+        return fieldJournalEntries.ToArray();
     }
 
-    void Update()
+    private void OnEnable()
+    {
+        // A fresh scene/session starts a fresh field survey.
+        if (activeSamples.Count == 0)
+        {
+            collectedCount = 0;
+            nextRegistrationOrder = 0;
+            latestCollectionMessage = "";
+            latestCollectionMessageTime = 0f;
+            fieldJournalEntries.Clear();
+            fieldObservationEntries.Clear();
+            fieldJournalOpen = false;
+            MicroscopeStation.ResetAnalysisProgress();
+        }
+
+        if (!collected && activeSamples.Add(this))
+            registrationOrder = nextRegistrationOrder++;
+    }
+
+    private void Start()
+    {
+        CachePlayerCamera();
+        if (infoCardUI != null) infoCardUI.SetActive(false);
+        if (promptTextUI != null) promptTextUI.SetActive(false);
+    }
+
+    private void CreateWaypointBeacon()
+    {
+        if (transform.Find("Sample_Waypoint_Beam") != null) return;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+
+        Material beaconMaterial = new Material(shader);
+        beaconMaterial.color = new Color(0.08f, 1f, 0.72f);
+        if (beaconMaterial.HasProperty("_EmissionColor"))
+        {
+            beaconMaterial.EnableKeyword("_EMISSION");
+            beaconMaterial.SetColor("_EmissionColor", new Color(0.05f, 1f, 0.65f) * 2.5f);
+        }
+
+        GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        beam.name = "Sample_Waypoint_Beam";
+        beam.transform.SetParent(transform, false);
+        beam.transform.localPosition = new Vector3(0f, 2.0f, 0f);
+        beam.transform.localScale = new Vector3(0.12f, 1.5f, 0.12f);
+        Collider beamCollider = beam.GetComponent<Collider>();
+        if (beamCollider != null) Destroy(beamCollider);
+        beam.GetComponent<Renderer>().material = beaconMaterial;
+
+        GameObject beacon = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        beacon.name = "Sample_Waypoint_Orb";
+        beacon.transform.SetParent(transform, false);
+        beacon.transform.localPosition = new Vector3(0f, 3.7f, 0f);
+        beacon.transform.localScale = Vector3.one * 0.65f;
+        Collider beaconCollider = beacon.GetComponent<Collider>();
+        if (beaconCollider != null) Destroy(beaconCollider);
+        beacon.GetComponent<Renderer>().material = beaconMaterial;
+    }
+
+    private void Update()
     {
         if (playerTransform == null)
         {
-            if (Camera.main != null) playerTransform = Camera.main.transform;
+            CachePlayerCamera();
+            if (playerTransform == null) return;
+        }
+
+        if (GetHudOwner() == this && JournalPressed())
+            fieldJournalOpen = !fieldJournalOpen;
+
+        if (activeReader != null)
+        {
+            if (activeReader == this && InteractPressed())
+                CloseInfoCard();
+            SetPromptVisible(false);
             return;
         }
 
-        // Kira jarak antara pemain dan bola sampel
-        float distance = Vector3.Distance(transform.position, playerTransform.position);
+        CollectAlgae nearest = FindNearestSample();
+        bool isNearest = nearest == this;
+        bool inRange = Vector3.Distance(transform.position, playerTransform.position) <= interactDistance;
+        bool canInteract = isNearest && inRange;
 
-        if (distance <= interactDistance)
+        if (isNearest || nearest == null)
+            SetPromptVisible(canInteract);
+
+        if (canInteract && InteractPressed())
+            OpenInfoCard();
+    }
+
+    private void CachePlayerCamera()
+    {
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
+            playerTransform = mainCamera.transform;
+    }
+
+    private CollectAlgae FindNearestSample()
+    {
+        CollectAlgae nearest = null;
+        float nearestDistance = float.MaxValue;
+
+        foreach (CollectAlgae sample in activeSamples)
         {
-            // Tunjukkan teks "Press [E]" jika kad belum dibuka
-            if (promptTextUI != null && !isReading)
-                promptTextUI.SetActive(true);
+            if (sample == null || sample.collected) continue;
 
-            // Tekan E untuk buka atau tutup kad info
-            if (Input.GetKeyDown(KeyCode.E))
+            float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
+            if (distance <= sample.interactDistance && distance < nearestDistance)
             {
-                if (!isReading)
-                    OpenInfoCard();
-                else
-                    CloseInfoCard();
+                nearestDistance = distance;
+                nearest = sample;
             }
         }
-        else
-        {
-            // Sorokkan teks jika pemain berjalan jauh
-            if (promptTextUI != null && !isReading)
-                promptTextUI.SetActive(false);
-        }
+
+        return nearest;
+    }
+
+    private bool JournalPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.J);
+#endif
+    }
+
+    private bool InteractPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+
+    private void SetPromptVisible(bool visible)
+    {
+        if (promptTextUI != null && promptTextUI.activeSelf != visible)
+            promptTextUI.SetActive(visible);
     }
 
     public void OpenInfoCard()
     {
-        isReading = true;
+        if (collected || activeReader != null) return;
+
+        // The bio-scanner is an observation tool, not a physical sampling device.
+        // Require a bottle or plankton net before the player can secure a specimen.
+        string activeTool = WeaponSwitch.ActiveToolName;
+        if (activeTool == "Microalgae_Scanner")
+        {
+            latestCollectionMessage = "BIO-SCANNER: OBSERVATION ONLY  |  LEFT CLICK / F TO SCAN";
+            latestCollectionMessageTime = Time.unscaledTime;
+            return;
+        }
+
+        measurementOnly = activeTool == "Water_Quality_Meter";
+        bool validSamplingTool = activeTool == "Water_Sampling_Bottle" ||
+            activeTool == "Plankton_Net";
+        if (!measurementOnly && !validSamplingTool)
+        {
+            latestCollectionMessage = "SELECT WATER BOTTLE OR PLANKTON NET TO COLLECT A SAMPLE";
+            latestCollectionMessageTime = Time.unscaledTime;
+            return;
+        }
+        activeReader = this;
+        previousTimeScale = Time.timeScale;
+        previousCursorLock = Cursor.lockState;
+        previousCursorVisible = Cursor.visible;
+
+        SetPromptVisible(false);
         if (infoCardUI != null) infoCardUI.SetActive(true);
-        if (promptTextUI != null) promptTextUI.SetActive(false);
 
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
+    // The bio-scanner provides a preliminary field observation; it never confirms species identity.
+    public void DisplayScannerObservation()
+    {
+        if (collected || Time.unscaledTime < nextScannerObservationTime) return;
+
+        nextScannerObservationTime = Time.unscaledTime + 1.25f;
+        string observation = "BIO-SCANNER SCREENING — " + sampleName +
+            "\nHABITAT: " + habitatType +
+            "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
+        if (!fieldObservationEntries.Contains(observation))
+            fieldObservationEntries.Add(observation);
+        latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
+        latestCollectionMessageTime = Time.unscaledTime;
+    }
+
+    // Closing the sample's information card confirms collection in the field log.
     public void CloseInfoCard()
     {
-        isReading = false;
-        if (infoCardUI != null) infoCardUI.SetActive(false);
+        if (activeReader != this || collected) return;
 
-        Time.timeScale = 1f;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (infoCardUI != null) infoCardUI.SetActive(false);
+        activeReader = null;
+        if (measurementOnly)
+        {
+            fieldObservationEntries.Add("WATER-QUALITY OBSERVATION — " + sampleName +
+                "\nHABITAT: " + habitatType +
+                "\nSIMULATED READINGS: " + FormatMeasurements() +
+                "\nINTERPRETATION: These readings describe this training scenario only. Compare sites and sampling conditions; do not use pH, salinity or turbidity alone to identify organisms or diagnose pollution.");
+            latestCollectionMessage = "WATER-QUALITY OBSERVATION RECORDED — " + sampleName;
+            latestCollectionMessageTime = Time.unscaledTime;
+            measurementOnly = false;
+            Time.timeScale = previousTimeScale;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+            return;
+        }
+        collected = true;
+        collectedCount++;
+        string collectionTool = WeaponSwitch.ActiveToolName;
+        string toolDisplayName = collectionTool == "Plankton_Net" ? "PLANKTON NET" :
+            collectionTool == "Microalgae_Scanner" ? "BIO-SCANNER" :
+            collectionTool == "Water_Quality_Meter" ? "PORTABLE WATER-QUALITY METER" : "WATER SAMPLING BOTTLE";
+        string collectionMethod = collectionTool == "Plankton_Net"
+            ? "PLANKTON NET — concentrates plankton from a water sample; mesh size affects what is retained."
+            : "WATER SAMPLING BOTTLE — collect a labelled water sample for laboratory processing.";
+        string sampleId = "FIELD-" + registrationOrder.ToString("000");
+        string fieldTime = "T+" + Time.timeSinceLevelLoad.ToString("0") + " s (scenario elapsed time)";
+        string handlingChecklist = "FIELD HANDLING: Label the container with sample ID, habitat, date/time and collector details in a real survey. Keep samples appropriately preserved for the target analysis, record any deviations, and rinse equipment between sites to reduce cross-contamination.";
+        string qualityCaution = collectionTool == "Plankton_Net"
+            ? "NET LIMITATION: A net concentrates organisms retained by its mesh; very small cells may pass through. Record mesh size in a real survey and do not treat a net sample as a complete census."
+            : "BOTTLE LIMITATION: A bottle captures water from one place and moment. Mix or subsample only according to the laboratory protocol; a single grab sample may not represent the whole habitat.";
+        fieldJournalEntries.Add(sampleName + "\nSAMPLE ID: " + sampleId + "\nHABITAT: " + habitatType +
+            "\nSCENARIO TIME: " + fieldTime +
+            "\nCOLLECTION EQUIPMENT: " + toolDisplayName + "\nMETHOD NOTE: " + collectionMethod +
+            "\nSAMPLE QUALITY NOTE: " + qualityCaution +
+            "\n" + handlingChecklist +
+            "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
+        bool surveyComplete = collectedCount >= activeSamples.Count;
+        latestCollectionMessage = surveyComplete
+            ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
+            : "SAMPLE SECURED: " + sampleName;
+        latestCollectionMessageTime = Time.unscaledTime;
+
+        Time.timeScale = previousTimeScale;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
+
+        // Hide the specimen but keep this component alive for the shared field-log HUD.
+        foreach (Renderer sampleRenderer in GetComponentsInChildren<Renderer>())
+            sampleRenderer.enabled = false;
+        foreach (Collider sampleCollider in GetComponentsInChildren<Collider>())
+            sampleCollider.enabled = false;
+    }
+
+    private CollectAlgae GetHudOwner()
+    {
+        CollectAlgae owner = null;
+        foreach (CollectAlgae sample in activeSamples)
+        {
+            if (sample != null && (owner == null || sample.registrationOrder < owner.registrationOrder))
+                owner = sample;
+        }
+        return owner;
+    }
+
+    private void OnGUI()
+    {
+        ExpeditionUITheme.Apply();
+        // Always provide a visible fallback prompt/card when scene UI references
+        // have not yet been assigned in the Inspector.
+        if (activeReader == this)
+        {
+            if (infoCardUI == null)
+                DrawFallbackInfoCard();
+            return;
+        }
+
+        if (activeReader == null && promptTextUI == null && playerTransform != null)
+        {
+            CollectAlgae nearest = FindNearestSample();
+            if (nearest == this &&
+                Vector3.Distance(transform.position, playerTransform.position) <= interactDistance)
+            {
+                DrawFallbackInteractionPrompt();
+            }
+        }
+
+        if (GetHudOwner() != this) return;
+
+        DrawHabitatFieldGuide();
+        if (fieldJournalOpen)
+            DrawFieldJournal();
+
+        int totalSamples = activeSamples.Count;
+        if (totalSamples <= 0) return;
+
+        GUIStyle panelStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 75, 14, 22),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(14, 14, 8, 8)
+        };
+        panelStyle.normal.textColor = Color.white;
+
+        float panelWidth = Mathf.Min(310f, Screen.width * 0.42f);
+        Rect panel = new Rect(Screen.width - panelWidth - 18f, 18f, panelWidth, 58f);
+        string objective;
+        int securedSamples = CollectAlgae.GetCollectedSampleRecords().Length;
+        if (securedSamples < 3)
+        {
+            objective = "OBJECTIVE  •  EXPLORE HABITATS & SECURE 3 SAMPLES";
+        }
+        else if (!MicroscopeStation.ResearchPrerequisitesComplete)
+        {
+            objective = "OBJECTIVE  •  GREEN LAB: REVIEW 3 SLIDES & COMPARE 3 HABITATS";
+        }
+        else if (!BlackwaterFacilityDoor.IsOpen)
+        {
+            objective = "OBJECTIVE  •  RETURN TO BLACKWATER SECURITY DOOR";
+        }
+        else if (!BlackwaterEvidenceTerminal.EvidenceRecovered)
+        {
+            objective = "OBJECTIVE  •  ACCESS TERMINAL & RECOVER FIELD LOG";
+        }
+        else if (!BlackwaterEvidenceTerminal.EvidenceTransmitted)
+        {
+            objective = "OBJECTIVE  •  TRANSMIT FIELD LOG TO GREEN LAB";
+        }
+        else
+        {
+            objective = "MISSION 01 COMPLETE  •  LOWER-ACCESS LEAD: FUTURE CHAPTER";
+        }
+        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective + "\nPRESS J FOR JOURNAL", panelStyle);
+
+        if (!string.IsNullOrEmpty(latestCollectionMessage) &&
+            Time.unscaledTime - latestCollectionMessageTime < 3.5f)
+        {
+            GUIStyle messageStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.Clamp(Screen.width / 90, 13, 19),
+                fontStyle = FontStyle.Bold
+            };
+            messageStyle.normal.textColor = new Color(0.45f, 1f, 0.78f);
+            GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
+                Screen.width * 0.5f, 42f), latestCollectionMessage, messageStyle);
+        }
+    }
+
+    private void DrawFieldJournal()
+    {
+        float width = Mathf.Min(620f, Screen.width - 40f);
+        float height = Mathf.Min(520f, Screen.height - 60f);
+        Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+        GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.97f);
+        GUI.Box(panel, GUIContent.none);
+        GUI.color = Color.white;
+        GUIStyle heading = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 22, fontStyle = FontStyle.Bold };
+        heading.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", heading);
+        GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 13, alignment = TextAnchor.UpperLeft };
+        body.normal.textColor = Color.white;
+        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0
+            ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
+            : "";
+        for (int i = 0; i < fieldJournalEntries.Count; i++)
+            content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
+        if (fieldObservationEntries.Count > 0)
+        {
+            content += "\n\nWATER-QUALITY OBSERVATIONS";
+            for (int i = 0; i < fieldObservationEntries.Count; i++)
+                content += "\n\n" + (i + 1) + ". " + fieldObservationEntries[i];
+        }
+        Rect journalArea = new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f);
+        float contentHeight = Mathf.Max(journalArea.height,
+            body.CalcHeight(new GUIContent(content), Mathf.Max(80f, journalArea.width - 24f)) + 16f);
+        Rect contentRect = new Rect(0f, 0f, Mathf.Max(80f, journalArea.width - 18f), contentHeight);
+        fieldJournalScrollPosition = GUI.BeginScrollView(journalArea, fieldJournalScrollPosition, contentRect);
+        GUI.Label(new Rect(6f, 6f, contentRect.width - 12f, contentHeight - 12f), content, body);
+        GUI.EndScrollView();
+        if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.y + height - 48f, width * 0.3f, 32f), "CLOSE  [J]"))
+            fieldJournalOpen = false;
+    }
+
+    // Exploration-first field guide: show habitat clues, never an exact sample marker.
+    private void DrawHabitatFieldGuide()
+    {
+        CollectAlgae next = null;
+        float nearestDistance = float.MaxValue;
+        foreach (CollectAlgae sample in activeSamples)
+        {
+            if (sample == null || sample.collected) continue;
+            float distance = Vector3.Distance(sample.transform.position, playerTransform.position);
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                next = sample;
+            }
+        }
+        if (next == null) return;
+
+        GUIStyle title = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 85, 13, 18),
+            fontStyle = FontStyle.Bold
+        };
+        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
+        GUIStyle body = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 105, 11, 15),
+            wordWrap = true
+        };
+        body.normal.textColor = Color.white;
+
+        float width = Mathf.Min(350f, Screen.width * 0.4f);
+        Rect panel = new Rect(18f, 18f, width, 166f);
+        GUI.Box(panel, GUIContent.none);
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
+            "FIELD GUIDE  •  HABITAT CLUE", title);
+
+        string distanceHint = nearestDistance <= 6f
+            ? "VERY CLOSE — look around the nearby water edge."
+            : nearestDistance <= 18f
+                ? "IN THIS AREA — follow the riverbank or habitat boundary."
+                : nearestDistance <= 40f
+                    ? "IN THE WIDER AREA — explore the next stretch of this habitat."
+                    : "FURTHER AHEAD — continue exploring connected habitat areas.";
+        string toolHint = WeaponSwitch.ActiveToolName == "Water_Sampling_Bottle" ||
+            WeaponSwitch.ActiveToolName == "Plankton_Net"
+                ? "READY: press E near a sample to inspect and collect."
+                : WeaponSwitch.ActiveToolName == "Microalgae_Scanner"
+                    ? "BIO-SCANNER: left click / F for a preliminary observation."
+                    : WeaponSwitch.ActiveToolName == "Water_Quality_Meter"
+                        ? "METER: press E near a sample to read illustrative water conditions."
+                        : "Select the water bottle or plankton net to collect a sample.";
+        string guideText = next.habitatType.ToUpper() + " — " + next.habitatClue +
+            "\n" + distanceHint +
+            "\n" + toolHint +
+            "\nNavigation is by habitat clues, not an exact GPS marker.";
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 124f),
+            guideText, body);
+    }
+
+    private void DrawFallbackInteractionPrompt()
+    {
+        GUIStyle style = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 45, 16, 24),
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(18, 18, 10, 10)
+        };
+        style.normal.textColor = Color.white;
+        float width = Mathf.Min(440f, Screen.width * 0.7f);
+        string activeTool = WeaponSwitch.ActiveToolName;
+        string prompt = activeTool == "Microalgae_Scanner"
+            ? "[LEFT CLICK / F]  SCAN SAMPLE  •  " + sampleName
+            : activeTool == "Water_Quality_Meter"
+                ? "[E]  READ WATER CONDITIONS  •  " + sampleName
+                : activeTool == "Water_Sampling_Bottle" || activeTool == "Plankton_Net"
+                    ? "[E]  COLLECT FIELD SAMPLE  •  " + sampleName
+                    : "SELECT WATER BOTTLE OR PLANKTON NET TO COLLECT";
+        GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.72f,
+            width, 48f), prompt, style);
+    }
+
+    private string FormatMeasurements()
+    {
+        return "Water " + waterTemperatureC.ToString("0.0") + " C  |  pH " + pH.ToString("0.0") +
+            "  |  Salinity " + salinityPsu.ToString("0.0") + " PSU  |  Turbidity " +
+            turbidityNtu.ToString("0") + " NTU";
+    }
+
+    private void DrawFallbackInfoCard()
+    {
+        float width = Mathf.Min(560f, Screen.width - 32f);
+        float height = Mathf.Min(440f, Screen.height - 40f);
+        Rect panel = new Rect((Screen.width - width) * 0.5f,
+            (Screen.height - height) * 0.5f, width, height);
+
+        GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.96f);
+        GUI.Box(panel, GUIContent.none);
+        GUI.color = Color.white;
+
+        GUIStyle title = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.height / 30, 22, 34),
+            fontStyle = FontStyle.Bold
+        };
+        title.normal.textColor = new Color(0.35f, 1f, 0.78f);
+
+        GUIStyle body = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true,
+            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20)
+        };
+        body.normal.textColor = Color.white;
+
+        GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
+            measurementOnly ? "PORTABLE WATER-QUALITY METER" : "FIELD SPECIMEN ANALYSIS", title);
+        GUI.Label(new Rect(panel.x + 32f, panel.y + 78f, width - 64f, 210f),
+            sampleName + "\n\nHABITAT: " + habitatType +
+            "\n\nSIMULATED FIELD READINGS\n" + FormatMeasurements() +
+            "\n\nFIELD NOTE\n" + learningNote +
+            (measurementOnly
+                ? "\n\nMETER READOUT — illustrative scenario values only; this game does not connect to a real sensor. Record the conditions, then use a labelled bottle or plankton net to secure a sample."
+                : "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed."),
+            body);
+
+        GUIStyle button = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = Mathf.Clamp(Screen.height / 55, 15, 20),
+            fontStyle = FontStyle.Bold
+        };
+        if (GUI.Button(new Rect(panel.x + width * 0.2f, panel.y + height - 62f,
+            width * 0.6f, 42f), measurementOnly ? "CLOSE READOUT  [E]" : "SECURE SAMPLE  [E]", button))
+        {
+            CloseInfoCard();
+        }
+    }
+
+    private void OnDisable()
+    {
+        activeSamples.Remove(this);
+
+        if (promptTextUI != null) promptTextUI.SetActive(false);
+
+        if (activeReader == this)
+        {
+            if (infoCardUI != null) infoCardUI.SetActive(false);
+            activeReader = null;
+            Time.timeScale = previousTimeScale;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+        }
     }
 }

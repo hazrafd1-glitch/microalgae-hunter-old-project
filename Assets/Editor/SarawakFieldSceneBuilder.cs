@@ -1,0 +1,1263 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
+using System.IO;
+using System.Linq;
+
+/// <summary>
+/// Creates a separate, editable Sarawak-inspired field environment.
+/// It does not overwrite TerminalScene or change the project's startup scene.
+/// </summary>
+public static class SarawakFieldSceneBuilder
+{
+    private const string SceneFolder = "Assets/Scenes/Sarawak";
+    private const string ScenePath = SceneFolder + "/SarawakFieldScene.unity";
+
+    [MenuItem("Microalgae Hunter/Environment/Build Sarawak Field Scene")]
+    public static void BuildScene()
+    {
+        if (!EditorUtility.DisplayDialog(
+            "Build Sarawak Field Scene",
+            "This creates a NEW scene at " + ScenePath +
+            ". Your existing TerminalScene will not be changed.",
+            "Create Scene", "Cancel"))
+            return;
+
+        if (!AssetDatabase.IsValidFolder(SceneFolder))
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
+                AssetDatabase.CreateFolder("Assets", "Scenes");
+            AssetDatabase.CreateFolder("Assets/Scenes", "Sarawak");
+        }
+
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        scene.name = "SarawakFieldScene";
+
+        BuildTerrain();
+        // Apply the rainforest ground texture and visible forest ridges during initial generation.
+        // This prevents a newly built scene from keeping Unity's default checkerboard terrain.
+        Terrain generatedTerrain = Object.FindAnyObjectByType<Terrain>();
+        if (generatedTerrain != null) ApplySarawakTerrainLook(generatedTerrain, true);
+        BuildWaterway();
+        BuildRiverBanks();
+        BuildWoodenRiverBridge();
+        BuildResearchCamp();
+        BuildFieldVehicle();
+        BuildEcoLaboratory();
+        BuildForbiddenLaboratory();
+        BuildResearcherRescueBay();
+        ScatterVegetation();
+        // Include the riverbank expedition trail in first-time scene generation,
+        // not only when the optional forest-upgrade menu is run later.
+        BuildForestTrail();
+        BuildLighting();
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog(
+            "Sarawak Field Scene Created",
+            "The new scene is saved at:\n" + ScenePath +
+            "\n\nOpen it from the Project window. Your original TerminalScene is untouched.",
+            "OK");
+    }
+
+    private static void BuildTerrain()
+    {
+        TerrainData data = new TerrainData();
+        data.heightmapResolution = 257;
+        data.size = new Vector3(600f, 55f, 600f);
+
+        int resolution = data.heightmapResolution;
+        float[,] heights = new float[resolution, resolution];
+        for (int z = 0; z < resolution; z++)
+        {
+            for (int x = 0; x < resolution; x++)
+            {
+                float nx = (float)x / (resolution - 1);
+                float nz = (float)z / (resolution - 1);
+                float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.035f;
+                float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.009f;
+                float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
+
+                // Carve a shallow, continuous river channel into the terrain itself.
+                // This gives the water a natural bank instead of making it look like
+                // a flat blue strip hovering above the checkerboard terrain.
+                float worldX = nx * data.size.x - data.size.x * 0.5f;
+                float worldZ = nz * data.size.z - data.size.z * 0.5f;
+                float riverDistance = DistanceToRiver(new Vector2(worldX, worldZ));
+                float channel = 1f - Mathf.SmoothStep(8f, 23f, riverDistance);
+                float riverCut = channel * 0.022f;
+
+                heights[z, x] = Mathf.Clamp(
+                    broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f - riverCut,
+                    0f, 0.12f);
+            }
+        }
+        data.SetHeights(0, 0, heights);
+        string terrainDataPath = SceneFolder + "/SarawakTerrainData.asset";
+        if (AssetDatabase.LoadAssetAtPath<TerrainData>(terrainDataPath) != null)
+            AssetDatabase.DeleteAsset(terrainDataPath);
+        AssetDatabase.CreateAsset(data, terrainDataPath);
+        Terrain terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
+        terrain.name = "Sarawak Rainforest Terrain";
+        terrain.transform.position = new Vector3(-300f, 0f, -300f);
+        terrain.drawInstanced = true;
+        terrain.heightmapPixelError = 8f;
+        terrain.basemapDistance = 1000f;
+        // The heightmap above already includes the current river cut. Use the
+        // same v2 marker checked by EnsureRiverChannelCarved so the upgrade command
+        // does not carve the riverbed twice in a freshly generated scene.
+        GameObject channelMarker = new GameObject("Sarawak River Channel - Carved v2");
+        channelMarker.transform.SetParent(terrain.transform, false);
+    }
+
+
+    [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak Terrain Appearance")]
+    public static void UpgradeSarawakTerrainAppearance()
+    {
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            EditorUtility.DisplayDialog("Sarawak Terrain", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+
+        ApplySarawakTerrainLook(terrain, true);
+        EditorUtility.SetDirty(terrain.terrainData);
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog(
+            "Sarawak Terrain Updated",
+            "A natural rainforest ground texture and more visible forest ridges have been rebuilt. The river valley, camp and GREEN LAB plateau were preserved.",
+            "OK");
+    }
+
+    private static void ApplySarawakTerrainLook(Terrain terrain, bool addHills)
+    {
+        string texturePath = SceneFolder + "/SarawakRainforestGround.png";
+        Texture2D ground = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (ground == null)
+        {
+            const int size = 256;
+            ground = new Texture2D(size, size, TextureFormat.RGB24, true);
+            ground.name = "Sarawak Rainforest Ground";
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float n = Mathf.PerlinNoise(x * 0.075f, y * 0.075f);
+                    float detail = Mathf.PerlinNoise(x * 0.23f + 17f, y * 0.23f + 9f);
+                    float shade = Mathf.Clamp01(0.72f + n * 0.22f + detail * 0.12f);
+                    Color soil = Color.Lerp(new Color(0.12f, 0.19f, 0.10f), new Color(0.30f, 0.34f, 0.19f), shade);
+                    if (detail > 0.78f) soil = Color.Lerp(soil, new Color(0.20f, 0.16f, 0.10f), 0.28f);
+                    pixels[y * size + x] = soil;
+                }
+            }
+            ground.SetPixels(pixels);
+            ground.Apply(true, false);
+            File.WriteAllBytes(texturePath, ground.EncodeToPNG());
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
+            ground = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        }
+
+        string layerPath = SceneFolder + "/SarawakRainforestGround.terrainlayer";
+        TerrainLayer layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(layerPath);
+        if (layer == null)
+        {
+            layer = new TerrainLayer();
+            layer.diffuseTexture = ground;
+            layer.tileSize = new Vector2(34f, 34f);
+            AssetDatabase.CreateAsset(layer, layerPath);
+        }
+        else
+        {
+            layer.diffuseTexture = ground;
+            layer.tileSize = new Vector2(34f, 34f);
+            EditorUtility.SetDirty(layer);
+        }
+        terrain.terrainData.terrainLayers = new TerrainLayer[] { layer };
+
+        // Explicitly paint the entire terrain with the single rainforest layer.
+        // Assigning TerrainLayers alone can leave a new TerrainData with zero
+        // alphamap weights, which makes Unity display its default checkerboard.
+        TerrainData paintedData = terrain.terrainData;
+        paintedData.alphamapResolution = 256;
+        float[,,] groundWeights = new float[paintedData.alphamapResolution,
+            paintedData.alphamapResolution, 1];
+        for (int y = 0; y < paintedData.alphamapResolution; y++)
+        {
+            for (int x = 0; x < paintedData.alphamapResolution; x++)
+                groundWeights[y, x, 0] = 1f;
+        }
+        paintedData.SetAlphamaps(0, 0, groundWeights);
+        EditorUtility.SetDirty(paintedData);
+
+        if (addHills)
+        {
+            // Rebuild from a deterministic base heightmap every time. This also
+            // upgrades scenes that already contain the old, barely visible hills.
+            TerrainData data = terrain.terrainData;
+            int resolution = data.heightmapResolution;
+            float[,] heights = new float[resolution, resolution];
+            Vector2[] hillCentres = {
+                new Vector2(-238f, -72f), new Vector2(-205f, 112f),
+                new Vector2(-105f, 228f), new Vector2(55f, 232f),
+                new Vector2(230f, 132f), new Vector2(232f, -182f),
+                new Vector2(-230f, -230f), new Vector2(25f, -248f),
+                new Vector2(-265f, 35f), new Vector2(265f, -35f)
+            };
+
+            for (int z = 0; z < resolution; z++)
+            {
+                for (int x = 0; x < resolution; x++)
+                {
+                    float nx = (float)x / (resolution - 1);
+                    float nz = (float)z / (resolution - 1);
+                    float worldX = terrain.transform.position.x + nx * data.size.x;
+                    float worldZ = terrain.transform.position.z + nz * data.size.z;
+                    Vector2 world = new Vector2(worldX, worldZ);
+
+                    float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.035f;
+                    float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.009f;
+                    float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
+                    float baseHeight = broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f;
+
+                    // Distinct rounded ridges around the playable valley, with a
+                    // second noise layer to break up perfectly smooth mound shapes.
+                    float hills = 0f;
+                    for (int h = 0; h < hillCentres.Length; h++)
+                    {
+                        Vector2 delta = world - hillCentres[h];
+                        float ridge = Mathf.Exp(-((delta.x * delta.x) / (2f * 88f * 88f)
+                            + (delta.y * delta.y) / (2f * 62f * 62f)));
+                        hills += 0.235f * ridge;
+                    }
+                    float ridgeDetail = Mathf.PerlinNoise(worldX * 0.018f + 31f,
+                        worldZ * 0.018f + 7f) * 0.012f;
+
+                    // Keep a clear river valley and preserve a low, walkable camp
+                    // and laboratory plateau.
+                    float riverDistance = DistanceToRiver(world);
+                    float channel = 1f - Mathf.SmoothStep(8f, 23f, riverDistance);
+                    float riverCut = channel * 0.022f;
+                    if (Mathf.Abs(worldX) < 38f && worldZ > 5f && worldZ < 70f)
+                        hills *= 0.12f;
+                    if (Vector2.Distance(world, new Vector2(92f, -105f)) < 38f)
+                        hills *= 0.12f;
+
+                    heights[z, x] = Mathf.Clamp(baseHeight + hills + ridgeDetail - riverCut,
+                        0f, 0.42f);
+                }
+            }
+
+            data.SetHeights(0, 0, heights);
+            GameObject marker = GameObject.Find("Sarawak Gentle Forest Hills - Applied");
+            if (marker == null)
+            {
+                marker = new GameObject("Sarawak Forest Hills - Rebuilt");
+                marker.transform.SetParent(terrain.transform, false);
+            }
+        }
+        terrain.Flush();
+    }
+
+    private static Vector3[] GetRiverPath()
+    {
+        // Sarawak-inspired lowland river: broad natural meanders from forest headwaters
+        // through a floodplain and into a widening coastal estuary at the map edge.
+        // The path is shared by terrain carving, water, banks, bridge and vegetation placement.
+        return new Vector3[] {
+            new Vector3(-278f, 0f, -238f),
+            new Vector3(-245f, 0f, -178f),
+            new Vector3(-198f, 0f, -126f),
+            new Vector3(-145f, 0f, -112f),
+            new Vector3(-98f, 0f, -145f),
+            new Vector3(-52f, 0f, -198f),
+            new Vector3(8f, 0f, -205f),
+            new Vector3(62f, 0f, -165f),
+            new Vector3(112f, 0f, -104f),
+            new Vector3(126f, 0f, -38f),
+            new Vector3(98f, 0f, 22f),
+            new Vector3(45f, 0f, 74f),
+            new Vector3(28f, 0f, 132f),
+            new Vector3(72f, 0f, 184f),
+            new Vector3(148f, 0f, 218f),
+            new Vector3(232f, 0f, 252f),
+            new Vector3(292f, 0f, 278f)
+        };
+    }
+
+    private static float GetRiverHalfWidth(float progress)
+    {
+        // A modest upper reach widens into a broad lower river near the estuary.
+        return Mathf.Lerp(7.5f, 17f, Mathf.SmoothStep(0f, 1f, progress));
+    }
+
+    private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+    {
+        float t2 = t * t;
+        float t3 = t2 * t;
+        return 0.5f * ((2f * p1) + (-p0 + p2) * t +
+            (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
+            (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+    }
+
+    private static void EnsureRiverChannelCarved(Terrain terrain)
+    {
+        if (GameObject.Find("Sarawak River Channel - Carved v2") != null)
+            return;
+
+        TerrainData data = terrain.terrainData;
+        int resolution = data.heightmapResolution;
+        float[,] heights = data.GetHeights(0, 0, resolution, resolution);
+
+        for (int z = 0; z < resolution; z++)
+        {
+            for (int x = 0; x < resolution; x++)
+            {
+                float worldX = terrain.transform.position.x +
+                    (float)x / (resolution - 1) * data.size.x;
+                float worldZ = terrain.transform.position.z +
+                    (float)z / (resolution - 1) * data.size.z;
+                float distance = DistanceToRiver(new Vector2(worldX, worldZ));
+                float channel = 1f - Mathf.SmoothStep(8f, 23f, distance);
+                heights[z, x] = Mathf.Clamp01(heights[z, x] - channel * 0.022f);
+            }
+        }
+
+        data.SetHeights(0, 0, heights);
+        EditorUtility.SetDirty(data);
+        GameObject marker = new GameObject("Sarawak River Channel - Carved v2");
+        marker.transform.SetParent(terrain.transform, false);
+    }
+
+    private static void BuildWaterway()
+    {
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            Debug.LogError("Sarawak river could not be built: no Terrain was found in the open scene.");
+            return;
+        }
+
+        Material water = new Material(FindCompatibleShader());
+        water.name = "Sarawak River Water";
+        water.color = new Color(0.035f, 0.25f, 0.29f, 1f);
+        if (water.HasProperty("_Smoothness")) water.SetFloat("_Smoothness", 0.92f);
+        if (water.HasProperty("_Metallic")) water.SetFloat("_Metallic", 0.08f);
+        SaveMaterialAsset(water, "SarawakRiverWater.mat");
+
+        Vector3[] control = GetRiverPath();
+        System.Collections.Generic.List<Vector3> samples = new System.Collections.Generic.List<Vector3>();
+        const int stepsPerCurve = 12;
+        for (int i = 0; i < control.Length - 1; i++)
+        {
+            Vector3 p0 = control[Mathf.Max(0, i - 1)];
+            Vector3 p1 = control[i];
+            Vector3 p2 = control[i + 1];
+            Vector3 p3 = control[Mathf.Min(control.Length - 1, i + 2)];
+            for (int step = 0; step < stepsPerCurve; step++)
+                samples.Add(CatmullRom(p0, p1, p2, p3, step / (float)stepsPerCurve));
+        }
+        samples.Add(control[control.Length - 1]);
+
+        const float waterLift = 0.16f;
+        Vector3[] vertices = new Vector3[samples.Count * 3];
+        Vector2[] uvs = new Vector2[vertices.Length];
+        int[] triangles = new int[(samples.Count - 1) * 12];
+        float distanceAlongRiver = 0f;
+
+        for (int i = 0; i < samples.Count; i++)
+        {
+            Vector3 tangent;
+            if (i == 0) tangent = samples[1] - samples[0];
+            else if (i == samples.Count - 1) tangent = samples[i] - samples[i - 1];
+            else tangent = samples[i + 1] - samples[i - 1];
+            tangent.y = 0f;
+            tangent.Normalize();
+            Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+            Vector3 centre = samples[i];
+            float riverWidth = GetRiverHalfWidth(i / (float)(samples.Count - 1)) * 2f;
+            Vector3 left = centre + side * (riverWidth * 0.5f);
+            Vector3 right = centre - side * (riverWidth * 0.5f);
+
+            left.y = terrain.SampleHeight(left) + terrain.transform.position.y + waterLift;
+            centre.y = terrain.SampleHeight(centre) + terrain.transform.position.y + waterLift;
+            right.y = terrain.SampleHeight(right) + terrain.transform.position.y + waterLift;
+
+            int v = i * 3;
+            vertices[v] = left;
+            vertices[v + 1] = centre;
+            vertices[v + 2] = right;
+            if (i > 0) distanceAlongRiver += Vector3.Distance(samples[i - 1], samples[i]);
+            uvs[v] = new Vector2(0f, distanceAlongRiver / 12f);
+            uvs[v + 1] = new Vector2(0.5f, distanceAlongRiver / 12f);
+            uvs[v + 2] = new Vector2(1f, distanceAlongRiver / 12f);
+
+            if (i < samples.Count - 1)
+            {
+                int t = i * 12;
+                int next = v + 3;
+                // Two strips, wound upward so the water is visible from above.
+                triangles[t] = v;       triangles[t + 1] = next;     triangles[t + 2] = v + 1;
+                triangles[t + 3] = next; triangles[t + 4] = next + 1; triangles[t + 5] = v + 1;
+                triangles[t + 6] = v + 1; triangles[t + 7] = next + 1; triangles[t + 8] = v + 2;
+                triangles[t + 9] = next + 1; triangles[t + 10] = next + 2; triangles[t + 11] = v + 2;
+            }
+        }
+
+        Mesh riverMesh = new Mesh();
+        riverMesh.name = "Sarawak Winding River Mesh";
+        riverMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        riverMesh.vertices = vertices;
+        riverMesh.uv = uvs;
+        riverMesh.triangles = triangles;
+        riverMesh.RecalculateNormals();
+        riverMesh.RecalculateBounds();
+
+        GameObject river = new GameObject("Sarawak Main River - Northwest to Southeast");
+        MeshFilter filter = river.AddComponent<MeshFilter>();
+        MeshRenderer renderer = river.AddComponent<MeshRenderer>();
+        filter.sharedMesh = riverMesh;
+        renderer.sharedMaterial = water;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        river.isStatic = true;
+    }
+
+    [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak River In Current Scene")]
+    public static void UpgradeRiverInCurrentScene()
+    {
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            EditorUtility.DisplayDialog("Sarawak River", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+
+        // Apply the riverbed once to older scenes created before the channel-carving update.
+        EnsureRiverChannelCarved(terrain);
+
+        // Remove only the old river slabs and previously generated river mesh.
+        for (int i = 1; i <= 6; i++)
+        {
+            GameObject oldSection = GameObject.Find("River Section " + i.ToString("00"));
+            if (oldSection != null) Object.DestroyImmediate(oldSection);
+        }
+        GameObject oldRiver = GameObject.Find("Sarawak Main River - Northwest to Southeast");
+        if (oldRiver != null) Object.DestroyImmediate(oldRiver);
+
+        BuildWaterway();
+        BuildRiverBanks();
+        BuildWoodenRiverBridge();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog(
+            "Sarawak River Updated",
+            "The six block-shaped river sections have been replaced with one winding river mesh. Other scene objects were left unchanged.",
+            "OK");
+    }
+
+    [MenuItem("Microalgae Hunter/Environment/Upgrade Sarawak Forest And Trail")]
+    public static void UpgradeSarawakForestAndTrail()
+    {
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            EditorUtility.DisplayDialog("Sarawak Forest", "Open SarawakFieldScene first. No Terrain was found.", "OK");
+            return;
+        }
+
+        // Replace only vegetation generated by this builder; keep buildings, river and gameplay objects.
+        Transform[] roots = SceneManager.GetActiveScene().GetRootGameObjects()
+            .Select(go => go.transform).ToArray();
+        foreach (Transform root in roots)
+        {
+            if (root.name.StartsWith("Borneo Tropical Vegetation"))
+                Object.DestroyImmediate(root.gameObject);
+        }
+
+        ScatterVegetation();
+        BuildForestTrail();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog(
+            "Sarawak Forest Updated",
+            "The rainforest vegetation has been refreshed and a winding forest trail has been added beside the river. Other scene objects were left unchanged.",
+            "OK");
+    }
+
+    private static void BuildForestTrail()
+    {
+        GameObject previous = GameObject.Find("Borneo Riverbank Forest Trail");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        Vector3[] control = GetRiverPath();
+        System.Collections.Generic.List<Vector3> samples =
+            new System.Collections.Generic.List<Vector3>();
+        const int stepsPerCurve = 10;
+        for (int i = 0; i < control.Length - 1; i++)
+        {
+            Vector3 p0 = control[Mathf.Max(0, i - 1)];
+            Vector3 p1 = control[i];
+            Vector3 p2 = control[i + 1];
+            Vector3 p3 = control[Mathf.Min(control.Length - 1, i + 2)];
+            for (int step = 0; step < stepsPerCurve; step++)
+                samples.Add(CatmullRom(p0, p1, p2, p3, step / (float)stepsPerCurve));
+        }
+        samples.Add(control[control.Length - 1]);
+
+        const float trailClearance = 7.5f;
+        const float trailWidth = 3.6f;
+        Vector3[] vertices = new Vector3[samples.Count * 2];
+        Vector2[] uvs = new Vector2[vertices.Length];
+        int[] triangles = new int[(samples.Count - 1) * 6];
+        float distanceAlongTrail = 0f;
+
+        for (int i = 0; i < samples.Count; i++)
+        {
+            Vector3 tangent = i == 0 ? samples[1] - samples[0] :
+                (i == samples.Count - 1 ? samples[i] - samples[i - 1] :
+                samples[i + 1] - samples[i - 1]);
+            tangent.y = 0f;
+            tangent.Normalize();
+            Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+            // Follow the widening riverbank: a fixed offset would place the
+            // lower-estuary trail partly over the wider water mesh.
+            float riverHalfWidth = GetRiverHalfWidth(i / (float)(samples.Count - 1));
+            float trailOffset = riverHalfWidth + trailClearance;
+            Vector3 centre = samples[i] + side * trailOffset;
+            Vector3 left = centre + side * (trailWidth * 0.5f);
+            Vector3 right = centre - side * (trailWidth * 0.5f);
+            left.y = terrain.SampleHeight(left) + terrain.transform.position.y + 0.22f;
+            right.y = terrain.SampleHeight(right) + terrain.transform.position.y + 0.22f;
+
+            vertices[i * 2] = left;
+            vertices[i * 2 + 1] = right;
+            if (i > 0) distanceAlongTrail += Vector3.Distance(samples[i - 1], samples[i]);
+            uvs[i * 2] = new Vector2(0f, distanceAlongTrail / 8f);
+            uvs[i * 2 + 1] = new Vector2(1f, distanceAlongTrail / 8f);
+
+            if (i < samples.Count - 1)
+            {
+                int v = i * 2;
+                int t = i * 6;
+                triangles[t] = v;
+                triangles[t + 1] = v + 2;
+                triangles[t + 2] = v + 1;
+                triangles[t + 3] = v + 1;
+                triangles[t + 4] = v + 2;
+                triangles[t + 5] = v + 3;
+            }
+        }
+
+        Mesh mesh = new Mesh();
+        mesh.name = "Borneo Riverbank Trail Mesh";
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        mesh.vertices = vertices;
+        mesh.uv = uvs;
+        mesh.triangles = triangles;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+
+        Material trailMaterial = new Material(FindCompatibleShader());
+        trailMaterial.name = "Borneo Forest Trail Earth";
+        trailMaterial.color = new Color(0.25f, 0.19f, 0.12f);
+        SaveMaterialAsset(trailMaterial, "BorneoForestTrail.mat");
+
+        GameObject trail = new GameObject("Borneo Riverbank Forest Trail");
+        MeshFilter filter = trail.AddComponent<MeshFilter>();
+        MeshRenderer renderer = trail.AddComponent<MeshRenderer>();
+        filter.sharedMesh = mesh;
+        renderer.sharedMaterial = trailMaterial;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = true;
+        trail.isStatic = true;
+    }
+
+    private static void BuildRiverBanks()
+    {
+        GameObject previous = GameObject.Find("Sarawak Riverbank Rocks");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        GameObject root = new GameObject("Sarawak Riverbank Rocks");
+        Material rockMaterial = new Material(FindCompatibleShader());
+        rockMaterial.name = "Sarawak Riverbank Stone";
+        rockMaterial.color = new Color(0.20f, 0.24f, 0.21f);
+        SaveMaterialAsset(rockMaterial, "SarawakRiverbankStone.mat");
+
+        Vector3[] path = GetRiverPath();
+        Random.State previousRandomState = Random.state;
+        Random.InitState(6024);
+
+        // Natural stone clusters follow the outside of the river bends.
+        // Keep them just beyond the 9 m water edge so the channel remains readable.
+        for (int i = 1; i < path.Length - 1; i++)
+        {
+            Vector3 tangent = path[i + 1] - path[i - 1];
+            tangent.y = 0f;
+            tangent.Normalize();
+            Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+
+            for (int bank = -1; bank <= 1; bank += 2)
+            {
+                Vector3 clusterCentre = path[i] + side * (bank * Random.Range(12f, 15f));
+                int stones = Random.Range(2, 5);
+                for (int stone = 0; stone < stones; stone++)
+                {
+                    float x = clusterCentre.x + Random.Range(-3.5f, 3.5f);
+                    float z = clusterCentre.z + Random.Range(-3.5f, 3.5f);
+                    Vector3 position = new Vector3(x, 0f, z);
+                    position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
+
+                    GameObject rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    rock.name = "Riverbank Stone";
+                    rock.transform.SetParent(root.transform);
+                    rock.transform.position = position + Vector3.up * Random.Range(0.25f, 0.65f);
+                    rock.transform.rotation = Quaternion.Euler(
+                        Random.Range(-12f, 12f),
+                        Random.Range(0f, 360f),
+                        Random.Range(-12f, 12f));
+                    float size = Random.Range(0.8f, 1.8f);
+                    rock.transform.localScale = new Vector3(
+                        size * Random.Range(1.1f, 1.8f),
+                        size * Random.Range(0.45f, 0.8f),
+                        size * Random.Range(0.9f, 1.5f));
+                    rock.GetComponent<Renderer>().sharedMaterial = rockMaterial;
+                }
+            }
+        }
+
+        Random.state = previousRandomState;
+    }
+
+
+    private static void BuildWoodenRiverBridge()
+    {
+        GameObject previous = GameObject.Find("Borneo Wooden River Bridge");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        Vector3[] path = GetRiverPath();
+        // Place the crossing at the broad central bend, away from the research buildings.
+        int pathIndex = 6;
+        Vector3 tangent = path[pathIndex + 1] - path[pathIndex - 1];
+        tangent.y = 0f;
+        tangent.Normalize();
+        Vector3 across = new Vector3(-tangent.z, 0f, tangent.x);
+        Vector3 centre = path[pathIndex];
+
+        // Align the bridge deck across the river, not along its flow.
+        Quaternion rotation = Quaternion.LookRotation(across, Vector3.up);
+        Vector3 bankA = centre + across * 16f;
+        Vector3 bankB = centre - across * 16f;
+        float bankHeightA = terrain.SampleHeight(bankA) + terrain.transform.position.y;
+        float bankHeightB = terrain.SampleHeight(bankB) + terrain.transform.position.y;
+
+        GameObject bridge = new GameObject("Borneo Wooden River Bridge");
+        bridge.transform.position = new Vector3(centre.x, Mathf.Max(bankHeightA, bankHeightB) + 0.05f, centre.z);
+        bridge.transform.rotation = rotation;
+
+        Material deckMaterial = new Material(FindCompatibleShader());
+        deckMaterial.name = "Borneo Bridge Dark Timber";
+        deckMaterial.color = new Color(0.29f, 0.18f, 0.10f);
+        SaveMaterialAsset(deckMaterial, "BorneoBridgeTimber.mat");
+
+        Material railMaterial = new Material(FindCompatibleShader());
+        railMaterial.name = "Borneo Bridge Rail Timber";
+        railMaterial.color = new Color(0.20f, 0.13f, 0.08f);
+        SaveMaterialAsset(railMaterial, "BorneoBridgeRail.mat");
+
+        // The deck spans both banks with a slight crown above the water surface.
+        CreateBridgePart(bridge.transform, "Bridge Deck", new Vector3(0f, 0.1f, 0f),
+            new Vector3(5.5f, 0.25f, 27f), deckMaterial);
+
+        // Individual planks give the crossing a recognisable timber-boardwalk look.
+        for (int i = 0; i < 18; i++)
+        {
+            float z = -12.75f + i * 1.5f;
+            CreateBridgePart(bridge.transform, "Timber Plank " + (i + 1),
+                new Vector3(0f, 0.3f, z), new Vector3(5.35f, 0.1f, 1.35f), deckMaterial);
+        }
+
+        // Side rails and evenly spaced posts keep the silhouette readable from a distance.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBridgePart(bridge.transform, "Bridge Handrail",
+                new Vector3(side * 2.55f, 1.8f, 0f),
+                new Vector3(0.22f, 0.22f, 27f), railMaterial);
+
+            for (int post = 0; post <= 6; post++)
+            {
+                float z = -13f + post * (26f / 6f);
+                CreateBridgePart(bridge.transform, "Bridge Rail Post",
+                    new Vector3(side * 2.55f, 1.3f, z),
+                    new Vector3(0.28f, 1.25f, 0.28f), railMaterial);
+            }
+        }
+
+        // Approach platforms sit on the river banks rather than blocking the channel.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector3 approach = centre + across * (side * 16f);
+            approach.y = terrain.SampleHeight(approach) + terrain.transform.position.y + 0.25f;
+            GameObject landing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            landing.name = "Bridge Timber Landing";
+            landing.transform.SetParent(bridge.transform);
+            landing.transform.position = approach;
+            landing.transform.rotation = rotation;
+            landing.transform.localScale = new Vector3(6.5f, 0.35f, 5f);
+            landing.GetComponent<Renderer>().sharedMaterial = deckMaterial;
+        }
+    }
+
+    private static void CreateBridgePart(Transform parent, string objectName,
+        Vector3 localPosition, Vector3 localScale, Material material)
+    {
+        GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = objectName;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = localScale;
+        part.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+    private static void BuildFieldVehicle()
+    {
+        GameObject previous = GameObject.Find("Sarawak Field 4x4");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return;
+
+        Vector3 position = new Vector3(23f, 0f, 7f);
+        position.y = terrain.SampleHeight(position) + terrain.transform.position.y + 0.05f;
+
+        GameObject vehicle = new GameObject("Sarawak Field 4x4");
+        vehicle.transform.position = position;
+        vehicle.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+
+        BoxCollider collider = vehicle.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, 0.9f, 0f);
+        collider.size = new Vector3(2f, 1.7f, 3.9f);
+
+        Rigidbody body = vehicle.AddComponent<Rigidbody>();
+        body.mass = 1250f;
+        body.drag = 0.35f;
+        body.angularDrag = 2.5f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
+        Material bodyMaterial = new Material(FindCompatibleShader());
+        bodyMaterial.name = "Field 4x4 Forest Green";
+        bodyMaterial.color = new Color(0.16f, 0.25f, 0.19f);
+        SaveMaterialAsset(bodyMaterial, "Field4x4ForestGreen.mat");
+
+        Material trimMaterial = new Material(FindCompatibleShader());
+        trimMaterial.name = "Field 4x4 Dark Trim";
+        trimMaterial.color = new Color(0.075f, 0.085f, 0.08f);
+        SaveMaterialAsset(trimMaterial, "Field4x4DarkTrim.mat");
+
+        Material glassMaterial = new Material(FindCompatibleShader());
+        glassMaterial.name = "Field 4x4 Window Tint";
+        glassMaterial.color = new Color(0.16f, 0.25f, 0.27f, 0.82f);
+        SaveMaterialAsset(glassMaterial, "Field4x4WindowTint.mat");
+
+        GameObject chassis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        chassis.name = "4x4 Chassis";
+        chassis.transform.SetParent(vehicle.transform, false);
+        chassis.transform.localPosition = new Vector3(0f, 0.78f, 0f);
+        chassis.transform.localScale = new Vector3(1.9f, 0.72f, 3.65f);
+        chassis.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
+        Object.DestroyImmediate(chassis.GetComponent<Collider>());
+
+        GameObject cabin = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cabin.name = "Research Cabin";
+        cabin.transform.SetParent(vehicle.transform, false);
+        cabin.transform.localPosition = new Vector3(0f, 1.48f, -0.2f);
+        cabin.transform.localScale = new Vector3(1.52f, 0.78f, 1.78f);
+        cabin.GetComponent<Renderer>().sharedMaterial = bodyMaterial;
+        Object.DestroyImmediate(cabin.GetComponent<Collider>());
+
+        GameObject windshield = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        windshield.name = "Front Windscreen";
+        windshield.transform.SetParent(vehicle.transform, false);
+        windshield.transform.localPosition = new Vector3(0f, 1.52f, 0.72f);
+        windshield.transform.localScale = new Vector3(1.38f, 0.55f, 0.035f);
+        windshield.GetComponent<Renderer>().sharedMaterial = glassMaterial;
+        Object.DestroyImmediate(windshield.GetComponent<Collider>());
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int axle = -1; axle <= 1; axle += 2)
+            {
+                GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wheel.name = "All-Terrain Wheel";
+                wheel.transform.SetParent(vehicle.transform, false);
+                wheel.transform.localPosition = new Vector3(side * 0.98f, 0.43f, axle * 1.18f);
+                wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wheel.transform.localScale = new Vector3(0.72f, 0.27f, 0.72f);
+                wheel.GetComponent<Renderer>().sharedMaterial = trimMaterial;
+                Object.DestroyImmediate(wheel.GetComponent<Collider>());
+            }
+        }
+
+        Transform seat = new GameObject("Driver Seat").transform;
+        seat.SetParent(vehicle.transform, false);
+        seat.localPosition = new Vector3(0f, 1.2f, -0.25f);
+
+        Transform cameraAnchor = new GameObject("Driving Camera Anchor").transform;
+        cameraAnchor.SetParent(vehicle.transform, false);
+        cameraAnchor.localPosition = new Vector3(0f, 2.35f, -5.1f);
+
+        Transform exitPoint = new GameObject("Driver Exit Point").transform;
+        exitPoint.SetParent(vehicle.transform, false);
+        exitPoint.localPosition = new Vector3(1.8f, 0.25f, 0.2f);
+
+        FieldVehicleController driving = vehicle.AddComponent<FieldVehicleController>();
+        driving.driverSeat = seat;
+        driving.cameraAnchor = cameraAnchor;
+        driving.exitPoint = exitPoint;
+    }
+
+    private static void BuildResearchCamp()
+    {
+        GameObject camp = new GameObject("Sarawak Field Research Outpost");
+        CreateBlock(camp.transform, "Main Research Lab", new Vector3(0f, 2f, 35f),
+            new Vector3(18f, 4f, 12f), new Color(0.72f, 0.76f, 0.68f));
+        CreateBlock(camp.transform, "Covered Sample Station", new Vector3(15f, 1.8f, 20f),
+            new Vector3(9f, 3.6f, 8f), new Color(0.34f, 0.25f, 0.16f));
+        CreateBlock(camp.transform, "Solar Canopy", new Vector3(0f, 5f, 35f),
+            new Vector3(20f, 0.35f, 14f), new Color(0.12f, 0.18f, 0.16f));
+        CreateBlock(camp.transform, "Sample Storage", new Vector3(-13f, 1.5f, 25f),
+            new Vector3(5f, 3f, 6f), new Color(0.42f, 0.48f, 0.40f));
+        CreateBlock(camp.transform, "Field Equipment Crate", new Vector3(12f, 0.8f, 12f),
+            new Vector3(2f, 1.6f, 2f), new Color(0.25f, 0.31f, 0.22f));
+    }
+
+    private static void CreateBlock(Transform parent, string objectName, Vector3 position,
+        Vector3 scale, Color color)
+    {
+        GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        block.name = objectName;
+        block.transform.SetParent(parent);
+        block.transform.position = position;
+        block.transform.localScale = scale;
+        Material material = new Material(FindCompatibleShader());
+        material.color = color;
+        SaveMaterialAsset(material, objectName.Replace(" ", "") + ".mat");
+        block.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
+
+    private static void BuildEcoLaboratory()
+    {
+        GameObject lab = new GameObject("GREEN LAB - Sarawak Eco Research Centre");
+        Vector3 centre = new Vector3(92f, 0f, -105f);
+
+        CreateBlock(lab.transform, "GreenLab Foundation", centre + new Vector3(0f, 1f, 0f),
+            new Vector3(34f, 2f, 24f), new Color(0.25f, 0.34f, 0.29f));
+        CreateBlock(lab.transform, "GreenLab Glass Research Hall", centre + new Vector3(0f, 7f, 0f),
+            new Vector3(30f, 10f, 20f), new Color(0.36f, 0.67f, 0.57f));
+        CreateBlock(lab.transform, "GreenLab Living Roof", centre + new Vector3(0f, 12.4f, 0f),
+            new Vector3(34f, 0.8f, 24f), new Color(0.16f, 0.34f, 0.20f));
+        CreateBlock(lab.transform, "GreenLab Solar Array", centre + new Vector3(-13f, 13.2f, -3f),
+            new Vector3(8f, 0.25f, 12f), new Color(0.08f, 0.16f, 0.23f));
+        CreateBlock(lab.transform, "GreenLab Entrance", centre + new Vector3(0f, 2.5f, 12.2f),
+            new Vector3(8f, 5f, 0.5f), new Color(0.65f, 0.83f, 0.76f));
+
+        CreateSign(lab.transform, "GREEN LAB  |  SARAWAK ECO RESEARCH",
+            centre + new Vector3(0f, 5.8f, 12.7f), 2.0f, new Color(0.72f, 1f, 0.82f));
+
+        CreateTank(lab.transform, "Algae Photobioreactor A", centre + new Vector3(-9f, 3.2f, -2f),
+            new Color(0.15f, 0.85f, 0.48f), 2.2f);
+        CreateTank(lab.transform, "Algae Photobioreactor B", centre + new Vector3(0f, 3.2f, -2f),
+            new Color(0.18f, 0.72f, 0.82f), 2.2f);
+        CreateTank(lab.transform, "Algae Photobioreactor C", centre + new Vector3(9f, 3.2f, -2f),
+            new Color(0.55f, 0.85f, 0.25f), 2.2f);
+
+        CreateAreaLight("GreenLab Sustainable Lighting", centre + new Vector3(0f, 9f, -5f),
+            new Color(0.48f, 1f, 0.72f), 7f, 18f);
+
+        BuildMicroscopeStation(lab.transform, centre);
+    }
+
+    private static void BuildMicroscopeStation(Transform parent, Vector3 centre)
+    {
+        // Place the interactive station just outside the glass hall so it remains
+        // reachable even though the generated building shell is a solid blockout.
+        Vector3 stationPosition = centre + new Vector3(0f, 0f, 18f);
+        CreateBlock(parent, "GREEN LAB Microscope Workbench",
+            stationPosition + new Vector3(0f, 0.85f, 0f),
+            new Vector3(3.8f, 1.1f, 1.8f), new Color(0.12f, 0.20f, 0.19f));
+
+        Transform bench = parent.Find("GREEN LAB Microscope Workbench");
+        if (bench != null)
+            bench.gameObject.AddComponent<MicroscopeStation>();
+
+        CreateBlock(parent, "Microscope Display Screen",
+            stationPosition + new Vector3(0f, 2.0f, -0.45f),
+            new Vector3(1.55f, 1.0f, 0.16f), new Color(0.025f, 0.12f, 0.14f));
+        CreateBlock(parent, "Microscope Display Glow",
+            stationPosition + new Vector3(0f, 2.0f, -0.34f),
+            new Vector3(1.35f, 0.78f, 0.035f), new Color(0.12f, 0.82f, 0.67f));
+
+        GameObject microscope = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        microscope.name = "Digital Research Microscope";
+        microscope.transform.SetParent(parent);
+        microscope.transform.position = stationPosition + new Vector3(-0.85f, 1.75f, 0.15f);
+        microscope.transform.localScale = new Vector3(0.38f, 0.65f, 0.38f);
+        Collider scopeCollider = microscope.GetComponent<Collider>();
+        if (scopeCollider != null) Object.DestroyImmediate(scopeCollider);
+        Renderer scopeRenderer = microscope.GetComponent<Renderer>();
+        if (scopeRenderer != null)
+        {
+            Material scopeMaterial = new Material(FindCompatibleShader());
+            scopeMaterial.color = new Color(0.72f, 0.78f, 0.72f);
+            scopeRenderer.sharedMaterial = scopeMaterial;
+        }
+
+        CreateSign(parent, "MICROSCOPE  |  SAMPLE ANALYSIS  |  PRESS E",
+            stationPosition + new Vector3(0f, 2.75f, 0.9f), 1.0f,
+            new Color(0.35f, 1f, 0.78f));
+    }
+
+    private static void BuildForbiddenLaboratory()
+    {
+        GameObject lab = new GameObject("RESTRICTED - Blackwater Bio Experiment Facility");
+        Vector3 centre = new Vector3(-145f, 0f, 170f);
+
+        CreateBlock(lab.transform, "Blackwater Concrete Base", centre + new Vector3(0f, 1f, 0f),
+            new Vector3(38f, 2f, 30f), new Color(0.16f, 0.18f, 0.18f));
+        // Build the facility as separate walls instead of one solid block so the
+        // player can enter the research room after unlocking the security door.
+        CreateBlock(lab.transform, "Blackwater Front Wall Left", centre + new Vector3(-13f, 7f, 13f),
+            new Vector3(8f, 12f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Front Wall Right", centre + new Vector3(13f, 7f, 13f),
+            new Vector3(8f, 12f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Front Lintel", centre + new Vector3(0f, 11f, 13f),
+            new Vector3(18f, 4f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Rear Wall", centre + new Vector3(0f, 7f, -13f),
+            new Vector3(34f, 12f, 1f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Left Wall", centre + new Vector3(-17f, 7f, 0f),
+            new Vector3(1f, 12f, 26f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Right Wall", centre + new Vector3(17f, 7f, 0f),
+            new Vector3(1f, 12f, 26f), new Color(0.12f, 0.15f, 0.17f));
+        CreateBlock(lab.transform, "Blackwater Roof", centre + new Vector3(0f, 13.2f, 0f),
+            new Vector3(38f, 0.8f, 30f), new Color(0.08f, 0.09f, 0.10f));
+        CreateBlock(lab.transform, "Restricted Security Door", centre + new Vector3(0f, 3f, 13.4f),
+            new Vector3(7f, 6f, 0.5f), new Color(0.28f, 0.12f, 0.10f));
+        Transform securityDoor = lab.transform.Find("Restricted Security Door");
+        if (securityDoor != null) securityDoor.gameObject.AddComponent<BlackwaterFacilityDoor>();
+        CreateBlock(lab.transform, "Warning Stripe Left", centre + new Vector3(-12f, 1.4f, 15.1f),
+            new Vector3(5f, 0.35f, 0.4f), new Color(1f, 0.65f, 0.05f));
+        CreateBlock(lab.transform, "Warning Stripe Right", centre + new Vector3(12f, 1.4f, 15.1f),
+            new Vector3(5f, 0.35f, 0.4f), new Color(1f, 0.65f, 0.05f));
+
+        CreateSign(lab.transform, "BLACKWATER  |  RESTRICTED BIO-EXPERIMENTS",
+            centre + new Vector3(0f, 7f, 13.8f), 1.8f, new Color(1f, 0.25f, 0.16f));
+        CreateSign(lab.transform, "DANGER - UNAUTHORIZED ENTRY PROHIBITED",
+            centre + new Vector3(0f, 2f, 15.5f), 1.1f, new Color(1f, 0.72f, 0.16f));
+
+        CreateTank(lab.transform, "Mutated Algae Containment Tank 01",
+            centre + new Vector3(-10f, 3.8f, -5f), new Color(0.85f, 0.12f, 0.24f), 2.8f);
+        CreateTank(lab.transform, "Mutated Algae Containment Tank 02",
+            centre + new Vector3(0f, 3.8f, -5f), new Color(0.62f, 0.18f, 0.88f), 2.8f);
+        CreateTank(lab.transform, "Mutated Algae Containment Tank 03",
+            centre + new Vector3(10f, 3.8f, -5f), new Color(0.88f, 0.42f, 0.08f), 2.8f);
+
+        CreateBlock(lab.transform, "Underground Access Hatch",
+            centre + new Vector3(0f, 0.15f, -18f), new Vector3(8f, 0.3f, 6f),
+            new Color(0.09f, 0.10f, 0.11f));
+        CreateBlock(lab.transform, "Blackwater Evidence Terminal",
+            centre + new Vector3(0f, 1.25f, -8f), new Vector3(2.2f, 2.5f, 1.0f),
+            new Color(0.08f, 0.28f, 0.30f));
+        Transform evidenceTerminal = lab.transform.Find("Blackwater Evidence Terminal");
+        if (evidenceTerminal != null) evidenceTerminal.gameObject.AddComponent<BlackwaterEvidenceTerminal>();
+        CreateSign(lab.transform, "RECOVERY TERMINAL  |  FIELD LOG",
+            centre + new Vector3(0f, 4.2f, -8f), 1.0f, new Color(0.25f, 1f, 0.85f));
+        CreateAreaLight("Blackwater Red Warning Light",
+            centre + new Vector3(0f, 10f, 14f), new Color(1f, 0.08f, 0.04f), 8f, 24f);
+    }
+
+    // Creates lightweight interaction proxies for the four missing researchers.
+    // These are deliberate blockout placeholders, not final character models.
+    private static void BuildResearcherRescueBay()
+    {
+        GameObject existing = GameObject.Find("BLACKWATER - Lower Access Researcher Holding Bay");
+        if (existing != null) Object.DestroyImmediate(existing);
+
+        GameObject bay = new GameObject("BLACKWATER - Lower Access Researcher Holding Bay");
+        Vector3 centre = new Vector3(-145f, 0f, 170f);
+        CreateBlock(bay.transform, "Researcher Holding Bay Floor",
+            centre + new Vector3(0f, 1.08f, 4.8f),
+            new Vector3(30f, 0.16f, 11f), new Color(0.10f, 0.14f, 0.15f));
+        CreateBlock(bay.transform, "Holding Bay Observation Partition",
+            centre + new Vector3(0f, 2.8f, -1.2f),
+            new Vector3(28f, 3.4f, 0.18f), new Color(0.12f, 0.22f, 0.22f));
+        CreateSign(bay.transform, "LOWER ACCESS  |  PERSONNEL HOLDING BAY",
+            centre + new Vector3(0f, 4.2f, 9.8f), 1.2f, new Color(0.35f, 1f, 0.82f));
+
+        string[] names = { "Dr. Liyana", "Dr. Hafiz", "Dr. Mei Lin", "Dr. Arman" };
+        string[] roles = { "Phycologist", "Environmental Scientist", "Biotechnologist", "Veteran Ecologist" };
+        string[] messages = {
+            "I can verify the culture records. The original identification needs review.",
+            "The field monitoring data must be checked against the river conditions.",
+            "I secured the culture notes. Do not assume the samples are safe.",
+            "We need to document the ecological impact before anyone moves the cultures."
+        };
+        Color[] proxyColors = {
+            new Color(0.72f, 0.78f, 0.70f), new Color(0.62f, 0.72f, 0.78f),
+            new Color(0.78f, 0.70f, 0.62f), new Color(0.66f, 0.72f, 0.66f)
+        };
+        for (int i = 0; i < names.Length; i++)
+        {
+            float x = (i - 1.5f) * 6.2f;
+            GameObject npc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            npc.name = names[i] + " - Rescue Placeholder";
+            npc.transform.SetParent(bay.transform);
+            npc.transform.position = centre + new Vector3(x, 2.25f, 5.0f);
+            npc.transform.localScale = new Vector3(0.78f, 1.15f, 0.78f);
+            Material proxyMaterial = new Material(FindCompatibleShader());
+            proxyMaterial.name = names[i].Replace(" ", "") + "RescuePlaceholderMaterial";
+            proxyMaterial.color = proxyColors[i];
+            SaveMaterialAsset(proxyMaterial, names[i].Replace(" ", "") + "RescuePlaceholder.mat");
+            npc.GetComponent<Renderer>().sharedMaterial = proxyMaterial;
+            BlackwaterRescueScientist rescue = npc.AddComponent<BlackwaterRescueScientist>();
+            rescue.researcherName = names[i];
+            rescue.researcherRole = roles[i];
+            rescue.rescueMessage = messages[i];
+            rescue.requiresEvidenceTransmission = true;
+            rescue.interactionDistance = 3.5f;
+        }
+
+        CreateAreaLight("BLACKWATER Holding Bay Cyan Work Light",
+            centre + new Vector3(0f, 5.5f, 4.5f), new Color(0.12f, 0.85f, 0.78f), 3.2f, 16f);
+    }
+
+    [MenuItem("Microalgae Hunter/Gameplay/Upgrade Blackwater Mission")]
+    public static void UpgradeBlackwaterMissionInOpenScene()
+    {
+        GameObject existing = GameObject.Find("RESTRICTED - Blackwater Bio Experiment Facility");
+        if (existing == null)
+        {
+            EditorUtility.DisplayDialog("Blackwater Mission",
+                "No Blackwater facility was found. Open SarawakFieldScene first, or build the Sarawak Field Scene.",
+                "OK");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog("Upgrade Blackwater Mission",
+            "This replaces only the existing Blackwater facility with an enterable version, an unlockable security door and a field-log terminal. The rest of SarawakFieldScene is preserved.",
+            "Upgrade Facility", "Cancel"))
+            return;
+
+        Object.DestroyImmediate(existing);
+        BuildForbiddenLaboratory();
+        BuildResearcherRescueBay();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Blackwater Mission Ready",
+            "The facility has been upgraded. Complete the GREEN LAB research objectives, then press E at the security door.",
+            "OK");
+    }
+
+    private static void CreateTank(Transform parent, string objectName, Vector3 position,
+        Color glowColor, float height)
+    {
+        GameObject tank = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        tank.name = objectName;
+        tank.transform.SetParent(parent);
+        tank.transform.position = position;
+        tank.transform.localScale = new Vector3(1.8f, height * 0.5f, 1.8f);
+
+        Material tankMaterial = new Material(FindCompatibleShader());
+        tankMaterial.name = objectName.Replace(" ", "") + "Material";
+        tankMaterial.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0.72f);
+        tankMaterial.EnableKeyword("_EMISSION");
+        tankMaterial.SetColor("_EmissionColor", glowColor * 0.55f);
+        tankMaterial.SetFloat("_Mode", 3f);
+        tankMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        tankMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        tankMaterial.SetInt("_ZWrite", 0);
+        tankMaterial.renderQueue = 3000;
+        SaveMaterialAsset(tankMaterial, objectName.Replace(" ", "") + ".mat");
+        tank.GetComponent<Renderer>().sharedMaterial = tankMaterial;
+    }
+
+    private static void CreateSign(Transform parent, string message, Vector3 position,
+        float fontSize, Color color)
+    {
+        GameObject sign = new GameObject(message);
+        sign.transform.SetParent(parent);
+        sign.transform.position = position;
+        TextMesh text = sign.AddComponent<TextMesh>();
+        text.text = message;
+        text.fontSize = 48;
+        text.characterSize = fontSize * 0.1f;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+        text.color = color;
+    }
+
+    private static void CreateAreaLight(string objectName, Vector3 position,
+        Color color, float intensity, float range)
+    {
+        GameObject lightObject = new GameObject(objectName);
+        lightObject.transform.position = position;
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = color;
+        light.intensity = intensity;
+        light.range = range;
+    }
+
+    private static float DistanceToRiver(Vector2 point)
+    {
+        Vector3[] path = GetRiverPath();
+        float best = float.MaxValue;
+        for (int i = 0; i < path.Length - 1; i++)
+        {
+            Vector2 a = new Vector2(path[i].x, path[i].z);
+            Vector2 b = new Vector2(path[i + 1].x, path[i + 1].z);
+            Vector2 ab = b - a;
+            float denominator = Vector2.Dot(ab, ab);
+            float t = denominator > 0f ? Mathf.Clamp01(Vector2.Dot(point - a, ab) / denominator) : 0f;
+            best = Mathf.Min(best, Vector2.Distance(point, a + ab * t));
+        }
+        return best;
+    }
+
+    private static void ScatterVegetation()
+    {
+        string[] prefabPaths = {
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_01_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_02_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_03_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/DatePalm_01_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/DatePalm_02_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/BushGroup_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/GrassGroup_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/LongGrassGroup_Prefab.prefab"
+        };
+
+        GameObject[] prefabs = new GameObject[prefabPaths.Length];
+        for (int i = 0; i < prefabPaths.Length; i++)
+            prefabs[i] = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPaths[i]);
+
+        GameObject root = new GameObject("Borneo Tropical Vegetation");
+        Random.State previousRandomState = Random.state;
+        Random.InitState(2406);
+        int placed = 0;
+        // Leave small approach clearings around each field specimen so foliage
+        // does not hide the collectible marker or obstruct the sampling interaction.
+        Vector2[] sampleClearings =
+        {
+            new Vector2(-58f, -128f), new Vector2(-132f, -168f),
+            new Vector2(28f, -72f), new Vector2(104f, -28f),
+            new Vector2(194f, 48f), new Vector2(-204f, 112f)
+        };
+        for (int i = 0; i < 220; i++)
+        {
+            float x = Random.Range(-270f, 270f);
+            float z = Random.Range(-270f, 270f);
+            Vector2 candidate = new Vector2(x, z);
+            // Keep the research camp, river channel and sample approaches open.
+            if (Mathf.Abs(x) < 30f && z > -5f && z < 75f) continue;
+            float riverDistance = DistanceToRiver(candidate);
+            if (riverDistance < 20f) continue;
+            if (Vector2.Distance(candidate, new Vector2(92f, -105f)) < 34f) continue;
+            if (Vector2.Distance(candidate, new Vector2(-145f, 170f)) < 38f) continue;
+            bool blocksSampleApproach = false;
+            for (int sampleIndex = 0; sampleIndex < sampleClearings.Length; sampleIndex++)
+            {
+                if (Vector2.Distance(candidate, sampleClearings[sampleIndex]) < 11f)
+                {
+                    blocksSampleApproach = true;
+                    break;
+                }
+            }
+            if (blocksSampleApproach) continue;
+
+            // River margins favour low understory and grasses; taller palms are
+            // weighted toward the forest interior to keep the waterway readable.
+            int index;
+            if (riverDistance < 65f)
+                index = Random.value < 0.18f ? Random.Range(0, 3) : Random.Range(5, 8);
+            else
+                index = Random.value < 0.62f ? Random.Range(0, 5) : Random.Range(5, 8);
+            if (prefabs[index] == null) continue;
+
+            Vector3 position = new Vector3(x, 0f, z);
+            position.y = SampleTerrainHeight(x, z);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[index], sceneFor(root));
+            if (instance == null) continue;
+            instance.transform.SetParent(root.transform);
+            instance.transform.position = position;
+            instance.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            float scale = index <= 4 ? Random.Range(0.85f, 1.45f) : Random.Range(0.8f, 1.3f);
+            instance.transform.localScale *= scale;
+            placed++;
+        }
+        Random.state = previousRandomState;
+        root.name = "Borneo Tropical Vegetation (" + placed + " prefabs)";
+    }
+
+    private static Scene sceneFor(GameObject obj)
+    {
+        return obj.scene;
+    }
+
+    private static float SampleTerrainHeight(float x, float z)
+    {
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null) return 0f;
+        Vector3 sample = new Vector3(x, 0f, z);
+        return terrain.SampleHeight(sample) + terrain.transform.position.y;
+    }
+
+    private static Shader FindCompatibleShader()
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("HDRP/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        return shader;
+    }
+
+    private static void SaveMaterialAsset(Material material, string fileName)
+    {
+        string path = SceneFolder + "/" + fileName;
+        if (AssetDatabase.LoadAssetAtPath<Material>(path) != null)
+            AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(material, path);
+    }
+
+    private static void BuildLighting()
+    {
+        GameObject sun = new GameObject("Sarawak Tropical Sun");
+        Light light = sun.AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.15f;
+        light.color = new Color(1f, 0.91f, 0.76f);
+        sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.42f, 0.48f, 0.39f);
+        RenderSettings.fog = true;
+        RenderSettings.fogColor = new Color(0.63f, 0.72f, 0.64f);
+        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogDensity = 0.0018f;
+    }
+}
