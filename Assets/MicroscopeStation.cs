@@ -12,6 +12,7 @@ public class MicroscopeStation : MonoBehaviour
 {
     private static readonly HashSet<string> analysedRecords = new HashSet<string>();
     private static MicroscopeStation activeStation;
+    private Camera playerCamera;
     private bool panelOpen;
     private bool showFieldCodex;
     private bool showScientificReferences;
@@ -59,6 +60,12 @@ public class MicroscopeStation : MonoBehaviour
     private GUISkin cachedGuiSkin;
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
+
+    private void CachePlayerCamera()
+    {
+        if (playerCamera == null)
+            playerCamera = Camera.main;
+    }
 
     private void EnsureGuiStyles()
     {
@@ -219,7 +226,8 @@ public class MicroscopeStation : MonoBehaviour
         if (Time.timeScale <= 0f)
             return;
 
-        Camera cam = Camera.main;
+        CachePlayerCamera();
+        Camera cam = playerCamera;
         if (cam == null || !InteractPressed())
             return;
 
@@ -862,7 +870,8 @@ public class MicroscopeStation : MonoBehaviour
     private void DrawPrompt()
     {
         if (Time.timeScale <= 0f) return;
-        Camera cam = Camera.main;
+        CachePlayerCamera();
+        Camera cam = playerCamera;
         if (cam == null) return;
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         if (!Physics.Raycast(ray, out RaycastHit hit, 4f) ||
@@ -878,5 +887,6 @@ public class MicroscopeStation : MonoBehaviour
     {
         if (panelOpen)
             ClosePanel();
+        playerCamera = null;
     }
 }
