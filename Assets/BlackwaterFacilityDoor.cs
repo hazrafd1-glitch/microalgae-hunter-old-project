@@ -68,12 +68,23 @@ public class BlackwaterFacilityDoor : MonoBehaviour
             fontSize = 15,
             wordWrap = true
         };
-        string prompt = IsOpen ? "BLACKWATER SECURITY DOOR OPEN" :
-            "[E] SECURITY DOOR | " + (MicroscopeStation.ResearchPrerequisitesComplete
-                ? "CLEARANCE GRANTED"
-                : "CLEARANCE LOCKED — complete GREEN LAB research objectives");
-        GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
-            Screen.width * 0.5f, 48f), prompt, style);
+        string prompt;
+        if (IsOpen)
+        {
+            prompt = "BLACKWATER SECURITY DOOR OPEN";
+        }
+        else if (MicroscopeStation.ResearchPrerequisitesComplete)
+        {
+            prompt = "[E] OPEN BLACKWATER SECURITY DOOR  |  CLEARANCE GRANTED";
+        }
+        else
+        {
+            prompt = "SECURITY CLEARANCE LOCKED  |  " +
+                MicroscopeStation.GetResearchProgressSummary();
+        }
+
+        GUI.Box(new Rect(Screen.width * 0.18f, Screen.height * 0.76f,
+            Screen.width * 0.64f, 58f), prompt, style);
     }
 }
 
