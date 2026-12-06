@@ -216,3 +216,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 - [ ] Approach GREEN LAB microscope; confirm prompt appears only while the center ray hits the station within 4 metres.
 - [ ] Press E and confirm microscope opens; move aim away and confirm prompt disappears without duplicate raycasts from GUI rendering.
 - [ ] Verify pause, close, cursor restoration and analysis progression.
+
+
+- BLACKWATER terminal compile/HUD regression: compile the project and confirm the recovered field-log scroll view renders using the cached body style without missing-identifier errors. Open/close the panel, resize the Game view and change GUISkin; verify text layout, scrolling, clue review and recover/transmit progression remain correct.
+- BLACKWATER rescue prompt allocation regression: with several rescue NPCs active, confirm only the shared HUD owner performs one centre-raycast per Update and `OnGUI` only draws the cached prompt. Verify occlusion, per-target interaction range, evidence-transmission lock, pause, rescue completion, camera startup/replacement and multiple IMGUI events. Validate with Unity Play Mode and Profiler; source inspection is not a runtime pass.
