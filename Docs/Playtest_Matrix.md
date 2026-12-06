@@ -142,3 +142,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - First-person menu/HUD style refresh regression: inspect the title menu, researcher selection, controls page and in-game help at 1280×720 and 1920×1080. Change Game view dimensions while the menu is open and confirm heading/body/help styles rebuild with readable sizing; change the active GUI skin and confirm the cached styles adopt it. Repeated OnGUI events at an unchanged skin/resolution should reuse all three styles. Confirm menu navigation, selected character, pause/resume and transport HUD visibility remain unchanged. Use Unity Play Mode and Profiler; source inspection alone is not a runtime pass.
+
+
+- Field transport proximity regression: verify the 4x4 entry prompt appears/disappears at the configured interaction radius, the skiff boarding prompt uses its configured radius, and the dock-only disembark hint respects the configured dock radius. Test just inside, exactly at and just outside each boundary, while paused/resumed, and verify G interactions are unchanged. Confirm source uses squared-distance comparisons and use Unity Play Mode/Profiler for runtime validation; do not mark runtime cases passed from source inspection alone.
