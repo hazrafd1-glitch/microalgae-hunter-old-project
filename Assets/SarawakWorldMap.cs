@@ -80,7 +80,7 @@ public class SarawakWorldMap : MonoBehaviour
         float py = map.yMax - nz * map.height;
         Color previous = GUI.color;
         GUI.color = color;
-        float size = label == "YOU" ? 11f : 8f;
+        float size = label.StartsWith("YOU") ? 11f : 8f;
         GUI.DrawTexture(new Rect(px - size * 0.5f, py - size * 0.5f, size, size), Texture2D.whiteTexture);
         GUI.color = previous;
 
