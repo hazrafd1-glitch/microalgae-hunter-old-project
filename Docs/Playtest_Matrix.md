@@ -93,3 +93,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Optional river transect objective: open GREEN LAB MISSIONS before recording stations and verify 0/4; record each of the four distinct buoy stations and reopen MISSIONS to confirm progress advances to 4/4 exactly once per station. Verify the objective is marked OPTIONAL until all four are recorded, then COMPLETE; confirm the three core objectives and BLACKWATER story unlock are unchanged and transects are not required to unlock the story. Start a fresh runtime session and confirm the transect count resets with the Field Journal. Check scrolling and readability at 1280×720 and 1920×1080.
+
+
+- Consolidated GREEN LAB Field Report: test with no records, samples only, transects only, wildlife only and all three record categories. Confirm the summary counts update, every sample retains its ID/equipment/method/quality note/readings, each transect and wildlife entry appears once, and the report remains readable and scrollable at 1280×720 and 1920×1080. Confirm an empty specimen list does not hide transect or wildlife observations. Verify training-data disclaimers distinguish simulated sample readings, visual transect notes and wildlife sightings; no real Sarawak measurements, water chemistry, species identification or toxin status are implied.
