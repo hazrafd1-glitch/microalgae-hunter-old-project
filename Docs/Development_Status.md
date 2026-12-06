@@ -13,10 +13,12 @@ This page distinguishes source-level implementation from features that still req
 - Collection validation that only accepts the water-sampling bottle or plankton net; scanner feedback is paced to avoid repeated message spam.
 - Unique expedition sample IDs and field journal records.
 - GREEN LAB slide-review progression, field report, codex, sampling protocol and research objectives.
+- Bio-scanner pulse is a cooldown-limited, non-lethal defensive disruption; it does not damage or kill threats.
+- Sample interaction prompt changes by selected equipment: bottle/net collect, bio-scanner observes, water-quality meter reads simulated conditions.
 - BLACKWATER access prerequisites and fictional evidence recovery/transmission.
 - Live GREEN LAB clearance progress at the BLACKWATER security door (samples, slide reviews and habitat diversity).
 - BLACKWATER campaign status tracking for door access, field-log recovery and evidence transmission; evidence state resets for a new expedition. The lower-access search-and-rescue lead is clearly marked as a future chapter, not a completed playable mission.
-- Scrollable BLACKWATER evidence terminal text for longer story records and mission updates.
+- Scrollable BLACKWATER evidence terminal text for longer story records and mission updates; terminal objective wording matches the playable recover-and-transmit sequence.
 - Scrollable field journal and long GREEN LAB research panels.
 - Player incapacitation feedback and recovery at the last safe position.
 - Scientific and release documentation.
