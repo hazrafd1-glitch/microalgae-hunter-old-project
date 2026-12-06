@@ -32,6 +32,9 @@ public class SarawakEnvironmentDirector : MonoBehaviour
     private float originalSunIntensity;
     private GUIStyle clockStyle;
     private GUIStyle hintStyle;
+    private GUISkin cachedGuiSkin;
+    private int cachedScreenWidth = -1;
+    private int cachedScreenHeight = -1;
     private Color originalSunColor;
     private Quaternion originalSunRotation;
 
@@ -113,24 +116,36 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         string clock = displayHour.ToString("00") + ":" + displayMinute.ToString("00");
         string phase = hour >= 6f && hour < 18f ? "DAY" : "NIGHT";
         string weather = mist ? "TROPICAL MIST" : "CLEAR";
-        // Cache IMGUI styles because OnGUI can execute multiple times per frame.
-        if (clockStyle == null)
-        {
-            clockStyle = new GUIStyle(GUI.skin.box)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                fontSize = 12,
-                padding = new RectOffset(10, 10, 5, 5)
-            };
-            clockStyle.normal.textColor = Color.white;
-        }
-        if (hintStyle == null)
-        {
-            hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 10 };
-            hintStyle.normal.textColor = new Color(0.9f, 0.95f, 0.9f);
-        }
+        EnsureGuiStyles();
         GUI.Box(new Rect(16f, 18f, 166f, 48f), "SARAWAK  " + clock + "\n" + phase + "  |  " + weather, clockStyle);
         GUI.Label(new Rect(20f, 68f, 190f, 18f), "T  Change weather ambience", hintStyle);
+    }
+
+    private void EnsureGuiStyles()
+    {
+        if (clockStyle != null && hintStyle != null &&
+            cachedGuiSkin == GUI.skin &&
+            cachedScreenWidth == Screen.width &&
+            cachedScreenHeight == Screen.height)
+            return;
+
+        cachedGuiSkin = GUI.skin;
+        cachedScreenWidth = Screen.width;
+        cachedScreenHeight = Screen.height;
+
+        clockStyle = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 120, 11, 14),
+            padding = new RectOffset(10, 10, 5, 5)
+        };
+        clockStyle.normal.textColor = Color.white;
+
+        hintStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.Clamp(Screen.width / 160, 9, 11)
+        };
+        hintStyle.normal.textColor = new Color(0.9f, 0.95f, 0.9f);
     }
 
     private void OnDestroy()
