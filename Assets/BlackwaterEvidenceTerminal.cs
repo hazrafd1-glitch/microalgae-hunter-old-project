@@ -187,7 +187,7 @@ This document and the engineered-culture incident are fictional game narrative. 
         float evidenceHeight = Mathf.Max(evidenceArea.height, bodyStyle.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 18f) + 12f);
         Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);
         evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);
-        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + reviewProgress + progressNote, body);
+        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + reviewProgress + progressNote, bodyStyle);
         GUI.EndScrollView();
 
         float tabY = panel.y + 62f;
