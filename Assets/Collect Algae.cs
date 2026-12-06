@@ -520,7 +520,7 @@ public class CollectAlgae : MonoBehaviour
         {
             objective = "MISSION 01 COMPLETE  •  LOWER-ACCESS LEAD: FUTURE CHAPTER";
         }
-        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective + "\nPRESS J FOR JOURNAL", panelStyle);
+        GUI.Box(panel, "FIELD LOG   " + collectedCount + " / " + totalSamples + " SAMPLES\n" + objective + "\nPRESS J FOR JOURNAL", fieldLogPanelStyle);
 
         if (!string.IsNullOrEmpty(latestCollectionMessage) &&
             Time.unscaledTime - latestCollectionMessageTime < 3.5f)
