@@ -12,6 +12,9 @@ public class SarawakFieldCoordinator : MonoBehaviour
     [Header("Coordinator")]
     public string coordinatorName = "FIELD COORDINATOR";
     [Min(1f)] public float interactionDistance = 4f;
+    [Tooltip("Optional head transform used for a subtle player-facing idle response.")]
+    public Transform headTransform;
+    private Quaternion headRestRotation;
 
     private static bool wildlifeContractAccepted;
     private static bool sampleContractAccepted;
@@ -38,6 +41,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     private void Update()
     {
+        UpdateHeadAttention();
         if (Time.timeScale <= 0f) return;
 
         if (panelOpen)
@@ -63,6 +67,48 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
         panelOwner = this;
         panelOpen = true;
+    }
+
+    private void UpdateHeadAttention()
+    {
+        if (headTransform == null) return;
+        Camera playerCamera = Camera.main;
+        if (playerCamera == null) return;
+
+        Vector3 direction = playerCamera.transform.position - headTransform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.01f) return;
+
+        Transform parent = headTransform.parent;
+        if (parent == null) return;
+        Vector3 localDirection = parent.InverseTransformDirection(direction.normalized);
+        float yaw = Mathf.Clamp(Mathf.Atan2(localDirection.x, localDirection.z) * Mathf.Rad2Deg, -32f, 32f);
+        Quaternion target = Quaternion.Euler(0f, yaw, 0f);
+        headTransform.localRotation = Quaternion.Slerp(headTransform.localRotation, target, Time.deltaTime * 3f);
+    }
+
+    private string GetPersonalBriefing()
+    {
+        bool wildlifeDone = WildlifeProgress >= 3;
+        bool samplesDone = SampleProgress >= 3;
+        if (wildlifeContractAccepted && sampleContractAccepted && wildlifeDone && samplesDone &&
+            wildlifeRewardClaimed && sampleRewardClaimed)
+            return "Both survey rewards are secured. Good work — keep the river records clean and traceable.";
+        if (wildlifeContractAccepted && sampleContractAccepted && wildlifeDone && samplesDone)
+            return "Both surveys are complete. Return here and press C to collect your research credits.";
+        if (wildlifeContractAccepted && wildlifeDone && !wildlifeRewardClaimed)
+            return "Your wildlife log is complete. Check the journal, then press C here to claim the survey reward.";
+        if (sampleContractAccepted && samplesDone && !sampleRewardClaimed)
+            return "Three samples are secured. Bring your field notes back and press C to claim the baseline reward.";
+        if (wildlifeContractAccepted && sampleContractAccepted)
+            return "You have two active assignments. Observe wildlife with V and collect specimens with approved tools.";
+        if (wildlifeContractAccepted)
+            return "The river survey is active. Keep your distance and record three different animals with V.";
+        if (sampleContractAccepted)
+            return "The baseline survey is active. Secure three samples and record the collection method carefully.";
+        if (WildlifeProgress > 0 || SampleProgress > 0)
+            return "You already have field records. Accept a contract and your existing progress will count.";
+        return "Welcome to the outpost. Choose a survey and help us build a careful baseline of this river system.";
     }
 
     private static void ClaimCompletedRewards()
@@ -152,14 +198,17 @@ public class SarawakFieldCoordinator : MonoBehaviour
         GUIStyle body = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 14 };
         body.normal.textColor = Color.white;
         float y = panel.y + 58f;
-        GUI.Label(new Rect(panel.x + 24f, y, width - 48f, 52f),
+        GUI.Label(new Rect(panel.x + 24f, y, width - 48f, 42f),
+            "NARA: " + GetPersonalBriefing(), body);
+        y += 45f;
+        GUI.Label(new Rect(panel.x + 24f, y, width - 48f, 34f),
             "RESEARCH CREDITS: " + researchCredits +
-            "\nAccept either or both optional contracts. Press C to claim completed rewards.", body);
-        y += 62f;
+            "   |   Accept either or both optional contracts; press C to claim.", body);
+        y += 42f;
 
         DrawContract(body, panel.x + 24f, y, width - 48f,
             "1  LIVING RIVER SURVEY  |  +30 CREDITS",
-            "Record three wildlife sightings with V, then review them in your Field Journal.",
+            "Record three distinct wildlife sightings with V. Each record is added to your Field Journal.",
             WildlifeProgress, 3, wildlifeContractAccepted, wildlifeRewardClaimed);
         y += 112f;
         DrawContract(body, panel.x + 24f, y, width - 48f,
