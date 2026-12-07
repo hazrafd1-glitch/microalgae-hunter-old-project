@@ -44,6 +44,12 @@ public class EnemyHealth : MonoBehaviour
     [Min(0f)] public float attackDamage = 12f;
     [Min(0.1f)] public float attackCooldown = 1.2f;
 
+    [Header("Archetype tuning")]
+    [Tooltip("Security drones move faster than human guards but deal less damage per contact.")]
+    [Range(1f, 2f)] public float droneMovementMultiplier = 1.3f;
+    [Range(0.25f, 1f)] public float droneDamageMultiplier = 0.65f;
+    [Range(0.5f, 1f)] public float droneAttackRangeMultiplier = 0.8f;
+
     private Transform player;
     private Renderer[] threatRenderers;
     private Color[] originalColors;
@@ -84,7 +90,13 @@ public class EnemyHealth : MonoBehaviour
         }
 
         if (threatType == ThreatType.SecurityDrone)
+        {
             requiresCapture = false;
+            moveSpeed *= Mathf.Max(1f, droneMovementMultiplier);
+            attackDamage *= Mathf.Clamp(droneDamageMultiplier, 0.25f, 1f);
+            attackRange *= Mathf.Clamp(droneAttackRangeMultiplier, 0.5f, 1f);
+            patrolSpeedMultiplier = Mathf.Clamp01(patrolSpeedMultiplier * 1.15f);
+        }
     }
 
     private void Start()
