@@ -49,7 +49,7 @@ public class SarawakFirstPersonController : MonoBehaviour
     private int cachedScreenHeight;
 
     // Playable roster: Dr. Z remains the story's central protagonist and default choice.
-    // Portrait/model assets are not yet wired to this lightweight selection screen.
+    // Character selection is saved centrally; optional visual rigs can be attached under CharacterVisuals.
     private static readonly string[] CharacterNames = { "Dr. Z", "Dr. Ren", "Dr. Aya", "Dr. Sfiso" };
     private static readonly string[] CharacterRoles =
     {
