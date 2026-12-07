@@ -861,3 +861,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Mission 11 progress now displays current-expedition reviewed slides rather than the lifetime Codex analysis total.
 - Mission 12 traceability checks inspect only active-expedition sample records.
 - The consolidated Field Report now reports active-expedition specimens and wildlife observations alongside active-expedition scanner, water-quality and transect records.
+
+
+## Mission 12 traceability ID and expedition isolation correction
+
+- Corrected Mission 12's traceability sample-ID check to recognise the actual generated `EXP-###-FIELD-###` sample ID format; the former `FIELD-`-only prefix could leave valid records unrecognised.
+- Both the Mission 12 traceability panel and its final filing-time revalidation now use current-expedition sample records only. Historical samples remain in the permanent Field Journal archive but cannot satisfy a new expedition's traceability objective.
