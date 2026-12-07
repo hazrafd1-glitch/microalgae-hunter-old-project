@@ -62,11 +62,13 @@ public class CollectAlgae : MonoBehaviour
         public string[] collectedSampleNames;
         public string[] collectedSampleKeys;
         public string[] expeditionCollectedSampleKeys;
+        public string[] expeditionWildlifeObservationKeys;
         public string[] riverTransectIds;
     }
     private static readonly HashSet<string> collectedSampleNames = new HashSet<string>();
     private static readonly HashSet<string> collectedSampleKeys = new HashSet<string>();
     private static readonly HashSet<string> expeditionCollectedSampleKeys = new HashSet<string>();
+    private static readonly HashSet<string> expeditionWildlifeObservationKeys = new HashSet<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -139,6 +141,17 @@ public class CollectAlgae : MonoBehaviour
             foreach (string savedKey in collectedSampleKeys)
                 expeditionCollectedSampleKeys.Add(savedKey);
         }
+        if (save.expeditionWildlifeObservationKeys != null)
+        {
+            foreach (string observationKey in save.expeditionWildlifeObservationKeys)
+                if (!string.IsNullOrWhiteSpace(observationKey)) expeditionWildlifeObservationKeys.Add(observationKey);
+        }
+        else
+        {
+            // Preserve legacy records without counting old sightings as fresh contract progress.
+            foreach (string observation in wildlifeObservationEntries)
+                expeditionWildlifeObservationKeys.Add(observation);
+        }
         if (save.riverTransectIds != null)
             foreach (string stationId in save.riverTransectIds)
                 if (!string.IsNullOrWhiteSpace(stationId)) recordedRiverTransects.Add(stationId);
@@ -158,7 +171,7 @@ public class CollectAlgae : MonoBehaviour
     {
         FieldJournalSave save = new FieldJournalSave
         {
-            schemaVersion = 3,
+            schemaVersion = 4,
             samples = fieldJournalEntries.ToArray(),
             fieldObservations = fieldObservationEntries.ToArray(),
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
@@ -166,11 +179,13 @@ public class CollectAlgae : MonoBehaviour
             collectedSampleNames = new string[collectedSampleNames.Count],
             collectedSampleKeys = new string[collectedSampleKeys.Count],
             expeditionCollectedSampleKeys = new string[expeditionCollectedSampleKeys.Count],
+            expeditionWildlifeObservationKeys = new string[expeditionWildlifeObservationKeys.Count],
             riverTransectIds = new string[recordedRiverTransects.Count]
         };
         collectedSampleNames.CopyTo(save.collectedSampleNames);
         collectedSampleKeys.CopyTo(save.collectedSampleKeys);
         expeditionCollectedSampleKeys.CopyTo(save.expeditionCollectedSampleKeys);
+        expeditionWildlifeObservationKeys.CopyTo(save.expeditionWildlifeObservationKeys);
         recordedRiverTransects.CopyTo(save.riverTransectIds);
         PlayerPrefs.SetString(FieldJournalSaveKey, JsonUtility.ToJson(save));
         PlayerPrefs.Save();
@@ -184,6 +199,7 @@ public class CollectAlgae : MonoBehaviour
     {
         LoadFieldJournal();
         expeditionCollectedSampleKeys.Clear();
+        expeditionWildlifeObservationKeys.Clear();
         activeSamples.Clear();
         CollectAlgae[] sceneSamples = FindObjectsOfType<CollectAlgae>();
         foreach (CollectAlgae sample in sceneSamples)
@@ -241,12 +257,24 @@ public class CollectAlgae : MonoBehaviour
     public static void RecordWildlifeObservation(string entry)
     {
         LoadFieldJournal();
-        if (string.IsNullOrWhiteSpace(entry) || wildlifeObservationEntries.Contains(entry)) return;
-        wildlifeObservationEntries.Add(entry);
+        if (string.IsNullOrWhiteSpace(entry)) return;
+
+        // Lifetime archive and expedition contract progress are deliberately separate:
+        // the same valid sighting can count again on a later expedition, but not repeatedly
+        // while the player scans the same animal during the current expedition.
+        bool newExpeditionObservation = expeditionWildlifeObservationKeys.Add(entry);
+        bool newLifetimeRecord = !wildlifeObservationEntries.Contains(entry);
+        if (newLifetimeRecord)
+            wildlifeObservationEntries.Add(entry);
+
+        if (!newExpeditionObservation && !newLifetimeRecord) return;
         SaveFieldJournal();
-        SarawakFieldCoordinator.RecordExpeditionWildlifeObservation();
-        latestCollectionMessage = "WILDLIFE OBSERVATION LOGGED";
-        latestCollectionMessageTime = Time.time;
+        if (newExpeditionObservation)
+            SarawakFieldCoordinator.RecordExpeditionWildlifeObservation();
+        latestCollectionMessage = newLifetimeRecord
+            ? "WILDLIFE OBSERVATION LOGGED"
+            : "WILDLIFE SIGHTING RECORDED FOR THIS EXPEDITION";
+        latestCollectionMessageTime = Time.unscaledTime;
     }
 
     private string GetPersistentSampleKey()
