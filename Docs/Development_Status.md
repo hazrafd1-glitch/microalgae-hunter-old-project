@@ -433,3 +433,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The audit checks for the generated terrain and painted texture layers, winding river mesh/material, riverbank rocks, bridge, forest trail, field outpost, GREEN LAB, BLACKWATER facility, mangrove reserve, wildlife group, vegetation instances, directional sun, skybox and day/night controller.
 - Results are reported in the Unity Console and a compact summary dialog. Missing required scene elements are reported as failures; optional environment dependencies are warnings.
 - This is a structural and reference audit only. It cannot assess realism, material appearance, scene access, collider/navigation correctness, shader compatibility or frame rate. It has been added to the repository but has not yet been run in Unity.
+
+
+## Sarawak terrain biome ground blending
+
+- Replaced the single full-map rainforest paint with three reusable terrain layers: rainforest floor, darker damp riverbank sediment and compacted earth for the meandering forest trail and research clearings.
+- The paint weights are generated from world-space distance to the same river path used by the water and trail builders, with softer transitions around the river and the field outpost, GREEN LAB and BLACKWATER clearing areas.
+- Each layer uses a small procedural 256 × 256 ground texture and independent tiling scale; the terrain remains a single lightweight Unity Terrain rather than adding extra ground meshes.
+- Existing terrain texture/layer assets are reused when present. The upgrade remains available through `Microalgae Hunter > Environment > Upgrade Sarawak Terrain Appearance`, and new field-scene generation applies the same paint automatically.
+- Source structure and delimiters were checked after the change. The Unity scene has not been regenerated or visually tested, so texture import, blending appearance, terrain shader compatibility and frame cost still require Editor review.
