@@ -52,3 +52,7 @@ Use common-language explanations first, with optional scientific detail. Do not 
 ## Scientific discovery catalogue
 
 The player-facing Species Discovery Codex is a reference library unlocked by microscope-analysis milestones. Its entries are educational literature profiles, not automatic identifications of field samples. The catalogue includes morphology, habitat, research value, identification cautions and source links. Keep scientific specimen identity separate from gameplay unlock progression.
+
+## BLACKWATER finale encounter
+
+The final director encounter is an evidence-led, non-lethal resolution rather than a lethal boss fight. Players review three records, distinguish documented events from assumptions, may retry incorrect interpretations, and can issue a non-lethal custody order only after the field log is transmitted, all four researchers are safe and the GREEN LAB research prerequisites are met. This reinforces the game's science-literacy and responsible-investigation themes.
