@@ -150,6 +150,9 @@ public static class SarawakGameplaySetup
         if (player.GetComponent<MicroalgaeSpeciesCodex>() == null)
             Undo.AddComponent<MicroalgaeSpeciesCodex>(player);
 
+        if (player.GetComponent<MicroalgaeHunterObjectiveTracker>() == null)
+            Undo.AddComponent<MicroalgaeHunterObjectiveTracker>(player);
+
         Transform holder = cam.transform.Find("Weapon_Holder");
         if (holder == null)
         {
