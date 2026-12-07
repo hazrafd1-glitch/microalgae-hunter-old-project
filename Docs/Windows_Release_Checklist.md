@@ -76,3 +76,5 @@ Run [Week_One_Demo_Runtime_Smoke_Test](Week_One_Demo_Runtime_Smoke_Test.md) befo
 - Wildlife: observe from a respectful distance; never hunt or capture.
 
 Assign `EnemyHealth.Threat Type` correctly in each scene. The source supports capture/disable interaction, but scene assignments and interaction range still require Play Mode verification.
+
+The Sarawak scene builder now places a temporary human-security capture target and a patrol-drone disable target inside BLACKWATER. The builder assigns `HumanSecurity` and `SecurityDrone` threat types automatically. Confirm door gating, scanner raycast and E interaction in Play Mode; these are still placeholder meshes.
