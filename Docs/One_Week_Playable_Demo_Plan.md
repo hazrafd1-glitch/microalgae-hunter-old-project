@@ -45,3 +45,9 @@ The demo is successful when a player can launch the title menu, enter the Sarawa
 ## Current starting point
 
 The repository has an Editor quick-start command at Microalgae Hunter > Build > Build Complete Playable Demo. The project records Unity 6000.6.8f1. The command generates the field scene, adds the first-person player and six samples, then creates the title menu and Build Settings entries. It still requires Unity Editor execution and runtime verification on the development PC.
+
+## Objective tracker integration
+
+- The quick-start setup now attaches a live, plain-language objective checklist to the player. F1 toggles it without pausing gameplay.
+- The tracker summarizes sample collection, habitat coverage, slide review and supporting river transects, then guides the player through BLACKWATER evidence/rescue, GREEN LAB debrief and the non-lethal director finale.
+- It is a presentation layer over existing progression, not a new source of mission truth. Validate all stage changes in Play Mode before packaging a Windows build.
