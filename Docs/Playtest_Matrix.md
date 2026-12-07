@@ -270,3 +270,9 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Legacy specimen-save migration | Load an older Field Journal save containing `collectedSampleNames` but no `collectedSampleKeys` | Previously collected name-based specimens remain collected; no journal records are lost |
 
 | Corrupted Field Journal save | Temporarily replace the Field Journal PlayerPrefs JSON with malformed text, then enter a scene | Game continues without a journal-load exception, logs a warning, and leaves the stored payload untouched for diagnosis |
+
+| Field contract persistence | Accept the wildlife and sample contracts, claim both rewards, close and restart the application | Accepted states, claimed states and the research-credit total are restored without duplicate rewards |
+| Unified campaign reset | Complete a campaign flag, slide review and field contract reward; invoke the campaign reset | Mission flags, slide reviews, accepted contracts, claimed rewards and credits clear; Field Journal entries and secured specimen history remain |
+| Campaign reset with open panel | Open a GREEN LAB microscope panel or field-contract panel, then invoke campaign reset | Any active panel closes safely, live UI state resets, and the game does not remain paused |
+| Campaign slide-review cache | Load saved slide reviews, clear campaign progress, then reopen the microscope in the same app session | No old analysed-record state remains in memory; Field Journal sample records are still available |
+| Malformed campaign review save | Temporarily replace the saved analysed-record JSON with malformed text and open GREEN LAB | Game logs a warning, avoids a load exception and preserves the original stored payload for diagnosis |
