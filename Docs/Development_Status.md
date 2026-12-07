@@ -404,3 +404,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added an optional rig-aware BLACKWATER researcher presentation component. When attached beside the existing rescue interaction and assigned a real humanoid Animator/head bone, it provides restrained player-facing head tracking and can drive optional IsRescued and Rescue Animator parameters. The rescue component exposes read-only rescue state for this integration. No human meshes, face textures, animation clips or voice assets are included; this is an integration hook, not finished character art. Head-bone axis calibration and Unity runtime testing remain required.
 - Added a character visual production guide covering the approved four-character art direction, supporting scientist distinctions, realistic skin/cloth/material standards, environment realism, performance targets and Unity rig integration. Ethnicity/origin is kept out of player-facing character labels. Production character likeness and realism remain subject to review against the approved reference images.
 - Updated the BLACKWATER holding-bay scene builder to attach the optional researcher presentation component to each scientist root. When a named character prefab exists and contains a Humanoid Animator, the builder automatically assigns the Animator and its Head bone; capsule placeholders remain explicitly temporary and do not pretend to be finished human characters. Imported prefabs still need visual review and Play Mode validation.
+
+## BLACKWATER researcher prefab validation
+
+- Added the Unity Editor command `Microalgae Hunter > Characters > Validate BLACKWATER Researcher Prefabs`.
+- The validator checks the four expected supporting-scientist prefab paths for a Humanoid Animator, mapped Head bone, SkinnedMeshRenderer, assigned mesh and assigned material.
+- Missing prefabs and incomplete structures are reported in the Unity Console and summary dialog. The validator does not generate placeholder models or claim that a structurally valid prefab looks realistic.
+- Passing the checks does not verify facial quality, clothing fit, animation quality, scale, lighting, interaction reachability or frame rate. Each imported researcher still requires visual review and Play Mode testing.
+- The validation command has been committed but has not been run in Unity during this source-only session.
