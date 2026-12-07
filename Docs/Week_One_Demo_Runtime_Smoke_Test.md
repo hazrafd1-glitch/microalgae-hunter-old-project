@@ -80,3 +80,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Pressing E during the disruption window captures a human guard or disables a drone.
 - [ ] Resolved threats stop moving and attacking; no lethal kill is required.
 - [ ] Check that a threat can still be approached around obstacles; direct movement is not full NavMesh pathfinding.
+
+## GREEN LAB archive and Codex progression
+- [ ] Collect more samples than fit in the visible archive and scroll to both oldest and newest records.
+- [ ] Confirm every secured sample is listed and clearly marked READY FOR REVIEW or SLIDE REVIEWED.
+- [ ] Complete a slide review and confirm the Codex profile milestone unlock is saved without opening the Codex.
+- [ ] Start a new expedition and confirm permanently earned Codex references remain unlocked while campaign progress resets as designed.
+- [ ] Test at the target PC resolution and a smaller window size.
