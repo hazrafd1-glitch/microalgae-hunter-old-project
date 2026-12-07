@@ -72,6 +72,7 @@ public class MicroscopeStation : MonoBehaviour
     private static Vector2 protocolScrollPosition;
     private static Vector2 codexScrollPosition;
     private static Vector2 referencesScrollPosition;
+    private static Vector2 sampleListScrollPosition;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
@@ -1759,18 +1760,28 @@ public class MicroscopeStation : MonoBehaviour
         float listY = panel.y + 140f;
         float rowHeight = 48f;
         float listBottom = panel.y + height - 104f;
-        int visible = Mathf.Max(1, Mathf.FloorToInt((listBottom - listY) / rowHeight));
-        int first = Mathf.Max(0, records.Length - visible);
-        for (int i = first; i < records.Length; i++)
+        Rect sampleListArea = new Rect(panel.x + 24f, listY, width - 48f,
+            Mathf.Max(48f, listBottom - listY));
+        float sampleContentHeight = Mathf.Max(sampleListArea.height, records.Length * rowHeight);
+        Rect sampleContent = new Rect(0f, 0f, sampleListArea.width - 18f, sampleContentHeight);
+        sampleListScrollPosition = GUI.BeginScrollView(sampleListArea,
+            sampleListScrollPosition, sampleContent);
+
+        if (records.Length == 0)
+        {
+            GUI.Label(new Rect(8f, 8f, sampleContent.width - 16f, 48f),
+                "NO SECURED SAMPLES YET — Return to the field and collect a sample using the approved sampling tool.", body);
+        }
+
+        for (int i = 0; i < records.Length; i++)
         {
             string record = records[i];
             string sampleName = record.Split('\n')[0];
             bool isAnalysed = analysedRecords.Contains(record);
-            Rect row = new Rect(panel.x + 24f, listY + (i - first) * rowHeight,
-                width - 48f, 40f);
+            Rect row = new Rect(0f, i * rowHeight, sampleContent.width, 40f);
             GUI.Box(row, GUIContent.none);
             GUI.Label(new Rect(row.x + 10f, row.y + 5f, row.width - 170f, 30f),
-                sampleName + (isAnalysed ? "  [ANALYSED]" : ""), body);
+                sampleName + (isAnalysed ? "  [SLIDE REVIEWED]" : "  [READY FOR REVIEW]"), body);
             if (!isAnalysed && GUI.Button(new Rect(row.xMax - 148f, row.y + 4f, 138f, 32f), "VIEW SLIDE"))
             {
                 activeReviewRecord = record;
@@ -1778,6 +1789,7 @@ public class MicroscopeStation : MonoBehaviour
                 reviewFeedback = "Choose the scientifically sound interpretation.";
             }
         }
+        GUI.EndScrollView();
 
         GUIStyle note = noteStyle;
         GUI.Label(new Rect(panel.x + 24f, panel.y + height - 105f, width - 48f, 62f),
