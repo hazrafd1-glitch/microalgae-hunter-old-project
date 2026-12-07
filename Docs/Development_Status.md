@@ -711,3 +711,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The build workflow verifies the required enabled scene order (MainMenu first, SarawakFieldScene second), handles switching to Windows 64-bit by asking the developer to rerun after reimport, and builds to Builds/Windows/MicroalgaeHunter.exe.
 - A successful build writes a README.txt beside the executable with PC controls, research-tool roles and the fictional/simulated-science disclaimer. The full EXE + _Data folder must remain together.
 - This is an Editor-side build pipeline, not a completed game build. It has not been executed in Unity in this environment; Play Mode validation, target module availability, build success and a clean-machine launch remain outstanding.
+
+
+## Persistent BLACKWATER researcher identities
+
+- Added a stable `researcherRecordId` to each rescue interaction. The generated four researcher records use `bw_researcher_01` through `bw_researcher_04`, separate from their display names and job titles.
+- Existing PlayerPrefs saves that stored display names are migrated to the stable ID on load, so later edits to a researcher's display name do not reset rescue completion.
+- The demo preflight now checks that all four rescue interaction points exist and each has a unique, non-empty stable ID.
+- Dialogue and rescue remain non-lethal; the stable ID changes save identity only, not mission rules.
