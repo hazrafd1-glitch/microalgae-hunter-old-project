@@ -664,3 +664,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Refined the threat obstacle-probe helper to ignore colliders belonging to the threat itself and the player capsule before selecting the nearest environmental obstruction. This reduces false steering caused by actor colliders being mistaken for walls.
 - The controller still uses local sphere-cast steering rather than NavMesh; test narrow corridors, stacked colliders, doorframes and multiple threats in Play Mode.
 - Source-level change only; no Unity runtime test has been run.
+
+## Live expedition objective tracker
+
+- Added `MicroalgaeHunterObjectiveTracker`, a compact on-screen checklist with plain-language guidance for field collection, habitat coverage, microscope review, BLACKWATER evidence transmission/rescue, debrief and the non-lethal director finale.
+- The panel is visible by default and can be hidden/shown with F1. It reads existing campaign systems only; it does not award progress or replace the detailed GREEN LAB mission board.
+- The player setup command attaches the tracker, and the demo validator checks that it is present. Mission counts are drawn from the persistent Field Journal / campaign state where appropriate; wildlife remains optional.
+- This is a code integration. It still needs Play Mode checks for layout at common resolutions, objective transitions and New Expedition reset behaviour.
