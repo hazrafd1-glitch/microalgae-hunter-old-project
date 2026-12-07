@@ -928,7 +928,7 @@ public class MicroscopeStation : MonoBehaviour
                         if (waterwayPulseReportFiled)
                         {
                             int synthesisTransects = CollectAlgae.ExpeditionRiverTransectCount;
-                            int synthesisSamples = AnalysedSampleCount;
+                            int synthesisSamples = GetExpeditionAnalysedSampleCount();
                             bool synthesisReady = synthesisTransects >= 4 && ResearchPrerequisitesComplete;
                             missions += "\n\nMISSION 06 | RIVER-TO-ESTUARY SYNTHESIS\n" +
                                 (riverEstuarySynthesisReportFiled ? "[COMPLETE] " : synthesisReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
@@ -1480,8 +1480,8 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showLabEvidenceReview)
         {
-            string[] labRecords = CollectAlgae.GetCollectedSampleRecords();
-            int reviewedCount = AnalysedSampleCount;
+            string[] labRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
+            int reviewedCount = GetExpeditionAnalysedSampleCount();
             bool reviewReady = ResearchPrerequisitesComplete;
             HashSet<string> reviewedHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             string evidenceList = "REVIEWED SLIDES\n";
@@ -1511,7 +1511,7 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
                 labEvidenceReviewReportFiled ? "MISSION 11 REPORT FILED" : "FILE MISSION 11 REVIEW"))
             {
-                string[] latestLabRecords = CollectAlgae.GetCollectedSampleRecords();
+                string[] latestLabRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
                 HashSet<string> latestReviewedHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
                 foreach (string latestRecord in latestLabRecords)
                 {
@@ -1527,7 +1527,7 @@ public class MicroscopeStation : MonoBehaviour
                     }
                     latestReviewedHabitats.Add(latestHabitat);
                 }
-                if (latestLabRecords.Length < 3 || AnalysedSampleCount < 3 ||
+                if (latestLabRecords.Length < 3 || GetExpeditionAnalysedSampleCount() < 3 ||
                     latestReviewedHabitats.Count < 3 || labEvidenceReviewReportFiled)
                 {
                     statusMessage = "REPORT NOT FILED — Review at least three slides from three different habitats.";
