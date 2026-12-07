@@ -742,3 +742,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The BLACKWATER evidence terminal now scales its panel spacing and control positions against the available window dimensions, rather than relying entirely on fixed 650x520 layout coordinates. Its evidence text remains scrollable.
 - Threat interaction prompts now anchor near the lower screen edge and use a width constrained by the current window. HUD styles refresh after a resolution/window-size change so font sizing does not remain cached from the previous display size.
 - Source-level verification only: confirm the evidence tabs, clue text, scroll area and recover/transmit action remain usable at 1920x1080, 1280x720, 800x480 and a narrow window. Confirm capture/disable prompts remain readable and do not cover the crosshair or objective tracker. No Unity Play Mode or build test has been run.
+
+
+## BLACKWATER line-of-sight interaction and scanner HUD refinement
+
+- Non-lethal capture/disable now requires the player to be within interaction distance and have a clear line of sight to the disrupted/incapacitated threat. Pressing E through a wall or solid obstruction no longer resolves the encounter.
+- When the player is close but an obstruction blocks the interaction, the threat HUD explicitly asks the player to clear the obstruction before capture/disable.
+- The bio-scanner recharge HUD now constrains its width to the available window and rebuilds its text style after a resolution change.
+- Source-level checks only. Validate capture/disable from open ground, around corners, through doorframes and with a wall between player and target; also test scanner HUD at 1920x1080, 1280x720 and 800x480 in Unity Play Mode. No runtime test has been run.
