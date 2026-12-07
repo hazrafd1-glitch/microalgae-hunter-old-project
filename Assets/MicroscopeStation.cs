@@ -1724,18 +1724,30 @@ public class MicroscopeStation : MonoBehaviour
                 "NO — appearance cannot confirm toxins; suitable laboratory testing is needed.",
                 "NO — screening is preliminary; use microscopy, references and confirmation where needed."
             };
-            int correctAnswer = reviewQuestionIndex == 1 ? 0 : 1;
+            // Every question is designed so the cautious, evidence-led answer is option B.
+            // In particular, appearance must never be treated as a toxin test.
+            int correctAnswer = 1;
+            string morphologyClue = GetRecordField(activeReviewRecord, "FIELD MORPHOLOGY CLUE: ",
+                "No specific morphology clue was recorded for this sample.");
+            string microscopyTask = GetRecordField(activeReviewRecord, "GREEN LAB MICROSCOPY TASK: ",
+                "Compare cell shape, arrangement and visible structures under the microscope.");
+            string identificationLimit = GetRecordField(activeReviewRecord, "IDENTIFICATION LIMIT: ",
+                "Field clues alone cannot confirm an exact species identity.");
             GUIStyle reviewTitle = reviewTitleStyle;
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 150f, width - 56f, 42f),
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 140f, width - 56f, 40f),
                 "MICROSCOPE TRAINING  |  " + sampleName, reviewTitle);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 194f, width - 84f, 24f),
+            GUI.Label(new Rect(panel.x + 38f, panel.y + 184f, width - 76f, 76f),
+                "FIELD MORPHOLOGY: " + morphologyClue +
+                "\nMICROSCOPE TASK: " + microscopyTask +
+                "\nIDENTIFICATION LIMIT: " + identificationLimit, body);
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 264f, width - 84f, 24f),
                 "EVIDENCE CHECK " + (reviewQuestionIndex + 1) + " / 3", body);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 222f, width - 84f, 82f),
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 290f, width - 84f, 72f),
                 questions[reviewQuestionIndex], body);
             GUIStyle answerStyle = this.answerStyle;
-            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 312f, width - 84f, 52f),
+            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 366f, width - 84f, 52f),
                 answerA[reviewQuestionIndex], answerStyle);
-            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 372f, width - 84f, 58f),
+            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 422f, width - 84f, 58f),
                 answerB[reviewQuestionIndex], answerStyle);
             if (choseA || choseB)
             {
@@ -1765,7 +1777,7 @@ public class MicroscopeStation : MonoBehaviour
                 }
             }
             GUIStyle feedbackStyle = reviewFeedbackStyle;
-            GUI.Label(new Rect(panel.x + 36f, panel.y + 438f, width - 72f, 62f), reviewFeedback, feedbackStyle);
+            GUI.Label(new Rect(panel.x + 36f, panel.y + 484f, width - 72f, 34f), reviewFeedback, feedbackStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f, width * 0.3f, 30f), "BACK TO SAMPLES"))
             {
                 activeReviewRecord = null;
@@ -1956,6 +1968,20 @@ public class MicroscopeStation : MonoBehaviour
         return habitats.Count;
     }
 
+    private string GetRecordField(string record, string prefix, string fallback)
+    {
+        if (string.IsNullOrEmpty(record) || string.IsNullOrEmpty(prefix)) return fallback;
+        string[] lines = record.Split('\n');
+        foreach (string line in lines)
+        {
+            if (line.StartsWith(prefix))
+            {
+                string value = line.Substring(prefix.Length).Trim();
+                return string.IsNullOrEmpty(value) ? fallback : value;
+            }
+        }
+        return fallback;
+    }
     private string BuildMorphologyNote(string record)
     {
         string sampleId = "ID not recorded";
