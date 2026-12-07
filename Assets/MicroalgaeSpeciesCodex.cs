@@ -232,8 +232,8 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         if (!IsProfileUnlocked(selectedIndex))
         {
             GUI.Label(new Rect(detailArea.x + 12f, detailArea.y + 16f, detailArea.width - 24f, 120f),
-                "MORE LAB WORK REQUIRED\n\nReview " + profile.analysesRequired +
-                " specimen slide(s) to unlock this research reference. This milestone unlocks background knowledge; it does not identify a collected specimen.",
+                "PROFILE LOCKED\n\nReview " + profile.analysesRequired +
+                " specimen slide(s) in GREEN LAB to unlock this permanent research reference. Once unlocked, it remains in your Codex across new expeditions. This does not identify a collected specimen.",
                 bodyStyle);
         }
         else
