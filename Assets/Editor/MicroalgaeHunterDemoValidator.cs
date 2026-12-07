@@ -83,12 +83,13 @@ public static class MicroalgaeHunterDemoValidator
                 if (threat.threatType == EnemyHealth.ThreatType.HumanSecurity) humanThreats++;
                 if (threat.threatType == EnemyHealth.ThreatType.SecurityDrone) droneThreats++;
                 if (threat.obstacleProbeDistance <= 0f || threat.obstacleProbeRadius <= 0f ||
-                    threat.investigateDuration <= 0f) allThreatsHaveSearchAndAvoidance = false;
+                    threat.investigateDuration <= 0f || threat.patrolRadius < 0f ||
+                    threat.patrolSpeedMultiplier <= 0f) allThreatsHaveSearchAndAvoidance = false;
             }
             Check(humanThreats >= 1, "At least one non-lethal human-security capture encounter exists", errors, passed);
             Check(droneThreats >= 1, "At least one non-lethal security-drone disable encounter exists", errors, passed);
             Check(allThreatsHaveSearchAndAvoidance,
-                "BLACKWATER threats have obstacle steering and last-known-position search settings", errors, passed);
+                "BLACKWATER threats have patrol, obstacle steering and last-known-position search settings", errors, passed);
 
             WeaponSwitch equipment = Object.FindFirstObjectByType<WeaponSwitch>();
             Check(equipment != null, "Player research-equipment holder exists", errors, passed);
