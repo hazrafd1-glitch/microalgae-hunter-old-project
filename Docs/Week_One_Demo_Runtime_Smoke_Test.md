@@ -1,0 +1,49 @@
+# Week-One Demo Runtime Smoke Test
+
+Run this checklist in the Unity Editor after importing the latest branch and running **Microalgae Hunter > Build > Build Complete Playable Demo**. These are runtime checks; source edits alone do not prove that a scene works.
+
+## A. Project and launch
+- [ ] Unity finishes importing and compiling with no red Console errors.
+- [ ] Main Menu scene opens and displays ENTER FIELD, NEW EXPEDITION, CHOOSE RESEARCHER and HOW TO PLAY.
+- [ ] HOW TO PLAY lists the actual PC controls and explains that the bio-scanner pulse is non-lethal.
+- [ ] ENTER FIELD loads SarawakFieldScene; player spawns above walkable ground and the camera follows the player.
+
+## B. Movement and recovery
+- [ ] WASD movement, mouse look, Space jump and Shift sprint work.
+- [ ] Escape pauses and resumes without leaving timeScale at zero.
+- [ ] R returns the player to safe ground after a fall; recovery does not place the player inside terrain or water.
+- [ ] Player can approach the coordinator, samples, transect points and GREEN LAB entrance without being blocked by invisible colliders.
+
+## C. Field research loop
+- [ ] Bottle and plankton net collect samples; scanner only records a screening observation; water-quality meter only records a reading.
+- [ ] Collect three distinct field samples and verify they appear in Field Journal.
+- [ ] Repeat scanner/meter observations and verify identical records are not duplicated.
+- [ ] Wildlife observations remain optional and do not block the core sample objective.
+
+## D. GREEN LAB progression
+- [ ] Enter GREEN LAB and open the microscope station.
+- [ ] Analyse the available secured samples and confirm the journal/sample records are readable.
+- [ ] Incomplete evidence submissions show a clear reason and do not falsely mark a report complete.
+- [ ] Complete the first required lab interaction and confirm the next objective updates.
+
+## E. BLACKWATER threat conduct
+- [ ] Bio-scanner pulse briefly disrupts a threat and does not behave like a firearm.
+- [ ] A HumanSecurity threat shows PRESS E TO CAPTURE while disrupted and nearby; pressing E disables its colliders and logs a capture.
+- [ ] A SecurityDrone threat shows PRESS E TO DISABLE while disrupted and nearby.
+- [ ] Human-security NPCs and scientists are not destroyed as a required objective; scientist rescue interactions remain available.
+- [ ] Confirm the correct Threat Type is assigned to each scene threat in the Inspector.
+
+## F. Build and handoff
+- [ ] Build a Windows 64-bit player from the validated scenes.
+- [ ] Launch the executable outside the Unity Editor and repeat menu, movement, sampling and lab smoke tests.
+- [ ] Record any remaining visual placeholders, missing assets, warnings and known issues before sharing the demo.
+
+## Test record
+
+- Unity version: 6000.6.8f1 (confirm installed editor version)
+- Test date:
+- Platform:
+- Console errors:
+- Blockers / notes:
+
+**Release gate:** Do not call the demo playable or distribute it until sections A–F have been run on the target PC. The repository source and this checklist do not replace Play Mode or standalone-build testing.
