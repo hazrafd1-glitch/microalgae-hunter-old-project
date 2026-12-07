@@ -230,3 +230,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Test active, disrupted, incapacitated, capture and disable prompts at 1920x1080, 1280x720 and 800x480; ensure prompts stay inside the screen and remain readable.
 - [ ] Confirm the responsive HUD does not overlap the objective tracker, scanner HUD or crosshair during normal play.
 - [ ] Repeat the complete sequence in Unity Play Mode; source-level checks are not a substitute for runtime verification.
+
+
+## BLACKWATER line-of-sight capture and scanner HUD regression
+
+- [ ] Disrupt a human guard in open ground, approach and press E; confirm CAPTURE succeeds.
+- [ ] Disrupt a drone in open ground, approach and press E; confirm DISABLE succeeds.
+- [ ] Disrupt a threat, stand within capture distance but behind a solid wall/corner, and press E; confirm it is not resolved.
+- [ ] While close behind cover, confirm the HUD instructs the player to clear the obstruction; move into clear view and confirm the correct action prompt appears.
+- [ ] Confirm a threat cannot be captured/disabled from beyond capture distance even if the scanner disruption is active.
+- [ ] Select the bio-scanner and test READY/RECHARGING text at 1920x1080, 1280x720 and 800x480; resize the game window and confirm the HUD remains inside the screen.
+- [ ] Re-run all checks in Unity Play Mode; source inspection alone does not validate physics line-of-sight or actual HUD placement.
