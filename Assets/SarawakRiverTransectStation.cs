@@ -17,6 +17,7 @@ public class SarawakRiverTransectStation : MonoBehaviour
     private SarawakResearchBoatController boat;
     private Camera playerCamera;
     private bool recorded;
+    private int recordedExpeditionGeneration = -1;
 
     private void Start()
     {
@@ -26,6 +27,12 @@ public class SarawakRiverTransectStation : MonoBehaviour
 
     private void Update()
     {
+        int currentGeneration = CollectAlgae.CurrentExpeditionGeneration;
+        if (recordedExpeditionGeneration != currentGeneration)
+        {
+            recordedExpeditionGeneration = currentGeneration;
+            recorded = false;
+        }
         if (recorded || Time.timeScale <= 0f) return;
         if (boat == null || !boat.IsOccupied || playerCamera == null) return;
         if (Vector3.Distance(boat.transform.position, transform.position) > interactionDistance) return;
