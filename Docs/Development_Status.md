@@ -328,7 +328,7 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Unlocks after Mission 10 Field Discovery is filed. Players connect field sample context with microscope slide observations in a plain-language GREEN LAB review panel.
 - Requires at least three analysed slides and sample records representing at least three habitat types. Existing analysed records count; no additional collection is required.
 - The panel lists reviewed sample/habitat pairs, shows progress and explains the difference between collection context and visible microscope structure. It explicitly avoids claiming exact species identification from a clue.
-- The report is a one-time session-level milestone. Unity Play Mode, UI layout, accessibility and save persistence remain unverified.
+- The report is a one-time campaign milestone stored in local PlayerPrefs. Unity Play Mode, UI layout and accessibility remain unverified.
 
 
 ## Mission 12 — Sample Traceability & Care
@@ -336,7 +336,7 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Unlocks after Mission 11 is filed. Players review Field Journal sample records rather than collecting additional specimens.
 - A complete record must include a sample ID, habitat, scenario time, collection equipment, method note and sample-quality note. At least three complete records from three different habitats are required to file the report.
 - The panel marks records for review and explains why traceable metadata, method limitations, labelling, preservation guidance and rinsing equipment between sites matter. It states that records are simulated and real sampling requires permission and approved protocols.
-- Report state is session-level. Unity Play Mode, UI layout, accessibility and save persistence remain unverified.
+- Report state is stored in local campaign PlayerPrefs. Unity Play Mode, UI layout and accessibility remain unverified.
 
 
 ## Campaign Save Progress — PlayerPrefs v1
@@ -344,7 +344,7 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - `MicroscopeStation` now restores and saves the campaign report milestones, the three GREEN LAB evidence-investigation answers, completed training-drill flags and analysed sample record references using Unity PlayerPrefs.
 - Progress is written immediately when a supported milestone changes and explicitly flushed with `PlayerPrefs.Save()`. Analysed record strings are stored as a JSON payload and restored only when the corresponding field sample still exists in `CollectAlgae`.
 - `ClearSavedCampaignProgress()` is an explicit reset hook for a future settings/new-game flow; it is not called automatically.
-- Important limitation: this does not yet persist the underlying Field Journal collection data, wildlife observations, transects, active quiz question positions, or a cloud/account save. A fresh game installation or cleared PlayerPrefs will reset local progress. Test scene reload, application restart, and reset behaviour in Unity before release.
+- The Field Journal now separately persists collected samples, field observations, wildlife sightings and river transect records in local PlayerPrefs. It is intentionally independent from campaign progress. Active quiz question positions and cloud/account saves are not implemented. A fresh installation or cleared PlayerPrefs will reset local data. Test scene reload, application restart, and reset behaviour in Unity before release.
 
 - Specimen collection persistence now supports an optional stable `persistentSampleId` per placed specimen. Saves store stable keys separately from display names; older saves migrate their collected sample names into legacy keys so existing progress is retained. Specimens without an assigned ID continue using the legacy sample-name identity. Assign unique IDs to duplicate-name specimens before release; Unity scene setup and save-migration behaviour still require runtime verification.
 
@@ -352,3 +352,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 
 - Campaign reset now synchronizes saved mission flags, slide-review cache and any live GREEN LAB microscope panel. It also clears the optional Sarawak field-contract acceptance/reward state and research credits. The persistent Field Journal and secured specimen history are intentionally preserved. Field-contract acceptance, reward claims and credit totals now persist locally across app restarts; source-level verification only, with app-restart and reset-retention checks still pending in Unity.
 - Campaign slide-review loading now clears its in-memory cache before rebuilding from the current saved records and catches malformed JSON without deleting the original PlayerPrefs value. This prevents stale slide-review entries from surviving a reset or contaminating a later load in the same app session.
+
+
+## New Expedition and per-expedition field contracts
+
+- Added the explicit `MicroscopeStation.BeginNewExpedition()` entry point. It resets campaign milestones, evidence-review state, optional field-contract acceptance/rewards, research credits and current expedition counters while preserving the permanent Field Journal, collected specimen history, wildlife observations and river transect archive.
+- GREEN LAB campaign reset and New Expedition share the same reset implementation. A future main-menu confirmation should call `BeginNewExpedition()` only after the player confirms; no menu button is wired by this source change.
+- Optional GREEN LAB outpost contracts now count samples and wildlife sightings recorded during the current expedition, not lifetime Field Journal totals. Their counters are saved separately in PlayerPrefs and reset with the campaign. Permanent journal entries remain available for later review and research.
+- Source-level checks only. Unity scene reload, app restart, reward de-duplication and New Expedition confirmation flow remain to be tested in Play Mode.
