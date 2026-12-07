@@ -643,3 +643,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The scene builder assigns slightly different probe/search tuning to human security and the patrol drone. The demo preflight checks that every configured threat has positive obstacle-probe and investigation settings.
 - This is local steering, not NavMesh or full navigation: complex corridors, stairs, doorways, crowds and uneven terrain still require Play Mode testing and may need authored NavMesh paths.
 - Source-level checks only; no Unity runtime or Windows build test has been run.
+
+
+## BLACKWATER patrol behaviour
+
+- Added restrained local patrol movement when no player is visible and no last-known-position search is active. Each threat chooses patrol destinations within a configurable radius around its generated starting point, pauses between movements and uses the same obstacle-steering helper.
+- Human security and the patrol drone use different patrol radius, speed and pause values so their movement is not identical.
+- The structural preflight now also checks patrol settings alongside obstacle probes and investigation duration.
+- Patrol is intentionally limited to the local encounter area. It is not a full route graph or NavMesh system; test for boundary drift, blocked corners and interaction with doors in Unity.
+- Source-level verification only; no runtime test has been performed.
