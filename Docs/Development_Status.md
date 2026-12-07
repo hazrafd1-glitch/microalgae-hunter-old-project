@@ -371,3 +371,14 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added `MicroalgaeHunterMenuSceneBuilder` under the Unity Editor menu `Microalgae Hunter > Build > Create Main Menu Scene`. Running it creates `Assets/Scenes/MainMenu.unity`, places it first in Build Settings, and adds the Sarawak field scene when its generated scene asset already exists. The original TerminalScene and other enabled scenes are retained.
 - The menu expects `SarawakFieldScene` to be in Build Settings. Build it using `Microalgae Hunter > Environment > Build Sarawak Field Scene`, then open it and run `Microalgae Hunter > Gameplay > Setup Playable FPS + Field Samples` before entering the field. The scene builder does not claim to have run in this source-only session.
 - Main menu and pause controls are source implementation only. Unity Editor scene generation, scene transitions, UI scaling, keyboard input, cursor restoration, Windows standalone and quit behaviour require manual Play Mode/build testing.
+
+
+## Main-menu researcher selection integration
+
+- Added a scrollable four-researcher selection panel to the title menu: Dr. Z, Dr. Ren, Dr. Aya and Dr. Sfiso. Each has a concise role/description; no ethnicity, nationality or origin labels are displayed.
+- Selection is saved through the same `MicroalgaeHunter.SelectedCharacter` PlayerPrefs key already read by `SarawakFirstPersonController`, so title-menu choice and the in-field HUD/optional visual-rig activation use one selection value.
+- All four choices use the same movement, health and tool systems. The UI explicitly communicates equal abilities; no character-specific gameplay bonuses are applied.
+- Enter Field and confirmed New Expedition now set a one-time launch flag. The first-person controller consumes it on scene load and starts gameplay directly, avoiding the second legacy start menu appearing immediately after the title menu. Launching the field scene directly without the title menu still retains the legacy in-scene start menu.
+- The main-menu controller no longer listens for ESC in the field, avoiding two competing pause overlays. The established first-person controller remains the single owner of in-field pause behaviour.
+- Character portrait/3D body assets are not yet present or wired. The selection and save/load flow is implemented; the existing optional `CharacterVisuals` root can activate matching DrZ/DrRen/DrAya/DrSfiso child rigs when suitable models are added.
+- Source changes are committed; Unity scene launch order, PlayerPrefs persistence, cursor state, scroll layout and character rig activation still require Play Mode verification.
