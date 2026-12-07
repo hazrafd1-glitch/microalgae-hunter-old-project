@@ -374,3 +374,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm Field Report and habitat-discovery checks use only current-expedition observations.
 - [ ] Confirm lifetime Field Journal observation history still contains records from both expeditions.
 - [ ] Confirm sample evidence summaries match observations by exact expedition-scoped sample ID, including when specimen display names are duplicated.
+
+
+## Campaign evidence must not inherit lifetime archive progress
+
+- [ ] Complete sample collection and GREEN LAB reviews in Expedition 1; confirm mission objectives and the Field Report show those records.
+- [ ] Start a New Expedition and confirm campaign sample, habitat and reviewed-slide objectives return to 0 while the permanent archive and Codex knowledge remain.
+- [ ] Confirm Mission 10 requires three current-expedition samples and scanner observations across three habitats; archived Expedition 1 evidence must not satisfy it.
+- [ ] Confirm Mission 11 shows only slides reviewed in the active expedition.
+- [ ] Confirm Mission 12 traceability counts only current-expedition specimen records.
+- [ ] Confirm the consolidated Field Report counts only current-expedition specimens, wildlife, scanner readings, water-quality observations and transects.
+- [ ] Confirm the main secured-sample archive still displays historical records for reference.
