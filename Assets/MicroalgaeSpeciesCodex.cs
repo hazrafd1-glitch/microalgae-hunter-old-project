@@ -90,6 +90,8 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
     };
 
     private bool isOpen;
+    private CursorLockMode previousCursorLock;
+    private bool previousCursorVisible;
     private int selectedIndex;
     private Vector2 listScroll;
     private Vector2 detailScroll;
@@ -108,9 +110,16 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
 #endif
         if (pressed)
         {
-            isOpen = !isOpen;
-            Cursor.visible = isOpen;
-            Cursor.lockState = isOpen ? CursorLockMode.None : CursorLockMode.Locked;
+            if (isOpen)
+                CloseCodex();
+            else
+            {
+                previousCursorLock = Cursor.lockState;
+                previousCursorVisible = Cursor.visible;
+                isOpen = true;
+                Cursor.visible = true;
+                Cursor.lockState = CursorLockMode.None;
+            }
         }
         if (isOpen)
         {
@@ -126,8 +135,13 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
     private void CloseCodex()
     {
         isOpen = false;
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = previousCursorVisible;
+        Cursor.lockState = previousCursorLock;
+    }
+
+    private void OnDisable()
+    {
+        if (isOpen) CloseCodex();
     }
 
     private int GetUnlockedCount()
