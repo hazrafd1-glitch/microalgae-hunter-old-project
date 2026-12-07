@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -25,6 +26,14 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static int researchCredits;
     private static int expeditionSampleCount;
     private static int expeditionWildlifeCount;
+    private static readonly HashSet<string> recordedSampleIds = new HashSet<string>();
+    private static readonly HashSet<string> recordedWildlifeIds = new HashSet<string>();
+
+    [System.Serializable]
+    private class ProgressIdData
+    {
+        public string[] ids;
+    }
     private static bool panelOpen;
     private static SarawakFieldCoordinator panelOwner;
     private float previousTimeScale = 1f;
@@ -35,18 +44,38 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static int WildlifeProgress { get { return expeditionWildlifeCount; } }
     private static int SampleProgress { get { return expeditionSampleCount; } }
 
-    public static void RecordExpeditionSample()
+    public static void RecordExpeditionSample(string sampleId)
     {
         LoadProgress();
+        if (string.IsNullOrWhiteSpace(sampleId) || !recordedSampleIds.Add(sampleId.Trim())) return;
         expeditionSampleCount++;
         SaveProgress();
     }
 
-    public static void RecordExpeditionWildlifeObservation()
+    public static void RecordExpeditionWildlifeObservation(string observationId)
     {
         LoadProgress();
+        if (string.IsNullOrWhiteSpace(observationId) || !recordedWildlifeIds.Add(observationId.Trim())) return;
         expeditionWildlifeCount++;
         SaveProgress();
+    }
+
+    private static void LoadProgressIds(string key, HashSet<string> destination)
+    {
+        destination.Clear();
+        string json = PlayerPrefs.GetString(SavePrefix + key, "");
+        if (string.IsNullOrEmpty(json)) return;
+        ProgressIdData data = JsonUtility.FromJson<ProgressIdData>(json);
+        if (data == null || data.ids == null) return;
+        for (int i = 0; i < data.ids.Length; i++)
+            if (!string.IsNullOrWhiteSpace(data.ids[i])) destination.Add(data.ids[i]);
+    }
+
+    private static void SaveProgressIds(string key, HashSet<string> source)
+    {
+        ProgressIdData data = new ProgressIdData { ids = new string[source.Count] };
+        source.CopyTo(data.ids);
+        PlayerPrefs.SetString(SavePrefix + key, JsonUtility.ToJson(data));
     }
 
     private Camera playerCamera;
@@ -70,6 +99,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         researchCredits = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "credits", 0));
         expeditionSampleCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionSamples", 0));
         expeditionWildlifeCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionWildlife", 0));
+        LoadProgressIds("sampleIds", recordedSampleIds);
+        LoadProgressIds("wildlifeIds", recordedWildlifeIds);
     }
 
     private static void SaveProgress()
@@ -81,6 +112,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         PlayerPrefs.SetInt(SavePrefix + "credits", Mathf.Max(0, researchCredits));
         PlayerPrefs.SetInt(SavePrefix + "expeditionSamples", Mathf.Max(0, expeditionSampleCount));
         PlayerPrefs.SetInt(SavePrefix + "expeditionWildlife", Mathf.Max(0, expeditionWildlifeCount));
+        SaveProgressIds("sampleIds", recordedSampleIds);
+        SaveProgressIds("wildlifeIds", recordedWildlifeIds);
         PlayerPrefs.Save();
     }
 
@@ -94,6 +127,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         PlayerPrefs.DeleteKey(SavePrefix + "credits");
         PlayerPrefs.DeleteKey(SavePrefix + "expeditionSamples");
         PlayerPrefs.DeleteKey(SavePrefix + "expeditionWildlife");
+        PlayerPrefs.DeleteKey(SavePrefix + "sampleIds");
+        PlayerPrefs.DeleteKey(SavePrefix + "wildlifeIds");
         PlayerPrefs.Save();
         wildlifeContractAccepted = false;
         sampleContractAccepted = false;
@@ -102,6 +137,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         researchCredits = 0;
         expeditionSampleCount = 0;
         expeditionWildlifeCount = 0;
+        recordedSampleIds.Clear();
+        recordedWildlifeIds.Clear();
         progressLoaded = true;
     }
 
@@ -163,6 +200,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         researchCredits = 0;
         expeditionSampleCount = 0;
         expeditionWildlifeCount = 0;
+        recordedSampleIds.Clear();
+        recordedWildlifeIds.Clear();
         panelOpen = false;
         panelOwner = null;
         progressLoaded = false;
