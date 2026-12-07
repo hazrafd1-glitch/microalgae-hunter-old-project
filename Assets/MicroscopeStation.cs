@@ -1266,6 +1266,11 @@ public class MicroscopeStation : MonoBehaviour
                 if (!bloomPreparednessReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 300f,
                     width - 140f, 42f), "FILE MISSION 07 REPORT"))
                 {
+                    if (!bloomResponseDrillComplete || bloomResponseQuestionIndex < 3)
+                    {
+                        bloomResponseFeedback = "REPORT LOCKED — Complete all three safety decisions first.";
+                        return;
+                    }
                     bloomPreparednessReportFiled = true;
                     SaveCampaignProgress();
                     statusMessage = "MISSION 07 COMPLETE — GREEN LAB has archived the responsible bloom-response training report.";
@@ -1333,6 +1338,11 @@ public class MicroscopeStation : MonoBehaviour
                 if (!morphologyCalibrationReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 300f,
                     width - 140f, 42f), "FILE MISSION 08 REPORT"))
                 {
+                    if (!morphologyCalibrationComplete || morphologyCalibrationQuestionIndex < 3)
+                    {
+                        morphologyCalibrationFeedback = "REPORT LOCKED — Complete all three morphology observations first.";
+                        return;
+                    }
                     morphologyCalibrationReportFiled = true;
                     SaveCampaignProgress();
                     statusMessage = "MISSION 08 COMPLETE — GREEN LAB has archived the microscope morphology calibration report.";
@@ -1416,6 +1426,11 @@ public class MicroscopeStation : MonoBehaviour
                 if (!taxonomyMissionReportFiled && GUI.Button(new Rect(panel.x + 70f, panel.y + 390f,
                     width - 140f, 42f), "FILE MISSION 09 REPORT"))
                 {
+                    if (!taxonomyMissionComplete || taxonomyQuestionIndex < 3)
+                    {
+                        taxonomyFeedback = "REPORT LOCKED — Complete all three identification clues first.";
+                        return;
+                    }
                     taxonomyMissionReportFiled = true;
                     SaveCampaignProgress();
                     statusMessage = "MISSION 09 COMPLETE — GREEN LAB has archived the beginner-friendly microalgae identification lesson.";
@@ -1458,6 +1473,17 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
                 fieldDiscoveryReportFiled ? "MISSION 10 REPORT FILED" : "FILE MISSION 10 FIELD REPORT"))
             {
+                string[] latestSamples = CollectAlgae.GetCollectedSampleRecords();
+                string[] latestObservations = CollectAlgae.GetFieldObservationRecords();
+                bool latestDiscoveryReady = latestSamples.Length >= 3 &&
+                    CountUniqueHabitats(latestSamples) >= 3 &&
+                    CountObservationType(latestObservations, "BIO-SCANNER SCREENING") >= 3 &&
+                    CountUniqueHabitats(latestObservations) >= 3;
+                if (!latestDiscoveryReady || fieldDiscoveryReportFiled)
+                {
+                    statusMessage = "REPORT NOT FILED — Recheck three samples and three scanner observations across three habitats.";
+                    return;
+                }
                 fieldDiscoveryReportFiled = true;
                 SaveCampaignProgress();
                 statusMessage = "MISSION 10 COMPLETE — GREEN LAB has archived the three-habitat field-discovery comparison.";
@@ -1508,6 +1534,28 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
                 labEvidenceReviewReportFiled ? "MISSION 11 REPORT FILED" : "FILE MISSION 11 REVIEW"))
             {
+                string[] latestLabRecords = CollectAlgae.GetCollectedSampleRecords();
+                HashSet<string> latestReviewedHabitats = new HashSet<string>();
+                foreach (string latestRecord in latestLabRecords)
+                {
+                    if (!analysedRecords.Contains(latestRecord)) continue;
+                    string latestHabitat = "Habitat not recorded";
+                    foreach (string latestLine in latestRecord.Split('\\n'))
+                    {
+                        if (latestLine.StartsWith("HABITAT: "))
+                        {
+                            latestHabitat = latestLine.Substring("HABITAT: ".Length).Trim();
+                            break;
+                        }
+                    }
+                    latestReviewedHabitats.Add(latestHabitat);
+                }
+                if (latestLabRecords.Length < 3 || AnalysedSampleCount < 3 ||
+                    latestReviewedHabitats.Count < 3 || labEvidenceReviewReportFiled)
+                {
+                    statusMessage = "REPORT NOT FILED — Review at least three slides from three different habitats.";
+                    return;
+                }
                 labEvidenceReviewReportFiled = true;
                 SaveCampaignProgress();
                 statusMessage = "MISSION 11 COMPLETE — GREEN LAB has archived the field-to-microscope evidence review.";
@@ -1569,6 +1617,35 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
                 sampleTraceabilityReportFiled ? "MISSION 12 REPORT FILED" : "FILE MISSION 12 REVIEW"))
             {
+                string[] latestTraceRecords = CollectAlgae.GetCollectedSampleRecords();
+                int latestTraceableCount = 0;
+                HashSet<string> latestTraceableHabitats = new HashSet<string>();
+                foreach (string latestRecord in latestTraceRecords)
+                {
+                    string[] latestLines = latestRecord.Split('\\n');
+                    string latestId = "", latestHabitat = "";
+                    bool latestTime = false, latestEquipment = false, latestMethod = false, latestQuality = false;
+                    foreach (string latestLine in latestLines)
+                    {
+                        if (latestLine.StartsWith("SAMPLE ID: ")) latestId = latestLine.Substring("SAMPLE ID: ".Length).Trim();
+                        else if (latestLine.StartsWith("HABITAT: ")) latestHabitat = latestLine.Substring("HABITAT: ".Length).Trim();
+                        else if (latestLine.StartsWith("SCENARIO TIME: ")) latestTime = true;
+                        else if (latestLine.StartsWith("COLLECTION EQUIPMENT: ")) latestEquipment = true;
+                        else if (latestLine.StartsWith("METHOD NOTE: ")) latestMethod = true;
+                        else if (latestLine.StartsWith("SAMPLE QUALITY NOTE: ")) latestQuality = true;
+                    }
+                    if (!string.IsNullOrEmpty(latestId) && !string.IsNullOrEmpty(latestHabitat) &&
+                        latestTime && latestEquipment && latestMethod && latestQuality)
+                    {
+                        latestTraceableCount++;
+                        latestTraceableHabitats.Add(latestHabitat);
+                    }
+                }
+                if (latestTraceableCount < 3 || latestTraceableHabitats.Count < 3 || sampleTraceabilityReportFiled)
+                {
+                    statusMessage = "REPORT NOT FILED — Check three complete sample records from three different habitats.";
+                    return;
+                }
                 sampleTraceabilityReportFiled = true;
                 SaveCampaignProgress();
                 statusMessage = "MISSION 12 COMPLETE — GREEN LAB has archived the sample traceability and responsible handling review.";
