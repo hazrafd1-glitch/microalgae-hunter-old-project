@@ -522,10 +522,19 @@ public class MicroscopeStation : MonoBehaviour
         foreach (string record in records)
             if (analysedRecords.Contains(record)) analysed++;
 
-        string summary = "FIELD SAMPLES SECURED: " + records.Length +
-            "\nSAMPLES ANALYSED: " + analysed +
-            "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
-        GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
+        bool showDetailPanel = showStoryDossier || showEvidenceInvestigation ||
+            showRiverTransectReview || showFieldReport || showResearchMissions ||
+            showBloomResponseDrill || showMorphologyCalibration || showTaxonomyPrimer ||
+            showFieldDiscovery || showLabEvidenceReview || showSampleTraceability ||
+            showScientificReferences || showSamplingProtocol || showFieldCodex ||
+            showTaxonomyHint;
+        if (!showDetailPanel)
+        {
+            string summary = "FIELD SAMPLES SECURED: " + records.Length +
+                "\nSAMPLES ANALYSED: " + analysed +
+                "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
+        }
 
         if (showStoryDossier)
         {
@@ -596,12 +605,13 @@ public class MicroscopeStation : MonoBehaviour
                 return;
             }
 
+            float investigationScale = Mathf.Clamp((height - 32f) / 528f, 0.72f, 1f);
             GUIStyle investigationHeading = investigationHeadingStyle;
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 62f, width - 48f, 30f),
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 62f * investigationScale, width - 48f, 30f * investigationScale),
                 "POST-RESCUE EVIDENCE REVIEW  |  " +
                 InvestigationCompletionCount() + "/3 CONCLUSIONS VERIFIED", investigationHeading);
 
-            float tabY = panel.y + 102f;
+            float tabY = panel.y + 102f * investigationScale;
             float tabWidth = (width - 60f) / 3f;
             string[] investigationTabs = { "CULTURE REPORT", "RELAY AUDIT", "ACCESS MESSAGE" };
             for (int i = 0; i < investigationTabs.Length; i++)
@@ -609,7 +619,7 @@ public class MicroscopeStation : MonoBehaviour
                 string tabLabel = investigationTabs[i] +
                     (investigationComplete[i] ? "  ✓" : "");
                 if (GUI.Button(new Rect(panel.x + 20f + i * (tabWidth + 10f),
-                    tabY, tabWidth, 34f), tabLabel))
+                    tabY, tabWidth, 34f * investigationScale), tabLabel))
                 {
                     selectedInvestigationIndex = i;
                     investigationFeedback = "Choose the conclusion supported by this record.";
@@ -654,16 +664,17 @@ public class MicroscopeStation : MonoBehaviour
             }
 
             GUIStyle promptStyle = investigationPromptStyle;
-            GUI.Label(new Rect(panel.x + 26f, panel.y + 151f, width - 52f, 78f),
+            GUI.Label(new Rect(panel.x + 26f, panel.y + 151f * investigationScale, width - 52f, 78f * investigationScale),
                 prompt, promptStyle);
 
-            float answerY = panel.y + 240f;
-            float answerHeight = 48f;
+            float answerY = panel.y + 240f * investigationScale;
+            float answerHeight = 48f * investigationScale;
+            float answerGap = 8f * investigationScale;
             for (int i = 0; i < answers.Length; i++)
             {
                 GUI.enabled = !investigationComplete[selectedInvestigationIndex];
                 if (GUI.Button(new Rect(panel.x + 28f,
-                    answerY + i * (answerHeight + 8f), width - 56f, answerHeight), answers[i]))
+                    answerY + i * (answerHeight + answerGap), width - 56f, answerHeight), answers[i]))
                 {
                     if (i == correctAnswer)
                     {
@@ -683,7 +694,7 @@ public class MicroscopeStation : MonoBehaviour
             feedbackStyle.normal.textColor = investigationComplete[selectedInvestigationIndex]
                 ? new Color(0.35f, 1f, 0.78f)
                 : new Color(1f, 0.82f, 0.42f);
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 408f, width - 56f, 40f),
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 408f * investigationScale, width - 56f, 40f * investigationScale),
                 investigationFeedback, feedbackStyle);
 
             if (InvestigationCompletionCount() == 3)
@@ -695,7 +706,7 @@ public class MicroscopeStation : MonoBehaviour
                     : canFileDebrief
                         ? "REVIEW COMPLETE — All three conclusions are supported. File the debrief to close this campaign chapter; the authorisation chain remains unresolved."
                         : "FINAL REVIEW LOCKED — Confirm the field log has been transmitted and all four researchers are safe before filing.";
-                GUI.Label(new Rect(panel.x + 28f, panel.y + 452f, width - 56f, 34f),
+                GUI.Label(new Rect(panel.x + 28f, panel.y + 452f * investigationScale, width - 56f, 34f * investigationScale),
                     completionText, body);
 
                 GUI.enabled = !debriefFiled && canFileDebrief;
