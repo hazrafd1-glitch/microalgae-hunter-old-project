@@ -136,3 +136,8 @@ Unlocked after Mission 10 is filed. Players revisit GREEN LAB and compare at lea
 ## Mission 12 — Sample Traceability & Care
 
 Unlocked after Mission 11. Players audit existing Field Journal records for sample ID, habitat, scenario time, collection equipment, method note and sample-quality note. Three complete records from three different habitats unlock the report. The exercise explains why traceability and careful handling matter to later laboratory interpretation, without requiring more collection. Real-world sampling still requires permission and approved protocols. The report flag is session-level pending campaign save implementation.
+
+
+## Campaign save progress
+
+GREEN LAB campaign milestones now use a versioned PlayerPrefs namespace. Filed mission reports, evidence-investigation answers, completed training drills and analysed sample references are restored when the microscope station is enabled. Analysed references are accepted only if their matching field sample still exists. The save does not yet cover the underlying Field Journal collection, wildlife sightings, transects, quiz question positions or cloud/account sync. It is a local prototype save and must be tested through scene changes and application restarts before release.
