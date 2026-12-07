@@ -410,3 +410,16 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the Species Codex lifetime slide-review total and already unlocked profiles remain available across the new expedition.
 - [ ] Confirm active campaign slide-review objectives return to zero until samples from the new expedition are reviewed.
 - [ ] Review a new-expedition sample and confirm it increments both lifetime review history and current-expedition campaign progress.
+
+
+## Expedition HUD and contract reward visibility
+
+- [ ] Open the F1 expedition tracker with no contracts accepted; confirm the saved Research Credits balance is visible and optional wildlife is not presented as a main-campaign requirement.
+- [ ] Accept the optional ecology contract at the coordinator, record one distinct wildlife sighting and confirm F1 shows 1/3 optional wildlife progress.
+- [ ] Accept the microalgae baseline contract, secure one sample and confirm F1 shows 1/3 baseline progress.
+- [ ] Complete each accepted contract and confirm the tracker changes to RETURN TO COORDINATOR TO CLAIM without awarding credits automatically.
+- [ ] Claim the completed rewards at the coordinator; confirm the F1 balance increases once and each contract changes to REWARD CLAIMED.
+- [ ] Close and reopen F1 and the coordinator panel; confirm the balance and reward states remain consistent.
+- [ ] Start a New Expedition; confirm accepted contract progress resets, lifetime credits remain, and the tracker does not show stale contract progress.
+- [ ] Confirm the tracker panel expands to fit the additional credit/contract lines at 1920x1080, 1280x720 and 800x480 without clipping.
+- [ ] Repeat in Unity Play Mode and after application restart; source inspection alone does not validate PlayerPrefs or rendered layout.
