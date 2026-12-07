@@ -844,3 +844,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The optional Tidal Frontier species checklist in GREEN LAB now reflects sightings made during the active expedition rather than marking entries complete solely because they were recorded in an earlier expedition.
 - Wildlife remains optional, observation-only and never a prerequisite for the core microalgae research campaign.
 - The lifetime wildlife archive remains unchanged and continues to preserve historical observations.
+
+
+## Current-expedition field observation consistency
+
+- Added a current-expedition query for bio-scanner and water-quality observations. It selects records by the expedition-scoped sample ID embedded in each observation.
+- GREEN LAB research panels, habitat discovery checks and the Field Report now use current-expedition observations rather than mixing archived observations from earlier expeditions into live campaign progress.
+- The permanent Field Journal observation archive remains unchanged and accessible through the lifetime getter.
+- Observations without a valid current-expedition sample ID are intentionally excluded from current mission evidence; this prevents legacy or unrelated archive entries from satisfying active research checks.
