@@ -298,6 +298,7 @@ public class MicroscopeStation : MonoBehaviour
             PlayerPrefs.DeleteKey(CampaignSavePrefix + key);
         PlayerPrefs.Save();
         analysedRecords.Clear();
+        SarawakFieldCoordinator.ClearSavedContractProgress();
 
         // Keep any currently loaded microscope panels in sync with the cleared save.
         MicroscopeStation[] stations = FindObjectsOfType<MicroscopeStation>();
