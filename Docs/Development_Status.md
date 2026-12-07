@@ -599,3 +599,13 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Improved threat HUD integrity normalization so different configured threat resilience values display correctly.
 - Added explicit status feedback while a threat is active, scanner-disrupted, or incapacitated, including the correct capture/disable action.
 - The validator remains a structural Editor check; it does not prove scanner line-of-sight, AI pathing, UI layout or a successful mission run.
+
+## Unlockable Species Discovery Codex
+
+- Added `Assets/MicroalgaeSpeciesCodex.cs` and Unity metadata.
+- The player can open the reference catalogue with **K** and close it with **K** or **Esc**.
+- Five literature-backed reference profiles are included: `Chlorella vulgaris`, `Dunaliella salina`, `Haematococcus pluvialis`, `Nannochloropsis oceanica` and `Phaeodactylum tricornutum`.
+- Profiles unlock through microscope analysis milestones (0–4 reviewed slides). Unlocking expands the learning reference library; it does not identify any collected field specimen.
+- Each profile includes broad habitat context, morphology clues, research value, identification cautions and a literature/DOI link.
+- Attached the codex to the field player in the playable scene setup and added a structural preflight check.
+- Source checks only; test the K/Esc controls, cursor restoration, scrolling and panel layout in Unity Play Mode.
