@@ -22,6 +22,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Journal | Press J after collecting multiple samples | Entries show IDs, habitats, tools, methods and readings; content scrolls |
 | Journal persistence | Collect a specimen, add meter/scanner observations, wildlife and river transect records; change scene and restart app | All saved record categories reload without duplicate sample collection; new scene hides specimens already secured by name |
 | Journal persistence safety | Load a save with empty or missing optional record arrays | Journal loads without exceptions and retains available records |
+| River transect persistence | Record a station, change scene and revisit that station | The saved station ID prevents a duplicate transect entry |
 | Microscope | Open GREEN LAB and view a slide | Slide is marked reviewed and a cautious morphology checklist appears |
 | Microscope reasoning check | Open an unreviewed slide and complete all three evidence questions | Incorrect answers give targeted corrective feedback; all three correct answers are required before the slide is recorded as analysed; habitat, visual bloom appearance and preliminary scanner screening are not treated as definitive identification |
 | Repeat review | Select an already reviewed slide | It is not counted twice |
