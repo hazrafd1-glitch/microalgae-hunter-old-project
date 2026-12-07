@@ -355,3 +355,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Visit all four stations and confirm the review, field report, F1 tracker and mission gate agree at 4 / 4.
 - [ ] Revisit a station during the same expedition and confirm no duplicate is added.
 - [ ] Restart the application and confirm current-expedition review records persist.
+
+
+## Optional wildlife expedition-scope regression
+
+- [ ] Record a Collared Kingfisher, Mudskipper or Little Egret sighting in Expedition 1 and confirm the permanent Field Journal retains it.
+- [ ] Start a New Expedition and confirm the optional Tidal Frontier checklist does not pre-complete from Expedition 1 sightings.
+- [ ] Re-observe one of the listed species and confirm only the current expedition checklist updates.
+- [ ] Repeat the same sighting during the same expedition and confirm it does not inflate the optional wildlife count.
+- [ ] Confirm no wildlife sighting is required to complete core microalgae missions or the main campaign.
