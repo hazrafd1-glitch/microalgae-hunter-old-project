@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 public class SarawakFieldCoordinator : MonoBehaviour
 {
     [Header("Coordinator")]
-    public string coordinatorName = "FIELD COORDINATOR";
+    public string coordinatorName = "NARA";
     [Min(1f)] public float interactionDistance = 4f;
     [Tooltip("Optional head transform used for a subtle player-facing idle response.")]
     public Transform headTransform;
@@ -395,7 +395,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
         EnsureGuiStyles();
         GUIStyle title = titleStyle;
         GUI.Label(new Rect(panel.x + 18f, panel.y + 14f, width - 36f, 34f),
-            "SARAWAK FIELD CONTRACTS", title);
+            "SARAWAK FIELD CONTRACTS  |  " + coordinatorName, title);
 
         GUIStyle body = bodyStyle;
         float y = panel.y + 58f;
