@@ -150,3 +150,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the preflight reports zero missing script components in both the Main Menu and field scene.
 - [ ] Confirm the player hierarchy includes its first-person camera, CharacterController, field controller, recovery component, Codex, objective tracker and research-equipment holder.
 - [ ] After structural checks pass, press Play and test ENTER FIELD; a passing preflight does not prove runtime scene loading or menu interaction.
+
+
+## PC controls and tool-learning checks
+
+- [ ] Open HOW TO PLAY from the title menu and confirm movement, tools, Field Journal, Codex and objective checklist shortcuts are readable.
+- [ ] Open the in-field pause menu and confirm the same controls are explained consistently.
+- [ ] Select Water Bottle and Plankton Net; verify they collect field samples when the player interacts correctly.
+- [ ] Select Bio-Scanner; verify it records a screening observation on a sample and its pulse only disrupts BLACKWATER threats without damage.
+- [ ] Select Water-Quality Meter; verify it records a reading and does not collect a specimen.
+- [ ] Test J, K, F1, R, G, M, T and V shortcuts and the Coordinator Nara interaction/contract shortcuts.
+- [ ] Check title and pause help panels at 1920x1080, 1280x720 and a smaller window for clipped text or controls hidden below the screen.
