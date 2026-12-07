@@ -12,6 +12,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
 {
     public const string MainMenuSceneName = "MainMenu";
     public const string FieldSceneName = "SarawakFieldScene";
+    public const string LaunchFromMainMenuKey = "MicroalgaeHunter.LaunchFromMainMenu";
     private static MicroalgaeHunterMenuController instance;
 
     private bool isMainMenu = true;
@@ -268,6 +269,8 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             sceneMessage = "Field scene is not in Build Settings yet. In Unity, build the Sarawak Field Scene and add it to Build Settings.";
             return;
         }
+        PlayerPrefs.SetInt(LaunchFromMainMenuKey, 1);
+        PlayerPrefs.Save();
         Time.timeScale = 1f;
         showCharacterSelect = false;
         showControls = false;
