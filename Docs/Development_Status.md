@@ -917,3 +917,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - `MicroscopeStation.ClearSavedCampaignProgress()` now resets the director's secured state and saved evidence-review step alongside the BLACKWATER field-log and researcher-rescue progress.
 - `BlackwaterDirectorEncounter.ResetCampaignProgress()` also synchronises any live encounter instances: an open review panel is closed safely, the in-memory question index returns to zero, and the prompt/feedback returns to a new-expedition state.
 - This prevents a previously completed Viktor Kade evidence review from remaining complete in memory or save data after the player starts a fresh expedition. Lifetime GREEN LAB specimen reviews, Field Journal records and Research Credits remain preserved by their existing independent systems.
+
+
+## New Expedition — live BLACKWATER terminal and rescue reset
+
+- `BlackwaterEvidenceTerminal.ResetCampaignEvidence()` now clears clue-review flags, selected clue, scroll position and interaction prompt on every live terminal instance, and closes an open panel through its normal time-scale/cursor restoration path.
+- `BlackwaterRescueScientist.ResetCampaignRescueProgress()` now resets each live researcher proxy's rescued flag and prompt state, and safely ends any active rescue dialogue before restoring control. All four scene rescue points are available again without requiring a scene reload.
+- These runtime resets complement the saved-state reset; lifetime Field Journal records remain governed by their separate archive system.
