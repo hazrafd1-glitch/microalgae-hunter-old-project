@@ -696,3 +696,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The BLACKWATER rescue HUD now distinguishes completion of the four-person rescue objective from completion of the whole campaign. Once all four researchers are safe, it directs the player back to the final evidence review instead of incorrectly announcing that the entire mission is complete.
 - Rescue dialogue and interaction messages now use screen-width-aware panels to reduce clipping on smaller PC windows. The dialogue remains non-combat: E advances, ESC closes without granting a rescue, and the rescue is recorded only after the final line.
 - Source-level verification only. Check all four rescue interactions, cancel/reopen behaviour, objective transition, and HUD/dialogue layout at 1920x1080, 1280x720 and a smaller window in Unity Play Mode.
+
+
+## Staged campaign objective tracker polish
+
+- The F1 objective tracker now shows the BLACKWATER field-log transmission state and live researcher rescue count as separate steps, rather than combining them into one vague instruction.
+- After the four researchers are safe, the tracker directs players to the GREEN LAB story dossier, three post-rescue evidence conclusions and final field debrief.
+- Tracker panel width and height now adapt to the current screen and measured wrapped text, reducing truncation risk when objective instructions become longer. This requires visual Play Mode checks on common and smaller resolutions.
