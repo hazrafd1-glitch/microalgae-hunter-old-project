@@ -200,6 +200,7 @@ public class CollectAlgae : MonoBehaviour
         if (string.IsNullOrWhiteSpace(entry) || wildlifeObservationEntries.Contains(entry)) return;
         wildlifeObservationEntries.Add(entry);
         SaveFieldJournal();
+        SarawakFieldCoordinator.RecordExpeditionWildlifeObservation();
         latestCollectionMessage = "WILDLIFE OBSERVATION LOGGED";
         latestCollectionMessageTime = Time.time;
     }
@@ -484,6 +485,7 @@ public class CollectAlgae : MonoBehaviour
             "\n" + handlingChecklist +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         SaveFieldJournal();
+        SarawakFieldCoordinator.RecordExpeditionSample();
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
