@@ -1409,6 +1409,29 @@ public static class SarawakFieldSceneBuilder
             "I secured the culture notes. Do not assume the samples are safe.",
             "We need to document the ecological impact before anyone moves the cultures."
         };
+        string[][] conversations = {
+            new string[] {
+                "I am Dr. Liyana. I study the identification and ecology of microalgae.",
+                "BLACKWATER altered the culture labels. Some names do not match the microscope records.",
+                "I kept copies of the original slides and chain-of-custody notes. Please secure them before the cultures are moved."
+            },
+            new string[] {
+                "I am Dr. Hafiz. I was responsible for the environmental monitoring stations.",
+                "The facility reports do not match the river readings. The changes are not explained by rainfall alone.",
+                "My field logs include the upstream and estuary measurements. Compare them before drawing conclusions."
+            },
+            new string[] {
+                "I am Dr. Mei Lin. I reviewed the biotechnology work and culture handling records.",
+                "A promising microalga is not automatically safe or suitable for every application.",
+                "I preserved the handling notes and contamination checks. Keep the samples isolated until they are assessed."
+            },
+            new string[] {
+                "I am Dr. Arman. I have spent years studying how habitats respond to environmental change.",
+                "The damage cannot be judged from one water sample. We need the whole river-to-estuary picture.",
+                "Document the affected habitats and wildlife carefully. Restoration must be based on evidence."
+            }
+        };
+        string[] prefabNames = { "DrLiyana", "DrHafiz", "DrMeiLin", "DrArman" };
         Color[] proxyColors = {
             new Color(0.72f, 0.78f, 0.70f), new Color(0.62f, 0.72f, 0.78f),
             new Color(0.78f, 0.70f, 0.62f), new Color(0.66f, 0.72f, 0.66f)
@@ -1416,20 +1439,47 @@ public static class SarawakFieldSceneBuilder
         for (int i = 0; i < names.Length; i++)
         {
             float x = (i - 1.5f) * 6.2f;
-            GameObject npc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            npc.name = names[i] + " - Rescue Placeholder";
-            npc.transform.SetParent(bay.transform);
-            npc.transform.position = centre + new Vector3(x, 2.25f, 5.0f);
-            npc.transform.localScale = new Vector3(0.78f, 1.15f, 0.78f);
-            Material proxyMaterial = new Material(FindCompatibleShader());
-            proxyMaterial.name = names[i].Replace(" ", "") + "RescuePlaceholderMaterial";
-            proxyMaterial.color = proxyColors[i];
-            proxyMaterial = SaveMaterialAsset(proxyMaterial, names[i].Replace(" ", "") + "RescuePlaceholder.mat");
-            npc.GetComponent<Renderer>().sharedMaterial = proxyMaterial;
-            BlackwaterRescueScientist rescue = npc.AddComponent<BlackwaterRescueScientist>();
+            string prefabPath = "Assets/Characters/Researchers/" + prefabNames[i] + ".prefab";
+            GameObject researcherPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            GameObject npc;
+            if (researcherPrefab != null)
+            {
+                npc = (GameObject)PrefabUtility.InstantiatePrefab(researcherPrefab);
+                npc.name = names[i] + " - Character Model";
+                npc.transform.SetParent(bay.transform);
+                npc.transform.position = centre + new Vector3(x, 1.1f, 5.0f);
+                npc.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            }
+            else
+            {
+                // Temporary scene proxy only. Replace with the named realistic character prefab
+                // when its licensed/created human mesh, face textures, clothing and rig are ready.
+                npc = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                npc.name = names[i] + " - TEMPORARY MODEL PLACEHOLDER";
+                npc.transform.SetParent(bay.transform);
+                npc.transform.position = centre + new Vector3(x, 2.25f, 5.0f);
+                npc.transform.localScale = new Vector3(0.78f, 1.15f, 0.78f);
+                Material proxyMaterial = new Material(FindCompatibleShader());
+                proxyMaterial.name = names[i].Replace(" ", "") + "RescuePlaceholderMaterial";
+                proxyMaterial.color = proxyColors[i];
+                proxyMaterial = SaveMaterialAsset(proxyMaterial, names[i].Replace(" ", "") + "RescuePlaceholder.mat");
+                npc.GetComponent<Renderer>().sharedMaterial = proxyMaterial;
+            }
+
+            if (npc.GetComponentInChildren<Collider>() == null)
+            {
+                CapsuleCollider interactionCollider = npc.AddComponent<CapsuleCollider>();
+                interactionCollider.height = 2f;
+                interactionCollider.radius = 0.55f;
+                interactionCollider.center = new Vector3(0f, 1f, 0f);
+            }
+
+            BlackwaterRescueScientist rescue = npc.GetComponent<BlackwaterRescueScientist>();
+            if (rescue == null) rescue = npc.AddComponent<BlackwaterRescueScientist>();
             rescue.researcherName = names[i];
             rescue.researcherRole = roles[i];
             rescue.rescueMessage = messages[i];
+            rescue.dialogueLines = conversations[i];
             rescue.requiresEvidenceTransmission = true;
             rescue.interactionDistance = 3.5f;
         }
