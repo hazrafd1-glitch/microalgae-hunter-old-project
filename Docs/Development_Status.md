@@ -874,3 +874,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - New Expedition now resets optional contract acceptance, claimed-state flags, active sample/wildlife counters and their de-duplication IDs while preserving research credits already earned.
 - The coordinator explicitly loads saved contract data before resetting it, so requesting a new expedition before the coordinator's `OnEnable` does not accidentally reset the lifetime credit balance to zero.
 - Research credits are treated as a persistent reward balance; Field Journal archives remain persistent, while contract progress remains scoped to the active expedition.
+
+
+## Lifetime GREEN LAB review history and permanent Codex progression
+
+- New Expedition no longer deletes the saved set of reviewed specimen records. GREEN LAB reviews remain part of the lifetime research history, and the Species Codex can continue using the lifetime review total to unlock permanent reference profiles.
+- Active campaign objectives still intersect reviewed records with `GetCurrentExpeditionSampleRecords()`. Therefore, a review from an earlier expedition remains visible in the Field Journal and lifetime Codex history but cannot count toward the new expedition's slide-review targets.
