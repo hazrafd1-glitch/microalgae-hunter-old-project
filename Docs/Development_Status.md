@@ -836,3 +836,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - GREEN LAB's transect review and field report now read current-expedition transects, matching the campaign gate and F1 objective progress rather than displaying older visits as current work.
 - The review heading explicitly identifies the active expedition. Historical transects remain preserved in the lifetime journal archive.
 - Verify that an existing save with four archived transects shows zero current transects after New Expedition, then increments only as the four stations are revisited.
+
+
+## Expedition-scoped optional wildlife guide
+
+- Added a current-expedition wildlife observation query alongside the permanent Field Journal archive query.
+- The optional Tidal Frontier species checklist in GREEN LAB now reflects sightings made during the active expedition rather than marking entries complete solely because they were recorded in an earlier expedition.
+- Wildlife remains optional, observation-only and never a prerequisite for the core microalgae research campaign.
+- The lifetime wildlife archive remains unchanged and continues to preserve historical observations.
