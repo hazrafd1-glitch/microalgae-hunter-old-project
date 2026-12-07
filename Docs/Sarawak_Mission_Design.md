@@ -131,3 +131,8 @@ Unlocked after the beginner-friendly Mission 09 report is filed. Players return 
 ## Mission 11 — Microscope Evidence Review
 
 Unlocked after Mission 10 is filed. Players revisit GREEN LAB and compare at least three already analysed sample slides representing at least three habitat types. The panel lists reviewed sample/habitat pairs and explains in everyday language that a field sample records collection context while microscopy records visible structures. Existing slides count; no extra collection is required. The report remains a training milestone and does not assert definitive species identification. The report flag is session-level pending campaign save implementation.
+
+
+## Mission 12 — Sample Traceability & Care
+
+Unlocked after Mission 11. Players audit existing Field Journal records for sample ID, habitat, scenario time, collection equipment, method note and sample-quality note. Three complete records from three different habitats unlock the report. The exercise explains why traceability and careful handling matter to later laboratory interpretation, without requiring more collection. Real-world sampling still requires permission and approved protocols. The report flag is session-level pending campaign save implementation.
