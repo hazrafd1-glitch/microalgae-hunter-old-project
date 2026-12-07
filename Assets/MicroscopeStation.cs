@@ -685,7 +685,7 @@ public class MicroscopeStation : MonoBehaviour
                 bool canFileDebrief = BlackwaterEvidenceTerminal.EvidenceTransmitted &&
                     BlackwaterRescueScientist.AllResearchersRescued;
                 string completionText = debriefFiled
-                    ? "DEBRIEF FILED — GREEN LAB has archived the four witness accounts and three reviewed records. The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved."
+                    ? "DEBRIEF FILED — GREEN LAB has archived the four witness accounts and three reviewed records. The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved.\n\nNEXT OBJECTIVE | FINAL ACCOUNTABILITY REVIEW — Return to the BLACKWATER facility and locate Dr. Viktor Kade. Review the culture report, relay audit and access message. A non-lethal custody order is available only when the evidence supports it."
                     : canFileDebrief
                         ? "REVIEW COMPLETE — All three conclusions are supported. File the debrief to close this campaign chapter; the authorisation chain remains unresolved."
                         : "FINAL REVIEW LOCKED — Confirm the field log has been transmitted and all four researchers are safe before filing.";
