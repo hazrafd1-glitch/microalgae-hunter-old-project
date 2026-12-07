@@ -240,9 +240,16 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (guiOwner == null && isActiveAndEnabled) guiOwner = this;
         if (guiOwner != this || (Time.timeScale <= 0f && activeDialogueTarget == null)) return;
 
-        GUI.Box(new Rect(18f, 18f, 340f, 58f),
-            "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount +
-            (AllResearchersRescued ? "\nALL FOUR RESEARCHERS SAFE — MISSION COMPLETE" : "\nLocate and assist the remaining researchers"));
+        float hudWidth = Mathf.Min(420f, Screen.width - 24f);
+        float hudHeight = 58f;
+        Rect hudRect = new Rect(12f, 12f, hudWidth, hudHeight);
+        GUI.Box(hudRect, GUIContent.none);
+        string status = AllResearchersRescued
+            ? "RESCUE OBJECTIVE COMPLETE\nReturn to the final review and secure an evidence-led resolution."
+            : "Locate and assist the remaining researchers";
+        GUI.Label(new Rect(hudRect.x + 10f, hudRect.y + 7f, hudWidth - 20f, 20f),
+            "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount);
+        GUI.Label(new Rect(hudRect.x + 10f, hudRect.y + 29f, hudWidth - 20f, 25f), status);
 
         if (activeDialogueTarget != null)
         {
@@ -251,9 +258,9 @@ public class BlackwaterRescueScientist : MonoBehaviour
             string line = lines != null && activeDialogueLine < lines.Length
                 ? lines[activeDialogueLine] : "I am ready to help the research team.";
             float dialogueWidth = Mathf.Min(820f, Screen.width - 32f);
-            float dialogueHeight = Mathf.Min(164f, Screen.height * 0.30f);
+            float dialogueHeight = Mathf.Min(180f, Screen.height - 32f);
             Rect dialoguePanel = new Rect((Screen.width - dialogueWidth) * 0.5f,
-                Screen.height - dialogueHeight - 28f, dialogueWidth, dialogueHeight);
+                Screen.height - dialogueHeight - 16f, dialogueWidth, dialogueHeight);
             GUI.Box(dialoguePanel,
                 activeDialogueTarget.researcherName + "  |  " + activeDialogueTarget.researcherRole +
                 "     [" + Mathf.Min(activeDialogueLine + 1, lineCount) + "/" + lineCount + "]" +
@@ -262,15 +269,17 @@ public class BlackwaterRescueScientist : MonoBehaviour
         }
         else if (showRescuePrompt)
         {
-            GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
-                Screen.width * 0.5f, 42f), cachedRescuePrompt);
+            float promptWidth = Mathf.Min(Screen.width - 32f, 760f);
+            GUI.Box(new Rect((Screen.width - promptWidth) * 0.5f, Screen.height * 0.78f,
+                promptWidth, 48f), cachedRescuePrompt);
         }
 
         if (!string.IsNullOrEmpty(latestRescueMessage) &&
             Time.unscaledTime - latestRescueMessageTime < 4f)
         {
-            GUI.Box(new Rect(Screen.width * 0.2f, Screen.height * 0.86f,
-                Screen.width * 0.6f, 48f), latestRescueMessage);
+            float messageWidth = Mathf.Min(Screen.width - 32f, 900f);
+            GUI.Box(new Rect((Screen.width - messageWidth) * 0.5f, Screen.height * 0.86f,
+                messageWidth, 48f), latestRescueMessage);
         }
     }
 
