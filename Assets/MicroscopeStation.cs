@@ -289,8 +289,8 @@ public class MicroscopeStation : MonoBehaviour
     }
 
     /// <summary>
-    /// Clears campaign mission and slide-review progress while deliberately preserving
-    /// the persistent Field Journal and secured specimen history.
+    /// Clears active campaign mission progress while preserving the permanent Field Journal,
+    /// secured specimen history and lifetime GREEN LAB review records.
     /// </summary>
     /// <summary>
     /// Starts a clean campaign expedition while preserving the permanent Field Journal,
@@ -311,12 +311,14 @@ public class MicroscopeStation : MonoBehaviour
             "morphologyComplete", "morphologyReport", "taxonomyComplete",
             "taxonomyReport", "fieldDiscovery", "labEvidence", "sampleTraceability",
             "bloomQuestionIndex", "morphologyQuestionIndex", "taxonomyQuestionIndex",
-            "analysedRecords", "investigation0", "investigation1", "investigation2"
+            "investigation0", "investigation1", "investigation2"
         };
         foreach (string key in keys)
             PlayerPrefs.DeleteKey(CampaignSavePrefix + key);
         PlayerPrefs.Save();
-        analysedRecords.Clear();
+        // Keep analysedRecords as lifetime GREEN LAB history. Campaign gates intersect
+        // that history with current-expedition sample records, so old reviews cannot
+        // satisfy new mission objectives but can continue to unlock permanent Codex entries.
         BlackwaterEvidenceTerminal.ResetCampaignEvidence();
         BlackwaterRescueScientist.ResetCampaignRescueProgress();
         SarawakFieldCoordinator.ClearSavedContractProgress();
