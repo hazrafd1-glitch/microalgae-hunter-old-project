@@ -31,6 +31,10 @@ public class EnemyHealth : MonoBehaviour
     [Min(0f)] public float moveSpeed = 3.5f;
     [Min(0f)] public float chaseRange = 15f;
     [Min(0f)] public float attackRange = 2f;
+    [Min(0.1f)] public float obstacleProbeDistance = 2.2f;
+    [Min(0.1f)] public float obstacleProbeRadius = 0.38f;
+    [Range(0f, 1f)] public float avoidanceStrength = 0.78f;
+    [Min(0f)] public float investigateDuration = 4f;
 
     [Header("Attack")]
     [Min(0f)] public float attackDamage = 12f;
@@ -47,6 +51,10 @@ public class EnemyHealth : MonoBehaviour
     private bool hasLineOfSight;
     private float maximumHealth = 100f;
     private float nextAttackTime;
+    private Vector3 lastKnownPlayerPosition;
+    private float lastSeenTime = -999f;
+    private bool hasLastKnownPosition;
+    private bool isInvestigating;
     private GUIStyle interactionStyle;
     private GUIStyle encounterPromptStyle;
 
@@ -95,35 +103,91 @@ public class EnemyHealth : MonoBehaviour
         if (isIncapacitated || isDisrupted)
             return;
 
-        Vector3 targetPosition = new Vector3(player.position.x, transform.position.y, player.position.z);
-        Vector3 offset = targetPosition - transform.position;
-        distance = offset.magnitude;
+        Vector3 visibleTarget = new Vector3(player.position.x, transform.position.y, player.position.z);
+        distance = Vector3.Distance(transform.position, visibleTarget);
         hasLineOfSight = distance <= chaseRange && HasLineOfSight(distance);
 
-        // Security actors do not walk through walls or attack through solid cover.
-        // They pursue only when the player is actually visible to the encounter.
-        if (!hasLineOfSight)
-            return;
-
-        if (distance > attackRange)
+        if (hasLineOfSight)
         {
-            if (offset.sqrMagnitude > 0.0001f)
+            lastKnownPlayerPosition = visibleTarget;
+            lastSeenTime = Time.time;
+            hasLastKnownPosition = true;
+            isInvestigating = false;
+        }
+        else
+        {
+            // A short search phase makes a threat react to losing sight instead of
+            // freezing instantly. It never attacks while the player is behind cover.
+            isInvestigating = hasLastKnownPosition && Time.time - lastSeenTime <= investigateDuration;
+        }
+
+        if (hasLineOfSight && distance <= attackRange)
+        {
+            if (Time.time >= nextAttackTime)
             {
-                Quaternion targetRotation = Quaternion.LookRotation(offset.normalized);
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 8f * Time.deltaTime);
+                PlayerHealth playerHealth = player.GetComponentInParent<PlayerHealth>();
+                if (playerHealth == null)
+                    playerHealth = player.gameObject.AddComponent<PlayerHealth>();
+
+                playerHealth.TakeDamage(attackDamage);
+                nextAttackTime = Time.time + attackCooldown;
             }
-
-            transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
+            return;
         }
-        else if (Time.time >= nextAttackTime)
+
+        Vector3 movementTarget = hasLineOfSight ? visibleTarget : lastKnownPlayerPosition;
+        Vector3 offset = movementTarget - transform.position;
+        offset.y = 0f;
+        if (offset.magnitude <= 0.65f)
         {
-            PlayerHealth playerHealth = player.GetComponentInParent<PlayerHealth>();
-            if (playerHealth == null)
-                playerHealth = player.gameObject.AddComponent<PlayerHealth>();
-
-            playerHealth.TakeDamage(attackDamage);
-            nextAttackTime = Time.time + attackCooldown;
+            if (!hasLineOfSight) isInvestigating = false;
+            return;
         }
+
+        if (hasLineOfSight || isInvestigating)
+        {
+            Vector3 desiredDirection = offset.normalized;
+            Vector3 moveDirection = GetObstacleAvoidanceDirection(desiredDirection);
+            if (moveDirection.sqrMagnitude > 0.0001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 6f * Time.deltaTime);
+                float speed = isInvestigating ? moveSpeed * 0.72f : moveSpeed;
+                transform.position += moveDirection * speed * Time.deltaTime;
+            }
+        }
+    }
+
+    private Vector3 GetObstacleAvoidanceDirection(Vector3 desiredDirection)
+    {
+        Vector3 origin = transform.position + Vector3.up * 1.0f;
+        float probeDistance = Mathf.Max(0.5f, obstacleProbeDistance);
+        float probeRadius = Mathf.Max(0.1f, obstacleProbeRadius);
+
+        if (!Physics.SphereCast(origin, probeRadius, desiredDirection, out RaycastHit hit,
+            probeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            return desiredDirection;
+
+        // Probe both sides and steer toward the clearer route. This is deliberately
+        // lightweight steering for the demo; it is not a replacement for NavMesh.
+        Vector3 left = Vector3.Cross(Vector3.up, desiredDirection).normalized;
+        Vector3 right = -left;
+        bool leftBlocked = Physics.SphereCast(origin, probeRadius, left, out RaycastHit leftHit,
+            probeDistance * 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        bool rightBlocked = Physics.SphereCast(origin, probeRadius, right, out RaycastHit rightHit,
+            probeDistance * 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        float leftClearance = leftBlocked ? leftHit.distance : probeDistance;
+        float rightClearance = rightBlocked ? rightHit.distance : probeDistance;
+        Vector3 preferredSide = leftClearance >= rightClearance ? left : right;
+        Vector3 steer = (desiredDirection + preferredSide * avoidanceStrength).normalized;
+
+        // If the blended direction is still obstructed, take the clearer side directly.
+        if (Physics.SphereCast(origin, probeRadius, steer, out RaycastHit steerHit,
+            probeDistance * 0.75f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            steer = preferredSide;
+
+        return steer;
     }
 
     private void CachePlayer()
@@ -301,6 +365,8 @@ public class EnemyHealth : MonoBehaviour
                 status = "INCAPACITATED  •  APPROACH TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
             else if (isDisrupted)
                 status = "SCANNER DISRUPTION ACTIVE  •  CLOSE IN";
+            else if (isInvestigating)
+                status = "SEARCHING LAST KNOWN POSITION";
             else if (!hasLineOfSight)
                 status = "COVER DETECTED  •  BREAK LINE OF SIGHT";
             else
