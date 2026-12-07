@@ -625,3 +625,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Samples display explicit `READY FOR REVIEW` or `SLIDE REVIEWED` states, and an empty archive explains the next field action.
 - The player Codex now watches lab-analysis count changes and persists newly earned literature-profile unlocks immediately, even if the player does not open the Codex before starting a new expedition.
 - Source-level verification only. Test scrolling, long sample names, large archives, milestone unlock timing and new-expedition persistence in Unity Play Mode.
+
+## BLACKWATER director finale — evidence-led non-lethal resolution
+
+- Added `BlackwaterDirectorEncounter`, a final interaction for Dr. Viktor Kade that becomes available only after the field log is transmitted, all four researchers are rescued, and the three-habitat GREEN LAB research prerequisites are complete.
+- The encounter asks the player to interpret three fictional records carefully: abnormal culture growth, a manual power-relay shutdown, and a partial access message. Each question can be retried; incorrect answers do not punish or lock the player out.
+- Correctly reviewing all three records enables a non-lethal custody order. The director is not killed, and the UI explicitly distinguishes evidence from unproven assumptions.
+- The resolution is saved across sessions and reset when the player starts a New Expedition.
+- The scene builder places a capsule blockout proxy for the director inside the facility. This is not a final realistic character model.
+- The demo validator now checks for the finale component. Static source checks only; actual interaction, scene placement, prerequisites, pause/cursor restoration and persistence still require Unity Play Mode testing.
