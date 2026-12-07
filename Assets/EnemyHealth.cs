@@ -35,6 +35,9 @@ public class EnemyHealth : MonoBehaviour
     [Min(0.1f)] public float obstacleProbeRadius = 0.38f;
     [Range(0f, 1f)] public float avoidanceStrength = 0.78f;
     [Min(0f)] public float investigateDuration = 4f;
+    [Min(0f)] public float patrolRadius = 3.5f;
+    [Range(0.1f, 1f)] public float patrolSpeedMultiplier = 0.42f;
+    [Min(0f)] public float patrolPause = 1.4f;
 
     [Header("Attack")]
     [Min(0f)] public float attackDamage = 12f;
@@ -55,6 +58,9 @@ public class EnemyHealth : MonoBehaviour
     private float lastSeenTime = -999f;
     private bool hasLastKnownPosition;
     private bool isInvestigating;
+    private Vector3 patrolOrigin;
+    private Vector3 patrolDestination;
+    private float nextPatrolMoveTime;
     private GUIStyle interactionStyle;
     private GUIStyle encounterPromptStyle;
 
@@ -80,6 +86,8 @@ public class EnemyHealth : MonoBehaviour
     private void Start()
     {
         CachePlayer();
+        patrolOrigin = transform.position;
+        ChoosePatrolDestination();
     }
 
     private void Update()
@@ -156,6 +164,39 @@ public class EnemyHealth : MonoBehaviour
                 transform.position += moveDirection * speed * Time.deltaTime;
             }
         }
+        else
+        {
+            UpdatePatrol();
+        }
+    }
+
+    private void ChoosePatrolDestination()
+    {
+        Vector2 offset = Random.insideUnitCircle * Mathf.Max(0f, patrolRadius);
+        patrolDestination = patrolOrigin + new Vector3(offset.x, 0f, offset.y);
+        nextPatrolMoveTime = Time.time + Mathf.Max(0f, patrolPause);
+    }
+
+    private void UpdatePatrol()
+    {
+        if (patrolRadius <= 0.05f || Time.time < nextPatrolMoveTime)
+            return;
+
+        Vector3 offset = patrolDestination - transform.position;
+        offset.y = 0f;
+        if (offset.magnitude <= 0.45f)
+        {
+            ChoosePatrolDestination();
+            return;
+        }
+
+        Vector3 direction = GetObstacleAvoidanceDirection(offset.normalized);
+        if (direction.sqrMagnitude <= 0.0001f)
+            return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, 4f * Time.deltaTime);
+        transform.position += direction * moveSpeed * patrolSpeedMultiplier * Time.deltaTime;
     }
 
     private Vector3 GetObstacleAvoidanceDirection(Vector3 desiredDirection)
