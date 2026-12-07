@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Read-only preflight for the first playable Microalgae Hunter demo.
+/// It checks scene structure and Build Settings; it does not replace Play Mode testing.
+/// </summary>
+public static class MicroalgaeHunterDemoValidator
+{
+    private const string FieldScenePath = "Assets/Scenes/Sarawak/SarawakFieldScene.unity";
+    private const string MenuScenePath = "Assets/Scenes/MainMenu.unity";
+
+    [MenuItem("Microalgae Hunter/Build/Validate Playable Demo Setup", false, 1)]
+    public static void ValidatePlayableDemoSetup()
+    {
+        List<string> errors = new List<string>();
+        List<string> warnings = new List<string>();
+        List<string> passed = new List<string>();
+
+        bool fieldAssetExists = AssetDatabase.LoadAssetAtPath<SceneAsset>(FieldScenePath) != null;
+        bool menuAssetExists = AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuScenePath) != null;
+        Check(fieldAssetExists, "Sarawak field scene asset exists", errors, passed);
+        Check(menuAssetExists, "Main Menu scene asset exists", errors, passed);
+
+        bool menuInBuild = IsSceneEnabledInBuild(MenuScenePath);
+        bool fieldInBuild = IsSceneEnabledInBuild(FieldScenePath);
+        Check(menuInBuild, "Main Menu enabled in Build Settings", errors, passed);
+        Check(fieldInBuild, "Sarawak field scene enabled in Build Settings", errors, passed);
+
+        Scene active = SceneManager.GetActiveScene();
+        if (active.path != FieldScenePath)
+        {
+            warnings.Add("Open SarawakFieldScene to run the detailed field-object checks.");
+        }
+        else
+        {
+            Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+            Check(terrain != null, "Sarawak Terrain exists", errors, passed);
+
+            GameObject player = GameObject.Find("Sarawak Field Player");
+            Check(player != null, "First-person player root exists", errors, passed);
+            if (player != null)
+            {
+                Check(player.GetComponent<CharacterController>() != null,
+                    "Player has CharacterController", errors, passed);
+                Check(player.GetComponent<SarawakFirstPersonController>() != null,
+                    "Player has SarawakFirstPersonController", errors, passed);
+                Check(player.GetComponent<PlayerHealth>() != null,
+                    "Player has recovery/health component", errors, passed);
+            }
+
+            Camera mainCamera = Camera.main;
+            Check(mainCamera != null, "Main Camera is tagged and active", errors, passed);
+            if (mainCamera != null)
+                CheckWarning(mainCamera.transform.root.name == "Sarawak Field Player",
+                    "Main Camera belongs to the field player", warnings, passed);
+
+            int samples = Object.FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None).Length;
+            Check(samples >= 3, "At least three collectible microalgae samples exist (" + samples + ")",
+                errors, passed);
+            Check(Object.FindFirstObjectByType<MicroscopeStation>() != null,
+                "GREEN LAB microscope station exists", errors, passed);
+            Check(Object.FindFirstObjectByType<SarawakFieldCoordinator>() != null,
+                "Field Coordinator and contract board exist", errors, passed);
+            Check(Object.FindFirstObjectByType<SarawakRiverTransectStation>() != null,
+                "River transect stations exist", errors, passed);
+            Check(Object.FindFirstObjectByType<BlackwaterEvidenceTerminal>() != null,
+                "BLACKWATER evidence terminal exists", errors, passed);
+            Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
+                "Researcher rescue interaction exists", errors, passed);
+        }
+
+        StringBuilder report = new StringBuilder();
+        report.AppendLine("MICROALGAE HUNTER — DEMO PREFLIGHT");
+        report.AppendLine("Active scene: " + (string.IsNullOrEmpty(active.path) ? active.name : active.path));
+        report.AppendLine();
+        report.AppendLine("PASS (" + passed.Count + ")");
+        for (int i = 0; i < passed.Count; i++) report.AppendLine("  + " + passed[i]);
+        report.AppendLine();
+        report.AppendLine("ERRORS (" + errors.Count + ")");
+        for (int i = 0; i < errors.Count; i++) report.AppendLine("  ! " + errors[i]);
+        report.AppendLine();
+        report.AppendLine("WARNINGS (" + warnings.Count + ")");
+        for (int i = 0; i < warnings.Count; i++) report.AppendLine("  - " + warnings[i]);
+        report.AppendLine();
+        report.AppendLine("This is a structural Editor check only. It does not test input, collisions, mission completion, visual quality, frame rate or Windows build launch.");
+
+        Debug.Log(report.ToString());
+        EditorUtility.DisplayDialog(
+            errors.Count == 0 ? "Demo Setup Preflight Passed" : "Demo Setup Needs Attention",
+            "Passed: " + passed.Count + "\nErrors: " + errors.Count + "\nWarnings: " + warnings.Count +
+            "\n\nFull report has been written to the Unity Console.",
+            "OK");
+    }
+
+    private static bool IsSceneEnabledInBuild(string path)
+    {
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+            if (scene.enabled && scene.path == path) return true;
+        return false;
+    }
+
+    private static void Check(bool condition, string message, List<string> failures, List<string> successes)
+    {
+        if (condition) successes.Add(message);
+        else failures.Add(message);
+    }
+
+    private static void CheckWarning(bool condition, string message, List<string> warnings, List<string> successes)
+    {
+        if (condition) successes.Add(message);
+        else warnings.Add(message);
+    }
+}
