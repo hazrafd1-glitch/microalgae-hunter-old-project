@@ -924,3 +924,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - `BlackwaterEvidenceTerminal.ResetCampaignEvidence()` now clears clue-review flags, selected clue, scroll position and interaction prompt on every live terminal instance, and closes an open panel through its normal time-scale/cursor restoration path.
 - `BlackwaterRescueScientist.ResetCampaignRescueProgress()` now resets each live researcher proxy's rescued flag and prompt state, and safely ends any active rescue dialogue before restoring control. All four scene rescue points are available again without requiring a scene reload.
 - These runtime resets complement the saved-state reset; lifetime Field Journal records remain governed by their separate archive system.
+
+
+## New Expedition — BLACKWATER door and researcher identity integrity
+
+- `BlackwaterFacilityDoor.ResetCampaignDoorState()` closes the security door, cancels any opening animation, restores the authored closed local position and clears transient door messaging/prompts on all live door instances.
+- `MicroscopeStation.ClearSavedCampaignProgress()` invokes the door reset as part of the same campaign reset sequence. A previously unlocked BLACKWATER route therefore cannot remain physically open when a fresh expedition begins in the loaded scene.
+- The Editor demo validator now requires exactly four rescue researcher objects, unique non-empty stable IDs, and the four authored IDs `bw_researcher_01` through `bw_researcher_04`.
