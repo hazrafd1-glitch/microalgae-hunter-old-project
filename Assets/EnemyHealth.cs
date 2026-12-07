@@ -104,7 +104,8 @@ public class EnemyHealth : MonoBehaviour
             return;
 
         float distance = Vector3.Distance(player.position, transform.position);
-        if (CanResolve() && distance <= captureDistance && InteractPressed())
+        bool canInteract = CanResolve() && distance <= captureDistance && HasLineOfSight(distance);
+        if (canInteract && InteractPressed())
         {
             ResolveThreat();
             return;
@@ -431,7 +432,7 @@ public class EnemyHealth : MonoBehaviour
         GUI.DrawTexture(barFill, Texture2D.whiteTexture);
         GUI.color = Color.white;
 
-        if (distance <= captureDistance && CanResolve())
+        if (distance <= captureDistance && CanResolve() && HasLineOfSight(distance))
         {
             string action = requiresCapture ? "CAPTURE" : "DISABLE";
             float promptWidth = Mathf.Max(190f, Mathf.Min(340f, Screen.width - 24f));
@@ -450,6 +451,8 @@ public class EnemyHealth : MonoBehaviour
                 status = "SEARCHING LAST KNOWN POSITION";
             else if (!hasLineOfSight)
                 status = "COVER DETECTED  •  BREAK LINE OF SIGHT";
+            else if (CanResolve() && distance <= captureDistance)
+                status = "CLEAR THE OBSTRUCTION TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
             else
                 status = "THREAT ACTIVE  •  USE BIO-SCANNER [F]";
 
