@@ -25,6 +25,8 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         public int analysesRequired;
     }
 
+    private const string UnlockSavePrefix = "MicroalgaeHunter.SpeciesCodex.v1.";
+
     private static readonly SpeciesProfile[] Profiles =
     {
         new SpeciesProfile
@@ -144,12 +146,40 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         if (isOpen) CloseCodex();
     }
 
-    private int GetUnlockedCount()
+    private void OnEnable()
+    {
+        RefreshPermanentUnlocks();
+    }
+
+    private string GetUnlockKey(int index)
+    {
+        return UnlockSavePrefix + Profiles[index].scientificName.Replace(" ", "_").Replace(".", "_");
+    }
+
+    private bool IsProfileUnlocked(int index)
+    {
+        return PlayerPrefs.GetInt(GetUnlockKey(index), index == 0 ? 1 : 0) == 1;
+    }
+
+    private void RefreshPermanentUnlocks()
     {
         int analyses = MicroscopeStation.AnalysedSampleCount;
+        bool changed = false;
+        for (int i = 0; i < Profiles.Length; i++)
+        {
+            if (analyses < Profiles[i].analysesRequired || IsProfileUnlocked(i)) continue;
+            PlayerPrefs.SetInt(GetUnlockKey(i), 1);
+            changed = true;
+        }
+        if (changed) PlayerPrefs.Save();
+    }
+
+    private int GetUnlockedCount()
+    {
+        RefreshPermanentUnlocks();
         int count = 0;
         for (int i = 0; i < Profiles.Length; i++)
-            if (analyses >= Profiles[i].analysesRequired) count++;
+            if (IsProfileUnlocked(i)) count++;
         return count;
     }
 
@@ -189,7 +219,7 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         listScroll = GUI.BeginScrollView(listArea, listScroll, listContent);
         for (int i = 0; i < Profiles.Length; i++)
         {
-            bool available = MicroscopeStation.AnalysedSampleCount >= Profiles[i].analysesRequired;
+            bool available = IsProfileUnlocked(i);
             string label = available ? Profiles[i].scientificName : "LOCKED RESEARCH PROFILE";
             if (GUI.Button(new Rect(0f, i * 66f, listContent.width, 58f), label, selectedButtonStyle) && available)
                 selectedIndex = i;
@@ -199,7 +229,7 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         float detailX = panel.x + listWidth + 38f;
         Rect detailArea = new Rect(detailX, panel.y + 82f, width - listWidth - 56f, height - 144f);
         SpeciesProfile profile = Profiles[Mathf.Clamp(selectedIndex, 0, Profiles.Length - 1)];
-        if (MicroscopeStation.AnalysedSampleCount < profile.analysesRequired)
+        if (!IsProfileUnlocked(selectedIndex))
         {
             GUI.Label(new Rect(detailArea.x + 12f, detailArea.y + 16f, detailArea.width - 24f, 120f),
                 "MORE LAB WORK REQUIRED\n\nReview " + profile.analysesRequired +
@@ -223,7 +253,7 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         }
 
         GUI.Label(new Rect(panel.x + 22f, panel.y + height - 54f, width - 44f, 24f),
-            "Research milestones unlock reference profiles — not automatic specimen identification.", smallStyle);
+            "Knowledge unlocked here remains in your Codex across expeditions; specimen identity still requires evidence.", smallStyle);
         if (GUI.Button(new Rect(panel.x + width - 164f, panel.y + height - 40f, 142f, 28f), "CLOSE  [K / ESC]"))
             CloseCodex();
     }
