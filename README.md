@@ -10,6 +10,14 @@ The intended experience combines:
 - A fictional BLACKWATER research-facility mystery, clearly separated from real science.
 - A standalone Windows release target.
 
+## Fastest route to a playable PC demo
+
+If you want the quickest setup, open the project in Unity 6.6.8f1, wait for import to finish, then choose **Microalgae Hunter → Build → Build Complete Playable Demo**. The editor tool creates the Sarawak field scene, adds the first-person player and six field samples, creates the title menu, and places both scenes in Build Settings. Confirm the prompts and let Unity finish saving/importing.
+
+When the tool finishes, press Play from the generated MainMenu scene. Choose **ENTER FIELD** to begin. If Unity reports compile errors or missing packages, resolve those first; the generator cannot bypass project import or compile failures.
+
+This is an editor-assisted setup, not a prebuilt game download. The first successful Play Mode run is the milestone before making a Windows executable.
+
 ## Unity setup
 
 1. Clone this repository and open it with the Unity 6.x version compatible with the project.
