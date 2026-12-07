@@ -63,6 +63,8 @@ public class EnemyHealth : MonoBehaviour
     private float nextPatrolMoveTime;
     private GUIStyle interactionStyle;
     private GUIStyle encounterPromptStyle;
+    private int cachedHudWidth = -1;
+    private int cachedHudHeight = -1;
 
     public bool IsResolved { get { return isResolved; } }
     public static int ResolvedThreatCount { get; private set; }
@@ -396,6 +398,14 @@ public class EnemyHealth : MonoBehaviour
         if (isResolved || player == null || Camera.main == null)
             return;
 
+        if (cachedHudWidth != Screen.width || cachedHudHeight != Screen.height)
+        {
+            cachedHudWidth = Screen.width;
+            cachedHudHeight = Screen.height;
+            interactionStyle = null;
+            encounterPromptStyle = null;
+        }
+
         float distance = Vector3.Distance(player.position, transform.position);
         if (distance > chaseRange + 3f)
             return;
@@ -424,7 +434,9 @@ public class EnemyHealth : MonoBehaviour
         if (distance <= captureDistance && CanResolve())
         {
             string action = requiresCapture ? "CAPTURE" : "DISABLE";
-            GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.68f, 340f, 48f),
+            float promptWidth = Mathf.Max(190f, Mathf.Min(340f, Screen.width - 24f));
+            GUI.Box(new Rect((Screen.width - promptWidth) * 0.5f,
+                Mathf.Clamp(Screen.height - 116f, 8f, Screen.height - 52f), promptWidth, 44f),
                 "PRESS E TO " + action + "  •  " + targetLabel, GetEncounterPromptStyle());
         }
         else if (distance <= chaseRange)
@@ -441,7 +453,9 @@ public class EnemyHealth : MonoBehaviour
             else
                 status = "THREAT ACTIVE  •  USE BIO-SCANNER [F]";
 
-            GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.76f, 340f, 34f),
+            float statusWidth = Mathf.Max(190f, Mathf.Min(340f, Screen.width - 24f));
+            GUI.Box(new Rect((Screen.width - statusWidth) * 0.5f,
+                Mathf.Clamp(Screen.height - 68f, 8f, Screen.height - 38f), statusWidth, 32f),
                 status, GetEncounterPromptStyle());
         }
     }
