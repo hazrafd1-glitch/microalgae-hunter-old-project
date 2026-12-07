@@ -50,3 +50,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 
 - [ ] Generated BLACKWATER scene contains `BLACKWATER Security Officer - CAPTURE` and `BLACKWATER Patrol Drone - DISABLE` with the expected threat types.
 - [ ] The security door gates entry until research prerequisites are complete; do not encounter the threats before the facility is accessible.
+
+## Discovery / battle-feel feedback
+- [ ] Bio-scanner HUD shows READY, then a visible recharge countdown after a pulse.
+- [ ] Nearby threat shows its name and integrity bar without covering the crosshair or objective HUD.
+- [ ] Threat status tells the player when to use the scanner and when E can capture/disable.
+- [ ] The collection loop feels like discovering and cataloguing real specimens; no microalgae or wildlife are turned into combat pets.
+- [ ] Test HUD at the intended PC resolution and a smaller window size for clipping/overlap.
