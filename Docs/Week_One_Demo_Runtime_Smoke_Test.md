@@ -392,3 +392,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm generated sample IDs in the form `EXP-###-FIELD-###` are recognised as valid traceability IDs.
 - [ ] Confirm Mission 12's list and final filing check use only samples from the active expedition.
 - [ ] Confirm complete samples from an earlier expedition remain visible in the archive but do not satisfy Mission 12 after starting a new expedition.
+
+
+## Optional contract reward persistence
+
+- [ ] Earn research credits by completing and claiming one or both optional field contracts.
+- [ ] Start a New Expedition and confirm contract acceptance, claimed flags and sample/wildlife progress reset.
+- [ ] Confirm the previously earned research-credit balance remains unchanged after New Expedition and after restarting the game.
+- [ ] Complete and claim another contract in the new expedition; confirm the new reward adds to the saved balance rather than replacing it.
+- [ ] Confirm repeating the same sample or wildlife scan in one expedition does not duplicate contract progress or reward eligibility.
