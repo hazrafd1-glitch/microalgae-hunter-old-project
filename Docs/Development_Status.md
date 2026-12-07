@@ -561,3 +561,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Updated wildlife observation prompts and Field Journal entries to state explicitly that sightings provide habitat/biodiversity context only; they do not identify microalgae, establish water quality or prove contamination.
 - Renamed the Field Coordinator wildlife assignment as an optional ecology side contract and clarified that the microalgae sample baseline is the core research activity.
 - Wildlife remains observation-only and optional. This is a source-level content/UX refinement; check prompt sizing and contract layout in Unity Play Mode.
+
+
+## Fast demo setup shortcut
+
+- Added an Editor menu shortcut, `Microalgae Hunter > Build > Build Complete Playable Demo`, to run the existing Sarawak scene generator, first-person/sample setup and title-menu builder in the correct order.
+- The shortcut creates/saves the generated field scene, opens it for gameplay setup, then creates the MainMenu scene and adds both scenes to Build Settings. It reuses existing generation tools and does not create a prebuilt executable.
+- Requires Unity Editor to finish compiling/importing and the user to confirm the existing generator dialogs. First Play Mode launch, controls, scene references, UI and performance still require actual Unity testing.
