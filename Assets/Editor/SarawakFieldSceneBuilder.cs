@@ -48,6 +48,7 @@ public static class SarawakFieldSceneBuilder
         BuildResearchBoat();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
+        BuildBlackwaterSecurityThreats();
         BuildResearcherRescueBay();
         ScatterVegetation();
         // Include the riverbank expedition trail in first-time scene generation,
@@ -1468,6 +1469,66 @@ public static class SarawakFieldSceneBuilder
             centre + new Vector3(0f, 10f, 14f), new Color(1f, 0.08f, 0.04f), 8f, 24f);
     }
 
+    // Adds a small, clearly marked non-lethal security encounter inside the restricted facility.
+    // These primitive models are gameplay placeholders, not final human/drone assets.
+    private static void BuildBlackwaterSecurityThreats()
+    {
+        GameObject previous = GameObject.Find("BLACKWATER - Security Threats");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        GameObject root = new GameObject("BLACKWATER - Security Threats");
+        Vector3 centre = new Vector3(-145f, 0f, 170f);
+
+        GameObject guard = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        guard.name = "BLACKWATER Security Officer - CAPTURE";
+        guard.transform.SetParent(root.transform);
+        guard.transform.position = centre + new Vector3(-7f, 3.15f, -1f);
+        guard.transform.localScale = new Vector3(0.82f, 1.15f, 0.82f);
+        Material guardMaterial = new Material(FindCompatibleShader());
+        guardMaterial.name = "BlackwaterSecurityPlaceholder.mat";
+        guardMaterial.color = new Color(0.12f, 0.18f, 0.23f);
+        guardMaterial = SaveMaterialAsset(guardMaterial, "BlackwaterSecurityPlaceholder.mat");
+        guard.GetComponent<Renderer>().sharedMaterial = guardMaterial;
+
+        EnemyHealth humanThreat = guard.AddComponent<EnemyHealth>();
+        humanThreat.threatType = EnemyHealth.ThreatType.HumanSecurity;
+        humanThreat.requiresCapture = true;
+        humanThreat.targetLabel = "BLACKWATER SECURITY";
+        humanThreat.health = 55f;
+        humanThreat.moveSpeed = 2.8f;
+        humanThreat.chaseRange = 12f;
+        humanThreat.attackRange = 1.8f;
+        humanThreat.attackDamage = 8f;
+        humanThreat.attackCooldown = 1.6f;
+        humanThreat.captureDistance = 3f;
+
+        GameObject drone = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        drone.name = "BLACKWATER Patrol Drone - DISABLE";
+        drone.transform.SetParent(root.transform);
+        drone.transform.position = centre + new Vector3(7f, 4.2f, -2f);
+        drone.transform.localScale = new Vector3(1.25f, 0.42f, 0.85f);
+        Material droneMaterial = new Material(FindCompatibleShader());
+        droneMaterial.name = "BlackwaterDronePlaceholder.mat";
+        droneMaterial.color = new Color(0.20f, 0.27f, 0.29f);
+        droneMaterial = SaveMaterialAsset(droneMaterial, "BlackwaterDronePlaceholder.mat");
+        drone.GetComponent<Renderer>().sharedMaterial = droneMaterial;
+
+        EnemyHealth droneThreat = drone.AddComponent<EnemyHealth>();
+        droneThreat.threatType = EnemyHealth.ThreatType.SecurityDrone;
+        droneThreat.requiresCapture = false;
+        droneThreat.targetLabel = "BLACKWATER PATROL DRONE";
+        droneThreat.health = 35f;
+        droneThreat.moveSpeed = 3.2f;
+        droneThreat.chaseRange = 10f;
+        droneThreat.attackRange = 2.1f;
+        droneThreat.attackDamage = 5f;
+        droneThreat.attackCooldown = 2f;
+        droneThreat.captureDistance = 3f;
+
+        CreateSign(root.transform, "SECURITY NOTICE  |  DISRUPT, THEN CAPTURE / DISABLE",
+            centre + new Vector3(0f, 5.8f, 7f), 0.72f, new Color(0.35f, 1f, 0.86f));
+    }
+
     // Creates lightweight interaction proxies for the four missing researchers.
     // These are deliberate blockout placeholders, not final character models.
     private static void BuildResearcherRescueBay()
@@ -1608,6 +1669,7 @@ public static class SarawakFieldSceneBuilder
 
         Object.DestroyImmediate(existing);
         BuildForbiddenLaboratory();
+        BuildBlackwaterSecurityThreats();
         BuildResearcherRescueBay();
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
