@@ -616,3 +616,5 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Threat HUD reports when cover blocks visibility.
 - Bio-scanner disruption default increased to 3 seconds to give players a more practical window to approach and complete the required non-lethal capture/disable interaction.
 - This remains a lightweight direct-movement prototype, not NavMesh pathfinding. Complex obstacle navigation, patrol routes, animations and Play Mode behaviour still require Unity testing.
+
+- Codex profile unlocks are now stored separately in PlayerPrefs, so earned research-reference knowledge persists across a New Expedition while campaign slide-review progress can reset. The Codex explicitly distinguishes permanent reference unlocks from specimen identification.
