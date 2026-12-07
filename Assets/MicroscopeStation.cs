@@ -309,6 +309,7 @@ public class MicroscopeStation : MonoBehaviour
             PlayerPrefs.DeleteKey(CampaignSavePrefix + key);
         PlayerPrefs.Save();
         analysedRecords.Clear();
+        BlackwaterEvidenceTerminal.ResetCampaignEvidence();
         SarawakFieldCoordinator.ClearSavedContractProgress();
 
         // Keep any currently loaded microscope panels in sync with the cleared save.
