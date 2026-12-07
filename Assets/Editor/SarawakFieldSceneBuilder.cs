@@ -1496,24 +1496,24 @@ public static class SarawakFieldSceneBuilder
         };
         string[][] conversations = {
             new string[] {
-                "I am Dr. Liyana. I study the identification and ecology of microalgae.",
-                "BLACKWATER altered the culture labels. Some names do not match the microscope records.",
-                "I kept copies of the original slides and chain-of-custody notes. Please secure them before the cultures are moved."
+                "I am Dr. Liyana. I study microalgae — tiny organisms that live in water.",
+                "A culture is a group of these organisms grown for study. Some BLACKWATER labels do not match what the microscope slides show.",
+                "I kept the original slides and tracking notes. Those notes show where each sample came from and who handled it."
             },
             new string[] {
-                "I am Dr. Hafiz. I was responsible for the environmental monitoring stations.",
-                "The facility reports do not match the river readings. The changes are not explained by rainfall alone.",
-                "My field logs include the upstream and estuary measurements. Compare them before drawing conclusions."
+                "I am Dr. Hafiz. I monitored water conditions around this facility.",
+                "The reports do not match the river readings. Rain can change water conditions, but we need more evidence before explaining the difference.",
+                "My logs compare upstream water, before the facility, with the estuary, where the river meets the sea. Compare both locations."
             },
             new string[] {
-                "I am Dr. Mei Lin. I reviewed the biotechnology work and culture handling records.",
-                "A promising microalga is not automatically safe or suitable for every application.",
-                "I preserved the handling notes and contamination checks. Keep the samples isolated until they are assessed."
+                "I am Dr. Mei Lin. I reviewed how the laboratory grew and handled microalgae.",
+                "A useful microalga is not automatically safe. The result can depend on the species, strain and growing conditions.",
+                "I kept the handling notes and contamination checks. Keep these samples separate until trained staff assess them."
             },
             new string[] {
-                "I am Dr. Arman. I have spent years studying how habitats respond to environmental change.",
-                "The damage cannot be judged from one water sample. We need the whole river-to-estuary picture.",
-                "Document the affected habitats and wildlife carefully. Restoration must be based on evidence."
+                "I am Dr. Arman. I study how plants, animals and habitats respond to environmental change.",
+                "One water sample cannot show the condition of an entire river. We need observations from the river, its banks and the estuary.",
+                "Record the affected habitats and wildlife carefully. Any restoration plan must be based on several lines of evidence."
             }
         };
         string[] prefabNames = { "DrLiyana", "DrHafiz", "DrMeiLin", "DrArman" };
