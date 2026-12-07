@@ -554,3 +554,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Reframed the Tidal Frontier and Canopy Watch content as optional Field Journal activities. Players can close either field guide and continue the main research campaign without recording animals.
 - Updated the story dossier, mission board text and report actions to state clearly that wildlife observation is optional. The main campaign remains centred on microalgae sampling, field instruments, transects, microscopy and evidence review.
 - Existing wildlife observation systems, species notes and permanent Field Journal entries are preserved for players who enjoy ecological exploration. Source-level changes only; verify the mission UI, button layout and save progression in Unity Play Mode.
+
+
+## Wildlife observations: ecological context only
+
+- Updated wildlife observation prompts and Field Journal entries to state explicitly that sightings provide habitat/biodiversity context only; they do not identify microalgae, establish water quality or prove contamination.
+- Renamed the Field Coordinator wildlife assignment as an optional ecology side contract and clarified that the microalgae sample baseline is the core research activity.
+- Wildlife remains observation-only and optional. This is a source-level content/UX refinement; check prompt sizing and contract layout in Unity Play Mode.
