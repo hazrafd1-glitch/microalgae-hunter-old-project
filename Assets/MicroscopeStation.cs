@@ -323,6 +323,7 @@ public class MicroscopeStation : MonoBehaviour
         BlackwaterRescueScientist.ResetCampaignRescueProgress();
         BlackwaterDirectorEncounter.ResetCampaignProgress();
         BlackwaterFacilityDoor.ResetCampaignDoorState();
+        EnemyHealth.ResetCampaignThreats();
         SarawakFieldCoordinator.ClearSavedContractProgress();
 
         // Keep any currently loaded microscope panels in sync with the cleared save.
