@@ -448,3 +448,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Run `Microalgae Hunter > Build > Validate Playable Demo Setup` with SarawakFieldScene open; confirm at least nine wildlife agents are present and every agent has a unique, non-empty persistent observation ID.
 - [ ] If the check fails on an older generated scene, refresh the Sarawak wildlife section using the Editor wildlife-generation workflow, save the scene and rerun preflight.
 - [ ] Rename one wildlife GameObject for a visual/editorial reason without changing its persistent observation ID; confirm the Field Journal continues to recognise the same individual rather than creating a second identity.
+
+
+## New Expedition — BLACKWATER finale reset
+
+- [ ] Complete all BLACKWATER prerequisites and finish the three-question director evidence review; confirm the director is secured.
+- [ ] Start New Expedition and confirm the BLACKWATER field log, researcher rescue count, director secured state and director evidence-review step all reset.
+- [ ] Open the director panel before starting New Expedition (where the menu flow permits); confirm the reset closes the panel and restores normal time scale and cursor state.
+- [ ] Confirm the next expedition requires fresh field-log transmission, four rescues and current GREEN LAB review before the director can be secured again.
+- [ ] Confirm lifetime GREEN LAB reviewed-specimen history, Field Journal archive and Research Credits remain intact.
