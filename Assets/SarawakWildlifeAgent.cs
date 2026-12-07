@@ -162,7 +162,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
         if (string.IsNullOrWhiteSpace(stableObservationId))
             stableObservationId = commonName.Trim() + "-" + Mathf.RoundToInt(transform.position.x * 10f) + "-" +
                 Mathf.RoundToInt(transform.position.z * 10f);
-        string record = "OBSERVATION ID: " + stableObservationId + "\\n" +
+        string record = "OBSERVATION ID: " + stableObservationId + "\n" +
             commonName + " (" + scientificName + "): " + observationNote +
             " Observed in the field from a respectful distance; no specimen collected.";
         CollectAlgae.RecordWildlifeObservation(record);
