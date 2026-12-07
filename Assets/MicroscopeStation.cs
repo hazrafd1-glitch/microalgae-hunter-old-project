@@ -787,7 +787,7 @@ public class MicroscopeStation : MonoBehaviour
             GUIStyle reportStyle = this.reportStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle, ref reportScrollPosition);
 
-            bool recoverySurveyComplete = debriefFiled && CollectAlgae.RiverTransectCount >= 4;
+            bool recoverySurveyComplete = debriefFiled && CollectAlgae.ExpeditionRiverTransectCount >= 4;
             if (debriefFiled && recoverySurveyComplete)
             {
                 GUI.enabled = !riverRecoveryReportFiled;
