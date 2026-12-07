@@ -423,3 +423,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Start a New Expedition; confirm accepted contract progress resets, lifetime credits remain, and the tracker does not show stale contract progress.
 - [ ] Confirm the tracker panel expands to fit the additional credit/contract lines at 1920x1080, 1280x720 and 800x480 without clipping.
 - [ ] Repeat in Unity Play Mode and after application restart; source inspection alone does not validate PlayerPrefs or rendered layout.
+
+
+## Legacy wildlife save migration and contract integrity
+
+- [ ] Load a legacy Field Journal save that contains lifetime wildlife observations but has no `expeditionWildlifeObservationKeys` field.
+- [ ] Confirm all historic wildlife entries remain visible in the lifetime Field Journal archive.
+- [ ] Confirm historic entries do not appear as current-expedition wildlife progress and do not pre-complete the optional ecology contract.
+- [ ] Record one new wildlife observation; confirm current-expedition progress increments once.
+- [ ] Restart the game and confirm the migrated active-expedition key list remains saved and progress does not change unexpectedly.
+- [ ] Start a New Expedition and confirm active wildlife progress resets while the lifetime archive remains intact.
