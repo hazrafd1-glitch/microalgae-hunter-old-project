@@ -791,3 +791,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The review explicitly labels these as supporting field context only. They do not identify a species, establish toxin status or replace microscopy/expert confirmation.
 - No new save schema or species auto-assignment was introduced. Existing Field Journal observations remain persistent, and Codex reference unlocks remain separate from specimen identification.
 - Static source checks passed for exact sample-prefix matching, persisted observation lookup, cautious wording and compact review layout. Unity Play Mode, window resizing and visual legibility still require runtime testing.
+
+## Field Journal research-stage tracking
+
+- Each secured sample entry now displays a live research-progress summary in the Field Journal: field record only, supporting field context, multi-source field context, or GREEN LAB review complete.
+- The progress summary checks the exact expedition-scoped sample ID for bio-scanner and water-quality observations and checks the exact saved sample record for its microscope review.
+- Completing the GREEN LAB review updates the journal's displayed progress without rewriting or duplicating the original sample record.
+- "GREEN LAB review complete" is explicitly a training milestone, not a confirmed taxonomic identification or toxin assessment. Species Codex references remain separate from specimen identification.
+- Static checks cover exact-record review lookup, per-sample context matching, live journal status and non-identification wording. Unity Play Mode, PlayerPrefs reload and visual layout checks remain pending.
