@@ -219,3 +219,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Test all three evidence tabs at 1920x1080, 1280x720 and 800x480; confirm the final answer, feedback and debrief/back buttons remain inside the panel.
 - [ ] Complete all three conclusions and confirm the short completion message does not overlap the debrief or back button.
 - [ ] Check other GREEN LAB detail pages (missions, references, protocol, transects and field report) for summary-text overlap.
+
+
+## BLACKWATER evidence terminal and threat HUD responsive-layout regression
+
+- [ ] Open the evidence terminal at 1920x1080, 1280x720, 800x480 and a narrow window; confirm panel bounds, title, three evidence tabs, clue description, scrollable field log and bottom action remain visible.
+- [ ] Review each evidence fragment, close/reopen the terminal and confirm review progress remains saved.
+- [ ] Recover the field log, reopen the terminal and confirm the action changes to TRANSMIT TO GREEN LAB; transmit and confirm the mission prompt updates.
+- [ ] Change game-window resolution while a threat is nearby; confirm its name/integrity display and HUD text refresh to the new size.
+- [ ] Test active, disrupted, incapacitated, capture and disable prompts at 1920x1080, 1280x720 and 800x480; ensure prompts stay inside the screen and remain readable.
+- [ ] Confirm the responsive HUD does not overlap the objective tracker, scanner HUD or crosshair during normal play.
+- [ ] Repeat the complete sequence in Unity Play Mode; source-level checks are not a substitute for runtime verification.
