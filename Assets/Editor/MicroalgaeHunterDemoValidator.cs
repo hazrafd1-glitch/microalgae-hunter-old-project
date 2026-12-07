@@ -70,6 +70,28 @@ public static class MicroalgaeHunterDemoValidator
                 "Field Coordinator and contract board exist", errors, passed);
             Check(Object.FindFirstObjectByType<SarawakRiverTransectStation>() != null,
                 "River transect stations exist", errors, passed);
+
+            SarawakRiverTransectStation[] transects =
+                Object.FindObjectsByType<SarawakRiverTransectStation>(FindObjectsSortMode.None);
+            HashSet<string> transectIds = new HashSet<string>();
+            HashSet<string> transectNames = new HashSet<string>();
+            bool transectsHaveNotes = transects.Length > 0;
+            foreach (SarawakRiverTransectStation station in transects)
+            {
+                if (station == null) continue;
+                if (!string.IsNullOrWhiteSpace(station.stationId))
+                    transectIds.Add(station.stationId.Trim());
+                if (!string.IsNullOrWhiteSpace(station.stationName))
+                    transectNames.Add(station.stationName.Trim());
+                if (string.IsNullOrWhiteSpace(station.habitatNote))
+                    transectsHaveNotes = false;
+            }
+            Check(transects.Length >= 4,
+                "Four river-to-estuary transect stops are present (" + transects.Length + ")", errors, passed);
+            Check(transectIds.Count >= 4 && transectNames.Count >= 4,
+                "Transect stops have distinct stable IDs and habitat names", errors, passed);
+            Check(transectsHaveNotes,
+                "Every transect stop has a habitat-context note", errors, passed);
             Check(Object.FindFirstObjectByType<BlackwaterFacilityDoor>() != null,
                 "BLACKWATER research-clearance door exists", errors, passed);
 
