@@ -394,9 +394,44 @@ public static class SarawakFieldSceneBuilder
 
         Material water = new Material(FindCompatibleShader());
         water.name = "Sarawak River Water";
-        water.color = new Color(0.035f, 0.25f, 0.29f, 1f);
+        water.color = new Color(0.035f, 0.25f, 0.29f, 0.88f);
+        if (water.HasProperty("_BaseColor"))
+            water.SetColor("_BaseColor", new Color(0.035f, 0.25f, 0.29f, 0.88f));
         if (water.HasProperty("_Smoothness")) water.SetFloat("_Smoothness", 0.92f);
         if (water.HasProperty("_Metallic")) water.SetFloat("_Metallic", 0.08f);
+
+        // Configure the common Unity shader families for restrained transparency.
+        // This lets the shallow river retain a hint of its riverbed colour instead
+        // of reading as a solid painted strip. Keep a high alpha for readability.
+        if (water.HasProperty("_Surface"))
+        {
+            water.SetFloat("_Surface", 1f);
+            water.SetFloat("_Blend", 0f);
+            water.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            water.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            water.SetInt("_ZWrite", 0);
+            water.DisableKeyword("_ALPHATEST_ON");
+            water.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            water.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            water.renderQueue = 3000;
+        }
+        else if (water.HasProperty("_Mode"))
+        {
+            water.SetFloat("_Mode", 3f);
+            water.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            water.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            water.SetInt("_ZWrite", 0);
+            water.DisableKeyword("_ALPHATEST_ON");
+            water.EnableKeyword("_ALPHABLEND_ON");
+            water.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            water.renderQueue = 3000;
+        }
+        else if (water.HasProperty("_SurfaceType"))
+        {
+            water.SetFloat("_SurfaceType", 1f);
+            water.renderQueue = 3000;
+        }
+
         water = SaveMaterialAsset(water, "SarawakRiverWater.mat");
 
         Vector3[] control = GetRiverPath();
