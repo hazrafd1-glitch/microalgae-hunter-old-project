@@ -31,19 +31,7 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
 
     private static int CountDistinctHabitats()
     {
-        string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
-        HashSet<string> habitats = new HashSet<string>();
-        foreach (string record in records)
-        {
-            if (string.IsNullOrEmpty(record)) continue;
-            int start = record.IndexOf("HABITAT: ");
-            if (start < 0) continue;
-            start += "HABITAT: ".Length;
-            int end = record.IndexOf('\n', start);
-            string habitat = (end >= 0 ? record.Substring(start, end - start) : record.Substring(start)).Trim();
-            if (!string.IsNullOrEmpty(habitat)) habitats.Add(habitat);
-        }
-        return habitats.Count;
+        return CollectAlgae.CountDistinctHabitats(CollectAlgae.GetCurrentExpeditionSampleRecords());
     }
 
     private static string ProgressLine(string label, int current, int target)
