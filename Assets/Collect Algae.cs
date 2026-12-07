@@ -23,6 +23,14 @@ public class CollectAlgae : MonoBehaviour
     public string habitatClue = "Search calm, sunlit freshwater near riverbanks and shallow pools.";
     [TextArea(2, 5)]
     public string learningNote = "Microalgae are microscopic photosynthetic organisms. Their presence and abundance depend on environmental conditions; a field observation alone cannot identify a species.";
+    [TextArea(2, 4)]
+    [Tooltip("Describe only a visible field clue; do not use this to claim a confirmed taxonomic identity.")]
+    public string fieldMorphologyClue = "Visible morphology is not confirmed at this field stage. Use microscopy to compare cell shape, size, arrangement and diagnostic structures.";
+    [TextArea(2, 4)]
+    [Tooltip("A plain-language next step for the player at the GREEN LAB microscope.")]
+    public string microscopyTask = "Prepare a slide and compare visible cell shape, arrangement and structures with the Species Codex. Record uncertainty when the evidence is insufficient.";
+    [TextArea(2, 4)]
+    public string identificationCaution = "A habitat clue or scanner reading cannot confirm a species. Reliable identification may require microscopy, expert review and molecular methods.";
 
     [Header("Field Measurements - Simulated Scenario Data")]
     [Tooltip("Illustrative values for gameplay and learning, not real field measurements.")]
@@ -549,6 +557,7 @@ public class CollectAlgae : MonoBehaviour
         string displayName = GetSafeSampleName();
         string observation = "BIO-SCANNER SCREENING — " + displayName +
             "\nHABITAT: " + habitatType +
+            "\nFIELD MORPHOLOGY CLUE: " + fieldMorphologyClue +
             "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
         if (fieldObservationEntries.Contains(observation))
         {
@@ -620,7 +629,11 @@ public class CollectAlgae : MonoBehaviour
             "\nCOLLECTION EQUIPMENT: " + toolDisplayName + "\nMETHOD NOTE: " + collectionMethod +
             "\nSAMPLE QUALITY NOTE: " + qualityCaution +
             "\n" + handlingChecklist +
-            "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
+            "\nSIMULATED FIELD READINGS: " + FormatMeasurements() +
+            "\nFIELD MORPHOLOGY CLUE: " + fieldMorphologyClue +
+            "\nGREEN LAB MICROSCOPY TASK: " + microscopyTask +
+            "\nIDENTIFICATION LIMIT: " + identificationCaution +
+            "\nLEARNING NOTE: " + learningNote);
         SaveFieldJournal();
         SarawakFieldCoordinator.RecordExpeditionSample(GetPersistentSampleKey());
         bool surveyComplete = ExpeditionCollectedSampleCount >= activeSamples.Count;
@@ -963,6 +976,9 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 32f, panel.y + 78f, width - 64f, 210f),
             sampleName + "\n\nHABITAT: " + habitatType +
             "\n\nSIMULATED FIELD READINGS\n" + FormatMeasurements() +
+            "\n\nFIELD MORPHOLOGY CLUE\n" + fieldMorphologyClue +
+            "\n\nGREEN LAB TASK\n" + microscopyTask +
+            "\n\nIDENTIFICATION LIMIT\n" + identificationCaution +
             "\n\nFIELD NOTE\n" + learningNote +
             (measurementOnly
                 ? "\n\nMETER READOUT — illustrative scenario values only; this game does not connect to a real sensor. Record the conditions, then use a labelled bottle or plankton net to secure a sample."
