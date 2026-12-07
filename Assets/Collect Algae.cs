@@ -54,6 +54,7 @@ public class CollectAlgae : MonoBehaviour
     [System.Serializable]
     private class FieldJournalSave
     {
+        public int schemaVersion;
         public string[] samples;
         public string[] fieldObservations;
         public string[] wildlifeObservations;
@@ -95,7 +96,18 @@ public class CollectAlgae : MonoBehaviour
         if (fieldJournalLoaded) return;
         fieldJournalLoaded = true;
         if (!PlayerPrefs.HasKey(FieldJournalSaveKey)) return;
-        FieldJournalSave save = JsonUtility.FromJson<FieldJournalSave>(PlayerPrefs.GetString(FieldJournalSaveKey, ""));
+        FieldJournalSave save;
+        try
+        {
+            string json = PlayerPrefs.GetString(FieldJournalSaveKey, "");
+            if (string.IsNullOrWhiteSpace(json)) return;
+            save = JsonUtility.FromJson<FieldJournalSave>(json);
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("Field Journal save could not be read. A fresh journal will be used; the original PlayerPrefs value is left untouched. " + exception.Message);
+            return;
+        }
         if (save == null) return;
         RestoreEntries(fieldJournalEntries, save.samples);
         RestoreEntries(fieldObservationEntries, save.fieldObservations);
@@ -130,6 +142,7 @@ public class CollectAlgae : MonoBehaviour
     {
         FieldJournalSave save = new FieldJournalSave
         {
+            schemaVersion = 2,
             samples = fieldJournalEntries.ToArray(),
             fieldObservations = fieldObservationEntries.ToArray(),
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
