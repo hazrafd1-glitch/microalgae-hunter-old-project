@@ -577,3 +577,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The capture/disable prompt appears only while the target is disrupted or incapacitated and the player is within interaction range.
 - Source-level implementation only. Assign the correct threat type to scene objects and validate scanner hit detection, E interaction, collider disabling and prompt placement in Unity Play Mode.
 
+## BLACKWATER encounter blockout added to scene builder
+
+- Fresh Sarawak scene generation and the BLACKWATER mission upgrade now create a small security encounter: one human-security placeholder configured for non-lethal capture and one patrol-drone placeholder configured for disablement.
+- Both use the shared EnemyHealth behaviour and the bio-scanner disruption flow. The scene builder sets their threat types and readable target labels automatically.
+- The primitive guard/drone meshes are temporary gameplay placeholders, not realistic final character or drone assets. The encounter is deliberately small for the first playable demo.
+- Validate that the door unlocks before entry, both threats are reachable, scanner raycasts hit them, E resolves them, and their disabled colliders do not block movement in Unity Play Mode.
