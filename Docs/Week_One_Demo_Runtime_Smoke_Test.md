@@ -72,3 +72,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Scroll each profile and open its scientific reference link.
 - [ ] Confirm UI clearly says reference unlocks do not identify collected specimens.
 - [ ] Check layout at intended PC resolution and smaller window sizes.
+
+## BLACKWATER encounter checks
+- [ ] A human guard or drone does not pursue or damage the player through solid walls/closed cover.
+- [ ] Moving into clear sight allows the threat to detect and approach the player.
+- [ ] Bio-scanner pulse visibly disrupts the threat and provides enough time to approach.
+- [ ] Pressing E during the disruption window captures a human guard or disables a drone.
+- [ ] Resolved threats stop moving and attacking; no lethal kill is required.
+- [ ] Check that a threat can still be approached around obstacles; direct movement is not full NavMesh pathfinding.
