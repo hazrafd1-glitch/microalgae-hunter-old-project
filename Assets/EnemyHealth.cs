@@ -36,6 +36,7 @@ public class EnemyHealth : MonoBehaviour
     [Range(0f, 1f)] public float avoidanceStrength = 0.78f;
     [Min(0f)] public float investigateDuration = 4f;
     [Min(0f)] public float patrolRadius = 3.5f;
+    [Range(1.1f, 3f)] public float patrolLeashMultiplier = 1.8f;
     [Range(0.1f, 1f)] public float patrolSpeedMultiplier = 0.42f;
     [Min(0f)] public float patrolPause = 1.4f;
 
@@ -61,6 +62,7 @@ public class EnemyHealth : MonoBehaviour
     private Vector3 patrolOrigin;
     private Vector3 patrolDestination;
     private float nextPatrolMoveTime;
+    private bool returningToPatrol;
     private GUIStyle interactionStyle;
     private GUIStyle encounterPromptStyle;
     private int cachedHudWidth = -1;
@@ -185,10 +187,19 @@ public class EnemyHealth : MonoBehaviour
         if (patrolRadius <= 0.05f || Time.time < nextPatrolMoveTime)
             return;
 
-        Vector3 offset = patrolDestination - transform.position;
+        Vector3 fromOrigin = transform.position - patrolOrigin;
+        fromOrigin.y = 0f;
+        float patrolLeash = Mathf.Max(1f, patrolRadius * patrolLeashMultiplier);
+        if (fromOrigin.magnitude > patrolLeash)
+            returningToPatrol = true;
+
+        Vector3 destination = returningToPatrol ? patrolOrigin : patrolDestination;
+        Vector3 offset = destination - transform.position;
         offset.y = 0f;
         if (offset.magnitude <= 0.45f)
         {
+            if (returningToPatrol)
+                returningToPatrol = false;
             ChoosePatrolDestination();
             return;
         }
@@ -451,8 +462,10 @@ public class EnemyHealth : MonoBehaviour
                 status = "SCANNER DISRUPTION ACTIVE  •  CLOSE IN";
             else if (isInvestigating)
                 status = "SEARCHING LAST KNOWN POSITION";
+            else if (!hasLineOfSight && !hasLastKnownPosition)
+                status = "PATROLLING  •  STAY OUT OF SIGHT";
             else if (!hasLineOfSight)
-                status = "COVER DETECTED  •  BREAK LINE OF SIGHT";
+                status = "SEARCH ENDED  •  THREAT RETURNING TO PATROL";
             else
                 status = "THREAT ACTIVE  •  USE BIO-SCANNER [F]";
 
