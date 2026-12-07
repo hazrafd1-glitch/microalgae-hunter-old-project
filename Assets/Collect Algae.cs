@@ -301,6 +301,40 @@ public class CollectAlgae : MonoBehaviour
         return fieldObservationEntries.ToArray();
     }
 
+    /// <summary>
+    /// Returns supporting field-context status for a secured specimen. These observations
+    /// are not taxonomic confirmation and are never used to assign a species name.
+    /// </summary>
+    public static string GetSampleEvidenceSummary(string sampleRecord)
+    {
+        LoadFieldJournal();
+        if (string.IsNullOrWhiteSpace(sampleRecord))
+            return "FIELD CONTEXT: No secured specimen record is available.";
+
+        string[] lines = sampleRecord.Split('\n');
+        string sampleName = lines.Length > 0 ? lines[0].Trim() : "";
+        bool habitatLogged = sampleRecord.Contains("\nHABITAT: ");
+        bool scannerLogged = false;
+        bool waterContextLogged = false;
+        string scannerPrefix = "BIO-SCANNER SCREENING — " + sampleName + "\n";
+        string waterPrefix = "WATER-QUALITY OBSERVATION — " + sampleName + "\n";
+
+        foreach (string observation in fieldObservationEntries)
+        {
+            if (observation.StartsWith(scannerPrefix, System.StringComparison.Ordinal))
+                scannerLogged = true;
+            else if (observation.StartsWith(waterPrefix, System.StringComparison.Ordinal))
+                waterContextLogged = true;
+
+            if (scannerLogged && waterContextLogged) break;
+        }
+
+        return "FIELD CONTEXT  |  Habitat: " + (habitatLogged ? "logged" : "not logged") +
+            "  |  Bio-scan: " + (scannerLogged ? "logged" : "not logged") +
+            "  |  Water reading: " + (waterContextLogged ? "logged" : "not logged") +
+            "\nContext only — these records do not confirm a species or toxin status.";
+    }
+
     public static void RecordWildlifeObservation(string entry)
     {
         LoadFieldJournal();
