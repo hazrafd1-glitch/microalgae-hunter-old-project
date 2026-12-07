@@ -202,6 +202,7 @@ public class CollectAlgae : MonoBehaviour
     }
 
     public static int CollectedSampleCount { get { return collectedCount; } }
+    public static int ExpeditionCollectedSampleCount { get { return expeditionCollectedSampleKeys.Count; } }
     public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
     public static int RiverTransectCount { get { return riverTransectEntries.Count; } }
 
@@ -529,7 +530,7 @@ public class CollectAlgae : MonoBehaviour
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         SaveFieldJournal();
         SarawakFieldCoordinator.RecordExpeditionSample();
-        bool surveyComplete = collectedCount >= activeSamples.Count;
+        bool surveyComplete = ExpeditionCollectedSampleCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
             : "SAMPLE SECURED: " + sampleName;
