@@ -547,22 +547,22 @@ public class MicroscopeStation : MonoBehaviour
                       "EVIDENCE STANDARD\nThe witness accounts are fictional narrative testimony. Separate direct observations, recorded documents and inference. The relay audit may establish an event without identifying its author; further corroboration is required before assigning responsibility.\n\n"
                     : "RESCUE OBJECTIVE — After transmitting the field log to GREEN LAB, locate the lower-access holding bay and assist all four researchers. Current progress: " + rescuedCount + "/4.\n\n") +
                 "SCIENCE VS FICTION\nMicroalgae research, environmental monitoring and harmful-bloom safety are grounded in real science. BLACKWATER, its facility, engineered-organism plot and witness statements are fictional. In-game measurements are simulated and are not real Sarawak environmental monitoring data." +
-                (debriefFiled ? "\n\nNEXT DEPLOYMENT | MISSION 02 — RIVER RECOVERY\nGREEN LAB has authorised an independent ecological baseline survey downstream of the BLACKWATER site. This is a separate environmental task, not proof that the facility caused a real-world impact.\n\nFIELD OBJECTIVES\n1. Revisit all four marked river transect stations aboard the research skiff and record each observation with B.\n2. Log at least three distinct wildlife sightings using V from a respectful distance.\n3. Return to GREEN LAB and review TRANSECTS and the FIELD REPORT. Compare habitat context without inventing chemical results or assuming contamination.\n\n" +
+                (debriefFiled ? "\n\nNEXT DEPLOYMENT | MISSION 02 — RIVER RECOVERY\nGREEN LAB has authorised an independent ecological baseline survey downstream of the BLACKWATER site. This is a separate environmental task, not proof that the facility caused a real-world impact.\n\nFIELD OBJECTIVES\n1. Revisit all four marked river transect stations aboard the research skiff and record each observation with B.\n2. Optional: observe wildlife from a respectful distance and add notes to the Field Journal. This is not required to complete the research task.\n3. Return to GREEN LAB and review TRANSECTS and the FIELD REPORT. Compare habitat context without inventing chemical results or assuming contamination.\n\n" +
                 (riverRecoveryReportFiled
-                    ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\n\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\nA new biodiversity watch is authorised at the Tidal Mangrove Reserve. Follow the boardwalk to a mangrove-edge observation point and an intertidal mudflat. Record a Collared Kingfisher and a Mudskipper from a respectful distance using V. Do not handle wildlife or enter the mudflat. An optional Little Egret observation is available at the tidal pool.\n\n" + (tidalMangroveReportFiled
+                    ? "MISSION 02 COMPLETE — GREEN LAB has archived the independent baseline training report.\n\nNEXT DEPLOYMENT | MISSION 03 — TIDAL FRONTIER\nAn optional biodiversity field-guide activity is available at the Tidal Mangrove Reserve. You may observe a Collared Kingfisher, Mudskipper or Little Egret from the boardwalk using V. No wildlife sighting is required for the main research campaign.\n\n" + (tidalMangroveReportFiled
                         ? "MISSION 03 COMPLETE — GREEN LAB has archived the tidal biodiversity training report."
-                        : "MISSION 03 STATUS — Both target wildlife observations must be logged before the Tidal Frontier report can be filed.") +
+                        : "MISSION 03 STATUS — Wildlife observations are optional. You may close this field-guide activity and continue the main microalgae research.") +
                     "\n\nThe reserve is a game training environment; sightings are not a real Sarawak wildlife census." +
                     (canopyWatchReportFiled
                         ? "\n\nMISSION 04 COMPLETE — GREEN LAB has archived the Canopy Watch rainforest biodiversity training report."
-                        : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nThe rainforest field team has requested a canopy and river-edge biodiversity watch. Visit the existing forest clearings and log a Proboscis Monkey and a Rhinoceros Hornbill using V. An optional Asian Water Monitor observation is available near a wetland edge. Keep your distance, never feed wildlife and do not approach nests. Submit the Canopy Watch report at GREEN LAB after both required records are filed. These are simulated training encounters, not a real wildlife census.") +
+                        : "\n\nNEXT DEPLOYMENT | MISSION 04 — CANOPY WATCH\nYou may observe a Proboscis Monkey, Rhinoceros Hornbill or Asian Water Monitor from a respectful distance and add notes to the Field Journal. These observations are optional and do not gate the main microalgae research campaign.") +
                     (waterwayPulseReportFiled
                         ? "\n\nMISSION 05 COMPLETE — GREEN LAB has archived the Waterway Pulse comparison training report." +
                           (riverEstuarySynthesisReportFiled
                               ? "\n\nMISSION 06 COMPLETE — GREEN LAB has archived the River-to-Estuary Synthesis training report."
                               : "\n\nNEXT DEPLOYMENT | MISSION 06 — RIVER-TO-ESTUARY SYNTHESIS\nReview all four river transect records and at least three analysed sample slides representing three habitat types. Compare field habitat notes with simulated microscope morphology exercises, then submit the integrated report at GREEN LAB. No additional specimen collection is required; these records do not prove species identity, toxins or pollution.")
                         : "\n\nNEXT DEPLOYMENT | MISSION 05 — WATERWAY PULSE\nCompare water-quality context and preliminary bio-scanner observations across at least two habitat types. Record two meter observations and two scanner screenings using the existing field tools, then submit the report at GREEN LAB. These are simulated training values, not real environmental measurements. A meter reading or scanner signal cannot identify a species or prove pollution or toxin presence.")
-                    : "The survey remains open until all four transects and three wildlife observations are recorded. Existing observations count. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
+                    : "The main survey remains open until all four river transects are recorded. Wildlife observations are optional supporting context. Training records are simulated and must never be presented as real Sarawak monitoring data.") : "");
             GUIStyle dossierStyle = this.dossierStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 66f, width - 48f, height - 125f), dossier, dossierStyle, ref dossierScrollPosition);
             if (rescueComplete)
@@ -748,17 +748,14 @@ public class MicroscopeStation : MonoBehaviour
             GUIStyle reportStyle = this.reportStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle, ref reportScrollPosition);
 
-            int recoveryWildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
-            bool recoverySurveyComplete = debriefFiled &&
-                CollectAlgae.RiverTransectCount >= 4 && recoveryWildlifeCount >= 3;
+            bool recoverySurveyComplete = debriefFiled && CollectAlgae.RiverTransectCount >= 4;
             if (debriefFiled && recoverySurveyComplete)
             {
                 GUI.enabled = !riverRecoveryReportFiled;
                 if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
                     width * 0.42f, 30f), riverRecoveryReportFiled ? "REPORT FILED" : "SUBMIT RIVER RECOVERY REPORT"))
                 {
-                    int currentWildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
-                    if (debriefFiled && CollectAlgae.RiverTransectCount >= 4 && currentWildlifeCount >= 3)
+                    if (debriefFiled && CollectAlgae.RiverTransectCount >= 4)
                     {
                         riverRecoveryReportFiled = true;
                         SaveCampaignProgress();
@@ -816,18 +813,17 @@ public class MicroscopeStation : MonoBehaviour
             }
             if (debriefFiled)
             {
-                int wildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
-                bool recoverySurveyComplete = transectsDone && wildlifeCount >= 3;
+                bool recoverySurveyComplete = transectsDone;
                 missions += "\n\nMISSION 02 | RIVER RECOVERY\n" +
                     (riverRecoveryReportFiled ? "[COMPLETE] " : recoverySurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") + "Independent ecological baseline survey\n" +
                     (transectsDone ? "[COMPLETE] " : "[NEXT] ") + "1. Record all four river transect stations aboard the research skiff. Progress: " + Mathf.Min(transectCount, 4) + " / 4\n" +
-                    (wildlifeCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Log three wildlife sightings from a respectful distance. Progress: " + Mathf.Min(wildlifeCount, 3) + " / 3\n" +
+                    "[OPTIONAL] 2. Observe local wildlife from a respectful distance and add notes to the Field Journal if interested. No sightings are required.\n" +
                     "[INFO] 3. Review TRANSECTS and REPORT in GREEN LAB. Existing records count; no new specimen collection is required.\n\n" +
                     (recoverySurveyComplete
                         ? (riverRecoveryReportFiled
                             ? "REPORT FILED — GREEN LAB has archived the independent baseline training report. Mission 02 is complete; the next deployment briefing will follow."
-                            : "SURVEY COMPLETE — The four habitat stations and three wildlife sightings are recorded. Open REPORT in GREEN LAB and submit the River Recovery report. These are simulated training records, not real-world environmental findings.")
-                        : "GREEN LAB REQUEST — Establish a cautious post-incident baseline. Compare habitat context only; do not infer pollution, species identity or toxin status from visual observations.");
+                            : "SURVEY COMPLETE — All four habitat transects are recorded. Open REPORT in GREEN LAB and submit the River Recovery report. Wildlife observations are optional supporting context.")
+                        : "GREEN LAB REQUEST — Establish a cautious post-incident baseline. Record all four river transects and compare habitat context. Wildlife sightings are optional; do not infer pollution, species identity or toxin status from visual observations.");
 
                 if (riverRecoveryReportFiled)
                 {
@@ -845,22 +841,19 @@ public class MicroscopeStation : MonoBehaviour
                             egretLogged = true;
                     }
 
-                    bool tidalSurveyComplete = kingfisherLogged && mudskipperLogged;
-                    missions += "\n\nMISSION 03 | TIDAL FRONTIER\n" +
-                        (tidalMangroveReportFiled ? "[COMPLETE] " : tidalSurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                        "Mangrove and estuary biodiversity watch\n" +
-                        (kingfisherLogged ? "[COMPLETE] " : "[NEXT] ") +
-                        "1. Observe the Collared Kingfisher from the mangrove boardwalk.\n" +
-                        (mudskipperLogged ? "[COMPLETE] " : "[NEXT] ") +
-                        "2. Record the Mudskipper on the estuary mudflat.\n" +
-                        (egretLogged ? "[OPTIONAL COMPLETE] " : "[OPTIONAL] ") +
-                        "Observe the Little Egret at the tidal pool for an extra Field Journal record.\n" +
-                        "Use V to log each wildlife observation. Do not handle animals or leave the boardwalk.\n\n" +
+                    missions += "\n\nOPTIONAL FIELD GUIDE | TIDAL FRONTIER\n" +
+                        (tidalMangroveReportFiled ? "[OPTIONAL ACTIVITY CLOSED] " : "[OPTIONAL ACTIVITY] ") +
+                        "Mangrove and estuary biodiversity observation\n" +
+                        (kingfisherLogged ? "[JOURNAL ENTRY] " : "[OPTIONAL] ") +
+                        "Collared Kingfisher — observe from the mangrove boardwalk.\n" +
+                        (mudskipperLogged ? "[JOURNAL ENTRY] " : "[OPTIONAL] ") +
+                        "Mudskipper — observe from the estuary boardwalk.\n" +
+                        (egretLogged ? "[JOURNAL ENTRY] " : "[OPTIONAL] ") +
+                        "Little Egret — observe near the tidal pool.\n" +
+                        "Use V only if you want to add a wildlife note. Never handle animals or leave the boardwalk. Wildlife is not part of the main microalgae mission requirements.\n\n" +
                         (tidalMangroveReportFiled
-                            ? "REPORT FILED — GREEN LAB has archived the tidal biodiversity training record. Mission 03 is complete."
-                            : tidalSurveyComplete
-                                ? "SURVEY COMPLETE — Both target observations are in the Field Journal. Submit the Tidal Frontier report below."
-                                : "NEW DEPLOYMENT — Visit the Tidal Mangrove Reserve, observe both target species and record each once. These are simulated training encounters, not a real wildlife census.");
+                            ? "OPTIONAL FIELD GUIDE CLOSED — Main microalgae research progression continues."
+                            : "You may record these species for extra Field Journal context, or continue the main research campaign without observing them.");
                     if (tidalMangroveReportFiled)
                     {
                         bool monkeyLogged = false;
@@ -876,22 +869,19 @@ public class MicroscopeStation : MonoBehaviour
                                 wildlifeRecord.IndexOf("Water Monitor", System.StringComparison.OrdinalIgnoreCase) >= 0)
                                 monitorLogged = true;
                         }
-                        bool canopySurveyComplete = monkeyLogged && hornbillLogged;
-                        missions += "\n\nMISSION 04 | CANOPY WATCH\n" +
-                            (canopyWatchReportFiled ? "[COMPLETE] " : canopySurveyComplete ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                            "Rainforest canopy and river-edge wildlife survey\n" +
-                            (monkeyLogged ? "[COMPLETE] " : "[NEXT] ") +
-                            "1. Record a Proboscis Monkey in the riverine forest.\n" +
-                            (hornbillLogged ? "[COMPLETE] " : "[NEXT] ") +
-                            "2. Observe a Rhinoceros Hornbill in a forest clearing.\n" +
-                            (monitorLogged ? "[OPTIONAL COMPLETE] " : "[OPTIONAL] ") +
-                            "Record an Asian Water Monitor near the wetland edge for a bonus Field Journal entry.\n" +
-                            "Use V from a respectful distance. Never feed, approach nests or attempt to handle wildlife.\n\n" +
+                        missions += "\n\nOPTIONAL FIELD GUIDE | CANOPY WATCH\n" +
+                            (canopyWatchReportFiled ? "[OPTIONAL ACTIVITY CLOSED] " : "[OPTIONAL ACTIVITY] ") +
+                            "Rainforest canopy and river-edge biodiversity observation\n" +
+                            (monkeyLogged ? "[JOURNAL ENTRY] " : "[OPTIONAL] ") +
+                            "Proboscis Monkey — observe from a respectful distance.\n" +
+                            (hornbillLogged ? "[JOURNAL ENTRY] " : "[OPTIONAL] ") +
+                            "Rhinoceros Hornbill — observe from a respectful distance; never approach nests.\n" +
+                            (monitorLogged ? "[JOURNAL ENTRY] " : "[OPTIONAL] ") +
+                            "Asian Water Monitor — observe near the wetland edge.\n" +
+                            "Use V only if you want to add a wildlife note. Never feed or handle animals. These sightings are not required for the microalgae campaign.\n\n" +
                             (canopyWatchReportFiled
-                                ? "REPORT FILED — GREEN LAB has archived the rainforest biodiversity training record. Mission 04 is complete."
-                                : canopySurveyComplete
-                                    ? "SURVEY COMPLETE — Both target observations are recorded. Submit the Canopy Watch report below."
-                                    : "NEW DEPLOYMENT — Explore the existing forest clearings and river-edge habitats. These simulated encounters are not a real wildlife census.");
+                                ? "OPTIONAL FIELD GUIDE CLOSED — Continue to the main waterway and microalgae research objectives."
+                                : "You may add these species to the Field Journal for extra ecological context, or skip wildlife observation entirely.");
                     }
                     if (canopyWatchReportFiled)
                     {
@@ -1043,69 +1033,25 @@ public class MicroscopeStation : MonoBehaviour
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
-                string[] wildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
-                bool kingfisherLogged = false;
-                bool mudskipperLogged = false;
-                foreach (string wildlifeRecord in wildlifeRecords)
-                {
-                    if (wildlifeRecord.IndexOf("Collared Kingfisher", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        kingfisherLogged = true;
-                    if (wildlifeRecord.IndexOf("Mudskipper", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        mudskipperLogged = true;
-                }
-                bool tidalSurveyComplete = kingfisherLogged && mudskipperLogged;
-                GUI.enabled = tidalSurveyComplete && !tidalMangroveReportFiled;
+                GUI.enabled = !tidalMangroveReportFiled;
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 74f,
-                    width * 0.60f, 28f), tidalMangroveReportFiled ? "TIDAL REPORT FILED" : "SUBMIT TIDAL FRONTIER REPORT"))
+                    width * 0.60f, 28f), tidalMangroveReportFiled ? "OPTIONAL FIELD GUIDE CLOSED" : "CONTINUE MAIN RESEARCH (WILDLIFE OPTIONAL)"))
                 {
-                    // Re-read the permanent journal at commit time; the GUI enabled state is not the authority.
-                    string[] currentWildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
-                    bool currentKingfisher = false;
-                    bool currentMudskipper = false;
-                    foreach (string record in currentWildlifeRecords)
-                    {
-                        if (record.IndexOf("Collared Kingfisher", System.StringComparison.OrdinalIgnoreCase) >= 0) currentKingfisher = true;
-                        if (record.IndexOf("Mudskipper", System.StringComparison.OrdinalIgnoreCase) >= 0) currentMudskipper = true;
-                    }
-                    if (currentKingfisher && currentMudskipper)
-                    {
-                        tidalMangroveReportFiled = true;
-                        SaveCampaignProgress();
-                        statusMessage = "TIDAL FRONTIER COMPLETE — GREEN LAB has received the mangrove biodiversity training report.";
-                    }
+                    tidalMangroveReportFiled = true;
+                    SaveCampaignProgress();
+                    statusMessage = "MAIN RESEARCH CONTINUES — wildlife observations remain optional Field Journal activities.";
                 }
                 GUI.enabled = true;
             }
             if (tidalMangroveReportFiled)
             {
-                string[] canopyRecords = CollectAlgae.GetWildlifeObservationRecords();
-                bool monkeyLogged = false;
-                bool hornbillLogged = false;
-                foreach (string wildlifeRecord in canopyRecords)
-                {
-                    if (wildlifeRecord.IndexOf("Proboscis Monkey", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        monkeyLogged = true;
-                    if (wildlifeRecord.IndexOf("Rhinoceros Hornbill", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        hornbillLogged = true;
-                }
-                GUI.enabled = monkeyLogged && hornbillLogged && !canopyWatchReportFiled;
+                GUI.enabled = !canopyWatchReportFiled;
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 106f,
-                    width * 0.60f, 28f), canopyWatchReportFiled ? "CANOPY WATCH REPORT FILED" : "SUBMIT CANOPY WATCH REPORT"))
+                    width * 0.60f, 28f), canopyWatchReportFiled ? "OPTIONAL FIELD GUIDE CLOSED" : "CONTINUE MAIN RESEARCH (WILDLIFE OPTIONAL)"))
                 {
-                    string[] currentWildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
-                    bool currentMonkey = false;
-                    bool currentHornbill = false;
-                    foreach (string record in currentWildlifeRecords)
-                    {
-                        if (record.IndexOf("Proboscis Monkey", System.StringComparison.OrdinalIgnoreCase) >= 0) currentMonkey = true;
-                        if (record.IndexOf("Rhinoceros Hornbill", System.StringComparison.OrdinalIgnoreCase) >= 0) currentHornbill = true;
-                    }
-                    if (currentMonkey && currentHornbill)
-                    {
-                        canopyWatchReportFiled = true;
-                        SaveCampaignProgress();
-                        statusMessage = "CANOPY WATCH COMPLETE — GREEN LAB has received the rainforest biodiversity training report.";
-                    }
+                    canopyWatchReportFiled = true;
+                    SaveCampaignProgress();
+                    statusMessage = "MAIN RESEARCH CONTINUES — wildlife observations remain optional Field Journal activities.";
                 }
                 GUI.enabled = true;
             }
