@@ -74,11 +74,11 @@ public class SarawakFieldCoordinator : MonoBehaviour
         LoadProgress();
         string summary = "RESEARCH CREDITS  " + researchCredits;
         if (wildlifeContractAccepted)
-            summary += "\\nOPTIONAL WILDLIFE  " + Mathf.Min(WildlifeProgress, 3) + "/3" +
+            summary += "\nOPTIONAL WILDLIFE  " + Mathf.Min(WildlifeProgress, 3) + "/3" +
                 (wildlifeRewardClaimed ? "  •  REWARD CLAIMED" :
                  WildlifeProgress >= 3 ? "  •  RETURN TO COORDINATOR TO CLAIM" : "  •  OPTIONAL");
         if (sampleContractAccepted)
-            summary += "\\nMICROALGAE BASELINE  " + Mathf.Min(SampleProgress, 3) + "/3" +
+            summary += "\nMICROALGAE BASELINE  " + Mathf.Min(SampleProgress, 3) + "/3" +
                 (sampleRewardClaimed ? "  •  REWARD CLAIMED" :
                  SampleProgress >= 3 ? "  •  RETURN TO COORDINATOR TO CLAIM" : "  •  ACTIVE");
         return summary;
