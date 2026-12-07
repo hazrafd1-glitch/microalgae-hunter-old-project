@@ -47,3 +47,6 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Blockers / notes:
 
 **Release gate:** Do not call the demo playable or distribute it until sections A–F have been run on the target PC. The repository source and this checklist do not replace Play Mode or standalone-build testing.
+
+- [ ] Generated BLACKWATER scene contains `BLACKWATER Security Officer - CAPTURE` and `BLACKWATER Patrol Drone - DISABLE` with the expected threat types.
+- [ ] The security door gates entry until research prerequisites are complete; do not encounter the threats before the facility is accessible.
