@@ -10,6 +10,7 @@ using UnityEngine.InputSystem;
 public class BlackwaterDirectorEncounter : MonoBehaviour
 {
     private const string SaveKey = "MicroalgaeHunter.BlackwaterDirector.v1.secured";
+    private const string ReviewStepSaveKey = "MicroalgaeHunter.BlackwaterDirector.v1.reviewStep";
     private static bool progressLoaded;
     public static bool IsDirectorSecured { get; private set; }
 
@@ -68,12 +69,16 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
         IsDirectorSecured = false;
         progressLoaded = true;
         PlayerPrefs.DeleteKey(SaveKey);
+        PlayerPrefs.DeleteKey(ReviewStepSaveKey);
         PlayerPrefs.Save();
     }
 
     private void Awake()
     {
         LoadProgress();
+        evidenceStep = Mathf.Clamp(PlayerPrefs.GetInt(ReviewStepSaveKey, 0), 0, Questions.Length);
+        if (evidenceStep > 0)
+            feedback = "RESTORED REVIEW — Your previously supported conclusions are saved. Continue with the next record.";
     }
 
     private void Update()
@@ -222,7 +227,9 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
                     {
                         if (i == CorrectAnswers[evidenceStep])
                         {
-                            evidenceStep++;
+                            evidenceStep = Mathf.Min(evidenceStep + 1, Questions.Length);
+                            PlayerPrefs.SetInt(ReviewStepSaveKey, evidenceStep);
+                            PlayerPrefs.Save();
                             feedback = evidenceStep >= 3
                                 ? "ALL THREE RECORDS REVIEWED — You have enough corroborated evidence to request non-lethal custody."
                                 : "SUPPORTED CONCLUSION — The interpretation matches the limits of this record. Continue.";
