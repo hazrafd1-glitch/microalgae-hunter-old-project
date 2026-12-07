@@ -315,10 +315,18 @@ public class CollectAlgae : MonoBehaviour
         latestCollectionMessageTime = Time.unscaledTime;
     }
 
+    private string GetSafeSampleName()
+    {
+        if (!string.IsNullOrWhiteSpace(sampleName)) return sampleName.Trim();
+        if (gameObject != null && !string.IsNullOrWhiteSpace(gameObject.name))
+            return gameObject.name.Trim();
+        return "Unknown Microalgae";
+    }
+
     private string GetPersistentSampleKey()
     {
         string stableId = string.IsNullOrWhiteSpace(persistentSampleId)
-            ? "name:" + sampleName.Trim()
+            ? "name:" + GetSafeSampleName()
             : "id:" + persistentSampleId.Trim();
         return stableId;
     }
@@ -538,18 +546,19 @@ public class CollectAlgae : MonoBehaviour
         if (collected || Time.unscaledTime < nextScannerObservationTime) return;
 
         nextScannerObservationTime = Time.unscaledTime + 1.25f;
-        string observation = "BIO-SCANNER SCREENING — " + sampleName +
+        string displayName = GetSafeSampleName();
+        string observation = "BIO-SCANNER SCREENING — " + displayName +
             "\nHABITAT: " + habitatType +
             "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
         if (fieldObservationEntries.Contains(observation))
         {
-            latestCollectionMessage = "OBSERVATION ALREADY IN FIELD JOURNAL — " + sampleName;
+            latestCollectionMessage = "OBSERVATION ALREADY IN FIELD JOURNAL — " + displayName;
         }
         else
         {
             fieldObservationEntries.Add(observation);
             SaveFieldJournal();
-            latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
+            latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + displayName;
         }
         latestCollectionMessageTime = Time.unscaledTime;
     }
@@ -564,12 +573,21 @@ public class CollectAlgae : MonoBehaviour
         activeReader = null;
         if (measurementOnly)
         {
-            fieldObservationEntries.Add("WATER-QUALITY OBSERVATION — " + sampleName +
+            string displayName = GetSafeSampleName();
+            string observation = "WATER-QUALITY OBSERVATION — " + displayName +
                 "\nHABITAT: " + habitatType +
                 "\nSIMULATED READINGS: " + FormatMeasurements() +
-                "\nINTERPRETATION: These readings describe this training scenario only. Compare sites and sampling conditions; do not use pH, salinity or turbidity alone to identify organisms or diagnose pollution.");
-            SaveFieldJournal();
-            latestCollectionMessage = "WATER-QUALITY OBSERVATION RECORDED — " + sampleName;
+                "\nINTERPRETATION: These readings describe this training scenario only. Compare sites and sampling conditions; do not use pH, salinity or turbidity alone to identify organisms or diagnose pollution.";
+            if (fieldObservationEntries.Contains(observation))
+            {
+                latestCollectionMessage = "WATER-QUALITY OBSERVATION ALREADY LOGGED — " + displayName;
+            }
+            else
+            {
+                fieldObservationEntries.Add(observation);
+                SaveFieldJournal();
+                latestCollectionMessage = "WATER-QUALITY OBSERVATION RECORDED — " + displayName;
+            }
             latestCollectionMessageTime = Time.unscaledTime;
             measurementOnly = false;
             Time.timeScale = previousTimeScale;
@@ -578,7 +596,8 @@ public class CollectAlgae : MonoBehaviour
             return;
         }
         collected = true;
-        collectedSampleNames.Add(sampleName);
+        string displaySampleName = GetSafeSampleName();
+        collectedSampleNames.Add(displaySampleName);
         collectedSampleKeys.Add(GetPersistentSampleKey());
         expeditionCollectedSampleKeys.Add(GetPersistentSampleKey());
         collectedCount = collectedSampleNames.Count;
@@ -596,7 +615,7 @@ public class CollectAlgae : MonoBehaviour
         string qualityCaution = collectionTool == "Plankton_Net"
             ? "NET LIMITATION: A net concentrates organisms retained by its mesh; very small cells may pass through. Record mesh size in a real survey and do not treat a net sample as a complete census."
             : "BOTTLE LIMITATION: A bottle captures water from one place and moment. Mix or subsample only according to the laboratory protocol; a single grab sample may not represent the whole habitat.";
-        fieldJournalEntries.Add(sampleName + "\nSAMPLE ID: " + sampleId + "\nHABITAT: " + habitatType +
+        fieldJournalEntries.Add(displaySampleName + "\nSAMPLE ID: " + sampleId + "\nHABITAT: " + habitatType +
             "\nSCENARIO TIME: " + fieldTime +
             "\nCOLLECTION EQUIPMENT: " + toolDisplayName + "\nMETHOD NOTE: " + collectionMethod +
             "\nSAMPLE QUALITY NOTE: " + qualityCaution +
@@ -607,7 +626,7 @@ public class CollectAlgae : MonoBehaviour
         bool surveyComplete = ExpeditionCollectedSampleCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
-            : "SAMPLE SECURED: " + sampleName;
+            : "SAMPLE SECURED: " + displaySampleName;
         latestCollectionMessageTime = Time.unscaledTime;
 
         Time.timeScale = previousTimeScale;
