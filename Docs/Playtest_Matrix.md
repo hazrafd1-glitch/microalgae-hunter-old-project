@@ -286,3 +286,14 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Repeated specimen history | Collect the same stable-ID specimen in two separate expeditions | Current expedition collection count resets between expeditions; Field Journal retains both dated/scenario collection entries |
 | Field Journal schema v3 migration | Load a legacy Field Journal save with collected keys and river transect IDs but no `expeditionCollectedSampleKeys` | Legacy collected specimens remain secured for the first migrated expedition; every prior sample, wildlife, field observation and transect record remains intact |
 | Survey completion after replay | Start a new expedition and collect all active scene specimens | Survey-complete feedback is based on current-expedition collections, not lifetime unique specimen names |
+
+| Main menu scene generation | Run `Microalgae Hunter > Build > Create Main Menu Scene` in Unity Editor | `Assets/Scenes/MainMenu.unity` is created, placed first in Build Settings, and existing enabled scenes remain listed |
+| First launch menu | Build and run with MainMenu first in Build Settings | Main menu appears with Enter Field, New Expedition, How to Play and Quit Game; mouse cursor is visible |
+| Enter field routing | Ensure SarawakFieldScene is in Build Settings and press Enter Field | SarawakFieldScene loads without resetting existing campaign or Field Journal data |
+| Missing field scene | Remove SarawakFieldScene from Build Settings and press Enter Field | Clear setup message appears instead of a failed/blank scene transition |
+| New Expedition confirmation cancel | Press New Expedition then Cancel | No campaign, contract, specimen or journal data changes |
+| New Expedition confirmation accept | Press New Expedition then Confirm | Campaign and current expedition progress reset, specimen collection locks clear, permanent Field Journal history remains, then field scene loads |
+| Pause and resume | In the field scene press ESC, then Resume | Time pauses and resumes; cursor unlocks while paused and relocks on resume |
+| Pause controls | Open pause menu and select Controls | Keyboard and mouse controls are shown without resuming the game |
+| Return to menu | From pause select Return to Main Menu | MainMenu scene loads, gameplay time resumes, menu cursor is visible |
+| Quit standalone | Select Quit Game in a Windows standalone build | Application exits cleanly |
