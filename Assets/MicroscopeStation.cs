@@ -386,17 +386,7 @@ public class MicroscopeStation : MonoBehaviour
         {
             string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
             if (records.Length < 3 || GetExpeditionAnalysedSampleCount() < 3) return false;
-            HashSet<string> habitats = new HashSet<string>();
-            foreach (string record in records)
-            {
-                int start = record.IndexOf("HABITAT: ");
-                if (start < 0) continue;
-                start += "HABITAT: ".Length;
-                int end = record.IndexOf('\\n', start);
-                string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
-                if (!string.IsNullOrWhiteSpace(habitat)) habitats.Add(habitat.Trim());
-            }
-            return habitats.Count >= 3;
+            return CollectAlgae.CountDistinctHabitats(records) >= 3;
         }
     }
 
@@ -441,21 +431,10 @@ public class MicroscopeStation : MonoBehaviour
     public static string GetResearchProgressSummary()
     {
         string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
-        HashSet<string> habitats = new HashSet<string>();
-        foreach (string record in records)
-        {
-            int start = record.IndexOf("HABITAT: ");
-            if (start < 0) continue;
-            start += "HABITAT: ".Length;
-            int end = record.IndexOf('\n', start);
-            string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
-            if (!string.IsNullOrWhiteSpace(habitat))
-                habitats.Add(habitat.Trim());
-        }
-
+        int distinctHabitats = CollectAlgae.CountDistinctHabitats(records);
         return "FIELD SAMPLES " + Mathf.Min(records.Length, 3) + "/3  |  " +
             "SLIDES REVIEWED " + Mathf.Min(GetExpeditionAnalysedSampleCount(), 3) + "/3  |  " +
-            "HABITATS " + Mathf.Min(habitats.Count, 3) + "/3";
+            "HABITATS " + Mathf.Min(distinctHabitats, 3) + "/3";
     }
 
     private void Update()
@@ -1030,7 +1009,7 @@ public class MicroscopeStation : MonoBehaviour
                     if (labEvidenceReviewReportFiled)
                     {
                         int traceableSamples = 0;
-                        HashSet<string> traceableHabitats = new HashSet<string>();
+                        HashSet<string> traceableHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
                         foreach (string sampleRecord in records)
                         {
                             bool hasId = sampleRecord.Contains("SAMPLE ID: FIELD-");
@@ -1502,7 +1481,7 @@ public class MicroscopeStation : MonoBehaviour
             string[] labRecords = CollectAlgae.GetCollectedSampleRecords();
             int reviewedCount = AnalysedSampleCount;
             bool reviewReady = ResearchPrerequisitesComplete;
-            HashSet<string> reviewedHabitats = new HashSet<string>();
+            HashSet<string> reviewedHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
             string evidenceList = "REVIEWED SLIDES\n";
             foreach (string record in labRecords)
             {
@@ -1531,7 +1510,7 @@ public class MicroscopeStation : MonoBehaviour
                 labEvidenceReviewReportFiled ? "MISSION 11 REPORT FILED" : "FILE MISSION 11 REVIEW"))
             {
                 string[] latestLabRecords = CollectAlgae.GetCollectedSampleRecords();
-                HashSet<string> latestReviewedHabitats = new HashSet<string>();
+                HashSet<string> latestReviewedHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
                 foreach (string latestRecord in latestLabRecords)
                 {
                     if (!analysedRecords.Contains(latestRecord)) continue;
@@ -1978,18 +1957,7 @@ public class MicroscopeStation : MonoBehaviour
 
     private int CountUniqueHabitats(string[] records)
     {
-        HashSet<string> habitats = new HashSet<string>();
-        foreach (string record in records)
-        {
-            int start = record.IndexOf("HABITAT: ");
-            if (start < 0) continue;
-            start += "HABITAT: ".Length;
-            int end = record.IndexOf('\n', start);
-            string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
-            if (!string.IsNullOrWhiteSpace(habitat))
-                habitats.Add(habitat.Trim());
-        }
-        return habitats.Count;
+        return CollectAlgae.CountDistinctHabitats(records);
     }
 
     private string GetRecordField(string record, string prefix, string fallback)
