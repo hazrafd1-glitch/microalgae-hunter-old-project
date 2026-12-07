@@ -224,6 +224,9 @@ public class MicroscopeStation : MonoBehaviour
         PlayerPrefs.SetInt(CampaignSavePrefix + "morphologyReport", morphologyCalibrationReportFiled ? 1 : 0);
         PlayerPrefs.SetInt(CampaignSavePrefix + "taxonomyComplete", taxonomyMissionComplete ? 1 : 0);
         PlayerPrefs.SetInt(CampaignSavePrefix + "taxonomyReport", taxonomyMissionReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "bloomQuestionIndex", bloomResponseQuestionIndex);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "morphologyQuestionIndex", morphologyCalibrationQuestionIndex);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "taxonomyQuestionIndex", taxonomyQuestionIndex);
         PlayerPrefs.SetInt(CampaignSavePrefix + "fieldDiscovery", fieldDiscoveryReportFiled ? 1 : 0);
         PlayerPrefs.SetInt(CampaignSavePrefix + "labEvidence", labEvidenceReviewReportFiled ? 1 : 0);
         PlayerPrefs.SetInt(CampaignSavePrefix + "sampleTraceability", sampleTraceabilityReportFiled ? 1 : 0);
@@ -251,6 +254,9 @@ public class MicroscopeStation : MonoBehaviour
         morphologyCalibrationReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "morphologyReport", 0) == 1;
         taxonomyMissionComplete = PlayerPrefs.GetInt(CampaignSavePrefix + "taxonomyComplete", 0) == 1;
         taxonomyMissionReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "taxonomyReport", 0) == 1;
+        bloomResponseQuestionIndex = Mathf.Clamp(PlayerPrefs.GetInt(CampaignSavePrefix + "bloomQuestionIndex", bloomResponseDrillComplete ? 3 : 0), 0, 3);
+        morphologyCalibrationQuestionIndex = Mathf.Clamp(PlayerPrefs.GetInt(CampaignSavePrefix + "morphologyQuestionIndex", morphologyCalibrationComplete ? 3 : 0), 0, 3);
+        taxonomyQuestionIndex = Mathf.Clamp(PlayerPrefs.GetInt(CampaignSavePrefix + "taxonomyQuestionIndex", taxonomyMissionComplete ? 3 : 0), 0, 3);
         fieldDiscoveryReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "fieldDiscovery", 0) == 1;
         labEvidenceReviewReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "labEvidence", 0) == 1;
         sampleTraceabilityReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "sampleTraceability", 0) == 1;
@@ -303,6 +309,7 @@ public class MicroscopeStation : MonoBehaviour
             "waterwayPulse", "riverEstuary", "bloomDrillComplete", "bloomReport",
             "morphologyComplete", "morphologyReport", "taxonomyComplete",
             "taxonomyReport", "fieldDiscovery", "labEvidence", "sampleTraceability",
+            "bloomQuestionIndex", "morphologyQuestionIndex", "taxonomyQuestionIndex",
             "analysedRecords", "investigation0", "investigation1", "investigation2"
         };
         foreach (string key in keys)
@@ -338,6 +345,10 @@ public class MicroscopeStation : MonoBehaviour
         morphologyCalibrationReportFiled = false;
         taxonomyMissionComplete = false;
         taxonomyMissionReportFiled = false;
+        bloomResponseQuestionIndex = 0;
+        morphologyCalibrationQuestionIndex = 0;
+        taxonomyQuestionIndex = 0;
+        showTaxonomyHint = false;
         fieldDiscoveryReportFiled = false;
         labEvidenceReviewReportFiled = false;
         sampleTraceabilityReportFiled = false;
