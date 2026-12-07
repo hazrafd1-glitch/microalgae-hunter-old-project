@@ -297,3 +297,11 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Pause controls | Open pause menu and select Controls | Keyboard and mouse controls are shown without resuming the game |
 | Return to menu | From pause select Return to Main Menu | MainMenu scene loads, gameplay time resumes, menu cursor is visible |
 | Quit standalone | Select Quit Game in a Windows standalone build | Application exits cleanly |
+
+| Title-menu researcher selection | Open Choose Researcher and select each of Dr. Z, Dr. Ren, Dr. Aya and Dr. Sfiso | Selected marker updates; selection persists after closing/reopening the menu |
+| Character choice persistence | Select a non-default researcher, enter field, restart application and return to title menu | Same researcher remains selected through `MicroalgaeHunter.SelectedCharacter` |
+| Equal character abilities | Start equivalent expeditions with each of the four choices | Same movement speed, jump, health and field-tool behaviour; no character-specific gameplay bonus |
+| Main-menu direct launch | Enter field from title menu | Field gameplay begins directly; the legacy in-scene start menu does not appear a second time |
+| Direct field-scene launch fallback | Run SarawakFieldScene directly without title-menu launch flag | Legacy in-scene start menu remains available |
+| Pause menu ownership | Enter field from title menu and press ESC once | Exactly one pause menu opens; ESC does not create a second overlapping overlay |
+| Character visual rig hook | Add optional `CharacterVisuals` with DrZ, DrRen, DrAya and DrSfiso child rigs | Only selected child rig is active; no visual rig is required for menu selection to work |
