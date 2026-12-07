@@ -2078,19 +2078,47 @@ public static class SarawakFieldSceneBuilder
     {
         GameObject previousSun = GameObject.Find("Sarawak Tropical Sun");
         if (previousSun != null) Object.DestroyImmediate(previousSun);
+
         GameObject sun = new GameObject("Sarawak Tropical Sun");
         Light light = sun.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.15f;
         light.color = new Color(1f, 0.91f, 0.76f);
+        light.shadows = LightShadows.Soft;
+        light.shadowStrength = 0.82f;
+        light.shadowBias = 0.045f;
+        light.shadowNormalBias = 0.35f;
+        light.shadowNearPlane = 0.2f;
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        RenderSettings.sun = light;
+
+        // A procedural sky provides a real horizon and sun disc without adding
+        // a large sky texture dependency. Keep the scene usable if the active
+        // render pipeline does not include Unity's procedural sky shader.
+        Shader skyShader = Shader.Find("Skybox/Procedural");
+        if (skyShader != null)
+        {
+            Material sky = new Material(skyShader);
+            sky.name = "Sarawak Tropical Procedural Sky";
+            if (sky.HasProperty("_SunSize")) sky.SetFloat("_SunSize", 0.035f);
+            if (sky.HasProperty("_AtmosphereThickness")) sky.SetFloat("_AtmosphereThickness", 1.15f);
+            if (sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", new Color(0.72f, 0.82f, 0.78f));
+            if (sky.HasProperty("_GroundColor")) sky.SetColor("_GroundColor", new Color(0.32f, 0.36f, 0.29f));
+            RenderSettings.skybox = SaveMaterialAsset(sky, "SarawakTropicalSky.mat");
+        }
+
         SarawakEnvironmentDirector environment = sun.AddComponent<SarawakEnvironmentDirector>();
         environment.startingHour = 8.5f;
         environment.fullDayDurationSeconds = 1200f;
         environment.timeFlows = true;
         environment.startWithMist = false;
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.42f, 0.48f, 0.39f);
+
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.48f, 0.59f, 0.57f);
+        RenderSettings.ambientEquatorColor = new Color(0.36f, 0.43f, 0.35f);
+        RenderSettings.ambientGroundColor = new Color(0.19f, 0.22f, 0.16f);
+        RenderSettings.ambientIntensity = 1f;
+        RenderSettings.reflectionIntensity = 0.72f;
         RenderSettings.fog = true;
         RenderSettings.fogColor = new Color(0.63f, 0.72f, 0.64f);
         RenderSettings.fogMode = FogMode.Exponential;
