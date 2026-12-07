@@ -44,6 +44,7 @@ public class EnemyHealth : MonoBehaviour
     private bool isDisrupted;
     private bool isIncapacitated;
     private bool isResolved;
+    private bool hasLineOfSight;
     private float maximumHealth = 100f;
     private float nextAttackTime;
     private GUIStyle interactionStyle;
@@ -97,8 +98,14 @@ public class EnemyHealth : MonoBehaviour
         Vector3 targetPosition = new Vector3(player.position.x, transform.position.y, player.position.z);
         Vector3 offset = targetPosition - transform.position;
         distance = offset.magnitude;
+        hasLineOfSight = distance <= chaseRange && HasLineOfSight(distance);
 
-        if (distance <= chaseRange && distance > attackRange)
+        // Security actors do not walk through walls or attack through solid cover.
+        // They pursue only when the player is actually visible to the encounter.
+        if (!hasLineOfSight)
+            return;
+
+        if (distance > attackRange)
         {
             if (offset.sqrMagnitude > 0.0001f)
             {
@@ -108,7 +115,7 @@ public class EnemyHealth : MonoBehaviour
 
             transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
         }
-        else if (distance <= attackRange && Time.time >= nextAttackTime)
+        else if (Time.time >= nextAttackTime)
         {
             PlayerHealth playerHealth = player.GetComponentInParent<PlayerHealth>();
             if (playerHealth == null)
@@ -124,6 +131,24 @@ public class EnemyHealth : MonoBehaviour
         Camera mainCamera = Camera.main;
         if (mainCamera != null)
             player = mainCamera.transform;
+    }
+
+    private bool HasLineOfSight(float distance)
+    {
+        if (player == null || distance <= 0.01f) return false;
+        Vector3 origin = transform.position + Vector3.up * 1.25f;
+        Vector3 target = player.position;
+        Vector3 direction = target - origin;
+        float rayDistance = direction.magnitude;
+        if (rayDistance <= 0.01f) return true;
+
+        if (!Physics.Raycast(origin, direction.normalized, out RaycastHit hit,
+            rayDistance + 0.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            return true;
+
+        return hit.collider != null &&
+            (hit.collider.GetComponentInParent<PlayerHealth>() != null ||
+             hit.transform == player || hit.transform.IsChildOf(player));
     }
 
     public void ApplyScannerDisruption(float duration)
@@ -276,6 +301,8 @@ public class EnemyHealth : MonoBehaviour
                 status = "INCAPACITATED  •  APPROACH TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
             else if (isDisrupted)
                 status = "SCANNER DISRUPTION ACTIVE  •  CLOSE IN";
+            else if (!hasLineOfSight)
+                status = "COVER DETECTED  •  BREAK LINE OF SIGHT";
             else
                 status = "THREAT ACTIVE  •  USE BIO-SCANNER [F]";
 
