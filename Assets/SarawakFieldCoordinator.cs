@@ -378,8 +378,33 @@ public class SarawakFieldCoordinator : MonoBehaviour
             "Collect three field samples using the approved sampling tools.",
             SampleProgress, 3, sampleContractAccepted, sampleRewardClaimed);
 
-        GUI.Label(new Rect(panel.x + 24f, panel.y + height - 43f, width - 48f, 28f),
-            "[7] ACCEPT WILDLIFE   [8] ACCEPT SAMPLES   [C] CLAIM   [E] CLOSE", body);
+        float buttonY = panel.y + height - 48f;
+        float buttonGap = 8f;
+        float buttonWidth = (width - 48f - buttonGap * 2f) / 3f;
+        if (GUI.Button(new Rect(panel.x + 24f, buttonY, buttonWidth, 30f),
+            wildlifeContractAccepted ? "WILDLIFE ACCEPTED" : "ACCEPT WILDLIFE") &&
+            !wildlifeContractAccepted)
+        {
+            wildlifeContractAccepted = true;
+            SaveProgress();
+        }
+        if (GUI.Button(new Rect(panel.x + 24f + buttonWidth + buttonGap, buttonY,
+            buttonWidth, 30f),
+            sampleContractAccepted ? "SAMPLES ACCEPTED" : "ACCEPT SAMPLES") &&
+            !sampleContractAccepted)
+        {
+            sampleContractAccepted = true;
+            SaveProgress();
+        }
+        if (GUI.Button(new Rect(panel.x + 24f + (buttonWidth + buttonGap) * 2f,
+            buttonY, buttonWidth, 30f), "CLAIM / CLOSE"))
+        {
+            ClaimCompletedRewards();
+            ClosePanel();
+        }
+
+        GUI.Label(new Rect(panel.x + 24f, panel.y + height - 17f, width - 48f, 16f),
+            "Keyboard shortcuts: 7 / 8 accept   •   C claim   •   E close", body);
     }
 
     private static void DrawContract(GUIStyle body, float x, float y, float width,
