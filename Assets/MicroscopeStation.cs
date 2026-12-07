@@ -293,6 +293,7 @@ public class MicroscopeStation : MonoBehaviour
     public static void BeginNewExpedition()
     {
         ClearSavedCampaignProgress();
+        CollectAlgae.BeginNewExpedition();
     }
 
     public static void ClearSavedCampaignProgress()
