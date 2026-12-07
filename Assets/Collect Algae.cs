@@ -790,6 +790,24 @@ public class CollectAlgae : MonoBehaviour
     }
 
     // Exploration-first field guide: show habitat clues, never an exact sample marker.
+    private static string GetHabitatPlainLanguage(string habitat)
+    {
+        switch ((habitat ?? "").Trim().ToLowerInvariant())
+        {
+            case "freshwater":
+                return "Water with very little dissolved salt, such as a river or pond.";
+            case "brackish":
+                return "A place where river water mixes with seawater, often around an estuary.";
+            case "marine":
+                return "Seawater along the coast or in a marine habitat.";
+            case "peat swamp":
+            case "peat swamp water":
+                return "Dark, naturally stained water that flows through waterlogged peat soil.";
+            default:
+                return "A natural water environment. Follow the field clue and observe the surroundings.";
+        }
+    }
+
     private void DrawHabitatFieldGuide()
     {
         CollectAlgae next = null;
@@ -806,11 +824,12 @@ public class CollectAlgae : MonoBehaviour
         }
         if (next == null) return;
 
-        float width = Mathf.Min(350f, Screen.width * 0.4f);
-        Rect panel = new Rect(18f, 18f, width, 166f);
+        float width = Mathf.Min(370f, Screen.width * 0.42f);
+        float panelHeight = Mathf.Min(228f, Screen.height * 0.36f);
+        Rect panel = new Rect(18f, 18f, width, panelHeight);
         GUI.Box(panel, GUIContent.none);
         GUI.Label(new Rect(panel.x + 12f, panel.y + 8f, width - 24f, 24f),
-            "FIELD GUIDE  •  HABITAT CLUE", habitatGuideTitleStyle);
+            "FIELD GUIDE  •  WHERE TO LOOK", habitatGuideTitleStyle);
 
         string distanceHint = nearestDistanceSqr <= 36f
             ? "VERY CLOSE — look around the nearby water edge."
@@ -823,15 +842,18 @@ public class CollectAlgae : MonoBehaviour
             WeaponSwitch.ActiveToolName == "Plankton_Net"
                 ? "READY: press E near a sample to inspect and collect."
                 : WeaponSwitch.ActiveToolName == "Microalgae_Scanner"
-                    ? "BIO-SCANNER: left click / F for a preliminary observation."
+                    ? "BIO-SCANNER: left click / F for a preliminary observation only."
                     : WeaponSwitch.ActiveToolName == "Water_Quality_Meter"
                         ? "METER: press E near a sample to read illustrative water conditions."
-                        : "Select the water bottle or plankton net to collect a sample.";
-        string guideText = next.habitatType.ToUpper() + " — " + next.habitatClue +
+                        : "Choose the water bottle or plankton net to collect a sample.";
+
+        string guideText = next.habitatType.ToUpperInvariant() +
+            " — " + GetHabitatPlainLanguage(next.habitatType) +
+            "\nFIELD CLUE: " + next.habitatClue +
             "\n" + distanceHint +
             "\n" + toolHint +
-            "\nNavigation is by habitat clues, not an exact GPS marker.";
-        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, 124f),
+            "\nClues guide exploration; they do not confirm a species identity.";
+        GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, panelHeight - 42f),
             guideText, habitatGuideBodyStyle);
     }
 
