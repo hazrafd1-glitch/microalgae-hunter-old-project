@@ -41,6 +41,8 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         isMainMenu = SceneManager.GetActiveScene().name == MainMenuSceneName;
         paused = false;
         Time.timeScale = 1f;
+        Cursor.visible = isMainMenu;
+        Cursor.lockState = isMainMenu ? CursorLockMode.None : CursorLockMode.Locked;
     }
 
     private void OnDestroy()
@@ -163,6 +165,9 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
 
         if (GUILayout.Button(showControls ? "BACK" : "HOW TO PLAY", buttonStyle))
             showControls = !showControls;
+
+        if (GUILayout.Button("QUIT GAME", buttonStyle))
+            Application.Quit();
 
         if (showControls)
         {
