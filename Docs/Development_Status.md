@@ -652,3 +652,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The structural preflight now also checks patrol settings alongside obstacle probes and investigation duration.
 - Patrol is intentionally limited to the local encounter area. It is not a full route graph or NavMesh system; test for boundary drift, blocked corners and interaction with doors in Unity.
 - Source-level verification only; no runtime test has been performed.
+
+## River-to-estuary progression preflight
+
+- Expanded the read-only demo validator to count the four generated river transect stops, confirm their stable IDs and habitat names are distinct, and ensure each stop has a habitat-context note.
+- This guards against a field scene that contains a transect component but is missing part of the intended upper-river, forest-bend, peatland-transition and lower-estuary survey route.
+- This is a structural scene check only. It does not prove the skiff can reach every stop, that B interaction works, or that the route is enjoyable; those still require Unity Play Mode testing.
