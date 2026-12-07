@@ -257,20 +257,34 @@ public class MicroscopeStation : MonoBehaviour
         for (int i = 0; i < investigationComplete.Length; i++)
             investigationComplete[i] = PlayerPrefs.GetInt(CampaignSavePrefix + "investigation" + i, 0) == 1;
 
+        // Rebuild this cache from the current save rather than retaining stale records
+        // when a campaign is reset or another save is loaded in the same app session.
+        analysedRecords.Clear();
         string json = PlayerPrefs.GetString(CampaignSavePrefix + "analysedRecords", "");
-        if (!string.IsNullOrEmpty(json))
+        if (!string.IsNullOrWhiteSpace(json))
         {
-            AnalysedRecordSave save = JsonUtility.FromJson<AnalysedRecordSave>(json);
-            if (save != null && save.records != null)
+            try
             {
-                string[] collected = CollectAlgae.GetCollectedSampleRecords();
-                foreach (string record in save.records)
-                    if (!string.IsNullOrEmpty(record) && System.Array.IndexOf(collected, record) >= 0)
-                        analysedRecords.Add(record);
+                AnalysedRecordSave save = JsonUtility.FromJson<AnalysedRecordSave>(json);
+                if (save != null && save.records != null)
+                {
+                    string[] collected = CollectAlgae.GetCollectedSampleRecords();
+                    foreach (string record in save.records)
+                        if (!string.IsNullOrEmpty(record) && System.Array.IndexOf(collected, record) >= 0)
+                            analysedRecords.Add(record);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("Campaign slide-review save could not be read. Slide reviews will be rebuilt from valid progress; the original saved value is left untouched. " + exception.Message);
             }
         }
     }
 
+    /// <summary>
+    /// Clears campaign mission and slide-review progress while deliberately preserving
+    /// the persistent Field Journal and secured specimen history.
+    /// </summary>
     public static void ClearSavedCampaignProgress()
     {
         string[] keys = {
@@ -284,6 +298,54 @@ public class MicroscopeStation : MonoBehaviour
             PlayerPrefs.DeleteKey(CampaignSavePrefix + key);
         PlayerPrefs.Save();
         analysedRecords.Clear();
+
+        // Keep any currently loaded microscope panels in sync with the cleared save.
+        MicroscopeStation[] stations = FindObjectsOfType<MicroscopeStation>();
+        foreach (MicroscopeStation station in stations)
+        {
+            if (station == null) continue;
+            station.ResetCampaignRuntimeState();
+        }
+        activeStation = null;
+    }
+
+    private void ResetCampaignRuntimeState()
+    {
+        if (panelOpen) ClosePanel();
+        debriefFiled = false;
+        riverRecoveryReportFiled = false;
+        tidalMangroveReportFiled = false;
+        canopyWatchReportFiled = false;
+        waterwayPulseReportFiled = false;
+        riverEstuarySynthesisReportFiled = false;
+        bloomResponseDrillComplete = false;
+        bloomPreparednessReportFiled = false;
+        morphologyCalibrationComplete = false;
+        morphologyCalibrationReportFiled = false;
+        taxonomyMissionComplete = false;
+        taxonomyMissionReportFiled = false;
+        fieldDiscoveryReportFiled = false;
+        labEvidenceReviewReportFiled = false;
+        sampleTraceabilityReportFiled = false;
+        for (int i = 0; i < investigationComplete.Length; i++)
+            investigationComplete[i] = false;
+
+        showFieldCodex = false;
+        showScientificReferences = false;
+        showSamplingProtocol = false;
+        showResearchMissions = false;
+        showFieldReport = false;
+        showRiverTransectReview = false;
+        showStoryDossier = false;
+        showEvidenceInvestigation = false;
+        showBloomResponseDrill = false;
+        showMorphologyCalibration = false;
+        showTaxonomyPrimer = false;
+        showTaxonomyHint = false;
+        showFieldDiscovery = false;
+        showLabEvidenceReview = false;
+        showSampleTraceability = false;
+        statusMessage = "New campaign ready. Your Field Journal records remain available.";
     }
 
     public static bool ResearchPrerequisitesComplete
