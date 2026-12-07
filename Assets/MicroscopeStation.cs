@@ -417,6 +417,18 @@ public class MicroscopeStation : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Reports whether this exact secured Field Journal record has completed the
+    /// GREEN LAB training review. This is a review milestone, not a species identification.
+    /// </summary>
+    public static bool IsSampleRecordAnalysed(string record)
+    {
+        if (string.IsNullOrEmpty(record)) return false;
+        if (!analysedRecords.Contains(record) && activeStation != null)
+            activeStation.LoadCampaignProgress();
+        return analysedRecords.Contains(record);
+    }
+
     public static string GetResearchProgressSummary()
     {
         string[] records = CollectAlgae.GetCollectedSampleRecords();
