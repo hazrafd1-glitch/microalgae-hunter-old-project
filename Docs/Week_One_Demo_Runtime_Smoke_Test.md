@@ -326,3 +326,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Repeat with two samples from the same habitat and one from another habitat; confirm the distinct-habitat requirement remains incomplete.
 - Confirm old sample records and permanent Species Codex unlocks are preserved across New Expedition.
 - Include two specimens with the same display name but different stable sample IDs; confirm each sample's scanner and water-reading context remains attached only to its own record.
+
+
+## Expedition-scoped river transect regression
+
+- On an existing save with all four lifetime transects already logged, start a New Expedition and confirm current-expedition transect progress is reset while old Field Journal entries remain visible.
+- Revisit all four boat-based transect stops and confirm each can be logged once in the new expedition.
+- Confirm a second interaction at the same stop during one expedition does not create a duplicate.
+- Confirm river recovery and river-to-estuary synthesis reports remain locked until four transects have been logged in the current expedition.
+- Start another expedition without restarting the scene and confirm all four station prompts become available again.
+- Confirm older save data without the new expedition transect list migrates without losing archived station IDs or records.
