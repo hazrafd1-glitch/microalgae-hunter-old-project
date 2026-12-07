@@ -130,3 +130,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm obstacle steering ignores the guard/drone's own colliders and the player capsule instead of treating either as a wall.
 - [ ] Test a guard moving toward the player in open ground, around a single obstacle and through a doorway; watch for oscillation or repeated side-switching.
 - [ ] Repeat with two threats nearby and with the player standing close to a wall. Confirm no actor is pushed through geometry.
+
+## Live objective tracker checks
+
+- [ ] Confirm the on-screen expedition checklist appears after player setup and F1 hides/shows it.
+- [ ] Collect samples in three habitat contexts and verify the sample, habitat and slide-review counters update.
+- [ ] Complete BLACKWATER evidence transmission and all researcher rescues; confirm the objective changes to GREEN LAB debrief.
+- [ ] File the debrief; confirm the objective changes to the non-lethal Dr. Viktor Kade encounter.
+- [ ] Secure the director; confirm the tracker displays expedition completion.
+- [ ] Start New Expedition and verify campaign objectives reset while permanent Field Journal history remains available.
+- [ ] Check 1280x720, 1920x1080 and a smaller window for clipping or obstruction of interaction prompts.
