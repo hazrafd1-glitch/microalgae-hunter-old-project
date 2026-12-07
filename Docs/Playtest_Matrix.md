@@ -259,3 +259,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Mission 12 Sample Traceability & Care: verify lock until Mission 11 is filed. Test complete/incomplete metadata records, missing ID/habitat/time/equipment/method/quality note, duplicate habitat records and three distinct habitats. Confirm the panel lists every sample clearly, the report is disabled until three complete records span three habitats, existing records count, and filing is one-time. Inspect overflow with many samples and 1280×720/1920×1080 layouts in Unity Play Mode; source checks are not a runtime pass.
+
+
+- Campaign save regression: file each report and complete evidence/training milestones, change scenes and restart the application, then confirm milestones restore and remain one-time. Confirm analysed slides restore only for still-existing collected sample records. Test `ClearSavedCampaignProgress()` only through an intentional new-game/reset flow; ensure it is never called automatically. Verify PlayerPrefs behaviour on the target Windows build and document the remaining unsaved Field Journal, wildlife and transect data.
