@@ -98,6 +98,7 @@ public class CollectAlgae : MonoBehaviour
     private GUIStyle fieldLogMessageStyle;
     private GUIStyle journalHeadingStyle;
     private GUIStyle journalBodyStyle;
+    private GUIStyle journalOverviewStyle;
     private GUIStyle habitatGuideTitleStyle;
     private GUIStyle habitatGuideBodyStyle;
     private GUIStyle fallbackPromptStyle;
@@ -772,6 +773,15 @@ public class CollectAlgae : MonoBehaviour
         };
         journalBodyStyle.normal.textColor = Color.white;
 
+        journalOverviewStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            fontSize = Mathf.Clamp(Screen.width / 120, 10, 12),
+            fontStyle = FontStyle.Bold,
+            wordWrap = false
+        };
+        journalOverviewStyle.normal.textColor = new Color(0.55f, 1f, 0.82f);
+
         habitatGuideTitleStyle = new GUIStyle(GUI.skin.label)
         {
             fontSize = Mathf.Clamp(Screen.width / 85, 13, 18),
@@ -911,7 +921,7 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(panel.x + 22f, panel.y + 44f, width - 44f, 22f),
             "SPECIMENS " + fieldJournalEntries.Count +
             "   |   GREEN LAB REVIEWS " + reviewedSampleCount +
-            "   |   MULTI-SOURCE CONTEXT " + multiSourceSampleCount, journalBodyStyle);
+            "   |   MULTI-SOURCE CONTEXT " + multiSourceSampleCount, journalOverviewStyle);
         string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0 && riverTransectEntries.Count == 0 && researcherRescueEntries.Count == 0
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
