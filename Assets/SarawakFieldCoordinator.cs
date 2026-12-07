@@ -44,6 +44,46 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static int WildlifeProgress { get { return expeditionWildlifeCount; } }
     private static int SampleProgress { get { return expeditionSampleCount; } }
 
+    /// <summary>Lifetime research-credit balance, restored from the saved profile.</summary>
+    public static int ResearchCreditBalance
+    {
+        get { LoadProgress(); return researchCredits; }
+    }
+
+    public static bool WildlifeContractAccepted
+    {
+        get { LoadProgress(); return wildlifeContractAccepted; }
+    }
+
+    public static bool SampleContractAccepted
+    {
+        get { LoadProgress(); return sampleContractAccepted; }
+    }
+
+    public static bool HasActiveOrCompletedContract
+    {
+        get
+        {
+            LoadProgress();
+            return wildlifeContractAccepted || sampleContractAccepted;
+        }
+    }
+
+    public static string GetObjectiveTrackerSummary()
+    {
+        LoadProgress();
+        string summary = "RESEARCH CREDITS  " + researchCredits;
+        if (wildlifeContractAccepted)
+            summary += "\\nOPTIONAL WILDLIFE  " + Mathf.Min(WildlifeProgress, 3) + "/3" +
+                (wildlifeRewardClaimed ? "  •  REWARD CLAIMED" :
+                 WildlifeProgress >= 3 ? "  •  RETURN TO COORDINATOR TO CLAIM" : "  •  OPTIONAL");
+        if (sampleContractAccepted)
+            summary += "\\nMICROALGAE BASELINE  " + Mathf.Min(SampleProgress, 3) + "/3" +
+                (sampleRewardClaimed ? "  •  REWARD CLAIMED" :
+                 SampleProgress >= 3 ? "  •  RETURN TO COORDINATOR TO CLAIM" : "  •  ACTIVE");
+        return summary;
+    }
+
     public static void RecordExpeditionSample(string sampleId)
     {
         LoadProgress();
