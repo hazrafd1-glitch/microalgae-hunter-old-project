@@ -16,6 +16,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
     public Transform headTransform;
     private Quaternion headRestRotation;
 
+    private const string SavePrefix = "MicroalgaeHunter.FieldContracts.v1.";
+    private static bool progressLoaded;
     private static bool wildlifeContractAccepted;
     private static bool sampleContractAccepted;
     private static bool wildlifeRewardClaimed;
@@ -40,6 +42,48 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private GUISkin cachedGuiSkin;
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
+
+    private static void LoadProgress()
+    {
+        if (progressLoaded) return;
+        progressLoaded = true;
+        wildlifeContractAccepted = PlayerPrefs.GetInt(SavePrefix + "wildlifeAccepted", 0) == 1;
+        sampleContractAccepted = PlayerPrefs.GetInt(SavePrefix + "sampleAccepted", 0) == 1;
+        wildlifeRewardClaimed = PlayerPrefs.GetInt(SavePrefix + "wildlifeClaimed", 0) == 1;
+        sampleRewardClaimed = PlayerPrefs.GetInt(SavePrefix + "sampleClaimed", 0) == 1;
+        researchCredits = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "credits", 0));
+    }
+
+    private static void SaveProgress()
+    {
+        PlayerPrefs.SetInt(SavePrefix + "wildlifeAccepted", wildlifeContractAccepted ? 1 : 0);
+        PlayerPrefs.SetInt(SavePrefix + "sampleAccepted", sampleContractAccepted ? 1 : 0);
+        PlayerPrefs.SetInt(SavePrefix + "wildlifeClaimed", wildlifeRewardClaimed ? 1 : 0);
+        PlayerPrefs.SetInt(SavePrefix + "sampleClaimed", sampleRewardClaimed ? 1 : 0);
+        PlayerPrefs.SetInt(SavePrefix + "credits", Mathf.Max(0, researchCredits));
+        PlayerPrefs.Save();
+    }
+
+    public static void ClearSavedContractProgress()
+    {
+        PlayerPrefs.DeleteKey(SavePrefix + "wildlifeAccepted");
+        PlayerPrefs.DeleteKey(SavePrefix + "sampleAccepted");
+        PlayerPrefs.DeleteKey(SavePrefix + "wildlifeClaimed");
+        PlayerPrefs.DeleteKey(SavePrefix + "sampleClaimed");
+        PlayerPrefs.DeleteKey(SavePrefix + "credits");
+        PlayerPrefs.Save();
+        wildlifeContractAccepted = false;
+        sampleContractAccepted = false;
+        wildlifeRewardClaimed = false;
+        sampleRewardClaimed = false;
+        researchCredits = 0;
+        progressLoaded = true;
+    }
+
+    private void OnEnable()
+    {
+        LoadProgress();
+    }
 
     private void CachePlayerCamera(bool force = false)
     {
@@ -94,6 +138,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
         researchCredits = 0;
         panelOpen = false;
         panelOwner = null;
+        progressLoaded = false;
     }
 
     private void Update()
@@ -110,8 +155,16 @@ public class SarawakFieldCoordinator : MonoBehaviour
                 ClosePanel();
                 return;
             }
-            if (FirstContractPressed()) wildlifeContractAccepted = true;
-            if (SecondContractPressed()) sampleContractAccepted = true;
+            if (FirstContractPressed() && !wildlifeContractAccepted)
+            {
+                wildlifeContractAccepted = true;
+                SaveProgress();
+            }
+            if (SecondContractPressed() && !sampleContractAccepted)
+            {
+                sampleContractAccepted = true;
+                SaveProgress();
+            }
             if (ClaimPressed()) ClaimCompletedRewards();
             return;
         }
@@ -216,6 +269,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
             sampleRewardClaimed = true;
             researchCredits += 25;
         }
+        SaveProgress();
     }
 
     private bool InteractPressed()
