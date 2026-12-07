@@ -57,3 +57,9 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Threat status tells the player when to use the scanner and when E can capture/disable.
 - [ ] The collection loop feels like discovering and cataloguing real specimens; no microalgae or wildlife are turned into combat pets.
 - [ ] Test HUD at the intended PC resolution and a smaller window size for clipping/overlap.
+
+## BLACKWATER structural preflight
+- [ ] Run `Microalgae Hunter > Build > Validate Playable Demo Setup` while SarawakFieldScene is open.
+- [ ] Confirm the preflight finds the security door, at least one human-security target, one security drone and the equipment-holder scanner controller.
+- [ ] In Play Mode, test scanner line-of-sight, disruption duration, approach distance and E capture/disable for each threat type.
+- [ ] Confirm the threat HUD integrity bar matches each configured resilience value and the status text changes from ACTIVE to DISRUPTED / INCAPACITATED.
