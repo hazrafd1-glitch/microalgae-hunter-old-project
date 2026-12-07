@@ -192,12 +192,13 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         }
 
         EnsureGuiStyles();
-        float width = Mathf.Min(650f, Screen.width - 32f);
-        float height = Mathf.Min(520f, Screen.height - 32f);
+        float width = Mathf.Max(220f, Mathf.Min(650f, Screen.width - 24f));
+        float height = Mathf.Max(220f, Mathf.Min(520f, Screen.height - 24f));
+        float scale = Mathf.Clamp(Mathf.Min(width / 650f, height / 520f), 0.42f, 1f);
         Rect panel = new Rect((Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f, width, height);
         GUI.Box(panel, GUIContent.none);
-        GUI.Label(new Rect(panel.x + 20f, panel.y + 18f, width - 40f, 36f),
+        GUI.Label(new Rect(panel.x + 20f * scale, panel.y + 14f * scale, width - 40f * scale, 36f * scale),
             "BLACKWATER  |  RECOVERED FIELD LOG", titleStyle);
         string evidence = @"FILE: BW-07 / RESTRICTED
 
@@ -216,19 +217,19 @@ This document and the engineered-culture incident are fictional game narrative. 
             EvidenceRecovered ? "\n\nMISSION UPDATE: Field log recovered. Transmit it to GREEN LAB to complete this objective." :
             ReviewedClueCount() == 3 ? "\n\nMISSION UPDATE: All evidence reviewed. Recover the field log to proceed." :
             "\n\nMISSION UPDATE: Review all evidence fragments before recovering the field log.";
-        Rect evidenceArea = new Rect(panel.x + 28f, panel.y + 174f, width - 56f, height - 261f);
-        float evidenceHeight = Mathf.Max(evidenceArea.height, bodyStyle.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 18f) + 12f);
-        Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 18f, evidenceHeight);
+        Rect evidenceArea = new Rect(panel.x + 20f * scale, panel.y + 174f * scale, width - 40f * scale, Mathf.Max(54f, height - 261f * scale));
+        float evidenceHeight = Mathf.Max(evidenceArea.height, bodyStyle.CalcHeight(new GUIContent(evidence + reviewProgress + progressNote), evidenceArea.width - 12f * scale) + 12f * scale);
+        Rect evidenceContent = new Rect(0f, 0f, evidenceArea.width - 12f * scale, evidenceHeight);
         evidenceScrollPosition = GUI.BeginScrollView(evidenceArea, evidenceScrollPosition, evidenceContent);
-        GUI.Label(new Rect(6f, 4f, evidenceContent.width - 12f, evidenceHeight - 8f), evidence + reviewProgress + progressNote, bodyStyle);
+        GUI.Label(new Rect(6f * scale, 4f * scale, evidenceContent.width - 12f * scale, evidenceHeight - 8f * scale), evidence + reviewProgress + progressNote, bodyStyle);
         GUI.EndScrollView();
 
-        float tabY = panel.y + 62f;
-        float tabWidth = (width - 64f) / 3f;
+        float tabY = panel.y + 62f * scale;
+        float tabWidth = (width - 64f * scale) / 3f;
         for (int i = 0; i < ClueTitles.Length; i++)
         {
             string tabLabel = ClueTitles[i] + (cluesReviewed[i] ? "  ✓" : "");
-            if (GUI.Button(new Rect(panel.x + 20f + i * (tabWidth + 8f), tabY, tabWidth, 34f), tabLabel))
+            if (GUI.Button(new Rect(panel.x + 20f * scale + i * (tabWidth + 8f * scale), tabY, tabWidth, 34f * scale), tabLabel))
             {
                 selectedClueIndex = i;
                 cluesReviewed[i] = true;
@@ -236,15 +237,15 @@ This document and the engineered-culture incident are fictional game narrative. 
             }
         }
 
-        GUI.Label(new Rect(panel.x + 30f, panel.y + 105f, width - 60f, 64f),
+        GUI.Label(new Rect(panel.x + 24f * scale, panel.y + 105f * scale, width - 48f * scale, 64f * scale),
             ClueTitles[selectedClueIndex] + "\n" + ClueDetails[selectedClueIndex], clueStyle);
 
         string actionLabel = EvidenceTransmitted ? "CLOSE TRANSMITTED LOG" :
             EvidenceRecovered ? "TRANSMIT TO GREEN LAB" :
             ReviewedClueCount() == 3 ? "RECOVER FIELD LOG" : "REVIEW ALL 3 FRAGMENTS";
         GUI.enabled = EvidenceRecovered || EvidenceTransmitted || ReviewedClueCount() == 3;
-        if (GUI.Button(new Rect(panel.x + width * 0.22f, panel.yMax - 48f,
-            width * 0.56f, 34f), actionLabel))
+        if (GUI.Button(new Rect(panel.x + width * 0.22f, panel.yMax - 42f * scale,
+            width * 0.56f, 30f * scale), actionLabel))
         {
             if (!EvidenceRecovered) EvidenceRecovered = true;
             else if (!EvidenceTransmitted) EvidenceTransmitted = true;
