@@ -256,3 +256,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Mission 11 Microscope Evidence Review: verify it remains locked until Mission 10 is filed. Check that three analysed slides from three habitat types unlock the report; one or two slides and fewer than three habitat types do not. Confirm only analysed records appear in the evidence list, duplicate habitats are not counted twice, existing records count, the report is one-time, and the board resumes correctly. Inspect long sample names and 1280×720/1920×1080 layouts in Unity Play Mode; source inspection is not a runtime pass.
+
+
+- Mission 12 Sample Traceability & Care: verify lock until Mission 11 is filed. Test complete/incomplete metadata records, missing ID/habitat/time/equipment/method/quality note, duplicate habitat records and three distinct habitats. Confirm the panel lists every sample clearly, the report is disabled until three complete records span three habitats, existing records count, and filing is one-time. Inspect overflow with many samples and 1280×720/1920×1080 layouts in Unity Play Mode; source checks are not a runtime pass.
