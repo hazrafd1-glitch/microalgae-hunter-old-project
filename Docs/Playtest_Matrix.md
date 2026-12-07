@@ -276,3 +276,8 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Campaign reset with open panel | Open a GREEN LAB microscope panel or field-contract panel, then invoke campaign reset | Any active panel closes safely, live UI state resets, and the game does not remain paused |
 | Campaign slide-review cache | Load saved slide reviews, clear campaign progress, then reopen the microscope in the same app session | No old analysed-record state remains in memory; Field Journal sample records are still available |
 | Malformed campaign review save | Temporarily replace the saved analysed-record JSON with malformed text and open GREEN LAB | Game logs a warning, avoids a load exception and preserves the original stored payload for diagnosis |
+
+| Per-expedition contract counters | Complete several contracts, start a New Expedition, then accept them again | New contracts begin at 0/3 even though lifetime Field Journal totals remain available |
+| New Expedition retention | Record samples, wildlife and transects, then invoke `MicroscopeStation.BeginNewExpedition()` | Campaign and optional contract progress reset; permanent Field Journal records and collected specimen state remain |
+| Expedition counter persistence | Record one sample and one wildlife sighting, close and restart the app | Current expedition counters restore as 1/3 for each accepted contract; lifetime journal entries are unchanged |
+| Contract counter isolation | Add new field records after starting a New Expedition | Only newly recorded samples and wildlife sightings count toward the new expedition contracts |
