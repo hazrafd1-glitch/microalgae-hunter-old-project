@@ -775,3 +775,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The secured sample archive records the morphology clue, suggested microscopy task, identification limitation and learning note alongside the existing simulated field readings and sampling-method cautions.
 - The fallback specimen information card now uses a scroll view so the expanded educational content remains accessible on smaller displays.
 - Existing PlayerPrefs Field Journal schema is unchanged because the additional information is stored in the existing text record. Runtime UI, scrolling and save/reload behavior still require Unity Play Mode testing.
+
+
+## GREEN LAB specimen-specific microscope review
+
+- Corrected the three-question microscope evidence review so the evidence-led answer is consistently option B. In particular, the toxin-screening question no longer treats visual appearance as evidence of toxin presence.
+- The slide-review screen now reads the secured specimen's recorded field morphology clue, GREEN LAB microscopy task and identification limitation from its Field Journal record before presenting the evidence questions.
+- The review remains a simulated learning exercise: successful completion records a slide review, not a verified species identification. Existing analysed-record persistence and campaign prerequisites remain unchanged.
+- Source-level checks can confirm the correct-answer mapping, field extraction and UI layout, but the revised panel still requires Unity Play Mode testing at desktop and smaller window sizes.
