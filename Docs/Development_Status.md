@@ -328,3 +328,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Requires at least three analysed slides and sample records representing at least three habitat types. Existing analysed records count; no additional collection is required.
 - The panel lists reviewed sample/habitat pairs, shows progress and explains the difference between collection context and visible microscope structure. It explicitly avoids claiming exact species identification from a clue.
 - The report is a one-time session-level milestone. Unity Play Mode, UI layout, accessibility and save persistence remain unverified.
+
+
+## Mission 12 — Sample Traceability & Care
+
+- Unlocks after Mission 11 is filed. Players review Field Journal sample records rather than collecting additional specimens.
+- A complete record must include a sample ID, habitat, scenario time, collection equipment, method note and sample-quality note. At least three complete records from three different habitats are required to file the report.
+- The panel marks records for review and explains why traceable metadata, method limitations, labelling, preservation guidance and rinsing equipment between sites matter. It states that records are simulated and real sampling requires permission and approved protocols.
+- Report state is session-level. Unity Play Mode, UI layout, accessibility and save persistence remain unverified.
