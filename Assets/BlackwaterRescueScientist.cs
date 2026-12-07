@@ -13,6 +13,8 @@ public class BlackwaterRescueScientist : MonoBehaviour
 {
     [Header("Researcher File")]
     public string researcherName = "Dr. Liyana";
+    [Tooltip("Stable save identifier. Keep this unchanged if the display name or role is edited.")]
+    public string researcherRecordId = "bw_researcher_01";
     public string researcherRole = "Phycologist";
     [TextArea(2, 4)]
     public string rescueMessage = "Thank you. I have the missing research records.";
@@ -61,7 +63,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private static BlackwaterRescueScientist guiOwner;
     private static Camera cachedPlayerCamera;
     private bool rescued;
-    private string researcherId;
+    private string resolvedResearcherId;
     private bool showRescuePrompt;
     private string cachedRescuePrompt = "";
     private BlackwaterRescueScientist promptedRescueTarget;
@@ -98,8 +100,18 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private void Awake()
     {
         EnsureCampaignProgressLoaded();
-        researcherId = string.IsNullOrWhiteSpace(researcherName) ? gameObject.name : researcherName.Trim();
-        rescued = rescuedResearcherIds.Contains(researcherId);
+        string legacyNameId = string.IsNullOrWhiteSpace(researcherName) ? gameObject.name : researcherName.Trim();
+        resolvedResearcherId = string.IsNullOrWhiteSpace(researcherRecordId)
+            ? legacyNameId : researcherRecordId.Trim();
+
+        // Migrate older saves that used the display name as the researcher ID.
+        if (!string.Equals(resolvedResearcherId, legacyNameId, System.StringComparison.Ordinal) &&
+            rescuedResearcherIds.Contains(legacyNameId))
+        {
+            rescuedResearcherIds.Add(resolvedResearcherId);
+            SaveCampaignProgress();
+        }
+        rescued = rescuedResearcherIds.Contains(resolvedResearcherId);
         if (guiOwner == null) guiOwner = this;
     }
 
@@ -173,9 +185,9 @@ public class BlackwaterRescueScientist : MonoBehaviour
         activeDialogueTarget = null;
         RestoreDialogueControl();
         target.rescued = true;
-        rescuedResearcherIds.Add(target.researcherId);
+        rescuedResearcherIds.Add(target.resolvedResearcherId);
         SaveCampaignProgress();
-        CollectAlgae.RecordResearcherRescue(target.researcherId, target.researcherName,
+        CollectAlgae.RecordResearcherRescue(target.resolvedResearcherId, target.researcherName,
             target.researcherRole, target.rescueMessage);
         latestRescueMessage = target.researcherName.ToUpper() + " RESCUED — " + target.rescueMessage +
             "  (" + RescuedResearcherCount + " RESEARCHER(S) SAFE)";
