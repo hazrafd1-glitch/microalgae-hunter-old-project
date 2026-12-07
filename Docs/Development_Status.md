@@ -758,3 +758,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Threat HUD now distinguishes an unaware patrol from an active last-known-position search; it no longer reports cover detection before the player has ever been seen.
 - Existing non-lethal capture/disable, line-of-sight, scanner disruption and obstacle steering behavior remain in place.
 - Source-level checks only. Unity Play Mode testing is still required for patrol boundary behavior around walls, doorways, riverbanks and uneven terrain.
+
+
+## BLACKWATER threat archetype tuning
+
+- Security drones now use a distinct tactical profile: faster movement and patrol, lower contact damage, and a shorter attack reach than human security.
+- Human security retains the configured baseline movement, damage and attack range, and remains a CAPTURE objective. Drones remain a DISABLE objective.
+- The drone multipliers are exposed in the component Inspector so encounter difficulty can be tuned without changing code.
+- Source-level checks only. Validate both archetypes in Unity Play Mode and tune against the actual scene scale and player movement speed.
