@@ -750,3 +750,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - When the player is close but an obstruction blocks the interaction, the threat HUD explicitly asks the player to clear the obstruction before capture/disable.
 - The bio-scanner recharge HUD now constrains its width to the available window and rebuilds its text style after a resolution change.
 - Source-level checks only. Validate capture/disable from open ground, around corners, through doorframes and with a wall between player and target; also test scanner HUD at 1920x1080, 1280x720 and 800x480 in Unity Play Mode. No runtime test has been run.
+
+
+## BLACKWATER patrol boundary and awareness feedback
+
+- Added a configurable patrol leash. A threat that chases the player beyond its patrol radius returns toward its original patrol point before choosing another patrol destination.
+- Threat HUD now distinguishes an unaware patrol from an active last-known-position search; it no longer reports cover detection before the player has ever been seen.
+- Existing non-lethal capture/disable, line-of-sight, scanner disruption and obstacle steering behavior remain in place.
+- Source-level checks only. Unity Play Mode testing is still required for patrol boundary behavior around walls, doorways, riverbanks and uneven terrain.
