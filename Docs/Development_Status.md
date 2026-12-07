@@ -671,3 +671,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The panel is visible by default and can be hidden/shown with F1. It reads existing campaign systems only; it does not award progress or replace the detailed GREEN LAB mission board.
 - The player setup command attaches the tracker, and the demo validator checks that it is present. Mission counts are drawn from the persistent Field Journal / campaign state where appropriate; wildlife remains optional.
 - This is a code integration. It still needs Play Mode checks for layout at common resolutions, objective transitions and New Expedition reset behaviour.
+
+
+## End-to-end demo scene preflight
+
+- Expanded `Microalgae Hunter > Build > Validate Playable Demo Setup` to inspect the Main Menu scene additively without replacing the currently open field scene.
+- The preflight now checks that Main Menu contains its menu controller, an enabled MainCamera-tagged camera and an AudioListener; it also scans both the menu and active field scene for missing script components.
+- Build Settings validation now checks the enabled scene order: Main Menu at build index 0 and SarawakFieldScene at build index 1, matching the menu's ENTER FIELD scene-load flow.
+- Field-scene checks additionally confirm the player hierarchy contains a first-person camera and research-equipment holder.
+- This is still an Editor structural preflight, not a test of button clicks, scene loading at runtime, controls, collisions, performance or standalone Windows launch. Run it with SarawakFieldScene open for the complete field-object report.
