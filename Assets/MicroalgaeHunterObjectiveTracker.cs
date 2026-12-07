@@ -61,9 +61,9 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
 
         string text = "EXPEDITION CHECKLIST\n";
         text += ProgressLine("Secure field samples", samples, 3) + "\n";
-        text += ProgressLine("Build habitat coverage", habitats, 3) + "\n";
+        text += ProgressLine("Habitats documented in Field Journal", habitats, 3) + "\n";
         text += ProgressLine("Review microscope slides", reviewed, 3) + "\n";
-        text += ProgressLine("Record river transects (supporting survey)", transects, 4) + "\n\n";
+        text += ProgressLine("Archived river transect records", transects, 4) + "\n\n";
 
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
