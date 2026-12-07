@@ -46,6 +46,7 @@ public class EnemyHealth : MonoBehaviour
     private bool isResolved;
     private float nextAttackTime;
     private GUIStyle interactionStyle;
+    private GUIStyle encounterPromptStyle;
 
     public bool IsResolved { get { return isResolved; } }
     public static int ResolvedThreatCount { get; private set; }
@@ -291,14 +292,17 @@ public class EnemyHealth : MonoBehaviour
 
     private GUIStyle GetEncounterPromptStyle()
     {
-        GUIStyle style = new GUIStyle(GUI.skin.box)
+        if (encounterPromptStyle == null)
         {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Clamp(Screen.width / 105, 12, 17),
-            fontStyle = FontStyle.Bold,
-            wordWrap = true
-        };
-        style.normal.textColor = Color.white;
-        return style;
+            encounterPromptStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.Clamp(Screen.width / 105, 12, 17),
+                fontStyle = FontStyle.Bold,
+                wordWrap = true
+            };
+            encounterPromptStyle.normal.textColor = Color.white;
+        }
+        return encounterPromptStyle;
     }
 }
