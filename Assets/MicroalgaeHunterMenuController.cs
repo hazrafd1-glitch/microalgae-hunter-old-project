@@ -17,6 +17,12 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
     private bool isMainMenu = true;
     private bool paused;
     private bool showControls;
+    private bool showCharacterSelect;
+    private int selectedCharacterIndex;
+    private static readonly string[] CharacterNames = { "Dr. Z", "Dr. Ren", "Dr. Aya", "Dr. Sfiso" };
+    private static readonly string[] CharacterRoles = { "Lead Researcher", "Field Analyst", "Research Specialist", "Expedition Specialist" };
+    private static readonly string[] CharacterDescriptions = { "Leads the investigation and keeps the team focused on the mission.", "Carefully studies field evidence, patterns and environmental data.", "Specialises in microalgae research and laboratory interpretation.", "Brings practical field experience and expedition planning skills." };
+    private const string SelectedCharacterKey = "MicroalgaeHunter.SelectedCharacter";
     private bool confirmNewExpedition;
     private string sceneMessage = "";
     private GUIStyle titleStyle;
@@ -39,6 +45,8 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += HandleSceneLoaded;
         isMainMenu = SceneManager.GetActiveScene().name == MainMenuSceneName;
+        selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
+        selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
         paused = false;
         Time.timeScale = 1f;
         Cursor.visible = isMainMenu;
@@ -67,15 +75,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
 
     private void Update()
     {
-        if (isMainMenu) return;
-        if (EscapePressed())
-        {
-            paused = !paused;
-            showControls = false;
-            Time.timeScale = paused ? 0f : 1f;
-            Cursor.visible = paused;
-            Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
-        }
+        // SarawakFirstPersonController owns the in-field pause menu.
     }
 
     private bool EscapePressed()
@@ -127,7 +127,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isMainMenu && !paused) return;
+        if (!isMainMenu) return;
         EnsureStyles();
 
         float panelWidth = Mathf.Min(620f, Screen.width - 32f);
@@ -146,8 +146,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         GUILayout.Label("FIELD RESEARCH • SARAWAK", bodyStyle);
         GUILayout.Space(18f);
 
-        if (isMainMenu) DrawMainMenu();
-        else DrawPauseMenu();
+        DrawMainMenu();
 
         GUILayout.EndArea();
     }
@@ -163,11 +162,39 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         if (GUILayout.Button("NEW EXPEDITION", buttonStyle))
             confirmNewExpedition = true;
 
+        if (GUILayout.Button(showCharacterSelect ? "BACK TO MAIN MENU" : "CHOOSE RESEARCHER", buttonStyle))
+        {
+            showCharacterSelect = !showCharacterSelect;
+            showControls = false;
+            confirmNewExpedition = false;
+        }
+
         if (GUILayout.Button(showControls ? "BACK" : "HOW TO PLAY", buttonStyle))
+        {
             showControls = !showControls;
+            showCharacterSelect = false;
+        }
 
         if (GUILayout.Button("QUIT GAME", buttonStyle))
             Application.Quit();
+
+        if (showCharacterSelect)
+        {
+            GUILayout.Space(10f);
+            GUILayout.Label("CHOOSE YOUR RESEARCHER", headingStyle);
+            GUILayout.Label("All researchers share the same abilities. Dr. Z remains the central protagonist.", bodyStyle);
+            for (int i = 0; i < CharacterNames.Length; i++)
+            {
+                string label = CharacterNames[i] + " — " + CharacterRoles[i] + (i == selectedCharacterIndex ? "  [SELECTED]" : "");
+                if (GUILayout.Button(label, buttonStyle))
+                {
+                    selectedCharacterIndex = i;
+                    PlayerPrefs.SetInt(SelectedCharacterKey, selectedCharacterIndex);
+                    PlayerPrefs.Save();
+                }
+                GUILayout.Label(CharacterDescriptions[i], bodyStyle);
+            }
+        }
 
         if (showControls)
         {
@@ -180,7 +207,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             GUILayout.Label("PAUSE  •  ESC", bodyStyle);
         }
 
-        if (confirmNewExpedition)
+        if (confirmNewExpedition && !showCharacterSelect && !showControls)
         {
             GUILayout.Space(12f);
             GUILayout.Label("Start a new expedition?", headingStyle);
@@ -242,6 +269,8 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             return;
         }
         Time.timeScale = 1f;
+        showCharacterSelect = false;
+        showControls = false;
         SceneManager.LoadScene(FieldSceneName);
     }
 }
