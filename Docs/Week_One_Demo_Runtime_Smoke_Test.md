@@ -116,3 +116,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm patrol movement stays inside the facility encounter space and does not drift into the river, walls, rescue bay or player spawn.
 - [ ] Confirm patrol switches to pursuit when the player is visible, then to last-known-position search when sight is broken.
 - [ ] Confirm patrol resumes after the search window expires and stops when the threat is disrupted, incapacitated or resolved.
+
+## River-to-estuary route progression
+
+- [ ] Run the demo preflight and confirm all four transect stations are found with distinct IDs, distinct names and non-empty habitat notes.
+- [ ] Board the research skiff and visit Upper Canopy Reach, Forest Bend, Peatland Transition and Lower Estuary Reach.
+- [ ] Press B at each stop and confirm the Field Journal records each station once.
+- [ ] Confirm the Mission 02/River-to-Estuary objectives count the four records and wildlife observations remain optional.
+- [ ] Check that the boat can approach and leave each station without becoming stuck on riverbanks, bridge geometry or vegetation.
