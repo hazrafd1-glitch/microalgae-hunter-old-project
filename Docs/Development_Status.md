@@ -783,3 +783,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The slide-review screen now reads the secured specimen's recorded field morphology clue, GREEN LAB microscopy task and identification limitation from its Field Journal record before presenting the evidence questions.
 - The review remains a simulated learning exercise: successful completion records a slide review, not a verified species identification. Existing analysed-record persistence and campaign prerequisites remain unchanged.
 - Source-level checks can confirm the correct-answer mapping, field extraction and UI layout, but the revised panel still requires Unity Play Mode testing at desktop and smaller window sizes.
+
+## Specimen evidence-context progression
+
+- Secured specimen reviews now show a per-sample context checklist: habitat record, bio-scanner screening and water-quality observation.
+- Scanner and water-reading context is matched to the exact sample name in the Field Journal; absent observations are clearly shown as not logged.
+- The review explicitly labels these as supporting field context only. They do not identify a species, establish toxin status or replace microscopy/expert confirmation.
+- No new save schema or species auto-assignment was introduced. Existing Field Journal observations remain persistent, and Codex reference unlocks remain separate from specimen identification.
+- Static source checks passed for exact sample-prefix matching, persisted observation lookup, cautious wording and compact review layout. Unity Play Mode, window resizing and visual legibility still require runtime testing.
