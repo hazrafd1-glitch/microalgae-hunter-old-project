@@ -670,19 +670,29 @@ public class MicroscopeStation : MonoBehaviour
 
             if (InvestigationCompletionCount() == 3)
             {
+                bool canFileDebrief = BlackwaterEvidenceTerminal.EvidenceTransmitted &&
+                    BlackwaterRescueScientist.AllResearchersRescued;
                 string completionText = debriefFiled
                     ? "DEBRIEF FILED — GREEN LAB has archived the four witness accounts and three reviewed records. The evidence supports an independent investigation, not a final accusation. The authorisation chain remains unresolved."
-                    : "REVIEW COMPLETE — All three conclusions are supported. File the debrief to close this campaign chapter; the authorisation chain remains unresolved.";
+                    : canFileDebrief
+                        ? "REVIEW COMPLETE — All three conclusions are supported. File the debrief to close this campaign chapter; the authorisation chain remains unresolved."
+                        : "FINAL REVIEW LOCKED — Confirm the field log has been transmitted and all four researchers are safe before filing.";
                 GUI.Label(new Rect(panel.x + 28f, panel.y + 452f, width - 56f, 34f),
                     completionText, body);
 
-                GUI.enabled = !debriefFiled;
+                GUI.enabled = !debriefFiled && canFileDebrief;
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 70f,
                     width * 0.60f, 28f), debriefFiled ? "FIELD DEBRIEF FILED" : "FILE FINAL FIELD DEBRIEF"))
                 {
-                    debriefFiled = true;
-                    SaveCampaignProgress();
-                    statusMessage = "BLACKWATER CHAPTER CLOSED — GREEN LAB has archived the independent evidence review.";
+                    // Re-check the full story chain at the point of commitment.
+                    if (BlackwaterEvidenceTerminal.EvidenceTransmitted &&
+                        BlackwaterRescueScientist.AllResearchersRescued &&
+                        InvestigationCompletionCount() == 3)
+                    {
+                        debriefFiled = true;
+                        SaveCampaignProgress();
+                        statusMessage = "BLACKWATER CHAPTER CLOSED — GREEN LAB has archived the independent evidence review.";
+                    }
                 }
                 GUI.enabled = true;
             }
