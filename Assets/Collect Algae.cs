@@ -126,7 +126,8 @@ public class CollectAlgae : MonoBehaviour
         if (save.collectedSampleKeys != null)
             foreach (string savedKey in save.collectedSampleKeys)
                 if (!string.IsNullOrWhiteSpace(savedKey)) collectedSampleKeys.Add(savedKey);
-        if (save.expeditionCollectedSampleKeys != null)
+        bool migrateExpeditionKeys = save.expeditionCollectedSampleKeys == null;
+        if (!migrateExpeditionKeys)
         {
             foreach (string savedKey in save.expeditionCollectedSampleKeys)
                 if (!string.IsNullOrWhiteSpace(savedKey)) expeditionCollectedSampleKeys.Add(savedKey);
@@ -137,12 +138,12 @@ public class CollectAlgae : MonoBehaviour
             // expedition once, then allow future expeditions to recollect specimens.
             foreach (string savedKey in collectedSampleKeys)
                 expeditionCollectedSampleKeys.Add(savedKey);
-            SaveFieldJournal();
         }
         if (save.riverTransectIds != null)
             foreach (string stationId in save.riverTransectIds)
                 if (!string.IsNullOrWhiteSpace(stationId)) recordedRiverTransects.Add(stationId);
         collectedCount = collectedSampleNames.Count;
+        if (migrateExpeditionKeys) SaveFieldJournal();
     }
 
     private static void RestoreEntries(List<string> target, string[] source)
