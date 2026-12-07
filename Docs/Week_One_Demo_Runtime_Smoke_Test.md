@@ -433,3 +433,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Record one new wildlife observation; confirm current-expedition progress increments once.
 - [ ] Restart the game and confirm the migrated active-expedition key list remains saved and progress does not change unexpectedly.
 - [ ] Start a New Expedition and confirm active wildlife progress resets while the lifetime archive remains intact.
+
+
+## Wildlife observation input backend compatibility
+
+- [ ] With the new Input System active (`ENABLE_INPUT_SYSTEM`), enter Play Mode, aim at a wildlife agent within observation range and press V; confirm one observation is added without console compile errors.
+- [ ] With the legacy input backend active, repeat the same interaction and confirm `Input.GetKeyDown(KeyCode.V)` records the observation.
+- [ ] Confirm the prompt changes to ALREADY LOGGED THIS EXPEDITION after a successful observation and that the animal remains unharmed and non-interactive as a combat target.
+- [ ] Repeat after New Expedition; confirm the same persistent wildlife individual can be observed once in the new expedition while lifetime Field Journal history remains preserved.
