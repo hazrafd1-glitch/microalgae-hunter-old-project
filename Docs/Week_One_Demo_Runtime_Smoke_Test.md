@@ -457,3 +457,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Open the director panel before starting New Expedition (where the menu flow permits); confirm the reset closes the panel and restores normal time scale and cursor state.
 - [ ] Confirm the next expedition requires fresh field-log transmission, four rescues and current GREEN LAB review before the director can be secured again.
 - [ ] Confirm lifetime GREEN LAB reviewed-specimen history, Field Journal archive and Research Credits remain intact.
+
+
+## New Expedition — live terminal and rescue objects
+
+- [ ] With the BLACKWATER evidence terminal panel open, start New Expedition through the supported menu flow; verify the panel closes and time scale/cursor control are restored.
+- [ ] Reopen the terminal and verify all three clue-review indicators are cleared, the first clue is selected and no old transmission status remains.
+- [ ] Rescue at least one researcher, start New Expedition, then verify all four researcher proxies can be assisted again without reloading SarawakFieldScene.
+- [ ] If a researcher dialogue is active during reset, verify it closes without granting a rescue and player control is restored.
+- [ ] Verify no old rescue prompt or rescued HUD count remains after reset; complete the four rescues again and confirm each is counted once.
