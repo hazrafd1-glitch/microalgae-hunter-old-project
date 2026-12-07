@@ -903,7 +903,7 @@ public class MicroscopeStation : MonoBehaviour
                     }
                     if (canopyWatchReportFiled)
                     {
-                        string[] observations = CollectAlgae.GetFieldObservationRecords();
+                        string[] observations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                         int meterCount = CountObservationType(observations, "WATER-QUALITY OBSERVATION");
                         int scannerCount = CountObservationType(observations, "BIO-SCANNER SCREENING");
                         int habitatCountForPulse = CountUniqueHabitats(observations);
@@ -984,7 +984,7 @@ public class MicroscopeStation : MonoBehaviour
             }
             if (taxonomyMissionReportFiled)
             {
-                string[] discoveryObservations = CollectAlgae.GetFieldObservationRecords();
+                string[] discoveryObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                 int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
                 int discoveryScanHabitats = CountUniqueHabitats(discoveryObservations);
                 bool discoveryReady = records.Length >= 3 && habitatCount >= 3 && discoveryScans >= 3 && discoveryScanHabitats >= 3;
@@ -1075,7 +1075,7 @@ public class MicroscopeStation : MonoBehaviour
             }
             if (canopyWatchReportFiled)
             {
-                string[] pulseObservations = CollectAlgae.GetFieldObservationRecords();
+                string[] pulseObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                 int meterCount = CountObservationType(pulseObservations, "WATER-QUALITY OBSERVATION");
                 int scannerCount = CountObservationType(pulseObservations, "BIO-SCANNER SCREENING");
                 int habitatCountForPulse = CountUniqueHabitats(pulseObservations);
@@ -1084,7 +1084,7 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 138f,
                     width * 0.60f, 28f), waterwayPulseReportFiled ? "WATERWAY PULSE REPORT FILED" : "SUBMIT WATERWAY PULSE REPORT"))
                 {
-                    string[] currentObservations = CollectAlgae.GetFieldObservationRecords();
+                    string[] currentObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                     int currentMeterCount = CountObservationType(currentObservations, "WATER-QUALITY OBSERVATION");
                     int currentScannerCount = CountObservationType(currentObservations, "BIO-SCANNER SCREENING");
                     int currentHabitatCount = CountUniqueHabitats(currentObservations);
@@ -1427,7 +1427,7 @@ public class MicroscopeStation : MonoBehaviour
         if (showFieldDiscovery)
         {
             string[] discoveryRecords = CollectAlgae.GetCollectedSampleRecords();
-            string[] discoveryObservations = CollectAlgae.GetFieldObservationRecords();
+            string[] discoveryObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
             int discoveryHabitats = CountUniqueHabitats(discoveryRecords);
             int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
             int discoveryScanHabitats = CountUniqueHabitats(discoveryObservations);
@@ -1449,7 +1449,7 @@ public class MicroscopeStation : MonoBehaviour
                 fieldDiscoveryReportFiled ? "MISSION 10 REPORT FILED" : "FILE MISSION 10 FIELD REPORT"))
             {
                 string[] latestSamples = CollectAlgae.GetCollectedSampleRecords();
-                string[] latestObservations = CollectAlgae.GetFieldObservationRecords();
+                string[] latestObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                 bool latestDiscoveryReady = latestSamples.Length >= 3 &&
                     CountUniqueHabitats(latestSamples) >= 3 &&
                     CountObservationType(latestObservations, "BIO-SCANNER SCREENING") >= 3 &&
@@ -1858,7 +1858,7 @@ public class MicroscopeStation : MonoBehaviour
     {
         string[] transects = CollectAlgae.GetCurrentExpeditionRiverTransectRecords();
         string[] wildlife = CollectAlgae.GetWildlifeObservationRecords();
-        string[] fieldObservations = CollectAlgae.GetFieldObservationRecords();
+        string[] fieldObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
         int waterQualityCount = 0;
         int scannerCount = 0;
         foreach (string observation in fieldObservations)
