@@ -192,3 +192,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm Builds/Windows/MicroalgaeHunter.exe and its _Data folder are created, along with README.txt.
 - [ ] Launch the EXE outside the Unity Editor; test title menu, ENTER FIELD, pause, controls, sampling and a complete mission loop.
 - [ ] Test on a second Windows account or PC without Unity installed. Record Unity version, build version, test PC and any errors before distributing.
+
+
+## Researcher save identity and rescue persistence
+
+- [ ] Confirm the four rescue points have distinct IDs: bw_researcher_01 through bw_researcher_04.
+- [ ] Rescue one researcher, close/reload the field scene, and confirm that researcher remains rescued.
+- [ ] Change a researcher's display name in a test copy while retaining its stable ID; confirm the saved rescue state remains attached to the same researcher record.
+- [ ] If testing a legacy save containing display-name IDs, confirm the ID migration retains the previous rescue state.
+- [ ] Confirm cancelling dialogue with ESC does not mark a researcher as rescued.
