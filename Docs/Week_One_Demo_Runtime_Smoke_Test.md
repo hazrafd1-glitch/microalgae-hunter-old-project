@@ -161,3 +161,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Select Water-Quality Meter; verify it records a reading and does not collect a specimen.
 - [ ] Test J, K, F1, R, G, M, T and V shortcuts and the Coordinator Nara interaction/contract shortcuts.
 - [ ] Check title and pause help panels at 1920x1080, 1280x720 and a smaller window for clipped text or controls hidden below the screen.
+
+
+## Researcher rescue and coordinator clarity regression
+
+- [ ] Approach Nara and confirm the prompt and contract panel consistently identify her as Nara.
+- [ ] Accept the optional wildlife and core sample contracts; verify wildlife remains optional and the sample contract is clearly presented as the core field activity.
+- [ ] After transmitting the BLACKWATER field log, assist each of the four researchers. E advances dialogue; ESC closes without recording a rescue; completing the final line records exactly one rescue.
+- [ ] Confirm the rescue counter advances from 0/4 to 4/4 and remains correct after a scene reload/application restart.
+- [ ] At 4/4, confirm the HUD says the rescue objective is complete and directs the player to the final review; it must not claim the entire campaign is complete before the director is secured.
+- [ ] Test prompt, dialogue and rescue confirmation panels at 1920x1080, 1280x720 and a smaller window for clipping, overlap and readable text.
