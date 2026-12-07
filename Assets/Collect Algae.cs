@@ -898,6 +898,20 @@ public class CollectAlgae : MonoBehaviour
         GUI.Box(panel, GUIContent.none);
         GUI.color = Color.white;
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", journalHeadingStyle);
+        int reviewedSampleCount = 0;
+        int multiSourceSampleCount = 0;
+        for (int i = 0; i < fieldJournalEntries.Count; i++)
+        {
+            string progress = GetSampleEvidenceSummary(fieldJournalEntries[i]);
+            if (progress.Contains("GREEN LAB REVIEW COMPLETE"))
+                reviewedSampleCount++;
+            else if (progress.Contains("MULTI-SOURCE FIELD CONTEXT"))
+                multiSourceSampleCount++;
+        }
+        GUI.Label(new Rect(panel.x + 22f, panel.y + 44f, width - 44f, 22f),
+            "SPECIMENS " + fieldJournalEntries.Count +
+            "   |   GREEN LAB REVIEWS " + reviewedSampleCount +
+            "   |   MULTI-SOURCE CONTEXT " + multiSourceSampleCount, journalBodyStyle);
         string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0 && riverTransectEntries.Count == 0 && researcherRescueEntries.Count == 0
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
@@ -928,7 +942,7 @@ public class CollectAlgae : MonoBehaviour
             for (int i = 0; i < fieldObservationEntries.Count; i++)
                 content += "\n\n" + (i + 1) + ". " + fieldObservationEntries[i];
         }
-        Rect journalArea = new Rect(panel.x + 22f, panel.y + 54f, width - 44f, height - 112f);
+        Rect journalArea = new Rect(panel.x + 22f, panel.y + 72f, width - 44f, height - 130f);
         float contentHeight = Mathf.Max(journalArea.height,
             journalBodyStyle.CalcHeight(new GUIContent(content), Mathf.Max(80f, journalArea.width - 24f)) + 16f);
         Rect contentRect = new Rect(0f, 0f, Mathf.Max(80f, journalArea.width - 18f), contentHeight);
