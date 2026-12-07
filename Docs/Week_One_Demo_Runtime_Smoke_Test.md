@@ -287,3 +287,16 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Restart the scene and confirm reviewed records remain saved for the current campaign.
 - [ ] Confirm successful review is described as a simulated morphology exercise, not a confirmed species identification.
 - [ ] Check the clue/task text and answer buttons at the smallest supported game window; confirm no overlap with the feedback or BACK TO SAMPLES control.
+
+ 
+## Specimen evidence-context checklist regression
+
+- [ ] Secure a specimen and open its GREEN LAB slide review; confirm the context row reports habitat as logged.
+- [ ] Scan that same specimen with the bio-scanner before reviewing; confirm Bio-scan changes to logged for that specimen only.
+- [ ] Record a water-quality observation for that same specimen; confirm Water reading changes to logged.
+- [ ] Scan a different specimen and confirm its context status does not inherit the first specimen's scanner or water-reading record.
+- [ ] Leave scanner and water meter unused; confirm both remain not logged and slide review is still available.
+- [ ] Confirm the context row says these records do not confirm species identity or toxin status.
+- [ ] Confirm the Codex reference profile list and species unlock thresholds are unchanged.
+- [ ] Check the GREEN LAB review at 1920x1080, 1280x720 and 800x480; confirm clue/task, context row, answer buttons, feedback and BACK control remain readable and non-overlapping.
+- [ ] Repeat in Unity Play Mode; source-level checks do not verify rendered layout or PlayerPrefs behavior.
