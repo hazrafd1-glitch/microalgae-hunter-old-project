@@ -209,25 +209,28 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
         {
             GUI.Label(new Rect(panel.x + 34f, panel.y + 68f, width - 68f, 44f),
                 "EVIDENCE REVIEW  |  " + evidenceStep + "/3 conclusions supported", bodyStyle);
-            GUI.Label(new Rect(panel.x + 38f, panel.y + 124f, width - 76f, 88f),
-                Questions[evidenceStep], bodyStyle);
-
-            float answerY = panel.y + 228f;
-            for (int i = 0; i < Answers[evidenceStep].Length; i++)
+            if (evidenceStep < Questions.Length)
             {
-                if (GUI.Button(new Rect(panel.x + 44f, answerY + i * 58f,
-                    width - 88f, 50f), Answers[evidenceStep][i]))
+                GUI.Label(new Rect(panel.x + 38f, panel.y + 124f, width - 76f, 88f),
+                    Questions[evidenceStep], bodyStyle);
+
+                float answerY = panel.y + 228f;
+                for (int i = 0; i < Answers[evidenceStep].Length; i++)
                 {
-                    if (i == CorrectAnswers[evidenceStep])
+                    if (GUI.Button(new Rect(panel.x + 44f, answerY + i * 58f,
+                        width - 88f, 50f), Answers[evidenceStep][i]))
                     {
-                        evidenceStep++;
-                        feedback = evidenceStep >= 3
-                            ? "ALL THREE RECORDS REVIEWED — You have enough corroborated evidence to request non-lethal custody."
-                            : "SUPPORTED CONCLUSION — The interpretation matches the limits of this record. Continue.";
-                    }
-                    else
-                    {
-                        feedback = "NOT SUPPORTED — Reconsider what the record proves and what remains unknown. You can retry.";
+                        if (i == CorrectAnswers[evidenceStep])
+                        {
+                            evidenceStep++;
+                            feedback = evidenceStep >= 3
+                                ? "ALL THREE RECORDS REVIEWED — You have enough corroborated evidence to request non-lethal custody."
+                                : "SUPPORTED CONCLUSION — The interpretation matches the limits of this record. Continue.";
+                        }
+                        else
+                        {
+                            feedback = "NOT SUPPORTED — Reconsider what the record proves and what remains unknown. You can retry.";
+                        }
                     }
                 }
             }
