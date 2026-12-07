@@ -466,3 +466,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Rescue at least one researcher, start New Expedition, then verify all four researcher proxies can be assisted again without reloading SarawakFieldScene.
 - [ ] If a researcher dialogue is active during reset, verify it closes without granting a rescue and player control is restored.
 - [ ] Verify no old rescue prompt or rescued HUD count remains after reset; complete the four rescues again and confirm each is counted once.
+
+
+## New Expedition — BLACKWATER door and identity validation
+
+- [ ] Unlock and open the BLACKWATER security door, then start New Expedition without reloading the field scene.
+- [ ] Confirm the door returns to its authored closed position, its opening animation stops, and the security clearance prompt reflects the new expedition's GREEN LAB prerequisites.
+- [ ] Run `Microalgae Hunter > Build > Validate Playable Demo Setup` in SarawakFieldScene and confirm exactly four researcher rescue points are found.
+- [ ] Confirm the four stable IDs are present exactly once: `bw_researcher_01`, `bw_researcher_02`, `bw_researcher_03`, `bw_researcher_04`.
+- [ ] Temporarily duplicate or alter a researcher ID in a test copy and confirm the validator reports a missing or duplicate identity; restore the authored ID afterward.
