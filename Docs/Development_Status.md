@@ -787,7 +787,7 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 ## Specimen evidence-context progression
 
 - Secured specimen reviews now show a per-sample context checklist: habitat record, bio-scanner screening and water-quality observation.
-- Scanner and water-reading context is matched to the exact sample name in the Field Journal; absent observations are clearly shown as not logged.
+- Scanner and water-reading context is matched using the sample's recorded field ID, so two specimens with the same display name do not inherit one another's observations; absent observations are clearly shown as not logged.
 - The review explicitly labels these as supporting field context only. They do not identify a species, establish toxin status or replace microscopy/expert confirmation.
 - No new save schema or species auto-assignment was introduced. Existing Field Journal observations remain persistent, and Codex reference unlocks remain separate from specimen identification.
 - Static source checks passed for exact sample-prefix matching, persisted observation lookup, cautious wording and compact review layout. Unity Play Mode, window resizing and visual legibility still require runtime testing.
