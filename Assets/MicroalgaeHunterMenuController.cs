@@ -190,12 +190,14 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         if (showControls)
         {
             GUILayout.Space(10f);
-            GUILayout.Label("MOVEMENT  •  WASD", bodyStyle);
-            GUILayout.Label("LOOK  •  MOUSE", bodyStyle);
-            GUILayout.Label("INTERACT / COLLECT  •  E", bodyStyle);
-            GUILayout.Label("FIELD JOURNAL  •  J", bodyStyle);
-            GUILayout.Label("FIELD TOOL  •  LEFT MOUSE BUTTON", bodyStyle);
-            GUILayout.Label("PAUSE  •  ESC", bodyStyle);
+            GUILayout.Label("PC CONTROLS", headingStyle);
+            GUILayout.Label("W A S D — Move     •     Mouse — Look\nSPACE — Jump     •     SHIFT — Sprint\n1 — Water Bottle     •     2 — Plankton Net\n3 — Bio-Scanner     •     4 — Water-Quality Meter     •     Q — Cycle tools\nE — Interact / collect samples\nJ — Field Journal     •     K — Species Codex     •     F1 — Objective checklist\nR — Recover to safe ground     •     ESC — Pause / menu", bodyStyle);
+            GUILayout.Space(8f);
+            GUILayout.Label("USE THE RIGHT RESEARCH TOOL", headingStyle);
+            GUILayout.Label("Water bottle / plankton net: collect field samples.\nBio-scanner: record a screening observation; when selected, F or Left Click sends a brief non-lethal pulse to disrupt BLACKWATER security.\nWater-quality meter: record an illustrative water reading; it does not collect a specimen.", bodyStyle);
+            GUILayout.Space(8f);
+            GUILayout.Label("FIELD ACTIVITIES", headingStyle);
+            GUILayout.Label("G — Enter / exit the 4x4 or river skiff     •     M — World Map\nT — Clear / mist weather     •     V — Record wildlife observation\nAt Coordinator Nara: E — Talk     •     7 — Wildlife survey     •     8 — Sample contract     •     C — Claim rewards\nWildlife observations are optional. No science background is needed; follow the on-screen objective tracker.", bodyStyle);
         }
 
         if (confirmNewExpedition && !showCharacterSelect && !showControls)
