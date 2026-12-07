@@ -71,6 +71,18 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
         PlayerPrefs.DeleteKey(SaveKey);
         PlayerPrefs.DeleteKey(ReviewStepSaveKey);
         PlayerPrefs.Save();
+
+        // Keep any live encounter instance in sync with the cleared campaign save.
+        BlackwaterDirectorEncounter[] encounters =
+            Object.FindObjectsByType<BlackwaterDirectorEncounter>(FindObjectsSortMode.None);
+        foreach (BlackwaterDirectorEncounter encounter in encounters)
+        {
+            if (encounter == null) continue;
+            if (encounter.panelOpen) encounter.ClosePanel();
+            encounter.evidenceStep = 0;
+            encounter.feedback = "New expedition — review the evidence again when the field objectives are complete.";
+            encounter.showPrompt = false;
+        }
     }
 
     private void Awake()
