@@ -78,3 +78,7 @@ Run [Week_One_Demo_Runtime_Smoke_Test](Week_One_Demo_Runtime_Smoke_Test.md) befo
 Assign `EnemyHealth.Threat Type` correctly in each scene. The source supports capture/disable interaction, but scene assignments and interaction range still require Play Mode verification.
 
 The Sarawak scene builder now places a temporary human-security capture target and a patrol-drone disable target inside BLACKWATER. The builder assigns `HumanSecurity` and `SecurityDrone` threat types automatically. Confirm door gating, scanner raycast and E interaction in Play Mode; these are still placeholder meshes.
+
+## Discovery and encounter HUD validation
+
+The game direction now includes habitat exploration and scientific specimen collection, paired with non-lethal tactical BLACKWATER encounters. Validate the nearby threat integrity indicator, scanner ready/recharge message, and capture/disable prompt in Play Mode at the intended PC resolution. The Field Journal is the collection catalogue; organisms are not battle units.
