@@ -412,3 +412,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Missing prefabs and incomplete structures are reported in the Unity Console and summary dialog. The validator does not generate placeholder models or claim that a structurally valid prefab looks realistic.
 - Passing the checks does not verify facial quality, clothing fit, animation quality, scale, lighting, interaction reachability or frame rate. Each imported researcher still requires visual review and Play Mode testing.
 - The validation command has been committed but has not been run in Unity during this source-only session.
+
+## Sarawak environment lighting refinement
+
+- The field-scene builder now configures a soft-shadow directional sun, a procedural sky when the active Unity installation provides the shader, and a restrained three-part ambient-light setup for sky, horizon and ground bounce.
+- The day/night controller now shifts those ambient sky/equator/ground colours with daylight, helping vegetation, terrain and structures retain more natural separation at different times of day.
+- The scene setup keeps a fallback when the procedural sky shader is unavailable; it does not require an external lighting plugin or large sky texture.
+- Original ambient colours, intensity, reflection intensity and skybox are restored when the environment controller is destroyed.
+- These are source-level scene-generation improvements. The generated scene still needs to be rebuilt/opened in Unity and visually reviewed under the project's actual render pipeline; shadow cost and sky shader compatibility have not been runtime-tested here.
