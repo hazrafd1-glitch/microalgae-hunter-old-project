@@ -903,3 +903,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - `SarawakWildlifeAgent` now conditionally imports `UnityEngine.InputSystem` when `ENABLE_INPUT_SYSTEM` is defined, matching its `Keyboard.current` V-key observation path.
 - The legacy input path continues to use `Input.GetKeyDown(KeyCode.V)` when the new Input System define is absent.
 - Wildlife remains observation-only; this change only restores compilation compatibility for the selected input backend and does not change encounter or animal behaviour.
+
+
+## Stable wildlife observation identities
+
+- The Sarawak field-scene generator now assigns every generated wildlife agent a deterministic `persistentObservationId` derived from its authored scene-object identity.
+- The demo preflight checks that the field scene contains the expected forest and tidal-reserve wildlife agents and that each has a non-empty, unique observation ID.
+- Stable IDs prevent a later display-name or scene-object rename from silently creating a duplicate lifetime Field Journal identity. Rebuild or refresh the generated wildlife section in the Editor for existing scenes to receive the new IDs.
