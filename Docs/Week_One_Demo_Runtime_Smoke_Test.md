@@ -302,3 +302,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the Codex reference profile list and species unlock thresholds are unchanged.
 - [ ] Check the GREEN LAB review at 1920x1080, 1280x720 and 800x480; confirm clue/task, context row, answer buttons, feedback and BACK control remain readable and non-overlapping.
 - [ ] Repeat in Unity Play Mode; source-level checks do not verify rendered layout or PlayerPrefs behavior.
+
+## Field Journal research-stage tracking regression
+
+- [ ] Open J after securing a sample; confirm it starts at FIELD RECORD ONLY with microscope slide pending.
+- [ ] Scan only that sample; confirm its journal status advances to SUPPORTING FIELD CONTEXT.
+- [ ] Record the water-quality meter observation for the same sample; confirm status advances to MULTI-SOURCE FIELD CONTEXT.
+- [ ] Complete the GREEN LAB slide review; close and reopen J and confirm GREEN LAB REVIEW COMPLETE appears for that exact sample.
+- [ ] Confirm an unscanned second sample retains its own status even if its display name matches the first sample.
+- [ ] Confirm status changes do not duplicate, rewrite or remove the original Field Journal sample record.
+- [ ] Confirm all stage labels state or preserve the caution that they do not establish species identity or toxin status.
+- [ ] Restart the scene/application and confirm progress is restored from existing Field Journal and campaign saves.
