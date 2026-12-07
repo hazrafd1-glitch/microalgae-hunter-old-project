@@ -308,7 +308,7 @@ public class CollectAlgae : MonoBehaviour
         if (!newExpeditionObservation && !newLifetimeRecord) return;
         SaveFieldJournal();
         if (newExpeditionObservation)
-            SarawakFieldCoordinator.RecordExpeditionWildlifeObservation();
+            SarawakFieldCoordinator.RecordExpeditionWildlifeObservation(entry);
         latestCollectionMessage = newLifetimeRecord
             ? "WILDLIFE OBSERVATION LOGGED"
             : "WILDLIFE SIGHTING RECORDED FOR THIS EXPEDITION";
@@ -622,7 +622,7 @@ public class CollectAlgae : MonoBehaviour
             "\n" + handlingChecklist +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
         SaveFieldJournal();
-        SarawakFieldCoordinator.RecordExpeditionSample();
+        SarawakFieldCoordinator.RecordExpeditionSample(GetPersistentSampleKey());
         bool surveyComplete = ExpeditionCollectedSampleCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
