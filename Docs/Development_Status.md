@@ -810,3 +810,13 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The F1 objective tracker and GREEN LAB progress summary now report current-expedition sample, habitat and slide-review progress. The permanent Species Codex unlock system continues to use lifetime analysis milestones.
 - No save schema change or record deletion was introduced. Existing archived samples and permanent Codex unlocks are preserved.
 - Static source verification only. Test a fresh expedition, a repeat expedition with old lifetime records, duplicate sample names with distinct IDs, three habitats, slide review persistence and the GREEN LAB gate in Unity Play Mode.
+
+
+## Expedition-scoped river transect records
+
+- Added a separate current-expedition river-transect ID set to the Field Journal save data (schema version 6), while retaining the lifetime transect archive and its legacy IDs.
+- New Expeditions now reset only the active transect set. Existing saves migrate conservatively by treating their previously logged stations as completed for the first loaded expedition.
+- The same four named transect stations can now be surveyed again on a later expedition; each visit is saved with an expedition number and stable station ID.
+- River recovery and river-to-estuary synthesis mission requirements now read current-expedition transect progress rather than the lifetime archive count.
+- Transect interaction components detect expedition-generation changes and become available again without requiring a scene reload.
+- Unity Play Mode checks remain required for save migration, repeated expeditions, station prompt refresh and report-gating behavior.
