@@ -852,3 +852,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - GREEN LAB research panels, habitat discovery checks and the Field Report now use current-expedition observations rather than mixing archived observations from earlier expeditions into live campaign progress.
 - The permanent Field Journal observation archive remains unchanged and accessible through the lifetime getter.
 - Observations without a valid current-expedition sample ID are intentionally excluded from current mission evidence; this prevents legacy or unrelated archive entries from satisfying active research checks.
+
+
+## Campaign objectives and reports use active-expedition specimen evidence
+
+- GREEN LAB campaign objective totals now derive from active-expedition secured samples and active-expedition slide reviews. The permanent specimen archive and lifetime review totals remain available for the archive and Codex.
+- Mission 10 field discovery and its click-time validation now require current-expedition samples across three habitats, matching the already expedition-scoped scanner observations.
+- Mission 11 progress now displays current-expedition reviewed slides rather than the lifetime Codex analysis total.
+- Mission 12 traceability checks inspect only active-expedition sample records.
+- The consolidated Field Report now reports active-expedition specimens and wildlife observations alongside active-expedition scanner, water-quality and transect records.
