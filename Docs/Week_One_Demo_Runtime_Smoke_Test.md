@@ -441,3 +441,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] With the legacy input backend active, repeat the same interaction and confirm `Input.GetKeyDown(KeyCode.V)` records the observation.
 - [ ] Confirm the prompt changes to ALREADY LOGGED THIS EXPEDITION after a successful observation and that the animal remains unharmed and non-interactive as a combat target.
 - [ ] Repeat after New Expedition; confirm the same persistent wildlife individual can be observed once in the new expedition while lifetime Field Journal history remains preserved.
+
+
+## Wildlife observation identity preflight
+
+- [ ] Run `Microalgae Hunter > Build > Validate Playable Demo Setup` with SarawakFieldScene open; confirm at least nine wildlife agents are present and every agent has a unique, non-empty persistent observation ID.
+- [ ] If the check fails on an older generated scene, refresh the Sarawak wildlife section using the Editor wildlife-generation workflow, save the scene and rerun preflight.
+- [ ] Rename one wildlife GameObject for a visual/editorial reason without changing its persistent observation ID; confirm the Field Journal continues to recognise the same individual rather than creating a second identity.
