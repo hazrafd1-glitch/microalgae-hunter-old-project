@@ -264,3 +264,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Test both archetypes in open ground, around obstacles and through facility doors; confirm neither passes through walls or leaves the patrol boundary.
 - [ ] Adjust the exposed drone multipliers in the Inspector if encounter difficulty is too high or too low.
 - [ ] Re-test scanner disruption, line-of-sight, attack cooldown and player recovery after taking damage.
+
+
+## Specimen morphology guidance and sample-card regression
+
+- [ ] Open each specimen information card and confirm the field morphology clue, GREEN LAB microscopy task and identification limitation are visible.
+- [ ] On a short display, scroll the sample card from top to bottom; confirm the SECURE SAMPLE button remains visible and clickable.
+- [ ] Scan an uncollected specimen and confirm its morphology clue is written to the Field Journal as a preliminary observation, not a species identification.
+- [ ] Collect the same specimen with the water bottle and plankton net in separate expeditions; confirm the archived record includes tool/method limitations, morphology clue, microscopy task and identification caution.
+- [ ] Confirm the simulated field readings remain labelled as scenario data and are not described as real sensor measurements.
+- [ ] Close and reopen the Field Journal or restart the scene; confirm the expanded text record persists without a save-schema migration.
+- [ ] Confirm an unverified field sample is not automatically assigned a species name by the scanner or collection flow.
