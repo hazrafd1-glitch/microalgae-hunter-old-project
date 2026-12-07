@@ -1482,6 +1482,22 @@ public static class SarawakFieldSceneBuilder
             rescue.dialogueLines = conversations[i];
             rescue.requiresEvidenceTransmission = true;
             rescue.interactionDistance = 3.5f;
+
+            // Add the optional presentation layer to every researcher root. For a
+            // real humanoid prefab, bind its Animator and calibrated humanoid head
+            // bone automatically; temporary capsule placeholders remain harmless.
+            BlackwaterResearcherPresentation presentation =
+                npc.GetComponent<BlackwaterResearcherPresentation>();
+            if (presentation == null)
+                presentation = npc.AddComponent<BlackwaterResearcherPresentation>();
+            presentation.rescueInteraction = rescue;
+            presentation.characterAnimator = npc.GetComponentInChildren<Animator>();
+            if (presentation.characterAnimator != null &&
+                presentation.characterAnimator.isHuman)
+            {
+                presentation.headBone = presentation.characterAnimator.GetBoneTransform(
+                    HumanBodyBones.Head);
+            }
         }
 
         CreateAreaLight("BLACKWATER Holding Bay Cyan Work Light",
