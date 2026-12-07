@@ -63,3 +63,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the preflight finds the security door, at least one human-security target, one security drone and the equipment-holder scanner controller.
 - [ ] In Play Mode, test scanner line-of-sight, disruption duration, approach distance and E capture/disable for each threat type.
 - [ ] Confirm the threat HUD integrity bar matches each configured resilience value and the status text changes from ACTIVE to DISRUPTED / INCAPACITATED.
+
+## Species Discovery Codex
+- [ ] Press K to open the Microalgae Discovery Codex and K/Esc to close it.
+- [ ] Confirm cursor unlocks while open and returns to its previous state on close.
+- [ ] Confirm Chlorella vulgaris reference is available initially.
+- [ ] Review microscope slides and verify later profiles unlock at the stated milestones.
+- [ ] Scroll each profile and open its scientific reference link.
+- [ ] Confirm UI clearly says reference unlocks do not identify collected specimens.
+- [ ] Check layout at intended PC resolution and smaller window sizes.
