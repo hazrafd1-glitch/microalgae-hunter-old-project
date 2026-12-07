@@ -144,6 +144,8 @@ public class BlackwaterRescueScientist : MonoBehaviour
         RestoreDialogueControl();
         target.rescued = true;
         rescuedResearcherIds.Add(target.researcherId);
+        CollectAlgae.RecordResearcherRescue(target.researcherId, target.researcherName,
+            target.researcherRole, target.rescueMessage);
         latestRescueMessage = target.researcherName.ToUpper() + " RESCUED — " + target.rescueMessage +
             "  (" + RescuedResearcherCount + " RESEARCHER(S) SAFE)";
         latestRescueMessageTime = Time.unscaledTime;
