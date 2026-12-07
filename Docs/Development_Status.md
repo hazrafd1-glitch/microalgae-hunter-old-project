@@ -880,3 +880,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 
 - New Expedition no longer deletes the saved set of reviewed specimen records. GREEN LAB reviews remain part of the lifetime research history, and the Species Codex can continue using the lifetime review total to unlock permanent reference profiles.
 - Active campaign objectives still intersect reviewed records with `GetCurrentExpeditionSampleRecords()`. Therefore, a review from an earlier expedition remains visible in the Field Journal and lifetime Codex history but cannot count toward the new expedition's slide-review targets.
+
+
+## Expedition HUD contract progression
+
+- The F1 expedition tracker now includes the lifetime Research Credits balance from the field coordinator save.
+- Accepted optional wildlife and microalgae baseline contracts display their active-expedition progress and reward state in the tracker.
+- Wildlife remains optional and is labelled as an optional ecology activity; it is not a prerequisite for the main microalgae campaign.
+- The tracker reads the coordinator's saved state and does not award credits or mutate contract progress.
+- Contract reward claiming remains at the field coordinator, where acceptance and completion are checked before credits are added.
