@@ -426,3 +426,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The Sarawak river builder now configures supported URP Lit and Built-in Standard water materials for restrained alpha transparency, with a high-opacity teal tint and high smoothness. Where supported, the shallow river surface can retain a subtle view of the riverbed rather than appearing as a fully opaque painted strip.
 - The setup is shader-property guarded and keeps the existing compatible-shader fallback. It does not add a water simulation, reflection system, custom shader dependency or external plugin.
 - This is a material-level improvement only. Transparency sorting, visual clarity over the generated terrain, reflection behaviour and performance must still be reviewed in the project's actual render pipeline in Unity.
+
+## Sarawak environment structural audit
+
+- Added the Unity Editor command `Microalgae Hunter > Environment > Validate Sarawak Environment`.
+- The audit checks for the generated terrain and painted texture layers, winding river mesh/material, riverbank rocks, bridge, forest trail, field outpost, GREEN LAB, BLACKWATER facility, mangrove reserve, wildlife group, vegetation instances, directional sun, skybox and day/night controller.
+- Results are reported in the Unity Console and a compact summary dialog. Missing required scene elements are reported as failures; optional environment dependencies are warnings.
+- This is a structural and reference audit only. It cannot assess realism, material appearance, scene access, collider/navigation correctness, shader compatibility or frame rate. It has been added to the repository but has not yet been run in Unity.
