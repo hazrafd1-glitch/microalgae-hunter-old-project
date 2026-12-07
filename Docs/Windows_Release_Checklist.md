@@ -82,3 +82,8 @@ The Sarawak scene builder now places a temporary human-security capture target a
 ## Discovery and encounter HUD validation
 
 The game direction now includes habitat exploration and scientific specimen collection, paired with non-lethal tactical BLACKWATER encounters. Validate the nearby threat integrity indicator, scanner ready/recharge message, and capture/disable prompt in Play Mode at the intended PC resolution. The Field Journal is the collection catalogue; organisms are not battle units.
+
+## BLACKWATER line-of-sight and scanner timing
+- The threat controller now gates pursuit and attacks on a line-of-sight raycast, and the scanner's default disruption window is three seconds.
+- Verify that cover blocks detection and attacks, open sight restores pursuit, and the player can complete capture/disable before disruption expires.
+- This is not NavMesh navigation; validate the generated level layout for narrow passages, obstacles and inaccessible threats.
