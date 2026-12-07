@@ -346,3 +346,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm GREEN LAB prerequisites, research progress summary, sample traceability and objective tracker agree on the same distinct-habitat total.
 - [ ] Confirm Field Journal text remains unchanged and lifetime records remain available.
 - [ ] Repeat in Unity Play Mode after loading an existing save and after starting a New Expedition.
+
+
+## Current-expedition transect review regression
+
+- [ ] With all four transects present in lifetime history, begin a New Expedition and confirm GREEN LAB's transect review reports 0 / 4 current records.
+- [ ] Visit one station and confirm the review shows only that new expedition record, while the lifetime Field Journal still contains previous visits.
+- [ ] Visit all four stations and confirm the review, field report, F1 tracker and mission gate agree at 4 / 4.
+- [ ] Revisit a station during the same expedition and confirm no duplicate is added.
+- [ ] Restart the application and confirm current-expedition review records persist.
