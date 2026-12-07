@@ -391,7 +391,10 @@ public class CollectAlgae : MonoBehaviour
 
     private string GetFieldSampleId()
     {
-        return "EXP-" + CurrentExpeditionGeneration.ToString("000") + "-FIELD-" + registrationOrder.ToString("000");
+        string specimenIdentity = string.IsNullOrWhiteSpace(persistentSampleId)
+            ? "FIELD-" + registrationOrder.ToString("000")
+            : persistentSampleId.Trim();
+        return "EXP-" + CurrentExpeditionGeneration.ToString("000") + "-" + specimenIdentity;
     }
 
     private void OnEnable()
