@@ -475,3 +475,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Run `Microalgae Hunter > Build > Validate Playable Demo Setup` in SarawakFieldScene and confirm exactly four researcher rescue points are found.
 - [ ] Confirm the four stable IDs are present exactly once: `bw_researcher_01`, `bw_researcher_02`, `bw_researcher_03`, `bw_researcher_04`.
 - [ ] Temporarily duplicate or alter a researcher ID in a test copy and confirm the validator reports a missing or duplicate identity; restore the authored ID afterward.
+
+
+## New Expedition — live BLACKWATER threat restoration
+- [ ] Resolve one human guard through CAPTURE and one security drone through DISABLE; confirm their colliders and threat behaviours are inactive after resolution.
+- [ ] Start New Expedition without reloading SarawakFieldScene; confirm both threats return to their authored positions and rotations.
+- [ ] Confirm both threat components are enabled, health bars return to full, original collider enabled states are restored and threat colours return to their authored appearance.
+- [ ] Confirm the guard again requires scanner disruption/incapacitation followed by CAPTURE, while the drone again requires DISABLE.
+- [ ] Confirm patrol, last-known-position search, line-of-sight and attack cooldown begin in a clean state; verify the resolved-threat count starts at zero.
+- [ ] Confirm resetting an encounter does not alter the player's permanent Field Journal, Codex unlocks or lifetime Research Credits.
+- [ ] Repeat in Unity Play Mode and inspect the Console; source-level checks do not verify collision restoration, AI movement or runtime input.
