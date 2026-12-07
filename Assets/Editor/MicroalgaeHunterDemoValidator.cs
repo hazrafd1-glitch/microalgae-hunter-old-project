@@ -187,6 +187,24 @@ public static class MicroalgaeHunterDemoValidator
             "Transect stops have distinct stable IDs and habitat names", errors, passed);
         Check(transectsHaveNotes,
             "Every transect stop has a habitat-context note", errors, passed);
+
+        SarawakWildlifeAgent[] wildlifeAgents =
+            Object.FindObjectsByType<SarawakWildlifeAgent>(FindObjectsSortMode.None);
+        HashSet<string> wildlifeRecordIds = new HashSet<string>();
+        bool everyWildlifeHasStableId = wildlifeAgents.Length > 0;
+        foreach (SarawakWildlifeAgent wildlife in wildlifeAgents)
+        {
+            if (wildlife == null || string.IsNullOrWhiteSpace(wildlife.persistentObservationId))
+                everyWildlifeHasStableId = false;
+            else
+                wildlifeRecordIds.Add(wildlife.persistentObservationId.Trim());
+        }
+        Check(wildlifeAgents.Length >= 9,
+            "Forest and tidal-reserve wildlife observation agents exist (" + wildlifeAgents.Length + ")",
+            errors, passed);
+        Check(everyWildlifeHasStableId && wildlifeRecordIds.Count == wildlifeAgents.Length,
+            "Every wildlife agent has a unique stable Field Journal observation ID",
+            errors, passed);
         Check(Object.FindFirstObjectByType<BlackwaterFacilityDoor>() != null,
             "BLACKWATER research-clearance door exists", errors, passed);
 
