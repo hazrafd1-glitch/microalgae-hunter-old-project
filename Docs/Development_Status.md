@@ -362,3 +362,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Source-level checks only. Unity scene reload, app restart, reward de-duplication and New Expedition confirmation flow remain to be tested in Play Mode.
 
 - New Expedition now clears only the current expedition's specimen collection locks and refreshes active scene specimens, allowing them to be sampled again. Lifetime specimen keys and all previous Field Journal sample records remain archived. Field Journal schema v3 adds `expeditionCollectedSampleKeys`; older saves migrate their previous collected keys into the first active expedition and preserve transect IDs and all other journal sections during migration. Repeated collections are retained as separate historical sample entries, while the lifetime unique-name count remains a distinct statistic. Source-level checks only; scene reload and repeat-collection behaviour require Unity Play Mode verification.
+
+
+## Main menu, New Expedition confirmation and pause flow
+
+- Added `MicroalgaeHunterMenuController`, a lightweight keyboard/mouse IMGUI menu and pause overlay. It provides Enter Field, New Expedition, How to Play, Quit Game, Resume, Controls and Return to Main Menu actions. The menu controller persists across scene transitions and updates its mode when scenes load.
+- New Expedition requires a visible confirmation explaining that campaign and optional contract progress reset while permanent Field Journal and specimen history remain. Confirmation calls `MicroscopeStation.BeginNewExpedition()` before loading the field scene.
+- Added `MicroalgaeHunterMenuSceneBuilder` under the Unity Editor menu `Microalgae Hunter > Build > Create Main Menu Scene`. Running it creates `Assets/Scenes/MainMenu.unity`, places it first in Build Settings, and adds the Sarawak field scene when its generated scene asset already exists. The original TerminalScene and other enabled scenes are retained.
+- The menu expects `SarawakFieldScene` to be in Build Settings. Build it using `Microalgae Hunter > Environment > Build Sarawak Field Scene`, then open it and run `Microalgae Hunter > Gameplay > Setup Playable FPS + Field Samples` before entering the field. The scene builder does not claim to have run in this source-only session.
+- Main menu and pause controls are source implementation only. Unity Editor scene generation, scene transitions, UI scaling, keyboard input, cursor restoration, Windows standalone and quit behaviour require manual Play Mode/build testing.
