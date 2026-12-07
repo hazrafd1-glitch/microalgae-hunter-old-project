@@ -450,3 +450,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The guide now separates the habitat meaning from the actual field clue, keeps the proximity hint and selected-tool instruction visible, and reminds players that habitat clues do not prove a species identity.
 - The panel uses a screen-relative height with a larger reading area, while keeping the existing clue-led navigation and avoiding exact GPS markers.
 - Source structure was checked after the edit. The updated layout and text wrapping still need review at the target PC resolutions in Unity.
+
+
+## Researcher dialogue control refinement
+
+- Added an Escape-key option to close an active BLACKWATER researcher conversation without completing the rescue.
+- The player can resume the conversation later; only advancing through the final dialogue line marks the researcher as rescued.
+- Added a visible dialogue line counter and a screen-relative dialogue panel, with a safe fallback line if a dialogue array is missing or empty.
+- Both Unity Input System and legacy input paths are supported for the Escape action.
+- Source structure was checked after the edit. Actual input behaviour, layout and dialogue flow still require Unity Play Mode testing.
