@@ -344,10 +344,19 @@ public class CollectAlgae : MonoBehaviour
             }
         }
 
-        return "FIELD CONTEXT  |  Habitat: " + (habitatLogged ? "logged" : "not logged") +
+        bool slideReviewed = MicroscopeStation.IsSampleRecordAnalysed(sampleRecord);
+        string evidenceStage = scannerLogged && waterContextLogged
+            ? "MULTI-SOURCE FIELD CONTEXT"
+            : scannerLogged || waterContextLogged
+                ? "SUPPORTING FIELD CONTEXT"
+                : "FIELD RECORD ONLY";
+
+        return "RESEARCH PROGRESS: " + (slideReviewed ? "GREEN LAB REVIEW COMPLETE" : evidenceStage) +
+            "\nHabitat: " + (habitatLogged ? "logged" : "not logged") +
             "  |  Bio-scan: " + (scannerLogged ? "logged" : "not logged") +
             "  |  Water reading: " + (waterContextLogged ? "logged" : "not logged") +
-            "\nContext only — these records do not confirm a species or toxin status.";
+            "\nMicroscope slide: " + (slideReviewed ? "reviewed" : "pending") +
+            "\nContext and training review do not confirm species identity or toxin status.";
     }
 
     public static void RecordWildlifeObservation(string entry)
@@ -893,7 +902,8 @@ public class CollectAlgae : MonoBehaviour
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
-            content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
+            content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i] +
+                "\n" + GetSampleEvidenceSummary(fieldJournalEntries[i]);
         if (researcherRescueEntries.Count > 0)
         {
             content += "\n\nBLACKWATER RESEARCHER RESCUES";
