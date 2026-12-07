@@ -910,3 +910,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The Sarawak field-scene generator now assigns every generated wildlife agent a deterministic `persistentObservationId` derived from its authored scene-object identity.
 - The demo preflight checks that the field scene contains the expected forest and tidal-reserve wildlife agents and that each has a non-empty, unique observation ID.
 - Stable IDs prevent a later display-name or scene-object rename from silently creating a duplicate lifetime Field Journal identity. Rebuild or refresh the generated wildlife section in the Editor for existing scenes to receive the new IDs.
+
+
+## New Expedition — BLACKWATER finale reset integrity
+
+- `MicroscopeStation.ClearSavedCampaignProgress()` now resets the director's secured state and saved evidence-review step alongside the BLACKWATER field-log and researcher-rescue progress.
+- `BlackwaterDirectorEncounter.ResetCampaignProgress()` also synchronises any live encounter instances: an open review panel is closed safely, the in-memory question index returns to zero, and the prompt/feedback returns to a new-expedition state.
+- This prevents a previously completed Viktor Kade evidence review from remaining complete in memory or save data after the player starts a fresh expedition. Lifetime GREEN LAB specimen reviews, Field Journal records and Research Credits remain preserved by their existing independent systems.
