@@ -1525,6 +1525,22 @@ public static class SarawakFieldSceneBuilder
         droneThreat.attackCooldown = 2f;
         droneThreat.captureDistance = 3f;
 
+        // Final story encounter: an evidence-led, non-lethal director resolution.
+        // This capsule is a temporary blockout proxy, not a final human character model.
+        GameObject director = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        director.name = "Dr. Viktor Kade - BLACKWATER Director";
+        director.transform.SetParent(root.transform);
+        director.transform.position = centre + new Vector3(0f, 3.1f, 1f);
+        director.transform.localScale = new Vector3(0.9f, 1.18f, 0.9f);
+        Material directorMaterial = new Material(FindCompatibleShader());
+        directorMaterial.name = "BlackwaterDirectorPlaceholder.mat";
+        directorMaterial.color = new Color(0.22f, 0.16f, 0.20f);
+        directorMaterial = SaveMaterialAsset(directorMaterial, "BlackwaterDirectorPlaceholder.mat");
+        director.GetComponent<Renderer>().sharedMaterial = directorMaterial;
+        BlackwaterDirectorEncounter directorEncounter = director.AddComponent<BlackwaterDirectorEncounter>();
+        directorEncounter.directorName = "DR. VIKTOR KADE";
+        directorEncounter.interactionDistance = 4f;
+
         CreateSign(root.transform, "SECURITY NOTICE  |  DISRUPT, THEN CAPTURE / DISABLE",
             centre + new Vector3(0f, 5.8f, 7f), 0.72f, new Color(0.35f, 1f, 0.86f));
     }
