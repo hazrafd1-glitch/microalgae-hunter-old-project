@@ -247,10 +247,22 @@ public static class MicroalgaeHunterDemoValidator
             else
                 researcherRecordIds.Add(researcher.researcherRecordId.Trim());
         }
-        Check(researchers.Length >= BlackwaterRescueScientist.RequiredResearcherCount,
-            "All four BLACKWATER researcher rescue points exist (" + researchers.Length + ")", errors, passed);
+        string[] requiredResearcherIds = {
+            "bw_researcher_01", "bw_researcher_02",
+            "bw_researcher_03", "bw_researcher_04"
+        };
+        bool allRequiredResearchersPresent = true;
+        foreach (string requiredId in requiredResearcherIds)
+            if (!researcherRecordIds.Contains(requiredId))
+                allRequiredResearchersPresent = false;
+
+        Check(researchers.Length == BlackwaterRescueScientist.RequiredResearcherCount,
+            "Exactly four BLACKWATER researcher rescue points exist (" + researchers.Length + ")",
+            errors, passed);
         Check(everyResearcherHasStableId && researcherRecordIds.Count == researchers.Length,
             "Every rescue researcher has a unique stable save ID", errors, passed);
+        Check(allRequiredResearchersPresent,
+            "All four authored researcher identities are present", errors, passed);
         Check(Object.FindFirstObjectByType<BlackwaterDirectorEncounter>() != null,
             "Evidence-led non-lethal BLACKWATER director finale exists", errors, passed);
     }
