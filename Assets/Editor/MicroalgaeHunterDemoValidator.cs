@@ -234,8 +234,13 @@ public static class MicroalgaeHunterDemoValidator
     private static int GetEnabledBuildIndex(string path)
     {
         EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
-        for (int i = 0; i < scenes.Length; i++)
-            if (scenes[i].enabled && scenes[i].path == path) return i;
+        int enabledIndex = 0;
+        foreach (EditorBuildSettingsScene scene in scenes)
+        {
+            if (!scene.enabled) continue;
+            if (scene.path == path) return enabledIndex;
+            enabledIndex++;
+        }
         return -1;
     }
 
