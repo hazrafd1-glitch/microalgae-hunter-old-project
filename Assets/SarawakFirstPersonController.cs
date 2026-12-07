@@ -74,11 +74,18 @@ public class SarawakFirstPersonController : MonoBehaviour
         CacheSceneReferences(true);
         spawnPosition = transform.position;
         lastSafePosition = spawnPosition;
-        menuOpen = true;
         selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
+        bool launchedFromTitleMenu = PlayerPrefs.GetInt("MicroalgaeHunter.LaunchFromMainMenu", 0) == 1;
+        if (launchedFromTitleMenu)
+        {
+            PlayerPrefs.DeleteKey("MicroalgaeHunter.LaunchFromMainMenu");
+            PlayerPrefs.Save();
+        }
+        menuOpen = !launchedFromTitleMenu;
+        gameStarted = launchedFromTitleMenu;
         ApplySelectedCharacterVisual();
-        Time.timeScale = 0f;
-        CaptureCursor(false);
+        Time.timeScale = launchedFromTitleMenu ? 1f : 0f;
+        CaptureCursor(launchedFromTitleMenu);
     }
 
     private void Update()
