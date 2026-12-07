@@ -132,6 +132,8 @@ public class EnemyHealth : MonoBehaviour
             // A short search phase makes a threat react to losing sight instead of
             // freezing instantly. It never attacks while the player is behind cover.
             isInvestigating = hasLastKnownPosition && Time.time - lastSeenTime <= investigateDuration;
+            if (!isInvestigating)
+                hasLastKnownPosition = false;
         }
 
         if (hasLineOfSight && distance <= attackRange)
