@@ -70,3 +70,17 @@ Prioritise coherent scale and material response over expensive effects:
 ## Approval and validation
 
 Final character likeness, cultural accuracy and realism require review against the user's approved reference images. Generated blockout proxies are not substitutes for approved character art. Validate every model in the actual Unity scene and in a Windows build before calling it production-ready.
+
+
+## Dr. Z facial likeness refinement
+
+Apply this refinement to Dr. Z's approved face reference and all later model, portrait and close-up work:
+
+- **Eye shape is the defining feature:** naturally upturned, almond-shaped "cat-eye" eyes, with the outer corners gently higher than the inner corners. Keep the upper eyelid shape and expressive gaze; do not enlarge the eyes into an anime or doll-like proportion, and do not make the tilt severe or predatory.
+- **Overall facial proportions:** recognisably Southeast Asian-inspired and naturally balanced, with an attractive, gentle, believable human appearance. Avoid an overly Westernised or generic fashion-model face. Use the user's approved reference image for the exact likeness rather than treating this description as a substitute.
+- **Complexion:** fair/light skin, while retaining natural skin colour variation, texture and realistic lighting response. Do not make the skin look porcelain, airbrushed or plastic.
+- **Nose:** small-to-medium and proportionate to the face; natural bridge and tip; nostril openings of moderate, ordinary size (neither conspicuously large nor unnaturally tiny).
+- **Lips:** medium, naturally proportioned lips with a soft, balanced outline; avoid exaggerated fullness or an artificially narrow shape.
+- **Headwear and clothing remain unchanged:** neat maroon hijab fully covering hair and neck, tucked modestly into a properly closed white lab coat; no glasses.
+
+The reference to an eye shape the user associates with some Sarawak people is a personal art-direction cue, not a claim that all Sarawak people share one eye shape. Do not generalise the feature to other characters or NPCs. Keep Dr. Z's face distinctive without caricature.
