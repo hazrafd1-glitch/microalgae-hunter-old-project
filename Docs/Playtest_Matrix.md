@@ -265,3 +265,6 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 
 - Campaign save regression: file each report and complete evidence/training milestones, change scenes and restart the application, then confirm milestones restore and remain one-time. Confirm analysed slides restore only for still-existing collected sample records. Test `ClearSavedCampaignProgress()` only through an intentional new-game/reset flow; ensure it is never called automatically. Verify PlayerPrefs behaviour on the target Windows build and document the remaining unsaved Field Journal, wildlife and transect data.
+
+| Stable specimen identity | Assign two specimens the same display name but different `persistentSampleId` values; collect one, reload the scene/app | Only the specimen with the collected stable ID is hidden; the other remains available |
+| Legacy specimen-save migration | Load an older Field Journal save containing `collectedSampleNames` but no `collectedSampleKeys` | Previously collected name-based specimens remain collected; no journal records are lost |
