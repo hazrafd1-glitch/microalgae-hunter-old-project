@@ -583,3 +583,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Both use the shared EnemyHealth behaviour and the bio-scanner disruption flow. The scene builder sets their threat types and readable target labels automatically.
 - The primitive guard/drone meshes are temporary gameplay placeholders, not realistic final character or drone assets. The encounter is deliberately small for the first playable demo.
 - Validate that the door unlocks before entry, both threats are reachable, scanner raycasts hit them, E resolves them, and their disabled colliders do not block movement in Unity Play Mode.
+
+## Discovery-adventure identity and encounter HUD
+
+- Defined an original creature-discovery-adventure feel: explore habitats, find specimens, build the Field Journal collection, analyse samples and unlock new research. This is broad genre inspiration only; do not copy Pokémon-specific creatures, names, presentation or assets.
+- Clarified that microalgae are scientific specimens, not battle pets. Wildlife remains observation-only.
+- Added a nearby BLACKWATER threat indicator with target label and integrity bar, plus context-sensitive instructions for scanner disruption and non-lethal capture/disable.
+- Added bio-scanner pulse readiness/recharge HUD while the scanner is selected.
+- Added `Docs/Discovery_And_Encounter_Gameplay_Direction.md` as the design baseline.
+- Static source checks only; verify HUD positions, readability, scanner cooldown and encounter flow in Play Mode.
