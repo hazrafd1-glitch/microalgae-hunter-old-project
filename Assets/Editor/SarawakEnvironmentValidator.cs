@@ -159,7 +159,7 @@ public static class SarawakEnvironmentValidator
         EditorUtility.DisplayDialog(
             "Sarawak Environment Audit",
             "PASS: " + passed + "    WARN: " + warnings + "    FAIL: " + failed +
-            "\\n\\nFull details have been written to the Unity Console. This is a structural audit, not a visual realism test.",
+            "\n\nFull details have been written to the Unity Console. This is a structural audit, not a visual realism test.",
             "OK");
     }
 }
