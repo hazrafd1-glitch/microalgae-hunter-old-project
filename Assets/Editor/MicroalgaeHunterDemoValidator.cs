@@ -26,107 +26,24 @@ public static class MicroalgaeHunterDemoValidator
         Check(fieldAssetExists, "Sarawak field scene asset exists", errors, passed);
         Check(menuAssetExists, "Main Menu scene asset exists", errors, passed);
 
-        bool menuInBuild = IsSceneEnabledInBuild(MenuScenePath);
-        bool fieldInBuild = IsSceneEnabledInBuild(FieldScenePath);
-        Check(menuInBuild, "Main Menu enabled in Build Settings", errors, passed);
-        Check(fieldInBuild, "Sarawak field scene enabled in Build Settings", errors, passed);
+        int menuBuildIndex = GetEnabledBuildIndex(MenuScenePath);
+        int fieldBuildIndex = GetEnabledBuildIndex(FieldScenePath);
+        Check(menuBuildIndex >= 0, "Main Menu enabled in Build Settings", errors, passed);
+        Check(fieldBuildIndex >= 0, "Sarawak field scene enabled in Build Settings", errors, passed);
+        Check(menuBuildIndex == 0, "Main Menu is Build Settings scene 0 (application startup)", errors, passed);
+        Check(fieldBuildIndex == 1, "Sarawak field is Build Settings scene 1 (ENTER FIELD destination)", errors, passed);
 
         Scene active = SceneManager.GetActiveScene();
+        if (menuAssetExists)
+            ValidateMenuScene(errors, warnings, passed);
+
         if (active.path != FieldScenePath)
         {
             warnings.Add("Open SarawakFieldScene to run the detailed field-object checks.");
         }
         else
         {
-            Terrain terrain = Object.FindFirstObjectByType<Terrain>();
-            Check(terrain != null, "Sarawak Terrain exists", errors, passed);
-
-            GameObject player = GameObject.Find("Sarawak Field Player");
-            Check(player != null, "First-person player root exists", errors, passed);
-            if (player != null)
-            {
-                Check(player.GetComponent<CharacterController>() != null,
-                    "Player has CharacterController", errors, passed);
-                Check(player.GetComponent<SarawakFirstPersonController>() != null,
-                    "Player has SarawakFirstPersonController", errors, passed);
-                Check(player.GetComponent<PlayerHealth>() != null,
-                    "Player has recovery/health component", errors, passed);
-                Check(player.GetComponent<MicroalgaeSpeciesCodex>() != null,
-                    "Player has the unlockable scientific discovery codex", errors, passed);
-                Check(player.GetComponent<MicroalgaeHunterObjectiveTracker>() != null,
-                    "Player has the live plain-language expedition objective tracker", errors, passed);
-            }
-
-            Camera mainCamera = Camera.main;
-            Check(mainCamera != null, "Main Camera is tagged and active", errors, passed);
-            if (mainCamera != null)
-                CheckWarning(mainCamera.transform.root.name == "Sarawak Field Player",
-                    "Main Camera belongs to the field player", warnings, passed);
-
-            int samples = Object.FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None).Length;
-            Check(samples >= 3, "At least three collectible microalgae samples exist (" + samples + ")",
-                errors, passed);
-            Check(Object.FindFirstObjectByType<MicroscopeStation>() != null,
-                "GREEN LAB microscope station exists", errors, passed);
-            Check(Object.FindFirstObjectByType<SarawakFieldCoordinator>() != null,
-                "Field Coordinator and contract board exist", errors, passed);
-            Check(Object.FindFirstObjectByType<SarawakRiverTransectStation>() != null,
-                "River transect stations exist", errors, passed);
-
-            SarawakRiverTransectStation[] transects =
-                Object.FindObjectsByType<SarawakRiverTransectStation>(FindObjectsSortMode.None);
-            HashSet<string> transectIds = new HashSet<string>();
-            HashSet<string> transectNames = new HashSet<string>();
-            bool transectsHaveNotes = transects.Length > 0;
-            foreach (SarawakRiverTransectStation station in transects)
-            {
-                if (station == null) continue;
-                if (!string.IsNullOrWhiteSpace(station.stationId))
-                    transectIds.Add(station.stationId.Trim());
-                if (!string.IsNullOrWhiteSpace(station.stationName))
-                    transectNames.Add(station.stationName.Trim());
-                if (string.IsNullOrWhiteSpace(station.habitatNote))
-                    transectsHaveNotes = false;
-            }
-            Check(transects.Length >= 4,
-                "Four river-to-estuary transect stops are present (" + transects.Length + ")", errors, passed);
-            Check(transectIds.Count >= 4 && transectNames.Count >= 4,
-                "Transect stops have distinct stable IDs and habitat names", errors, passed);
-            Check(transectsHaveNotes,
-                "Every transect stop has a habitat-context note", errors, passed);
-            Check(Object.FindFirstObjectByType<BlackwaterFacilityDoor>() != null,
-                "BLACKWATER research-clearance door exists", errors, passed);
-
-            EnemyHealth[] threats = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
-            int humanThreats = 0;
-            int droneThreats = 0;
-            bool allThreatsHaveSearchAndAvoidance = threats.Length > 0;
-            foreach (EnemyHealth threat in threats)
-            {
-                if (threat == null) continue;
-                if (threat.threatType == EnemyHealth.ThreatType.HumanSecurity) humanThreats++;
-                if (threat.threatType == EnemyHealth.ThreatType.SecurityDrone) droneThreats++;
-                if (threat.obstacleProbeDistance <= 0f || threat.obstacleProbeRadius <= 0f ||
-                    threat.investigateDuration <= 0f || threat.patrolRadius < 0f ||
-                    threat.patrolSpeedMultiplier <= 0f) allThreatsHaveSearchAndAvoidance = false;
-            }
-            Check(humanThreats >= 1, "At least one non-lethal human-security capture encounter exists", errors, passed);
-            Check(droneThreats >= 1, "At least one non-lethal security-drone disable encounter exists", errors, passed);
-            Check(allThreatsHaveSearchAndAvoidance,
-                "BLACKWATER threats have patrol, obstacle steering and last-known-position search settings", errors, passed);
-
-            WeaponSwitch equipment = Object.FindFirstObjectByType<WeaponSwitch>();
-            Check(equipment != null, "Player research-equipment holder exists", errors, passed);
-            if (equipment != null)
-                Check(equipment.GetComponent<GunShoot>() != null,
-                    "Bio-scanner pulse controller is attached to the equipment holder", errors, passed);
-
-            Check(Object.FindFirstObjectByType<BlackwaterEvidenceTerminal>() != null,
-                "BLACKWATER evidence terminal exists", errors, passed);
-            Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
-                "Researcher rescue interaction exists", errors, passed);
-            Check(Object.FindFirstObjectByType<BlackwaterDirectorEncounter>() != null,
-                "Evidence-led non-lethal BLACKWATER director finale exists", errors, passed);
+            ValidateFieldScene(errors, warnings, passed);
         }
 
         StringBuilder report = new StringBuilder();
@@ -152,11 +69,174 @@ public static class MicroalgaeHunterDemoValidator
             "OK");
     }
 
-    private static bool IsSceneEnabledInBuild(string path)
+    private static void ValidateMenuScene(List<string> errors, List<string> warnings, List<string> passed)
     {
-        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
-            if (scene.enabled && scene.path == path) return true;
-        return false;
+        Scene menuScene = default;
+        bool opened = false;
+        try
+        {
+            menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
+            opened = menuScene.IsValid();
+            if (!opened)
+            {
+                Check(false, "Main Menu scene can be opened additively for validation", errors, passed);
+                return;
+            }
+
+            GameObject[] roots = menuScene.GetRootGameObjects();
+            bool hasController = false;
+            bool hasMainCamera = false;
+            bool hasAudioListener = false;
+            int missingScripts = 0;
+            foreach (GameObject root in roots)
+            {
+                if (root == null) continue;
+                if (root.GetComponentInChildren<MicroalgaeHunterMenuController>(true) != null)
+                    hasController = true;
+                Camera[] cameras = root.GetComponentsInChildren<Camera>(true);
+                foreach (Camera camera in cameras)
+                    if (camera != null && camera.CompareTag("MainCamera") && camera.enabled)
+                        hasMainCamera = true;
+                if (root.GetComponentInChildren<AudioListener>(true) != null)
+                    hasAudioListener = true;
+                missingScripts += CountMissingScripts(root);
+            }
+
+            Check(hasController, "Main Menu contains MicroalgaeHunterMenuController", errors, passed);
+            Check(hasMainCamera, "Main Menu contains an enabled MainCamera-tagged camera", errors, passed);
+            Check(hasAudioListener, "Main Menu contains an AudioListener", errors, passed);
+            Check(missingScripts == 0, "Main Menu has no missing script components (" + missingScripts + ")",
+                errors, passed);
+        }
+        catch (System.Exception exception)
+        {
+            Check(false, "Main Menu scene validation completed (" + exception.GetType().Name + ")", errors, passed);
+        }
+        finally
+        {
+            if (opened && menuScene.IsValid() && menuScene.isLoaded)
+                EditorSceneManager.CloseScene(menuScene, true);
+        }
+    }
+
+    private static void ValidateFieldScene(List<string> errors, List<string> warnings, List<string> passed)
+    {
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Check(terrain != null, "Sarawak Terrain exists", errors, passed);
+
+        GameObject player = GameObject.Find("Sarawak Field Player");
+        Check(player != null, "First-person player root exists", errors, passed);
+        if (player != null)
+        {
+            Check(player.GetComponent<CharacterController>() != null,
+                "Player has CharacterController", errors, passed);
+            Check(player.GetComponent<SarawakFirstPersonController>() != null,
+                "Player has SarawakFirstPersonController", errors, passed);
+            Check(player.GetComponent<PlayerHealth>() != null,
+                "Player has recovery/health component", errors, passed);
+            Check(player.GetComponent<MicroalgaeSpeciesCodex>() != null,
+                "Player has the unlockable scientific discovery codex", errors, passed);
+            Check(player.GetComponent<MicroalgaeHunterObjectiveTracker>() != null,
+                "Player has the live plain-language expedition objective tracker", errors, passed);
+            Check(player.GetComponent<WeaponSwitch>() != null,
+                "Player has the research-equipment holder", errors, passed);
+            Check(player.GetComponentInChildren<Camera>(true) != null,
+                "Player hierarchy contains its first-person camera", errors, passed);
+        }
+
+        Camera mainCamera = Camera.main;
+        Check(mainCamera != null, "Main Camera is tagged and active", errors, passed);
+        if (mainCamera != null)
+            CheckWarning(player != null && mainCamera.transform.root == player.transform,
+                "Main Camera belongs to the field player", warnings, passed);
+
+        int missingScripts = 0;
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+            if (root != null) missingScripts += CountMissingScripts(root);
+        Check(missingScripts == 0, "Sarawak field scene has no missing script components (" + missingScripts + ")",
+            errors, passed);
+
+        int samples = Object.FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None).Length;
+        Check(samples >= 3, "At least three collectible microalgae samples exist (" + samples + ")",
+            errors, passed);
+        Check(Object.FindFirstObjectByType<MicroscopeStation>() != null,
+            "GREEN LAB microscope station exists", errors, passed);
+        Check(Object.FindFirstObjectByType<SarawakFieldCoordinator>() != null,
+            "Field Coordinator and contract board exist", errors, passed);
+        Check(Object.FindFirstObjectByType<SarawakRiverTransectStation>() != null,
+            "River transect stations exist", errors, passed);
+
+        SarawakRiverTransectStation[] transects =
+            Object.FindObjectsByType<SarawakRiverTransectStation>(FindObjectsSortMode.None);
+        HashSet<string> transectIds = new HashSet<string>();
+        HashSet<string> transectNames = new HashSet<string>();
+        bool transectsHaveNotes = transects.Length > 0;
+        foreach (SarawakRiverTransectStation station in transects)
+        {
+            if (station == null) continue;
+            if (!string.IsNullOrWhiteSpace(station.stationId))
+                transectIds.Add(station.stationId.Trim());
+            if (!string.IsNullOrWhiteSpace(station.stationName))
+                transectNames.Add(station.stationName.Trim());
+            if (string.IsNullOrWhiteSpace(station.habitatNote))
+                transectsHaveNotes = false;
+        }
+        Check(transects.Length >= 4,
+            "Four river-to-estuary transect stops are present (" + transects.Length + ")", errors, passed);
+        Check(transectIds.Count >= 4 && transectNames.Count >= 4,
+            "Transect stops have distinct stable IDs and habitat names", errors, passed);
+        Check(transectsHaveNotes,
+            "Every transect stop has a habitat-context note", errors, passed);
+        Check(Object.FindFirstObjectByType<BlackwaterFacilityDoor>() != null,
+            "BLACKWATER research-clearance door exists", errors, passed);
+
+        EnemyHealth[] threats = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+        int humanThreats = 0;
+        int droneThreats = 0;
+        bool allThreatsHaveSearchAndAvoidance = threats.Length > 0;
+        foreach (EnemyHealth threat in threats)
+        {
+            if (threat == null) continue;
+            if (threat.threatType == EnemyHealth.ThreatType.HumanSecurity) humanThreats++;
+            if (threat.threatType == EnemyHealth.ThreatType.SecurityDrone) droneThreats++;
+            if (threat.obstacleProbeDistance <= 0f || threat.obstacleProbeRadius <= 0f ||
+                threat.investigateDuration <= 0f || threat.patrolRadius < 0f ||
+                threat.patrolSpeedMultiplier <= 0f) allThreatsHaveSearchAndAvoidance = false;
+        }
+        Check(humanThreats >= 1, "At least one non-lethal human-security capture encounter exists", errors, passed);
+        Check(droneThreats >= 1, "At least one non-lethal security-drone disable encounter exists", errors, passed);
+        Check(allThreatsHaveSearchAndAvoidance,
+            "BLACKWATER threats have patrol, obstacle steering and last-known-position search settings", errors, passed);
+
+        WeaponSwitch equipment = Object.FindFirstObjectByType<WeaponSwitch>();
+        Check(equipment != null, "Player research-equipment holder exists", errors, passed);
+        if (equipment != null)
+            Check(equipment.GetComponent<GunShoot>() != null,
+                "Bio-scanner pulse controller is attached to the equipment holder", errors, passed);
+
+        Check(Object.FindFirstObjectByType<BlackwaterEvidenceTerminal>() != null,
+            "BLACKWATER evidence terminal exists", errors, passed);
+        Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
+            "Researcher rescue interaction exists", errors, passed);
+        Check(Object.FindFirstObjectByType<BlackwaterDirectorEncounter>() != null,
+            "Evidence-led non-lethal BLACKWATER director finale exists", errors, passed);
+    }
+
+    private static int CountMissingScripts(GameObject root)
+    {
+        int missing = 0;
+        Component[] components = root.GetComponentsInChildren<Component>(true);
+        foreach (Component component in components)
+            if (component == null) missing++;
+        return missing;
+    }
+
+    private static int GetEnabledBuildIndex(string path)
+    {
+        EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+        for (int i = 0; i < scenes.Length; i++)
+            if (scenes[i].enabled && scenes[i].path == path) return i;
+        return -1;
     }
 
     private static void Check(bool condition, string message, List<string> failures, List<string> successes)
