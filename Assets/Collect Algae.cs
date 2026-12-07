@@ -232,10 +232,10 @@ public class CollectAlgae : MonoBehaviour
     }
 
     public static int CurrentExpeditionGeneration { get { return PlayerPrefs.GetInt(ExpeditionGenerationKey, 0); } }
-    public static int CollectedSampleCount { get { return collectedCount; } }
-    public static int ExpeditionCollectedSampleCount { get { return expeditionCollectedSampleKeys.Count; } }
-    public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
-    public static int RiverTransectCount { get { return riverTransectEntries.Count; } }
+    public static int CollectedSampleCount { get { LoadFieldJournal(); return collectedCount; } }
+    public static int ExpeditionCollectedSampleCount { get { LoadFieldJournal(); return expeditionCollectedSampleKeys.Count; } }
+    public static int WildlifeObservationCount { get { LoadFieldJournal(); return wildlifeObservationEntries.Count; } }
+    public static int RiverTransectCount { get { LoadFieldJournal(); return riverTransectEntries.Count; } }
 
     public static void RecordRiverTransect(string stationId, string stationName, string habitatNote)
     {
@@ -251,11 +251,13 @@ public class CollectAlgae : MonoBehaviour
 
     public static string[] GetCollectedSampleRecords()
     {
+        LoadFieldJournal();
         return fieldJournalEntries.ToArray();
     }
 
     public static string[] GetRiverTransectRecords()
     {
+        LoadFieldJournal();
         return riverTransectEntries.ToArray();
     }
 
@@ -280,11 +282,13 @@ public class CollectAlgae : MonoBehaviour
 
     public static string[] GetWildlifeObservationRecords()
     {
+        LoadFieldJournal();
         return wildlifeObservationEntries.ToArray();
     }
 
     public static string[] GetFieldObservationRecords()
     {
+        LoadFieldJournal();
         return fieldObservationEntries.ToArray();
     }
 
