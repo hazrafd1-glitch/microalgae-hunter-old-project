@@ -1540,7 +1540,7 @@ public class MicroscopeStation : MonoBehaviour
                 {
                     if (!analysedRecords.Contains(latestRecord)) continue;
                     string latestHabitat = "Habitat not recorded";
-                    foreach (string latestLine in latestRecord.Split('\\n'))
+                    foreach (string latestLine in latestRecord.Split('\n'))
                     {
                         if (latestLine.StartsWith("HABITAT: "))
                         {
@@ -1622,7 +1622,7 @@ public class MicroscopeStation : MonoBehaviour
                 HashSet<string> latestTraceableHabitats = new HashSet<string>();
                 foreach (string latestRecord in latestTraceRecords)
                 {
-                    string[] latestLines = latestRecord.Split('\\n');
+                    string[] latestLines = latestRecord.Split('\n');
                     string latestId = "", latestHabitat = "";
                     bool latestTime = false, latestEquipment = false, latestMethod = false, latestQuality = false;
                     foreach (string latestLine in latestLines)
