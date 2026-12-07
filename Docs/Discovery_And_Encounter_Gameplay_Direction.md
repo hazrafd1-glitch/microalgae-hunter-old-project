@@ -48,3 +48,7 @@ Do not add creature combat, wildlife capture, PvP, multiplayer or complex enemy 
 ## Scientific integrity and accessibility
 
 Use common-language explanations first, with optional scientific detail. Do not present illustrative scenario readings as real measurements. Do not claim that scanner screening alone identifies species. Species names, benefits and ecological claims must be checked against reliable scientific references before being presented as fact.
+
+## Scientific discovery catalogue
+
+The player-facing Species Discovery Codex is a reference library unlocked by microscope-analysis milestones. Its entries are educational literature profiles, not automatic identifications of field samples. The catalogue includes morphology, habitat, research value, identification cautions and source links. Keep scientific specimen identity separate from gameplay unlock progression.
