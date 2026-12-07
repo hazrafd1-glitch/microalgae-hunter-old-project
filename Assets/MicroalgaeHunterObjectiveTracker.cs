@@ -51,7 +51,8 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
         text += ProgressLine("Secure field samples", samples, 3) + "\n";
         text += ProgressLine("Habitats documented in Field Journal", habitats, 3) + "\n";
         text += ProgressLine("Review microscope slides", reviewed, 3) + "\n";
-        text += ProgressLine("Current-expedition river transects", transects, 4) + "\n\n";
+        text += ProgressLine("Current-expedition river transects", transects, 4) + "\n";
+        text += SarawakFieldCoordinator.GetObjectiveTrackerSummary() + "\n\n";
 
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
