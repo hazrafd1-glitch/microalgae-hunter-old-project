@@ -896,3 +896,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Older Field Journal saves may contain lifetime wildlife sightings without a trustworthy active-expedition boundary. Those sightings remain in the permanent archive but are no longer copied into the active-expedition wildlife set during migration.
 - Missing `expeditionWildlifeObservationKeys` is now treated as an empty active-expedition set and immediately persisted, preventing the migration from being repeated on every launch or inflating optional contract progress with historical sightings.
 - New wildlife observations recorded after migration can progress the current expedition normally; lifetime wildlife history remains intact.
+
+
+## Wildlife observation input compatibility
+
+- `SarawakWildlifeAgent` now conditionally imports `UnityEngine.InputSystem` when `ENABLE_INPUT_SYSTEM` is defined, matching its `Keyboard.current` V-key observation path.
+- The legacy input path continues to use `Input.GetKeyDown(KeyCode.V)` when the new Input System define is absent.
+- Wildlife remains observation-only; this change only restores compilation compatibility for the selected input backend and does not change encounter or animal behaviour.
