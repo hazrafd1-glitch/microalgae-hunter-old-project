@@ -218,6 +218,21 @@ public static class MicroalgaeHunterDemoValidator
             "BLACKWATER evidence terminal exists", errors, passed);
         Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
             "Researcher rescue interaction exists", errors, passed);
+        BlackwaterRescueScientist[] researchers =
+            Object.FindObjectsByType<BlackwaterRescueScientist>(FindObjectsSortMode.None);
+        HashSet<string> researcherRecordIds = new HashSet<string>();
+        bool everyResearcherHasStableId = researchers.Length > 0;
+        foreach (BlackwaterRescueScientist researcher in researchers)
+        {
+            if (researcher == null || string.IsNullOrWhiteSpace(researcher.researcherRecordId))
+                everyResearcherHasStableId = false;
+            else
+                researcherRecordIds.Add(researcher.researcherRecordId.Trim());
+        }
+        Check(researchers.Length >= BlackwaterRescueScientist.RequiredResearcherCount,
+            "All four BLACKWATER researcher rescue points exist (" + researchers.Length + ")", errors, passed);
+        Check(everyResearcherHasStableId && researcherRecordIds.Count == researchers.Length,
+            "Every rescue researcher has a unique stable save ID", errors, passed);
         Check(Object.FindFirstObjectByType<BlackwaterDirectorEncounter>() != null,
             "Evidence-led non-lethal BLACKWATER director finale exists", errors, passed);
     }
