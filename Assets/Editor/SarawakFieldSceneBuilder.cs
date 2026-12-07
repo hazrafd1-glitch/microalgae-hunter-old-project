@@ -1942,6 +1942,11 @@ public static class SarawakFieldSceneBuilder
         GameObject mudskipper = CreateWildlifeRoot(root.transform, "Mudskipper - Estuary Mudflat",
             mudPosition, 3.5f, 0.35f);
         SarawakWildlifeAgent mudGuide = mudskipper.GetComponent<SarawakWildlifeAgent>();
+        CapsuleCollider mudCollider = mudskipper.GetComponent<CapsuleCollider>();
+        mudCollider.center = new Vector3(0f, 0.30f, 0f);
+        mudCollider.radius = 0.48f;
+        mudCollider.height = 0.65f;
+        mudGuide.observationDistance = 8f;
         mudGuide.commonName = "Mudskipper";
         mudGuide.scientificName = "Periophthalmus argentilineatus";
         mudGuide.observationNote = "An amphibious goby associated with intertidal mudflats. Watch from the boardwalk and never handle wildlife.";
@@ -2065,6 +2070,10 @@ public static class SarawakFieldSceneBuilder
         GameObject animal = new GameObject(name);
         animal.transform.SetParent(parent);
         animal.transform.position = position;
+        CapsuleCollider observationCollider = animal.AddComponent<CapsuleCollider>();
+        observationCollider.center = new Vector3(0f, 0.85f, 0f);
+        observationCollider.radius = 0.62f;
+        observationCollider.height = 1.7f;
         SarawakWildlifeAgent agent = animal.AddComponent<SarawakWildlifeAgent>();
         agent.roamRadius = radius;
         agent.moveSpeed = speed;
