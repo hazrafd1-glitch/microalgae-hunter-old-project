@@ -1498,6 +1498,10 @@ public static class SarawakFieldSceneBuilder
         humanThreat.moveSpeed = 2.8f;
         humanThreat.chaseRange = 12f;
         humanThreat.attackRange = 1.8f;
+        humanThreat.obstacleProbeDistance = 2.4f;
+        humanThreat.obstacleProbeRadius = 0.38f;
+        humanThreat.avoidanceStrength = 0.82f;
+        humanThreat.investigateDuration = 4.5f;
         humanThreat.attackDamage = 8f;
         humanThreat.attackCooldown = 1.6f;
         humanThreat.captureDistance = 3f;
@@ -1521,6 +1525,10 @@ public static class SarawakFieldSceneBuilder
         droneThreat.moveSpeed = 3.2f;
         droneThreat.chaseRange = 10f;
         droneThreat.attackRange = 2.1f;
+        droneThreat.obstacleProbeDistance = 2.6f;
+        droneThreat.obstacleProbeRadius = 0.42f;
+        droneThreat.avoidanceStrength = 0.9f;
+        droneThreat.investigateDuration = 3.5f;
         droneThreat.attackDamage = 5f;
         droneThreat.attackCooldown = 2f;
         droneThreat.captureDistance = 3f;
