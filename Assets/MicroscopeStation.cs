@@ -374,6 +374,12 @@ public class MicroscopeStation : MonoBehaviour
         statusMessage = "New campaign ready. Your Field Journal records remain available.";
     }
 
+    /// <summary>True when the evidence-led campaign debrief has been filed.</summary>
+    public static bool CampaignDebriefFiled
+    {
+        get { return PlayerPrefs.GetInt(CampaignSavePrefix + "debrief", 0) == 1; }
+    }
+
     public static bool ResearchPrerequisitesComplete
     {
         get
