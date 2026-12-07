@@ -210,3 +210,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Choose an unsupported answer and confirm it remains retryable without advancing or overwriting saved progress.
 - [ ] Complete all three supported conclusions, issue the non-lethal custody order and confirm the case file remains available after relaunch.
 - [ ] Start New Expedition and confirm both director custody and saved evidence-review progress reset to the beginning.
+
+
+## GREEN LAB compact detail-panel layout regression
+
+- [ ] Open the BLACKWATER story dossier and confirm the sample-count summary does not overlap its heading or scrollable text.
+- [ ] Open post-rescue evidence review and confirm the three tabs, question, answer buttons and feedback are readable.
+- [ ] Test all three evidence tabs at 1920x1080, 1280x720 and 800x480; confirm the final answer, feedback and debrief/back buttons remain inside the panel.
+- [ ] Complete all three conclusions and confirm the short completion message does not overlap the debrief or back button.
+- [ ] Check other GREEN LAB detail pages (missions, references, protocol, transects and field report) for summary-text overlap.
