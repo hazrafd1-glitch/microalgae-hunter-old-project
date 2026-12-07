@@ -268,3 +268,5 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 
 | Stable specimen identity | Assign two specimens the same display name but different `persistentSampleId` values; collect one, reload the scene/app | Only the specimen with the collected stable ID is hidden; the other remains available |
 | Legacy specimen-save migration | Load an older Field Journal save containing `collectedSampleNames` but no `collectedSampleKeys` | Previously collected name-based specimens remain collected; no journal records are lost |
+
+| Corrupted Field Journal save | Temporarily replace the Field Journal PlayerPrefs JSON with malformed text, then enter a scene | Game continues without a journal-load exception, logs a warning, and leaves the stored payload untouched for diagnosis |
