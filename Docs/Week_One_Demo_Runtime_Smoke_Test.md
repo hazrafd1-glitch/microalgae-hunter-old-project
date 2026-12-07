@@ -401,3 +401,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the previously earned research-credit balance remains unchanged after New Expedition and after restarting the game.
 - [ ] Complete and claim another contract in the new expedition; confirm the new reward adds to the saved balance rather than replacing it.
 - [ ] Confirm repeating the same sample or wildlife scan in one expedition does not duplicate contract progress or reward eligibility.
+
+
+## Lifetime GREEN LAB history versus expedition mission progress
+
+- [ ] Review at least one secured specimen in GREEN LAB and confirm its Field Journal entry shows the review milestone.
+- [ ] Start a New Expedition and confirm the old specimen and its completed review remain in the lifetime archive.
+- [ ] Confirm the Species Codex lifetime slide-review total and already unlocked profiles remain available across the new expedition.
+- [ ] Confirm active campaign slide-review objectives return to zero until samples from the new expedition are reviewed.
+- [ ] Review a new-expedition sample and confirm it increments both lifetime review history and current-expedition campaign progress.
