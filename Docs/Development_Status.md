@@ -382,3 +382,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The main-menu controller no longer listens for ESC in the field, avoiding two competing pause overlays. The established first-person controller remains the single owner of in-field pause behaviour.
 - Character portrait/3D body assets are not yet present or wired. The selection and save/load flow is implemented; the existing optional `CharacterVisuals` root can activate matching DrZ/DrRen/DrAya/DrSfiso child rigs when suitable models are added.
 - Source changes are committed; Unity scene launch order, PlayerPrefs persistence, cursor state, scroll layout and character rig activation still require Play Mode verification.
+
+
+## Wildlife sightings across expeditions
+
+- Field Journal schema v4 now stores a separate `expeditionWildlifeObservationKeys` set alongside the permanent wildlife observation archive. A valid sighting is added to the lifetime journal only once, while the same sighting can count once again in a later expedition.
+- Repeated scans of the same wildlife entry during one expedition do not inflate the optional wildlife contract. Starting a New Expedition clears only the expedition wildlife de-duplication set; permanent wildlife records remain intact.
+- Older saves without the new set seed it from their existing wildlife records, preventing previously archived sightings from being counted as fresh progress immediately after migration. Source-level implementation only; schema migration, repeat-sighting and app-restart behaviour still require Unity Play Mode testing.
