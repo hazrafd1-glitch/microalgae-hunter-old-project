@@ -385,3 +385,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm Mission 12 traceability counts only current-expedition specimen records.
 - [ ] Confirm the consolidated Field Report counts only current-expedition specimens, wildlife, scanner readings, water-quality observations and transects.
 - [ ] Confirm the main secured-sample archive still displays historical records for reference.
+
+
+## Mission 12 traceability ID regression
+
+- [ ] Confirm generated sample IDs in the form `EXP-###-FIELD-###` are recognised as valid traceability IDs.
+- [ ] Confirm Mission 12's list and final filing check use only samples from the active expedition.
+- [ ] Confirm complete samples from an earlier expedition remain visible in the archive but do not satisfy Mission 12 after starting a new expedition.
