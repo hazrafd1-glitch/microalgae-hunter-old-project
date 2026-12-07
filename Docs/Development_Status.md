@@ -828,3 +828,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Habitat labels are trimmed and compared without case sensitivity. Values such as `Freshwater`, `freshwater` and ` Freshwater ` therefore represent one habitat rather than three.
 - Empty or missing habitat labels are ignored; archived records and saved campaign progress are not rewritten.
 - This is a source-level consistency improvement only. Verify mixed-case and whitespace variants in Unity Play Mode before treating the gameplay gate as runtime-tested.
+
+
+## Current-expedition transect review consistency
+
+- Added a read-only Field Journal query for river transect entries recorded during the active expedition; the lifetime archive query remains available unchanged.
+- GREEN LAB's transect review and field report now read current-expedition transects, matching the campaign gate and F1 objective progress rather than displaying older visits as current work.
+- The review heading explicitly identifies the active expedition. Historical transects remain preserved in the lifetime journal archive.
+- Verify that an existing save with four archived transects shows zero current transects after New Expedition, then increments only as the four stations are revisited.
