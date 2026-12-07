@@ -61,10 +61,12 @@ public class CollectAlgae : MonoBehaviour
         public string[] riverTransects;
         public string[] collectedSampleNames;
         public string[] collectedSampleKeys;
+        public string[] expeditionCollectedSampleKeys;
         public string[] riverTransectIds;
     }
     private static readonly HashSet<string> collectedSampleNames = new HashSet<string>();
     private static readonly HashSet<string> collectedSampleKeys = new HashSet<string>();
+    private static readonly HashSet<string> expeditionCollectedSampleKeys = new HashSet<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -124,6 +126,19 @@ public class CollectAlgae : MonoBehaviour
         if (save.collectedSampleKeys != null)
             foreach (string savedKey in save.collectedSampleKeys)
                 if (!string.IsNullOrWhiteSpace(savedKey)) collectedSampleKeys.Add(savedKey);
+        if (save.expeditionCollectedSampleKeys != null)
+        {
+            foreach (string savedKey in save.expeditionCollectedSampleKeys)
+                if (!string.IsNullOrWhiteSpace(savedKey)) expeditionCollectedSampleKeys.Add(savedKey);
+        }
+        else
+        {
+            // Older saves used one permanent collected set. Treat it as the active
+            // expedition once, then allow future expeditions to recollect specimens.
+            foreach (string savedKey in collectedSampleKeys)
+                expeditionCollectedSampleKeys.Add(savedKey);
+            SaveFieldJournal();
+        }
         if (save.riverTransectIds != null)
             foreach (string stationId in save.riverTransectIds)
                 if (!string.IsNullOrWhiteSpace(stationId)) recordedRiverTransects.Add(stationId);
@@ -142,20 +157,47 @@ public class CollectAlgae : MonoBehaviour
     {
         FieldJournalSave save = new FieldJournalSave
         {
-            schemaVersion = 2,
+            schemaVersion = 3,
             samples = fieldJournalEntries.ToArray(),
             fieldObservations = fieldObservationEntries.ToArray(),
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
             riverTransects = riverTransectEntries.ToArray(),
             collectedSampleNames = new string[collectedSampleNames.Count],
             collectedSampleKeys = new string[collectedSampleKeys.Count],
+            expeditionCollectedSampleKeys = new string[expeditionCollectedSampleKeys.Count],
             riverTransectIds = new string[recordedRiverTransects.Count]
         };
         collectedSampleNames.CopyTo(save.collectedSampleNames);
         collectedSampleKeys.CopyTo(save.collectedSampleKeys);
+        expeditionCollectedSampleKeys.CopyTo(save.expeditionCollectedSampleKeys);
         recordedRiverTransects.CopyTo(save.riverTransectIds);
         PlayerPrefs.SetString(FieldJournalSaveKey, JsonUtility.ToJson(save));
         PlayerPrefs.Save();
+    }
+
+    /// <summary>
+    /// Clears only this expedition's specimen collection locks. Lifetime Field Journal
+    /// records and the permanent collected-specimen archive remain intact.
+    /// </summary>
+    public static void BeginNewExpedition()
+    {
+        LoadFieldJournal();
+        expeditionCollectedSampleKeys.Clear();
+        activeSamples.Clear();
+        CollectAlgae[] sceneSamples = FindObjectsOfType<CollectAlgae>();
+        foreach (CollectAlgae sample in sceneSamples)
+        {
+            if (sample == null) continue;
+            sample.collected = false;
+            foreach (Renderer sampleRenderer in sample.GetComponentsInChildren<Renderer>())
+                sampleRenderer.enabled = true;
+            foreach (Collider sampleCollider in sample.GetComponentsInChildren<Collider>())
+                sampleCollider.enabled = true;
+            if (activeSamples.Add(sample))
+                sample.registrationOrder = nextRegistrationOrder++;
+        }
+        InvalidateNearestSampleCache();
+        SaveFieldJournal();
     }
 
     public static int CollectedSampleCount { get { return collectedCount; } }
@@ -224,8 +266,7 @@ public class CollectAlgae : MonoBehaviour
             fieldJournalOpen = false;
         }
 
-        collected = collectedSampleKeys.Contains(GetPersistentSampleKey()) ||
-            (string.IsNullOrWhiteSpace(persistentSampleId) && collectedSampleNames.Contains(sampleName));
+        collected = expeditionCollectedSampleKeys.Contains(GetPersistentSampleKey());
         if (!collected && activeSamples.Add(this))
         {
             registrationOrder = nextRegistrationOrder++;
@@ -463,6 +504,7 @@ public class CollectAlgae : MonoBehaviour
         collected = true;
         collectedSampleNames.Add(sampleName);
         collectedSampleKeys.Add(GetPersistentSampleKey());
+        expeditionCollectedSampleKeys.Add(GetPersistentSampleKey());
         collectedCount = collectedSampleNames.Count;
         InvalidateNearestSampleCache();
         string collectionTool = WeaponSwitch.ActiveToolName;
