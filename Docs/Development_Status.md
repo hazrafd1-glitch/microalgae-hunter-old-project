@@ -889,3 +889,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Wildlife remains optional and is labelled as an optional ecology activity; it is not a prerequisite for the main microalgae campaign.
 - The tracker reads the coordinator's saved state and does not award credits or mutate contract progress.
 - Contract reward claiming remains at the field coordinator, where acceptance and completion are checked before credits are added.
+
+
+## Legacy wildlife observation migration integrity
+
+- Older Field Journal saves may contain lifetime wildlife sightings without a trustworthy active-expedition boundary. Those sightings remain in the permanent archive but are no longer copied into the active-expedition wildlife set during migration.
+- Missing `expeditionWildlifeObservationKeys` is now treated as an empty active-expedition set and immediately persisted, preventing the migration from being repeated on every launch or inflating optional contract progress with historical sightings.
+- New wildlife observations recorded after migration can progress the current expedition normally; lifetime wildlife history remains intact.
