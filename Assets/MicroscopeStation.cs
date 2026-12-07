@@ -746,9 +746,13 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
                     width * 0.42f, 30f), riverRecoveryReportFiled ? "REPORT FILED" : "SUBMIT RIVER RECOVERY REPORT"))
                 {
-                    riverRecoveryReportFiled = true;
-                    SaveCampaignProgress();
-                    statusMessage = "RIVER RECOVERY COMPLETE — GREEN LAB has received the independent baseline training report.";
+                    int currentWildlifeCount = CollectAlgae.GetWildlifeObservationRecords().Length;
+                    if (debriefFiled && CollectAlgae.RiverTransectCount >= 4 && currentWildlifeCount >= 3)
+                    {
+                        riverRecoveryReportFiled = true;
+                        SaveCampaignProgress();
+                        statusMessage = "RIVER RECOVERY COMPLETE — GREEN LAB has received the independent baseline training report.";
+                    }
                 }
                 GUI.enabled = true;
                 if (GUI.Button(new Rect(panel.x + 0.02f * width, panel.yMax - 38f,
@@ -1043,9 +1047,21 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 74f,
                     width * 0.60f, 28f), tidalMangroveReportFiled ? "TIDAL REPORT FILED" : "SUBMIT TIDAL FRONTIER REPORT"))
                 {
-                    tidalMangroveReportFiled = true;
-                    SaveCampaignProgress();
-                    statusMessage = "TIDAL FRONTIER COMPLETE — GREEN LAB has received the mangrove biodiversity training report.";
+                    // Re-read the permanent journal at commit time; the GUI enabled state is not the authority.
+                    string[] currentWildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
+                    bool currentKingfisher = false;
+                    bool currentMudskipper = false;
+                    foreach (string record in currentWildlifeRecords)
+                    {
+                        if (record.IndexOf("Collared Kingfisher", System.StringComparison.OrdinalIgnoreCase) >= 0) currentKingfisher = true;
+                        if (record.IndexOf("Mudskipper", System.StringComparison.OrdinalIgnoreCase) >= 0) currentMudskipper = true;
+                    }
+                    if (currentKingfisher && currentMudskipper)
+                    {
+                        tidalMangroveReportFiled = true;
+                        SaveCampaignProgress();
+                        statusMessage = "TIDAL FRONTIER COMPLETE — GREEN LAB has received the mangrove biodiversity training report.";
+                    }
                 }
                 GUI.enabled = true;
             }
@@ -1065,9 +1081,20 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 106f,
                     width * 0.60f, 28f), canopyWatchReportFiled ? "CANOPY WATCH REPORT FILED" : "SUBMIT CANOPY WATCH REPORT"))
                 {
-                    canopyWatchReportFiled = true;
-                    SaveCampaignProgress();
-                    statusMessage = "CANOPY WATCH COMPLETE — GREEN LAB has received the rainforest biodiversity training report.";
+                    string[] currentWildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
+                    bool currentMonkey = false;
+                    bool currentHornbill = false;
+                    foreach (string record in currentWildlifeRecords)
+                    {
+                        if (record.IndexOf("Proboscis Monkey", System.StringComparison.OrdinalIgnoreCase) >= 0) currentMonkey = true;
+                        if (record.IndexOf("Rhinoceros Hornbill", System.StringComparison.OrdinalIgnoreCase) >= 0) currentHornbill = true;
+                    }
+                    if (currentMonkey && currentHornbill)
+                    {
+                        canopyWatchReportFiled = true;
+                        SaveCampaignProgress();
+                        statusMessage = "CANOPY WATCH COMPLETE — GREEN LAB has received the rainforest biodiversity training report.";
+                    }
                 }
                 GUI.enabled = true;
             }
@@ -1082,9 +1109,16 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 138f,
                     width * 0.60f, 28f), waterwayPulseReportFiled ? "WATERWAY PULSE REPORT FILED" : "SUBMIT WATERWAY PULSE REPORT"))
                 {
-                    waterwayPulseReportFiled = true;
-                    SaveCampaignProgress();
-                    statusMessage = "WATERWAY PULSE COMPLETE — GREEN LAB has received the comparative field training report.";
+                    string[] currentObservations = CollectAlgae.GetFieldObservationRecords();
+                    int currentMeterCount = CountObservationType(currentObservations, "WATER-QUALITY OBSERVATION");
+                    int currentScannerCount = CountObservationType(currentObservations, "BIO-SCANNER SCREENING");
+                    int currentHabitatCount = CountUniqueHabitats(currentObservations);
+                    if (currentMeterCount >= 2 && currentScannerCount >= 2 && currentHabitatCount >= 2)
+                    {
+                        waterwayPulseReportFiled = true;
+                        SaveCampaignProgress();
+                        statusMessage = "WATERWAY PULSE COMPLETE — GREEN LAB has received the comparative field training report.";
+                    }
                 }
                 GUI.enabled = true;
             }
@@ -1096,9 +1130,12 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 170f,
                     width * 0.60f, 28f), riverEstuarySynthesisReportFiled ? "RIVER-TO-ESTUARY REPORT FILED" : "SUBMIT RIVER-TO-ESTUARY REPORT"))
                 {
-                    riverEstuarySynthesisReportFiled = true;
-                    SaveCampaignProgress();
-                    statusMessage = "RIVER-TO-ESTUARY SYNTHESIS COMPLETE — GREEN LAB has received the integrated evidence training report.";
+                    if (CollectAlgae.RiverTransectCount >= 4 && ResearchPrerequisitesComplete && waterwayPulseReportFiled)
+                    {
+                        riverEstuarySynthesisReportFiled = true;
+                        SaveCampaignProgress();
+                        statusMessage = "RIVER-TO-ESTUARY SYNTHESIS COMPLETE — GREEN LAB has received the integrated evidence training report.";
+                    }
                 }
                 GUI.enabled = true;
             }
