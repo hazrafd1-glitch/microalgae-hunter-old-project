@@ -794,7 +794,7 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.54f, panel.yMax - 38f,
                     width * 0.42f, 30f), riverRecoveryReportFiled ? "REPORT FILED" : "SUBMIT RIVER RECOVERY REPORT"))
                 {
-                    if (debriefFiled && CollectAlgae.RiverTransectCount >= 4)
+                    if (debriefFiled && CollectAlgae.ExpeditionRiverTransectCount >= 4)
                     {
                         riverRecoveryReportFiled = true;
                         SaveCampaignProgress();
@@ -820,7 +820,7 @@ public class MicroscopeStation : MonoBehaviour
             bool surveyDone = records.Length >= 3;
             bool microscopeDone = analysed >= 3;
             bool diversityDone = habitatCount >= 3;
-            int transectCount = CollectAlgae.RiverTransectCount;
+            int transectCount = CollectAlgae.ExpeditionRiverTransectCount;
             bool transectsDone = transectCount >= 4;
             string missions = "EXPEDITION RESEARCH OBJECTIVES\n\n" +
                 (surveyDone ? "[COMPLETE] " : "[IN PROGRESS] ") + "1. FIELD SURVEY\nSecure at least 3 field samples. Progress: " + securedTarget + " / 3\n\n" +
@@ -946,7 +946,7 @@ public class MicroscopeStation : MonoBehaviour
                                     : "NEW DEPLOYMENT — Compare water context and preliminary screening across at least two habitats. You need two meter observations and two scanner screenings; existing records count. This is not a real waterway assessment.");
                         if (waterwayPulseReportFiled)
                         {
-                            int synthesisTransects = CollectAlgae.RiverTransectCount;
+                            int synthesisTransects = CollectAlgae.ExpeditionRiverTransectCount;
                             int synthesisSamples = AnalysedSampleCount;
                             bool synthesisReady = synthesisTransects >= 4 && ResearchPrerequisitesComplete;
                             missions += "\n\nMISSION 06 | RIVER-TO-ESTUARY SYNTHESIS\n" +
@@ -1120,13 +1120,13 @@ public class MicroscopeStation : MonoBehaviour
             }
             if (waterwayPulseReportFiled)
             {
-                int synthesisTransects = CollectAlgae.RiverTransectCount;
+                int synthesisTransects = CollectAlgae.ExpeditionRiverTransectCount;
                 bool synthesisReady = synthesisTransects >= 4 && ResearchPrerequisitesComplete;
                 GUI.enabled = synthesisReady && !riverEstuarySynthesisReportFiled;
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 170f,
                     width * 0.60f, 28f), riverEstuarySynthesisReportFiled ? "RIVER-TO-ESTUARY REPORT FILED" : "SUBMIT RIVER-TO-ESTUARY REPORT"))
                 {
-                    if (CollectAlgae.RiverTransectCount >= 4 && ResearchPrerequisitesComplete && waterwayPulseReportFiled)
+                    if (CollectAlgae.ExpeditionRiverTransectCount >= 4 && ResearchPrerequisitesComplete && waterwayPulseReportFiled)
                     {
                         riverEstuarySynthesisReportFiled = true;
                         SaveCampaignProgress();
