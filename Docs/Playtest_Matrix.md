@@ -305,3 +305,7 @@ Use this after significant code or scene changes. Record Pass/Fail, Unity versio
 | Direct field-scene launch fallback | Run SarawakFieldScene directly without title-menu launch flag | Legacy in-scene start menu remains available |
 | Pause menu ownership | Enter field from title menu and press ESC once | Exactly one pause menu opens; ESC does not create a second overlapping overlay |
 | Character visual rig hook | Add optional `CharacterVisuals` with DrZ, DrRen, DrAya and DrSfiso child rigs | Only selected child rig is active; no visual rig is required for menu selection to work |
+
+| Wildlife sighting repeat within one expedition | Scan/observe the same wildlife entry several times during one expedition | Permanent Field Journal stores one lifetime entry and the optional wildlife contract increases only once |
+| Wildlife sighting in a later expedition | Record a wildlife sighting, start a New Expedition, then record the same wildlife entry again | Lifetime journal remains de-duplicated while the new expedition wildlife contract counts the new sighting once |
+| Field Journal schema v4 migration | Load a schema v3 save with wildlife records but no `expeditionWildlifeObservationKeys` | Existing wildlife records remain intact and seed the current expedition de-duplication set; old sightings do not become fresh contract progress |
