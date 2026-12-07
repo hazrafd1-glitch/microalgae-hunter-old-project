@@ -66,6 +66,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
     public static void ClearSavedContractProgress()
     {
+        if (panelOwner != null) panelOwner.ClosePanel();
         PlayerPrefs.DeleteKey(SavePrefix + "wildlifeAccepted");
         PlayerPrefs.DeleteKey(SavePrefix + "sampleAccepted");
         PlayerPrefs.DeleteKey(SavePrefix + "wildlifeClaimed");
