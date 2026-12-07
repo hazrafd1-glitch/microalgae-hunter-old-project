@@ -10,7 +10,7 @@ This checklist is the release gate for a standalone Windows build. A successful 
 4. Open `Assets/Scenes/Sarawak/SarawakFieldScene.unity`.
 5. Run **Microalgae Hunter → Gameplay → Setup Playable FPS + Field Samples**.
 6. Save the scene. Confirm that the player, camera, four research tools, six field samples, GREEN LAB, river, bridge and BLACKWATER area are present.
-7. After checking the scene, use **Microalgae Hunter → Build → Set Sarawak as Startup Scene**. This places Sarawak first and preserves the other enabled scenes. Do not remove the original sample scenes from the project.
+7. Keep **MainMenu** as enabled Build Settings scene 0 and **SarawakFieldScene** as enabled scene 1. The title menu launches the field scene; preserve other enabled scenes after these two. Do not remove original sample scenes from the project.
 
 ## 2. Required Play Mode checks
 
@@ -57,7 +57,7 @@ A release is ready only when the scene has been tested in Play Mode, a Windows b
 
 ## Current status
 
-The source scripts and Editor scene-generation tools are maintained in GitHub. The Sarawak scene is generated locally by the Editor menu and must be saved and tested in Unity. No standalone Windows executable is claimed by this checklist.
+The source scripts and Editor scene-generation tools are maintained in GitHub. The Sarawak scene is generated locally by the Editor menu and must be saved and tested in Unity. A Windows x64 build workflow is now provided under **Microalgae Hunter → Build → Build Windows x64 Release**. It has not yet been run in the user's Unity Editor; no standalone Windows executable is currently claimed.
 
 
 ## One-week demo target
@@ -87,3 +87,8 @@ The game direction now includes habitat exploration and scientific specimen coll
 - The threat controller now gates pursuit and attacks on a line-of-sight raycast, and the scanner's default disruption window is three seconds.
 - Verify that cover blocks detection and attacks, open sight restores pursuit, and the player can complete capture/disable before disruption expires.
 - This is not NavMesh navigation; validate the generated level layout for narrow passages, obstacles and inaccessible threats.
+
+
+## Automated Windows build workflow
+
+The Editor command **Microalgae Hunter → Build → Build Windows x64 Release** checks that MainMenu and SarawakFieldScene are enabled at indices 0 and 1, switches to Windows x64 when needed, builds to the ignored Builds/Windows/ folder, reports the Unity build summary and writes a player README after a successful build. It does not replace the preflight validator or Play Mode testing. The generated folder must be tested outside the Editor and distributed as a complete folder/archive, not as the EXE alone.
