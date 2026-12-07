@@ -8,7 +8,7 @@ public class GunShoot : MonoBehaviour
 {
     [Header("Bio-Scanner")]
     [Min(1f)] public float range = 100f;
-    [Min(0f)] public float disruptionDuration = 1.5f;
+    [Min(0f)] public float disruptionDuration = 3f;
     [Min(0.1f)] public float pulseCooldown = 2f;
     private float nextPulseTime;
     public GameObject muzzleFlash;
@@ -89,7 +89,7 @@ public class GunShoot : MonoBehaviour
                 sample.DisplayScannerObservation();
 
             // The bio-scanner is a defensive field instrument, not a firearm.
-            // Its pulse briefly disrupts the fictional facility threat without injuring it.
+            // Its pulse creates a short, non-injurious window to approach and capture/disable the threat.
             EnemyHealth enemy = hit.collider.GetComponentInParent<EnemyHealth>();
             if (enemy != null)
                 enemy.ApplyScannerDisruption(disruptionDuration);
