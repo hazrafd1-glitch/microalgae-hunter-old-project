@@ -820,3 +820,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - River recovery and river-to-estuary synthesis mission requirements now read current-expedition transect progress rather than the lifetime archive count.
 - Transect interaction components detect expedition-generation changes and become available again without requiring a scene reload.
 - Unity Play Mode checks remain required for save migration, repeated expeditions, station prompt refresh and report-gating behavior.
+
+
+## Normalized habitat evidence and mission consistency
+
+- Centralized distinct-habitat counting in the Field Journal collection system so the objective tracker, GREEN LAB research gate, progress summary and sample-traceability review use consistent rules.
+- Habitat labels are trimmed and compared without case sensitivity. Values such as `Freshwater`, `freshwater` and ` Freshwater ` therefore represent one habitat rather than three.
+- Empty or missing habitat labels are ignored; archived records and saved campaign progress are not rewritten.
+- This is a source-level consistency improvement only. Verify mixed-case and whitespace variants in Unity Play Mode before treating the gameplay gate as runtime-tested.
