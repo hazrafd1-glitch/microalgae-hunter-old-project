@@ -269,10 +269,10 @@ public class CollectAlgae : MonoBehaviour
         string name = string.IsNullOrWhiteSpace(researcherName) ? "Researcher" : researcherName.Trim();
         string researcherRole = string.IsNullOrWhiteSpace(role) ? "Research team member" : role.Trim();
         string note = string.IsNullOrWhiteSpace(rescueNote) ? "Returned safely to the research team." : rescueNote.Trim();
-        researcherRescueEntries.Add(name + "\\nROLE: " + researcherRole +
-            "\\nRESCUE STATUS: Safe — reunited with the research team." +
-            "\\nFIELD NOTE: " + note +
-            "\\nRECORD TYPE: Fictional campaign event; not a real-world personnel or incident report.");
+        researcherRescueEntries.Add(name + "\nROLE: " + researcherRole +
+            "\nRESCUE STATUS: Safe — reunited with the research team." +
+            "\nFIELD NOTE: " + note +
+            "\nRECORD TYPE: Fictional campaign event; not a real-world personnel or incident report.");
         SaveFieldJournal();
         latestCollectionMessage = "RESEARCHER RESCUE ADDED TO FIELD JOURNAL — " + name.ToUpperInvariant();
         latestCollectionMessageTime = Time.unscaledTime;
@@ -792,9 +792,9 @@ public class CollectAlgae : MonoBehaviour
             content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
         if (researcherRescueEntries.Count > 0)
         {
-            content += "\\n\\nBLACKWATER RESEARCHER RESCUES";
+            content += "\n\nBLACKWATER RESEARCHER RESCUES";
             for (int i = 0; i < researcherRescueEntries.Count; i++)
-                content += "\\n\\n" + (i + 1) + ". " + researcherRescueEntries[i];
+                content += "\n\n" + (i + 1) + ". " + researcherRescueEntries[i];
         }
         if (wildlifeObservationEntries.Count > 0)
         {
