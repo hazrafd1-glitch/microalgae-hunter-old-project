@@ -523,3 +523,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added clickable GUI controls to accept the Living River Survey and Microalgae Baseline contracts, claim completed rewards, and close the coordinator panel. Existing keyboard shortcuts (7, 8, C, E) remain available.
 - Acceptance buttons change to an accepted state and cannot accept the same contract twice. The claim button invokes the existing guarded reward-claim routine before closing the panel; incomplete contracts remain unclaimed.
 - Source-level checks only. Verify button sizing and mouse interaction at supported resolutions and confirm pause/cursor restoration in Unity Play Mode.
+
+
+## Expedition contract anti-duplication safeguards
+
+- Field Coordinator progress now records stable sample identities and wildlife observation record IDs, rather than blindly incrementing counters for every incoming callback. Repeated submissions of the same ID during an expedition cannot inflate contract progress.
+- The identity sets are persisted with the existing contract save data and cleared only when New Expedition resets optional contract progress. Existing saves remain compatible: their saved numeric counters are retained, while new identity tracking starts empty.
+- Sample collection passes its persistent specimen key; wildlife journaling passes the exact observation record. The Field Journal's existing per-expedition de-duplication remains in place as an additional guard.
+- Source-level verification only. Confirm repeat interaction behaviour, legacy-save migration, New Expedition reset, and PlayerPrefs round trips in Unity Play Mode.
