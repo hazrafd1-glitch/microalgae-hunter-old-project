@@ -336,3 +336,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - A complete record must include a sample ID, habitat, scenario time, collection equipment, method note and sample-quality note. At least three complete records from three different habitats are required to file the report.
 - The panel marks records for review and explains why traceable metadata, method limitations, labelling, preservation guidance and rinsing equipment between sites matter. It states that records are simulated and real sampling requires permission and approved protocols.
 - Report state is session-level. Unity Play Mode, UI layout, accessibility and save persistence remain unverified.
+
+
+## Campaign Save Progress — PlayerPrefs v1
+
+- `MicroscopeStation` now restores and saves the campaign report milestones, the three GREEN LAB evidence-investigation answers, completed training-drill flags and analysed sample record references using Unity PlayerPrefs.
+- Progress is written immediately when a supported milestone changes and explicitly flushed with `PlayerPrefs.Save()`. Analysed record strings are stored as a JSON payload and restored only when the corresponding field sample still exists in `CollectAlgae`.
+- `ClearSavedCampaignProgress()` is an explicit reset hook for a future settings/new-game flow; it is not called automatically.
+- Important limitation: this does not yet persist the underlying Field Journal collection data, wildlife observations, transects, active quiz question positions, or a cloud/account save. A fresh game installation or cleared PlayerPrefs will reset local progress. Test scene reload, application restart, and reset behaviour in Unity before release.
