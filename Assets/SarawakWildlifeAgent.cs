@@ -91,7 +91,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
 
         observationPromptPosition = new Vector2(
             Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f),
-            Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f));
+            Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Mathf.Max(80f, Screen.height - 116f)));
         observationPromptText = commonName + "\n" + scientificName +
             "\n" + observationNote + "\nHabitat context only — not a microalgae or water-quality test." +
             (observationLogged
