@@ -312,21 +312,36 @@ public class CollectAlgae : MonoBehaviour
             return "FIELD CONTEXT: No secured specimen record is available.";
 
         string[] lines = sampleRecord.Split('\n');
-        string sampleName = lines.Length > 0 ? lines[0].Trim() : "";
+        string sampleId = "";
+        foreach (string line in lines)
+        {
+            if (line.StartsWith("SAMPLE ID: ", System.StringComparison.Ordinal))
+            {
+                sampleId = line.Substring("SAMPLE ID: ".Length).Trim();
+                break;
+            }
+        }
         bool habitatLogged = sampleRecord.Contains("\nHABITAT: ");
         bool scannerLogged = false;
         bool waterContextLogged = false;
-        string scannerPrefix = "BIO-SCANNER SCREENING — " + sampleName + "\n";
-        string waterPrefix = "WATER-QUALITY OBSERVATION — " + sampleName + "\n";
 
-        foreach (string observation in fieldObservationEntries)
+        // Stable per-scene sample IDs prevent two specimens with the same display name
+        // from inheriting one another's scanner or water-reading observations.
+        if (!string.IsNullOrEmpty(sampleId))
         {
-            if (observation.StartsWith(scannerPrefix, System.StringComparison.Ordinal))
-                scannerLogged = true;
-            else if (observation.StartsWith(waterPrefix, System.StringComparison.Ordinal))
-                waterContextLogged = true;
+            string sampleIdLine = "\nSAMPLE ID: " + sampleId + "\n";
+            foreach (string observation in fieldObservationEntries)
+            {
+                if (observation.Contains(sampleIdLine))
+                {
+                    if (observation.StartsWith("BIO-SCANNER SCREENING — ", System.StringComparison.Ordinal))
+                        scannerLogged = true;
+                    else if (observation.StartsWith("WATER-QUALITY OBSERVATION — ", System.StringComparison.Ordinal))
+                        waterContextLogged = true;
+                }
 
-            if (scannerLogged && waterContextLogged) break;
+                if (scannerLogged && waterContextLogged) break;
+            }
         }
 
         return "FIELD CONTEXT  |  Habitat: " + (habitatLogged ? "logged" : "not logged") +
@@ -372,6 +387,11 @@ public class CollectAlgae : MonoBehaviour
             ? "name:" + GetSafeSampleName()
             : "id:" + persistentSampleId.Trim();
         return stableId;
+    }
+
+    private string GetFieldSampleId()
+    {
+        return "FIELD-" + registrationOrder.ToString("000");
     }
 
     private void OnEnable()
@@ -591,6 +611,7 @@ public class CollectAlgae : MonoBehaviour
         nextScannerObservationTime = Time.unscaledTime + 1.25f;
         string displayName = GetSafeSampleName();
         string observation = "BIO-SCANNER SCREENING — " + displayName +
+            "\nSAMPLE ID: " + GetFieldSampleId() +
             "\nHABITAT: " + habitatType +
             "\nFIELD MORPHOLOGY CLUE: " + fieldMorphologyClue +
             "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
@@ -619,6 +640,7 @@ public class CollectAlgae : MonoBehaviour
         {
             string displayName = GetSafeSampleName();
             string observation = "WATER-QUALITY OBSERVATION — " + displayName +
+                "\nSAMPLE ID: " + GetFieldSampleId() +
                 "\nHABITAT: " + habitatType +
                 "\nSIMULATED READINGS: " + FormatMeasurements() +
                 "\nINTERPRETATION: These readings describe this training scenario only. Compare sites and sampling conditions; do not use pH, salinity or turbidity alone to identify organisms or diagnose pollution.";
@@ -653,7 +675,7 @@ public class CollectAlgae : MonoBehaviour
         string collectionMethod = collectionTool == "Plankton_Net"
             ? "PLANKTON NET — concentrates plankton from a water sample; mesh size affects what is retained."
             : "WATER SAMPLING BOTTLE — collect a labelled water sample for laboratory processing.";
-        string sampleId = "FIELD-" + registrationOrder.ToString("000");
+        string sampleId = GetFieldSampleId();
         string fieldTime = "T+" + Time.timeSinceLevelLoad.ToString("0") + " s (scenario elapsed time)";
         string handlingChecklist = "FIELD HANDLING: Label the container with sample ID, habitat, date/time and collector details in a real survey. Keep samples appropriately preserved for the target analysis, record any deviations, and rinse equipment between sites to reduce cross-contamination.";
         string qualityCaution = collectionTool == "Plankton_Net"
