@@ -28,6 +28,34 @@ public class BlackwaterRescueScientist : MonoBehaviour
     public bool requiresEvidenceTransmission = true;
 
     private static readonly HashSet<string> rescuedResearcherIds = new HashSet<string>();
+    private const string RescueProgressSaveKey = "MicroalgaeHunter.BlackwaterRescue.v1.ids";
+    private static bool rescueProgressLoaded;
+
+    private static void EnsureCampaignProgressLoaded()
+    {
+        if (rescueProgressLoaded) return;
+        rescueProgressLoaded = true;
+        rescuedResearcherIds.Clear();
+        string savedIds = PlayerPrefs.GetString(RescueProgressSaveKey, "");
+        if (string.IsNullOrEmpty(savedIds)) return;
+        string[] ids = savedIds.Split('|');
+        for (int i = 0; i < ids.Length; i++)
+            if (!string.IsNullOrWhiteSpace(ids[i])) rescuedResearcherIds.Add(ids[i]);
+    }
+
+    private static void SaveCampaignProgress()
+    {
+        PlayerPrefs.SetString(RescueProgressSaveKey, string.Join("|", new List<string>(rescuedResearcherIds).ToArray()));
+        PlayerPrefs.Save();
+    }
+
+    public static void ResetCampaignRescueProgress()
+    {
+        rescuedResearcherIds.Clear();
+        rescueProgressLoaded = true;
+        PlayerPrefs.DeleteKey(RescueProgressSaveKey);
+        PlayerPrefs.Save();
+    }
     private static string latestRescueMessage = "";
     private static float latestRescueMessageTime;
     private static BlackwaterRescueScientist guiOwner;
@@ -45,7 +73,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private bool previousDialogueCursorVisible;
 
     public const int RequiredResearcherCount = 4;
-    public static int RescuedResearcherCount { get { return rescuedResearcherIds.Count; } }
+    public static int RescuedResearcherCount { get { EnsureCampaignProgressLoaded(); return rescuedResearcherIds.Count; } }
     public static bool AllResearchersRescued { get { return RescuedResearcherCount >= RequiredResearcherCount; } }
     public bool IsRescued { get { return rescued; } }
 
@@ -53,6 +81,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private static void ResetSessionProgress()
     {
         rescuedResearcherIds.Clear();
+        rescueProgressLoaded = false;
         latestRescueMessage = "";
         latestRescueMessageTime = 0f;
         guiOwner = null;
@@ -68,6 +97,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
     private void Awake()
     {
+        EnsureCampaignProgressLoaded();
         researcherId = string.IsNullOrWhiteSpace(researcherName) ? gameObject.name : researcherName.Trim();
         rescued = rescuedResearcherIds.Contains(researcherId);
         if (guiOwner == null) guiOwner = this;
@@ -144,6 +174,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
         RestoreDialogueControl();
         target.rescued = true;
         rescuedResearcherIds.Add(target.researcherId);
+        SaveCampaignProgress();
         CollectAlgae.RecordResearcherRescue(target.researcherId, target.researcherName,
             target.researcherRole, target.rescueMessage);
         latestRescueMessage = target.researcherName.ToUpper() + " RESCUED — " + target.rescueMessage +
