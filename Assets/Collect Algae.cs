@@ -84,6 +84,7 @@ public class CollectAlgae : MonoBehaviour
     private static readonly HashSet<string> expeditionWildlifeObservationKeys = new HashSet<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
+    private static Vector2 fallbackCardScrollPosition;
     private static float latestCollectionMessageTime;
     private float previousTimeScale = 1f;
     private CursorLockMode previousCursorLock;
@@ -963,7 +964,7 @@ public class CollectAlgae : MonoBehaviour
     private void DrawFallbackInfoCard()
     {
         float width = Mathf.Min(560f, Screen.width - 32f);
-        float height = Mathf.Min(440f, Screen.height - 40f);
+        float height = Mathf.Min(500f, Screen.height - 40f);
         Rect panel = new Rect((Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f, width, height);
 
@@ -973,8 +974,8 @@ public class CollectAlgae : MonoBehaviour
 
         GUI.Label(new Rect(panel.x + 24f, panel.y + 22f, width - 48f, 48f),
             measurementOnly ? "PORTABLE WATER-QUALITY METER" : "FIELD SPECIMEN ANALYSIS", fallbackCardTitleStyle);
-        GUI.Label(new Rect(panel.x + 32f, panel.y + 78f, width - 64f, 210f),
-            sampleName + "\n\nHABITAT: " + habitatType +
+
+        string cardText = sampleName + "\n\nHABITAT: " + habitatType +
             "\n\nSIMULATED FIELD READINGS\n" + FormatMeasurements() +
             "\n\nFIELD MORPHOLOGY CLUE\n" + fieldMorphologyClue +
             "\n\nGREEN LAB TASK\n" + microscopyTask +
@@ -982,8 +983,14 @@ public class CollectAlgae : MonoBehaviour
             "\n\nFIELD NOTE\n" + learningNote +
             (measurementOnly
                 ? "\n\nMETER READOUT — illustrative scenario values only; this game does not connect to a real sensor. Record the conditions, then use a labelled bottle or plankton net to secure a sample."
-                : "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed."),
-            body);
+                : "\n\nThese illustrative game values are not real measurements. Field readings alone cannot identify a microalgae species; microscopy and appropriate laboratory methods are needed.");
+
+        Rect viewport = new Rect(panel.x + 32f, panel.y + 78f, width - 64f, height - 158f);
+        float contentHeight = fallbackCardBodyStyle.CalcHeight(new GUIContent(cardText), viewport.width - 16f);
+        Rect content = new Rect(0f, 0f, viewport.width - 16f, Mathf.Max(viewport.height, contentHeight + 12f));
+        fallbackCardScrollPosition = GUI.BeginScrollView(viewport, fallbackCardScrollPosition, content);
+        GUI.Label(new Rect(0f, 0f, content.width, contentHeight), cardText, fallbackCardBodyStyle);
+        GUI.EndScrollView();
 
         if (GUI.Button(new Rect(panel.x + width * 0.2f, panel.y + height - 62f,
             width * 0.6f, 42f), measurementOnly ? "CLOSE READOUT  [E]" : "SECURE SAMPLE  [E]", fallbackCardButtonStyle))
