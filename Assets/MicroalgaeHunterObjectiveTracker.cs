@@ -73,12 +73,18 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
         else if (!BlackwaterEvidenceTerminal.EvidenceTransmitted ||
                  !BlackwaterRescueScientist.AllResearchersRescued)
         {
-            text += "CURRENT OBJECTIVE\nEnter BLACKWATER when clearance is granted. Review and transmit the field log, then rescue the research team.\n";
-            text += "Remember: capture security, disable drones and rescue scientists — no kills required.";
+            text += "CURRENT OBJECTIVE  |  BLACKWATER\n";
+            text += (BlackwaterEvidenceTerminal.EvidenceTransmitted
+                ? "[DONE] Field log transmitted to GREEN LAB\n"
+                : "[NEXT] Review all 3 fragments, recover the field log and transmit it to GREEN LAB\n");
+            text += ProgressLine("Assist missing researchers", BlackwaterRescueScientist.RescuedResearcherCount, BlackwaterRescueScientist.RequiredResearcherCount) + "\n";
+            text += "Use E to interact. Capture security, disable drones and rescue scientists — no kills required.";
         }
         else if (!MicroscopeStation.CampaignDebriefFiled)
         {
-            text += "CURRENT OBJECTIVE\nReturn to GREEN LAB. Complete the three evidence conclusions and file the field debrief.";
+            text += "CURRENT OBJECTIVE  |  GREEN LAB\n";
+            text += "[DONE] Field log transmitted\n[DONE] All four researchers safe\n";
+            text += "Open the GREEN LAB story dossier, verify all 3 post-rescue evidence conclusions, then file the final field debrief.";
         }
         else if (!BlackwaterDirectorEncounter.IsDirectorSecured)
         {
@@ -111,13 +117,16 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
     {
         if (!visible || Time.timeScale <= 0f) return;
         EnsureStyles();
-        float width = Mathf.Clamp(Screen.width * 0.31f, 300f, 430f);
-        float height = Mathf.Clamp(Screen.height * 0.36f, 205f, 285f);
+        float width = Mathf.Clamp(Screen.width * 0.34f, 310f, 470f);
+        width = Mathf.Min(width, Screen.width - 36f);
+        string objectiveText = BuildObjectiveText();
+        float contentHeight = bodyStyle.CalcHeight(new GUIContent(objectiveText), width - 28f);
+        float height = Mathf.Min(Screen.height - 36f, Mathf.Max(220f, contentHeight + 62f));
         Rect panel = new Rect(18f, 18f, width, height);
         GUI.Box(panel, GUIContent.none, panelStyle);
         GUI.Label(new Rect(panel.x + 14f, panel.y + 10f, width - 28f, 25f),
             "MICROALGAE HUNTER  |  F1 HIDE", titleStyle);
-        GUI.Label(new Rect(panel.x + 14f, panel.y + 39f, width - 28f, height - 52f),
-            BuildObjectiveText(), bodyStyle);
+        GUI.Label(new Rect(panel.x + 14f, panel.y + 39f, width - 28f, height - 50f),
+            objectiveText, bodyStyle);
     }
 }
