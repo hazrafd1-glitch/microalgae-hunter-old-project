@@ -313,3 +313,6 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm status changes do not duplicate, rewrite or remove the original Field Journal sample record.
 - [ ] Confirm all stage labels state or preserve the caution that they do not establish species identity or toxin status.
 - [ ] Restart the scene/application and confirm progress is restored from existing Field Journal and campaign saves.
+
+- [ ] Confirm the Field Journal overview counts update after sample collection, scanner/meter observations and GREEN LAB review; close/reopen the journal and verify counts remain consistent.
+- [ ] Confirm the new overview line does not overlap the scrollable record area or the close button at 1920x1080, 1280x720 and 800x480.
