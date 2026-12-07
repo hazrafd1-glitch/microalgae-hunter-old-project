@@ -372,6 +372,16 @@ public class CollectAlgae : MonoBehaviour
         return wildlifeObservationEntries.ToArray();
     }
 
+    /// <summary>
+    /// Returns sightings counted for the active expedition only.
+    /// The permanent wildlife archive remains available through GetWildlifeObservationRecords().
+    /// </summary>
+    public static string[] GetCurrentExpeditionWildlifeObservationRecords()
+    {
+        LoadFieldJournal();
+        return expeditionWildlifeObservationKeys.ToArray();
+    }
+
     public static string[] GetFieldObservationRecords()
     {
         LoadFieldJournal();
