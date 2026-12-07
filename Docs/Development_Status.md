@@ -735,3 +735,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The post-rescue evidence-review controls scale their vertical spacing for shorter game windows, keeping the three evidence choices, feedback and debrief action within the panel more reliably.
 - The completion message has been shortened to keep the next action clear without crowding the final buttons.
 - Source-level verification only. Test 1920x1080, 1280x720 and 800x480 in Unity Play Mode, including all three evidence tabs, wrong answers, completed tabs and debrief filing.
+
+
+## BLACKWATER interaction HUD and evidence-terminal responsiveness
+
+- The BLACKWATER evidence terminal now scales its panel spacing and control positions against the available window dimensions, rather than relying entirely on fixed 650x520 layout coordinates. Its evidence text remains scrollable.
+- Threat interaction prompts now anchor near the lower screen edge and use a width constrained by the current window. HUD styles refresh after a resolution/window-size change so font sizing does not remain cached from the previous display size.
+- Source-level verification only: confirm the evidence tabs, clue text, scroll area and recover/transmit action remain usable at 1920x1080, 1280x720, 800x480 and a narrow window. Confirm capture/disable prompts remain readable and do not cover the crosshair or objective tracker. No Unity Play Mode or build test has been run.
