@@ -150,73 +150,23 @@ public static class SarawakFieldSceneBuilder
             "OK");
     }
 
-    private static Texture2D GetOrCreateTerrainTexture(string fileName, string assetNa        Texture2D forestGround = GetOrCreateTerrainTexture(
-            "SarawakRainforestGround.png", "Sarawak Rainforest Ground",
-            new Color(0.12f, 0.19f, 0.10f), new Color(0.30f, 0.34f, 0.19f),
-            new Color(0.20f, 0.16f, 0.10f), 0.075f);
-        Texture2D wetBankGround = GetOrCreateTerrainTexture(
-            "SarawakWetRiverbankGround.png", "Sarawak Wet Riverbank Ground",
-            new Color(0.075f, 0.095f, 0.065f), new Color(0.19f, 0.17f, 0.105f),
-            new Color(0.11f, 0.13f, 0.09f), 0.092f);
-        Texture2D compactedGround = GetOrCreateTerrainTexture(
-            "SarawakCompactedEarth.png", "Sarawak Compacted Earth",
-            new Color(0.19f, 0.14f, 0.085f), new Color(0.34f, 0.26f, 0.15f),
-            new Color(0.25f, 0.19f, 0.12f), 0.068f);
-
-        TerrainLayer forestLayer = GetOrCreateTerrainLayer(
-            "SarawakRainforestGround.terrainlayer", forestGround, new Vector2(34f, 34f));
-        TerrainLayer bankLayer = GetOrCreateTerrainLayer(
-            "SarawakWetRiverbankGround.terrainlayer", wetBankGround, new Vector2(19f, 19f));
-        TerrainLayer earthLayer = GetOrCreateTerrainLayer(
-            "SarawakCompactedEarth.terrainlayer", compactedGround, new Vector2(12f, 12f));
-
-        TerrainData paintedData = terrain.terrainData;
-        paintedData.terrainLayers = new TerrainLayer[] { forestLayer, bankLayer, earthLayer };
-        paintedData.alphamapResolution = 256;
-        int alphaResolution = paintedData.alphamapResolution;
-        float[,,] groundWeights = new float[alphaResolution, alphaResolution, 3];
-
-        // Paint distinct natural ground zones: damp sediment beside the river,
-        // compacted footpaths and research clearings, and rainforest floor elsewhere.
-        // The path band follows the same meandering river-distance field as the scene.
-        Vector2[] clearingCentres = {
-            new Vector2(0f, 28f),
-            new Vector2(92f, -105f),
-            new Vector2(-145f, 170f)
-        };
-        for (int y = 0; y < alphaResolution; y++)
+    private static void ApplySarawakTerrainLook(Terrain terrain, bool addHills)
+    {
+        string texturePath = SceneFolder + "/SarawakRainforestGround.png";
+        Texture2D ground = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        if (ground == null)
         {
-            float worldZ = terrain.transform.position.z +
-                (y / (float)(alphaResolution - 1)) * paintedData.size.z;
-            for (int x = 0; x < alphaResolution; x++)
+            const int size = 256;
+            ground = new Texture2D(size, size, TextureFormat.RGB24, true);
+            ground.name = "Sarawak Rainforest Ground";
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
             {
-                float worldX = terrain.transform.position.x +
-                    (x / (float)(alphaResolution - 1)) * paintedData.size.x;
-                float riverDistance = DistanceToRiver(new Vector2(worldX, worldZ));
-                float wetBank = 1f - Mathf.SmoothStep(7f, 18f, riverDistance);
-                float trailBand = Mathf.SmoothStep(13f, 18f, riverDistance) *
-                    (1f - Mathf.SmoothStep(25f, 31f, riverDistance));
-
-                float clearingDistance = float.MaxValue;
-                Vector2 world = new Vector2(worldX, worldZ);
-                for (int i = 0; i < clearingCentres.Length; i++)
-                    clearingDistance = Mathf.Min(clearingDistance,
-                        Vector2.Distance(world, clearingCentres[i]));
-                float clearing = 1f - Mathf.SmoothStep(20f, 39f, clearingDistance);
-
-                float earth = Mathf.Max(trailBand, clearing) * (1f - wetBank * 0.72f);
-                float bank = wetBank * 0.82f;
-                float forest = Mathf.Max(0.04f, 1f - bank - earth);
-                float total = forest + bank + earth;
-                groundWeights[y, x, 0] = forest / total;
-                groundWeights[y, x, 1] = bank / total;
-                groundWeights[y, x, 2] = earth / total;
-            }
-        }
-        paintedData.SetAlphamaps(0, 0, groundWeights);
-        EditorUtility.SetDirty(paintedData);
-
-2f + detail * 0.12f);
+                for (int x = 0; x < size; x++)
+                {
+                    float n = Mathf.PerlinNoise(x * 0.075f, y * 0.075f);
+                    float detail = Mathf.PerlinNoise(x * 0.23f + 17f, y * 0.23f + 9f);
+                    float shade = Mathf.Clamp01(0.72f + n * 0.22f + detail * 0.12f);
                     Color soil = Color.Lerp(new Color(0.12f, 0.19f, 0.10f), new Color(0.30f, 0.34f, 0.19f), shade);
                     if (detail > 0.78f) soil = Color.Lerp(soil, new Color(0.20f, 0.16f, 0.10f), 0.28f);
                     pixels[y * size + x] = soil;
