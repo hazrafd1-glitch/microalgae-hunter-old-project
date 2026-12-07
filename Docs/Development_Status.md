@@ -508,3 +508,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 
 
 - Hardened Field Journal read paths so sample, wildlife, field-observation and transect getters load persisted records before returning data; public record-count properties now do the same. This avoids an empty or stale in-memory view when campaign systems query the journal before a scene component has initialized. Bio-scanner observations now explicitly avoid writing duplicate identical screening records and display an "already recorded" message on repeat scans. Scanner and sample-card interactions also ensure the journal has loaded before changing it. Source-level brace and method checks passed; restart persistence, scan UI feedback and scene ordering still require Unity Play Mode verification.
+
+
+## Field Journal sample identity and repeat-observation safeguards
+
+- Added a safe display-name fallback for specimens whose sample name is blank or null, preventing the persistent sample-key path and collection archive from throwing a null-reference error. Existing named samples retain their legacy `name:` identity, and explicitly configured persistent IDs remain preferred.
+- Water-quality training observations now use the same exact-record de-duplication safeguard as bio-scanner observations. Reopening the same measurement-only sample with unchanged scenario readings no longer fills the permanent Field Journal with duplicate entries; the player receives a clear already-logged message. Changed readings still produce a distinct record.
+- Collection records and feedback use the safe display name, keeping incomplete Inspector data from producing blank archive headings.
+- Source-level checks only. Confirm Unity compilation, blank-name fallback, repeat measurement interactions, and save/reload behaviour in Play Mode.
