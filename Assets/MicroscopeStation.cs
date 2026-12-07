@@ -285,6 +285,16 @@ public class MicroscopeStation : MonoBehaviour
     /// Clears campaign mission and slide-review progress while deliberately preserving
     /// the persistent Field Journal and secured specimen history.
     /// </summary>
+    /// <summary>
+    /// Starts a clean campaign expedition while preserving the permanent Field Journal,
+    /// secured specimen history, wildlife log and river transect archive.
+    /// Connect this method to an explicit New Expedition confirmation in the menu.
+    /// </summary>
+    public static void BeginNewExpedition()
+    {
+        ClearSavedCampaignProgress();
+    }
+
     public static void ClearSavedCampaignProgress()
     {
         string[] keys = {
