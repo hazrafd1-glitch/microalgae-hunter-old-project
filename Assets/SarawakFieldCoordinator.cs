@@ -23,6 +23,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private static bool wildlifeRewardClaimed;
     private static bool sampleRewardClaimed;
     private static int researchCredits;
+    private static int expeditionSampleCount;
+    private static int expeditionWildlifeCount;
     private static bool panelOpen;
     private static SarawakFieldCoordinator panelOwner;
     private float previousTimeScale = 1f;
@@ -30,8 +32,22 @@ public class SarawakFieldCoordinator : MonoBehaviour
     private bool previousCursorVisible;
     private bool showInteractionPrompt;
 
-    private static int WildlifeProgress { get { return CollectAlgae.WildlifeObservationCount; } }
-    private static int SampleProgress { get { return CollectAlgae.CollectedSampleCount; } }
+    private static int WildlifeProgress { get { return expeditionWildlifeCount; } }
+    private static int SampleProgress { get { return expeditionSampleCount; } }
+
+    public static void RecordExpeditionSample()
+    {
+        LoadProgress();
+        expeditionSampleCount++;
+        SaveProgress();
+    }
+
+    public static void RecordExpeditionWildlifeObservation()
+    {
+        LoadProgress();
+        expeditionWildlifeCount++;
+        SaveProgress();
+    }
 
     private Camera playerCamera;
     private float nextCameraRetryTime;
@@ -52,6 +68,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         wildlifeRewardClaimed = PlayerPrefs.GetInt(SavePrefix + "wildlifeClaimed", 0) == 1;
         sampleRewardClaimed = PlayerPrefs.GetInt(SavePrefix + "sampleClaimed", 0) == 1;
         researchCredits = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "credits", 0));
+        expeditionSampleCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionSamples", 0));
+        expeditionWildlifeCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionWildlife", 0));
     }
 
     private static void SaveProgress()
@@ -61,6 +79,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         PlayerPrefs.SetInt(SavePrefix + "wildlifeClaimed", wildlifeRewardClaimed ? 1 : 0);
         PlayerPrefs.SetInt(SavePrefix + "sampleClaimed", sampleRewardClaimed ? 1 : 0);
         PlayerPrefs.SetInt(SavePrefix + "credits", Mathf.Max(0, researchCredits));
+        PlayerPrefs.SetInt(SavePrefix + "expeditionSamples", Mathf.Max(0, expeditionSampleCount));
+        PlayerPrefs.SetInt(SavePrefix + "expeditionWildlife", Mathf.Max(0, expeditionWildlifeCount));
         PlayerPrefs.Save();
     }
 
@@ -72,12 +92,16 @@ public class SarawakFieldCoordinator : MonoBehaviour
         PlayerPrefs.DeleteKey(SavePrefix + "wildlifeClaimed");
         PlayerPrefs.DeleteKey(SavePrefix + "sampleClaimed");
         PlayerPrefs.DeleteKey(SavePrefix + "credits");
+        PlayerPrefs.DeleteKey(SavePrefix + "expeditionSamples");
+        PlayerPrefs.DeleteKey(SavePrefix + "expeditionWildlife");
         PlayerPrefs.Save();
         wildlifeContractAccepted = false;
         sampleContractAccepted = false;
         wildlifeRewardClaimed = false;
         sampleRewardClaimed = false;
         researchCredits = 0;
+        expeditionSampleCount = 0;
+        expeditionWildlifeCount = 0;
         progressLoaded = true;
     }
 
@@ -137,6 +161,8 @@ public class SarawakFieldCoordinator : MonoBehaviour
         wildlifeRewardClaimed = false;
         sampleRewardClaimed = false;
         researchCredits = 0;
+        expeditionSampleCount = 0;
+        expeditionWildlifeCount = 0;
         panelOpen = false;
         panelOwner = null;
         progressLoaded = false;
