@@ -7,6 +7,27 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
 {
     public static bool EvidenceRecovered { get; private set; }
     public static bool EvidenceTransmitted { get; private set; }
+    private const string EvidenceSavePrefix = "MicroalgaeHunter.BlackwaterEvidence.v1.";
+
+    private void SaveEvidenceProgress()
+    {
+        PlayerPrefs.SetInt(EvidenceSavePrefix + "recovered", EvidenceRecovered ? 1 : 0);
+        PlayerPrefs.SetInt(EvidenceSavePrefix + "transmitted", EvidenceTransmitted ? 1 : 0);
+        for (int i = 0; i < cluesReviewed.Length; i++)
+            PlayerPrefs.SetInt(EvidenceSavePrefix + "clue" + i, cluesReviewed[i] ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    public static void ResetCampaignEvidence()
+    {
+        PlayerPrefs.DeleteKey(EvidenceSavePrefix + "recovered");
+        PlayerPrefs.DeleteKey(EvidenceSavePrefix + "transmitted");
+        for (int i = 0; i < 3; i++)
+            PlayerPrefs.DeleteKey(EvidenceSavePrefix + "clue" + i);
+        PlayerPrefs.Save();
+        EvidenceRecovered = false;
+        EvidenceTransmitted = false;
+    }
     private bool panelOpen;
     private float previousTimeScale = 1f;
     private CursorLockMode previousLock;
@@ -83,13 +104,14 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
 
     private void Awake()
     {
-        // A newly loaded expedition begins with a clean story-evidence state.
-        EvidenceRecovered = false;
-        EvidenceTransmitted = false;
+        // Restore campaign evidence across scene reloads and application restarts.
+        // New Expedition explicitly clears these keys through ResetCampaignEvidence().
+        EvidenceRecovered = PlayerPrefs.GetInt(EvidenceSavePrefix + "recovered", 0) == 1;
+        EvidenceTransmitted = PlayerPrefs.GetInt(EvidenceSavePrefix + "transmitted", 0) == 1;
         panelOpen = false;
         selectedClueIndex = 0;
         for (int i = 0; i < cluesReviewed.Length; i++)
-            cluesReviewed[i] = false;
+            cluesReviewed[i] = PlayerPrefs.GetInt(EvidenceSavePrefix + "clue" + i, 0) == 1;
     }
 
     private void Update()
@@ -210,6 +232,7 @@ This document and the engineered-culture incident are fictional game narrative. 
             {
                 selectedClueIndex = i;
                 cluesReviewed[i] = true;
+                SaveEvidenceProgress();
             }
         }
 
@@ -226,6 +249,7 @@ This document and the engineered-culture incident are fictional game narrative. 
             if (!EvidenceRecovered) EvidenceRecovered = true;
             else if (!EvidenceTransmitted) EvidenceTransmitted = true;
             else { ClosePanel(); return; }
+            SaveEvidenceProgress();
             if (EvidenceTransmitted) ClosePanel();
         }
         GUI.enabled = true;
