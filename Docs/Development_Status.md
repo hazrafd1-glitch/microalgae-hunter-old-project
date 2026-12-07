@@ -703,3 +703,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The F1 objective tracker now shows the BLACKWATER field-log transmission state and live researcher rescue count as separate steps, rather than combining them into one vague instruction.
 - After the four researchers are safe, the tracker directs players to the GREEN LAB story dossier, three post-rescue evidence conclusions and final field debrief.
 - Tracker panel width and height now adapt to the current screen and measured wrapped text, reducing truncation risk when objective instructions become longer. This requires visual Play Mode checks on common and smaller resolutions.
+
+
+## Standalone Windows x64 release pipeline
+
+- Added Assets/Editor/MicroalgaeHunterWindowsBuild.cs with the Editor menu command **Microalgae Hunter → Build → Build Windows x64 Release**.
+- The build workflow verifies the required enabled scene order (MainMenu first, SarawakFieldScene second), handles switching to Windows 64-bit by asking the developer to rerun after reimport, and builds to Builds/Windows/MicroalgaeHunter.exe.
+- A successful build writes a README.txt beside the executable with PC controls, research-tool roles and the fictional/simulated-science disclaimer. The full EXE + _Data folder must remain together.
+- This is an Editor-side build pipeline, not a completed game build. It has not been executed in Unity in this environment; Play Mode validation, target module availability, build success and a clean-machine launch remain outstanding.
