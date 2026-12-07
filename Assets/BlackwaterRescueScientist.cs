@@ -43,6 +43,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     public const int RequiredResearcherCount = 4;
     public static int RescuedResearcherCount { get { return rescuedResearcherIds.Count; } }
     public static bool AllResearchersRescued { get { return RescuedResearcherCount >= RequiredResearcherCount; } }
+    public bool IsRescued { get { return rescued; } }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSessionProgress()
