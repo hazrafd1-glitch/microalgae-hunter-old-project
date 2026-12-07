@@ -490,3 +490,6 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 
 
 - BLACKWATER evidence terminal can now be closed with either E or Escape while its panel is open. Closing by either key restores the previous time scale and cursor state through the existing close routine; it does not mark a clue reviewed, recover the field log or transmit evidence. Both the new Input System and legacy input paths are supported. Source-level inspection only; verify keyboard focus and pause restoration in Unity Play Mode.
+
+
+- BLACKWATER evidence progress now persists through PlayerPrefs: the three reviewed clue flags, field-log recovery and transmission status are restored when the scene or application is reopened. Selecting the explicitly confirmed New Expedition option clears these evidence-save keys alongside the other campaign progress; permanent Field Journal records remain untouched. Both clue review and recovery/transmission actions save immediately. Source-level checks only; verify save/restart behaviour and New Expedition reset in Unity Play Mode and a standalone build.
