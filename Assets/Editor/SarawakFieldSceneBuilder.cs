@@ -1578,6 +1578,7 @@ public static class SarawakFieldSceneBuilder
             centre + new Vector3(0f, 4.2f, 9.8f), 1.2f, new Color(0.35f, 1f, 0.82f));
 
         string[] names = { "Dr. Liyana", "Dr. Hafiz", "Dr. Mei Lin", "Dr. Arman" };
+        string[] researcherIds = { "bw_researcher_01", "bw_researcher_02", "bw_researcher_03", "bw_researcher_04" };
         string[] roles = { "Phycologist", "Environmental Scientist", "Biotechnologist", "Veteran Ecologist" };
         string[] messages = {
             "I can verify the culture records. The original identification needs review.",
@@ -1653,6 +1654,7 @@ public static class SarawakFieldSceneBuilder
             BlackwaterRescueScientist rescue = npc.GetComponent<BlackwaterRescueScientist>();
             if (rescue == null) rescue = npc.AddComponent<BlackwaterRescueScientist>();
             rescue.researcherName = names[i];
+            rescue.researcherRecordId = researcherIds[i];
             rescue.researcherRole = roles[i];
             rescue.rescueMessage = messages[i];
             rescue.dialogueLines = conversations[i];
