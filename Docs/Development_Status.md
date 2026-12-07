@@ -680,3 +680,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Build Settings validation now checks the enabled scene order: Main Menu at build index 0 and SarawakFieldScene at build index 1, matching the menu's ENTER FIELD scene-load flow.
 - Field-scene checks additionally confirm the player hierarchy contains a first-person camera and research-equipment holder.
 - This is still an Editor structural preflight, not a test of button clicks, scene loading at runtime, controls, collisions, performance or standalone Windows launch. Run it with SarawakFieldScene open for the complete field-object report.
+
+
+## Accessible PC controls and research-tool onboarding
+
+- Expanded the title-menu How to Play guide and the in-field pause-menu controls page so the same PC actions are explained before and during an expedition.
+- Added plain-language distinctions between the four research tools: water bottle and plankton net collect samples; the bio-scanner records screening observations and provides a brief non-lethal security-disruption pulse only while selected; the water-quality meter records an illustrative reading and does not collect specimens.
+- Added the Field Journal (J), Species Codex (K), objective checklist (F1), recovery (R), vehicle/boat (G), map (M), weather (T), wildlife observation (V) and Coordinator Nara contract shortcuts.
+- Increased the in-field controls panel height to make the longer guide more readable. This remains source-level UI work; test at 1280x720 and smaller window sizes for clipping and overlap.
