@@ -396,7 +396,7 @@ public class CollectAlgae : MonoBehaviour
     public static string[] GetCurrentExpeditionFieldObservationRecords()
     {
         LoadFieldJournal();
-        string sampleIdPrefix = "\\nSAMPLE ID: EXP-" + CurrentExpeditionGeneration.ToString("000") + "-";
+        string sampleIdPrefix = "\nSAMPLE ID: EXP-" + CurrentExpeditionGeneration.ToString("000") + "-";
         List<string> currentObservations = new List<string>();
         foreach (string observation in fieldObservationEntries)
         {
