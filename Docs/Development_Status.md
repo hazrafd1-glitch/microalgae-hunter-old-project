@@ -727,3 +727,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The encounter restores the saved review step on load and displays a short continuation message. Incorrect answers remain retryable and do not change saved progress.
 - New Expedition deletes the saved review-step key together with the director custody state, keeping a fresh campaign clean.
 - Source-level verification only. Confirm correct-answer save, application restart/reload, incorrect-answer retry, final custody, and New Expedition reset in Unity Play Mode.
+
+
+## GREEN LAB detail-panel layout and evidence review accessibility
+
+- GREEN LAB now suppresses the general sample-count summary while a dossier, mission, reference, protocol or other detail page is open. This removes the overlap between the summary and detail-page headings/content.
+- The post-rescue evidence-review controls scale their vertical spacing for shorter game windows, keeping the three evidence choices, feedback and debrief action within the panel more reliably.
+- The completion message has been shortened to keep the next action clear without crowding the final buttons.
+- Source-level verification only. Test 1920x1080, 1280x720 and 800x480 in Unity Play Mode, including all three evidence tabs, wrong answers, completed tabs and debrief filing.
