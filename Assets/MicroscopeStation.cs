@@ -762,7 +762,7 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showFieldReport)
         {
-            string report = BuildFieldReport(records);
+            string report = BuildFieldReport(CollectAlgae.GetCurrentExpeditionSampleRecords());
             GUIStyle reportStyle = this.reportStyle;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, height - 205f), report, reportStyle, ref reportScrollPosition);
 
@@ -793,11 +793,13 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showResearchMissions)
         {
-            int habitatCount = CountUniqueHabitats(records);
-            int securedTarget = Mathf.Min(records.Length, 3);
-            int analysedTarget = Mathf.Min(analysed, 3);
-            bool surveyDone = records.Length >= 3;
-            bool microscopeDone = analysed >= 3;
+            string[] expeditionRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
+            int expeditionAnalysed = GetExpeditionAnalysedSampleCount();
+            int habitatCount = CountUniqueHabitats(expeditionRecords);
+            int securedTarget = Mathf.Min(expeditionRecords.Length, 3);
+            int analysedTarget = Mathf.Min(expeditionAnalysed, 3);
+            bool surveyDone = expeditionRecords.Length >= 3;
+            bool microscopeDone = expeditionAnalysed >= 3;
             bool diversityDone = habitatCount >= 3;
             int transectCount = CollectAlgae.ExpeditionRiverTransectCount;
             bool transectsDone = transectCount >= 4;
@@ -987,17 +989,17 @@ public class MicroscopeStation : MonoBehaviour
                 string[] discoveryObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                 int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
                 int discoveryScanHabitats = CountUniqueHabitats(discoveryObservations);
-                bool discoveryReady = records.Length >= 3 && habitatCount >= 3 && discoveryScans >= 3 && discoveryScanHabitats >= 3;
+                bool discoveryReady = expeditionRecords.Length >= 3 && habitatCount >= 3 && discoveryScans >= 3 && discoveryScanHabitats >= 3;
                 missions += "\n\nMISSION 10 | MICROALGAE FIELD DISCOVERY\n" +
                     (fieldDiscoveryReportFiled ? "[COMPLETE] " : discoveryReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
                     "Explore three habitats and compare field clues\n" +
-                    (records.Length >= 3 && habitatCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Secure samples from at least three different habitat types. Progress: " + Mathf.Min(records.Length, 3) + " samples / " + Mathf.Min(habitatCount, 3) + " habitats\n" +
+                    (expeditionRecords.Length >= 3 && habitatCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Secure samples from at least three different habitat types. Progress: " + Mathf.Min(expeditionRecords.Length, 3) + " samples / " + Mathf.Min(habitatCount, 3) + " habitats\n" +
                     (discoveryScans >= 3 && discoveryScanHabitats >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Use the bio-scanner for three preliminary observations across three habitats. Progress: " + Mathf.Min(discoveryScans, 3) + " scans / " + Mathf.Min(discoveryScanHabitats, 3) + " habitats\n" +
                     "3. Compare your notes in the Field Journal. Look for differences; do not guess an exact species from colour or scanner output.\n\n" +
                     (fieldDiscoveryReportFiled ? "REPORT FILED — Your field-discovery comparison is archived." : discoveryReady ? "DISCOVERY COMPLETE — Submit the Mission 10 report in the field-discovery panel." : "NEW DEPLOYMENT — Explore at your own pace. Existing valid field records count; use J to review your Field Journal.");
                 if (fieldDiscoveryReportFiled)
                 {
-                    int reviewedSlides = AnalysedSampleCount;
+                    int reviewedSlides = GetExpeditionAnalysedSampleCount();
                     bool labReviewReady = ResearchPrerequisitesComplete;
                     missions += "\n\nMISSION 11 | MICROSCOPE EVIDENCE REVIEW\n" +
                         (labEvidenceReviewReportFiled ? "[COMPLETE] " : labReviewReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
@@ -1010,7 +1012,7 @@ public class MicroscopeStation : MonoBehaviour
                     {
                         int traceableSamples = 0;
                         HashSet<string> traceableHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
-                        foreach (string sampleRecord in records)
+                        foreach (string sampleRecord in expeditionRecords)
                         {
                             bool hasId = sampleRecord.Contains("SAMPLE ID: FIELD-");
                             bool hasHabitat = sampleRecord.Contains("\nHABITAT: ");
@@ -1426,7 +1428,7 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showFieldDiscovery)
         {
-            string[] discoveryRecords = CollectAlgae.GetCollectedSampleRecords();
+            string[] discoveryRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
             string[] discoveryObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
             int discoveryHabitats = CountUniqueHabitats(discoveryRecords);
             int discoveryScans = CountObservationType(discoveryObservations, "BIO-SCANNER SCREENING");
@@ -1448,7 +1450,7 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
                 fieldDiscoveryReportFiled ? "MISSION 10 REPORT FILED" : "FILE MISSION 10 FIELD REPORT"))
             {
-                string[] latestSamples = CollectAlgae.GetCollectedSampleRecords();
+                string[] latestSamples = CollectAlgae.GetCurrentExpeditionSampleRecords();
                 string[] latestObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
                 bool latestDiscoveryReady = latestSamples.Length >= 3 &&
                     CountUniqueHabitats(latestSamples) >= 3 &&
@@ -1857,7 +1859,7 @@ public class MicroscopeStation : MonoBehaviour
     private string BuildFieldReport(string[] records)
     {
         string[] transects = CollectAlgae.GetCurrentExpeditionRiverTransectRecords();
-        string[] wildlife = CollectAlgae.GetWildlifeObservationRecords();
+        string[] wildlife = CollectAlgae.GetCurrentExpeditionWildlifeObservationRecords();
         string[] fieldObservations = CollectAlgae.GetCurrentExpeditionFieldObservationRecords();
         int waterQualityCount = 0;
         int scannerCount = 0;
