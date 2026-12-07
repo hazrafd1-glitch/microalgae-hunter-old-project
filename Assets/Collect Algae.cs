@@ -325,7 +325,7 @@ public class CollectAlgae : MonoBehaviour
         bool scannerLogged = false;
         bool waterContextLogged = false;
 
-        // Stable per-scene sample IDs prevent two specimens with the same display name
+        // Expedition-scoped sample IDs prevent two specimens with the same display name
         // from inheriting one another's scanner or water-reading observations.
         if (!string.IsNullOrEmpty(sampleId))
         {
@@ -391,7 +391,7 @@ public class CollectAlgae : MonoBehaviour
 
     private string GetFieldSampleId()
     {
-        return "FIELD-" + registrationOrder.ToString("000");
+        return "EXP-" + CurrentExpeditionGeneration.ToString("000") + "-FIELD-" + registrationOrder.ToString("000");
     }
 
     private void OnEnable()
