@@ -253,3 +253,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the threat resumes local patrol after returning and still respects obstacles, doors, walls and the facility boundary.
 - [ ] Repeat for both human security and the security drone; confirm scanner disruption, capture/disable and line-of-sight checks still work.
 - [ ] Run the checks in Unity Play Mode. Source-level validation does not confirm runtime movement or collision behavior.
+
+
+## BLACKWATER human guard versus security drone balance
+
+- [ ] Confirm human security uses its configured baseline movement speed, attack damage and attack range.
+- [ ] Confirm security drones move faster and patrol faster than human security.
+- [ ] Confirm drone contact damage is lower and its attack reach is shorter than the human guard baseline.
+- [ ] Confirm the human guard remains a CAPTURE objective and the drone remains a DISABLE objective.
+- [ ] Test both archetypes in open ground, around obstacles and through facility doors; confirm neither passes through walls or leaves the patrol boundary.
+- [ ] Adjust the exposed drone multipliers in the Inspector if encounter difficulty is too high or too low.
+- [ ] Re-test scanner disruption, line-of-sight, attack cooldown and player recovery after taking damage.
