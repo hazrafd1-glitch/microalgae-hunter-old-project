@@ -867,3 +867,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 
 - Corrected Mission 12's traceability sample-ID check to recognise the actual generated `EXP-###-FIELD-###` sample ID format; the former `FIELD-`-only prefix could leave valid records unrecognised.
 - Both the Mission 12 traceability panel and its final filing-time revalidation now use current-expedition sample records only. Historical samples remain in the permanent Field Journal archive but cannot satisfy a new expedition's traceability objective.
+
+
+## Lifetime research-credit wallet across expeditions
+
+- New Expedition now resets optional contract acceptance, claimed-state flags, active sample/wildlife counters and their de-duplication IDs while preserving research credits already earned.
+- The coordinator explicitly loads saved contract data before resetting it, so requesting a new expedition before the coordinator's `OnEnable` does not accidentally reset the lifetime credit balance to zero.
+- Research credits are treated as a persistent reward balance; Field Journal archives remain persistent, while contract progress remains scoped to the active expedition.
