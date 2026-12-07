@@ -289,12 +289,8 @@ public class MicroscopeStation : MonoBehaviour
     }
 
     /// <summary>
-    /// Clears active campaign mission progress while preserving the permanent Field Journal,
-    /// secured specimen history and lifetime GREEN LAB review records.
-    /// </summary>
-    /// <summary>
     /// Starts a clean campaign expedition while preserving the permanent Field Journal,
-    /// secured specimen history, wildlife log and river transect archive.
+    /// secured specimen history, wildlife log, river transect archive and lifetime GREEN LAB reviews.
     /// Connect this method to an explicit New Expedition confirmation in the menu.
     /// </summary>
     public static void BeginNewExpedition()
@@ -303,6 +299,10 @@ public class MicroscopeStation : MonoBehaviour
         CollectAlgae.BeginNewExpedition();
     }
 
+    /// <summary>
+    /// Clears active campaign objectives and rescue/contract progress without deleting
+    /// lifetime specimen reviews or permanent Field Journal history.
+    /// </summary>
     public static void ClearSavedCampaignProgress()
     {
         string[] keys = {
