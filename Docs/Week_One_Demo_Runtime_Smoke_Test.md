@@ -140,3 +140,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Secure the director; confirm the tracker displays expedition completion.
 - [ ] Start New Expedition and verify campaign objectives reset while permanent Field Journal history remains available.
 - [ ] Check 1280x720, 1920x1080 and a smaller window for clipping or obstruction of interaction prompts.
+
+
+## End-to-end scene/build preflight
+
+- [ ] Open SarawakFieldScene and run `Microalgae Hunter > Build > Validate Playable Demo Setup`.
+- [ ] Confirm the Main Menu scene can be inspected and contains MicroalgaeHunterMenuController, an enabled MainCamera-tagged camera and an AudioListener.
+- [ ] Confirm Build Settings order is MainMenu at enabled build index 0 and SarawakFieldScene at enabled build index 1.
+- [ ] Confirm the preflight reports zero missing script components in both the Main Menu and field scene.
+- [ ] Confirm the player hierarchy includes its first-person camera, CharacterController, field controller, recovery component, Codex, objective tracker and research-equipment holder.
+- [ ] After structural checks pass, press Play and test ENTER FIELD; a passing preflight does not prove runtime scene loading or menu interaction.
