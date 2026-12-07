@@ -766,3 +766,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Human security retains the configured baseline movement, damage and attack range, and remains a CAPTURE objective. Drones remain a DISABLE objective.
 - The drone multipliers are exposed in the component Inspector so encounter difficulty can be tuned without changing code.
 - Source-level checks only. Validate both archetypes in Unity Play Mode and tune against the actual scene scale and player movement speed.
+
+
+## Field specimen morphology guidance and scrollable sample card
+
+- Each CollectAlgae specimen can now be configured with a field morphology clue, a GREEN LAB microscopy task and an explicit identification limitation. Defaults are cautious and do not assign an unverified species name.
+- The bio-scanner records the configured morphology clue as a preliminary observation, not a taxonomic identification.
+- The secured sample archive records the morphology clue, suggested microscopy task, identification limitation and learning note alongside the existing simulated field readings and sampling-method cautions.
+- The fallback specimen information card now uses a scroll view so the expanded educational content remains accessible on smaller displays.
+- Existing PlayerPrefs Field Journal schema is unchanged because the additional information is stored in the existing text record. Runtime UI, scrolling and save/reload behavior still require Unity Play Mode testing.
