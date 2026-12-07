@@ -108,3 +108,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm nearby obstacle steering does not push the threat through walls, into water, through the facility floor or into the player.
 - [ ] Test narrow doors, corners, stairs, multiple obstacles and two threats in the same area. Record any cases where steering oscillates or becomes stuck.
 - [ ] Re-run the structural preflight and confirm the BLACKWATER obstacle/search configuration check passes.
+
+
+## BLACKWATER idle patrol
+
+- [ ] Before the player enters detection range, confirm human security and the drone move within their own local patrol areas and pause between destinations.
+- [ ] Confirm patrol movement stays inside the facility encounter space and does not drift into the river, walls, rescue bay or player spawn.
+- [ ] Confirm patrol switches to pursuit when the player is visible, then to last-known-position search when sight is broken.
+- [ ] Confirm patrol resumes after the search window expires and stops when the threat is disrupted, incapacitated or resolved.
