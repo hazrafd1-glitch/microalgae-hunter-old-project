@@ -68,6 +68,27 @@ public static class MicroalgaeHunterDemoValidator
                 "Field Coordinator and contract board exist", errors, passed);
             Check(Object.FindFirstObjectByType<SarawakRiverTransectStation>() != null,
                 "River transect stations exist", errors, passed);
+            Check(Object.FindFirstObjectByType<BlackwaterFacilityDoor>() != null,
+                "BLACKWATER research-clearance door exists", errors, passed);
+
+            EnemyHealth[] threats = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+            int humanThreats = 0;
+            int droneThreats = 0;
+            foreach (EnemyHealth threat in threats)
+            {
+                if (threat == null) continue;
+                if (threat.threatType == EnemyHealth.ThreatType.HumanSecurity) humanThreats++;
+                if (threat.threatType == EnemyHealth.ThreatType.SecurityDrone) droneThreats++;
+            }
+            Check(humanThreats >= 1, "At least one non-lethal human-security capture encounter exists", errors, passed);
+            Check(droneThreats >= 1, "At least one non-lethal security-drone disable encounter exists", errors, passed);
+
+            WeaponSwitch equipment = Object.FindFirstObjectByType<WeaponSwitch>();
+            Check(equipment != null, "Player research-equipment holder exists", errors, passed);
+            if (equipment != null)
+                Check(equipment.GetComponent<GunShoot>() != null,
+                    "Bio-scanner pulse controller is attached to the equipment holder", errors, passed);
+
             Check(Object.FindFirstObjectByType<BlackwaterEvidenceTerminal>() != null,
                 "BLACKWATER evidence terminal exists", errors, passed);
             Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
