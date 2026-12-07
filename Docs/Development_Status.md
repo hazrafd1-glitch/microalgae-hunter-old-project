@@ -931,3 +931,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - `BlackwaterFacilityDoor.ResetCampaignDoorState()` closes the security door, cancels any opening animation, restores the authored closed local position and clears transient door messaging/prompts on all live door instances.
 - `MicroscopeStation.ClearSavedCampaignProgress()` invokes the door reset as part of the same campaign reset sequence. A previously unlocked BLACKWATER route therefore cannot remain physically open when a fresh expedition begins in the loaded scene.
 - The Editor demo validator now requires exactly four rescue researcher objects, unique non-empty stable IDs, and the four authored IDs `bw_researcher_01` through `bw_researcher_04`.
+
+
+## New Expedition — BLACKWATER encounter restoration
+- Added `EnemyHealth.ResetCampaignThreats()` to restore loaded BLACKWATER guards and drones when a New Expedition begins without a scene reload.
+- Resolved threats are re-enabled, their originally enabled/disabled colliders are restored, health and visual state return to their authored baseline, and patrol/search/attack state is cleared.
+- Threats return to their authored position and rotation; the resolved-threat session count resets to zero.
+- Human security remains a CAPTURE objective and security drones remain DISABLE objectives. No lethal or destroy behavior was added.
+- `MicroscopeStation.ClearSavedCampaignProgress()` now invokes this reset alongside evidence, rescue, director and door resets.
+- Source-level verification only; Unity Play Mode and collision/navigation behavior still require runtime testing.
