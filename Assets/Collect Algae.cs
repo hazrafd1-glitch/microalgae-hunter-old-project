@@ -57,6 +57,7 @@ public class CollectAlgae : MonoBehaviour
         public string[] wildlifeObservations;
         public string[] riverTransects;
         public string[] collectedSampleNames;
+        public string[] riverTransectIds;
     }
     private static readonly HashSet<string> collectedSampleNames = new HashSet<string>();
     private static bool fieldJournalOpen;
@@ -99,6 +100,9 @@ public class CollectAlgae : MonoBehaviour
         if (save.collectedSampleNames != null)
             foreach (string savedName in save.collectedSampleNames)
                 if (!string.IsNullOrWhiteSpace(savedName)) collectedSampleNames.Add(savedName);
+        if (save.riverTransectIds != null)
+            foreach (string stationId in save.riverTransectIds)
+                if (!string.IsNullOrWhiteSpace(stationId)) recordedRiverTransects.Add(stationId);
         collectedCount = collectedSampleNames.Count;
     }
 
@@ -118,9 +122,11 @@ public class CollectAlgae : MonoBehaviour
             fieldObservations = fieldObservationEntries.ToArray(),
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
             riverTransects = riverTransectEntries.ToArray(),
-            collectedSampleNames = new string[collectedSampleNames.Count]
+            collectedSampleNames = new string[collectedSampleNames.Count],
+            riverTransectIds = new string[recordedRiverTransects.Count]
         };
         collectedSampleNames.CopyTo(save.collectedSampleNames);
+        recordedRiverTransects.CopyTo(save.riverTransectIds);
         PlayerPrefs.SetString(FieldJournalSaveKey, JsonUtility.ToJson(save));
         PlayerPrefs.Save();
     }
@@ -131,6 +137,7 @@ public class CollectAlgae : MonoBehaviour
 
     public static void RecordRiverTransect(string stationId, string stationName, string habitatNote)
     {
+        LoadFieldJournal();
         if (string.IsNullOrWhiteSpace(stationId) || !recordedRiverTransects.Add(stationId)) return;
         riverTransectEntries.Add(stationName + "\nHABITAT: " + habitatNote +
             "\nMETHOD: Boat-based visual transect stop; no specimen collected." +
@@ -162,6 +169,7 @@ public class CollectAlgae : MonoBehaviour
 
     public static void RecordWildlifeObservation(string entry)
     {
+        LoadFieldJournal();
         if (string.IsNullOrWhiteSpace(entry) || wildlifeObservationEntries.Contains(entry)) return;
         wildlifeObservationEntries.Add(entry);
         SaveFieldJournal();
