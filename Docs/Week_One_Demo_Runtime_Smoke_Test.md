@@ -201,3 +201,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Change a researcher's display name in a test copy while retaining its stable ID; confirm the saved rescue state remains attached to the same researcher record.
 - [ ] If testing a legacy save containing display-name IDs, confirm the ID migration retains the previous rescue state.
 - [ ] Confirm cancelling dialogue with ESC does not mark a researcher as rescued.
+
+
+## BLACKWATER director evidence-review save regression
+
+- [ ] Answer the first director evidence question correctly, close the panel, reopen it and confirm the next question is shown.
+- [ ] Correctly answer a question, quit and relaunch the application, then confirm the review resumes at the next unanswered record.
+- [ ] Choose an unsupported answer and confirm it remains retryable without advancing or overwriting saved progress.
+- [ ] Complete all three supported conclusions, issue the non-lethal custody order and confirm the case file remains available after relaunch.
+- [ ] Start New Expedition and confirm both director custody and saved evidence-review progress reset to the beginning.
