@@ -48,6 +48,8 @@ public class CollectAlgae : MonoBehaviour
     private static readonly List<string> fieldObservationEntries = new List<string>();
     private static readonly List<string> wildlifeObservationEntries = new List<string>();
     private static readonly List<string> riverTransectEntries = new List<string>();
+    private static readonly List<string> researcherRescueEntries = new List<string>();
+    private static readonly HashSet<string> rescuedResearcherRecordIds = new HashSet<string>();
     private static readonly HashSet<string> recordedRiverTransects = new HashSet<string>();
     private const string FieldJournalSaveKey = "MicroalgaeHunter.FieldJournal.v1";
     private const string ExpeditionGenerationKey = "MicroalgaeHunter.ExpeditionGeneration";
@@ -60,6 +62,8 @@ public class CollectAlgae : MonoBehaviour
         public string[] fieldObservations;
         public string[] wildlifeObservations;
         public string[] riverTransects;
+        public string[] researcherRescueRecords;
+        public string[] rescuedResearcherRecordIds;
         public string[] collectedSampleNames;
         public string[] collectedSampleKeys;
         public string[] expeditionCollectedSampleKeys;
@@ -118,6 +122,10 @@ public class CollectAlgae : MonoBehaviour
         RestoreEntries(fieldObservationEntries, save.fieldObservations);
         RestoreEntries(wildlifeObservationEntries, save.wildlifeObservations);
         RestoreEntries(riverTransectEntries, save.riverTransects);
+        RestoreEntries(researcherRescueEntries, save.researcherRescueRecords);
+        if (save.rescuedResearcherRecordIds != null)
+            foreach (string rescuedId in save.rescuedResearcherRecordIds)
+                if (!string.IsNullOrWhiteSpace(rescuedId)) rescuedResearcherRecordIds.Add(rescuedId);
         if (save.collectedSampleNames != null)
             foreach (string savedName in save.collectedSampleNames)
                 if (!string.IsNullOrWhiteSpace(savedName))
@@ -172,17 +180,20 @@ public class CollectAlgae : MonoBehaviour
     {
         FieldJournalSave save = new FieldJournalSave
         {
-            schemaVersion = 4,
+            schemaVersion = 5,
             samples = fieldJournalEntries.ToArray(),
             fieldObservations = fieldObservationEntries.ToArray(),
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
             riverTransects = riverTransectEntries.ToArray(),
+            researcherRescueRecords = researcherRescueEntries.ToArray(),
+            rescuedResearcherRecordIds = new string[rescuedResearcherRecordIds.Count],
             collectedSampleNames = new string[collectedSampleNames.Count],
             collectedSampleKeys = new string[collectedSampleKeys.Count],
             expeditionCollectedSampleKeys = new string[expeditionCollectedSampleKeys.Count],
             expeditionWildlifeObservationKeys = new string[expeditionWildlifeObservationKeys.Count],
             riverTransectIds = new string[recordedRiverTransects.Count]
         };
+        rescuedResearcherRecordIds.CopyTo(save.rescuedResearcherRecordIds);
         collectedSampleNames.CopyTo(save.collectedSampleNames);
         collectedSampleKeys.CopyTo(save.collectedSampleKeys);
         expeditionCollectedSampleKeys.CopyTo(save.expeditionCollectedSampleKeys);
@@ -246,6 +257,25 @@ public class CollectAlgae : MonoBehaviour
     public static string[] GetRiverTransectRecords()
     {
         return riverTransectEntries.ToArray();
+    }
+
+    /// <summary>Stores a permanent, de-duplicated story record when a named researcher is rescued.</summary>
+    public static void RecordResearcherRescue(string researcherId, string researcherName, string role, string rescueNote)
+    {
+        LoadFieldJournal();
+        if (string.IsNullOrWhiteSpace(researcherId)) return;
+        string stableId = researcherId.Trim();
+        if (!rescuedResearcherRecordIds.Add(stableId)) return;
+        string name = string.IsNullOrWhiteSpace(researcherName) ? "Researcher" : researcherName.Trim();
+        string researcherRole = string.IsNullOrWhiteSpace(role) ? "Research team member" : role.Trim();
+        string note = string.IsNullOrWhiteSpace(rescueNote) ? "Returned safely to the research team." : rescueNote.Trim();
+        researcherRescueEntries.Add(name + "\\nROLE: " + researcherRole +
+            "\\nRESCUE STATUS: Safe — reunited with the research team." +
+            "\\nFIELD NOTE: " + note +
+            "\\nRECORD TYPE: Fictional campaign event; not a real-world personnel or incident report.");
+        SaveFieldJournal();
+        latestCollectionMessage = "RESEARCHER RESCUE ADDED TO FIELD JOURNAL — " + name.ToUpperInvariant();
+        latestCollectionMessageTime = Time.unscaledTime;
     }
 
     public static string[] GetWildlifeObservationRecords()
@@ -755,11 +785,17 @@ public class CollectAlgae : MonoBehaviour
         GUI.Box(panel, GUIContent.none);
         GUI.color = Color.white;
         GUI.Label(new Rect(panel.x + 18f, panel.y + 12f, width - 36f, 34f), "SARAWAK FIELD JOURNAL", journalHeadingStyle);
-        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0 && riverTransectEntries.Count == 0
+        string content = fieldJournalEntries.Count == 0 && fieldObservationEntries.Count == 0 && wildlifeObservationEntries.Count == 0 && riverTransectEntries.Count == 0 && researcherRescueEntries.Count == 0
             ? "No field records yet. Explore the habitats, use the water-quality meter for observations, and collect with a bottle or plankton net."
             : "";
         for (int i = 0; i < fieldJournalEntries.Count; i++)
             content += "\n\nSAMPLE " + (i + 1) + "\n" + fieldJournalEntries[i];
+        if (researcherRescueEntries.Count > 0)
+        {
+            content += "\\n\\nBLACKWATER RESEARCHER RESCUES";
+            for (int i = 0; i < researcherRescueEntries.Count; i++)
+                content += "\\n\\n" + (i + 1) + ". " + researcherRescueEntries[i];
+        }
         if (wildlifeObservationEntries.Count > 0)
         {
             content += "\n\nWILDLIFE OBSERVATIONS";
