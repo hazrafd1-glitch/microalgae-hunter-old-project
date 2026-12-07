@@ -50,6 +50,7 @@ public class CollectAlgae : MonoBehaviour
     private static readonly List<string> riverTransectEntries = new List<string>();
     private static readonly HashSet<string> recordedRiverTransects = new HashSet<string>();
     private const string FieldJournalSaveKey = "MicroalgaeHunter.FieldJournal.v1";
+    private const string ExpeditionGenerationKey = "MicroalgaeHunter.ExpeditionGeneration";
     private static bool fieldJournalLoaded;
     [System.Serializable]
     private class FieldJournalSave
@@ -200,6 +201,8 @@ public class CollectAlgae : MonoBehaviour
         LoadFieldJournal();
         expeditionCollectedSampleKeys.Clear();
         expeditionWildlifeObservationKeys.Clear();
+        PlayerPrefs.SetInt(ExpeditionGenerationKey, CurrentExpeditionGeneration + 1);
+        PlayerPrefs.Save();
         activeSamples.Clear();
         CollectAlgae[] sceneSamples = FindObjectsOfType<CollectAlgae>();
         foreach (CollectAlgae sample in sceneSamples)
@@ -217,6 +220,7 @@ public class CollectAlgae : MonoBehaviour
         SaveFieldJournal();
     }
 
+    public static int CurrentExpeditionGeneration { get { return PlayerPrefs.GetInt(ExpeditionGenerationKey, 0); } }
     public static int CollectedSampleCount { get { return collectedCount; } }
     public static int ExpeditionCollectedSampleCount { get { return expeditionCollectedSampleKeys.Count; } }
     public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
