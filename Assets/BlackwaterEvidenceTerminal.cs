@@ -97,7 +97,8 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         showInteractionPrompt = false;
         if (panelOpen)
         {
-            if (InteractPressed()) ClosePanel();
+            // E or Escape closes the terminal without changing evidence progress.
+            if (InteractPressed() || CancelPressed()) ClosePanel();
             return;
         }
         if (Time.timeScale <= 0f || !BlackwaterFacilityDoor.IsOpen)
@@ -120,6 +121,16 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 #else
         return Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+
+
+    private bool CancelPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
 #endif
     }
 
