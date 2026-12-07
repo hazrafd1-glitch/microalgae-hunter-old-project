@@ -1734,22 +1734,23 @@ public class MicroscopeStation : MonoBehaviour
             string identificationLimit = GetRecordField(activeReviewRecord, "IDENTIFICATION LIMIT: ",
                 "Field clues alone cannot confirm an exact species identity.");
             GUIStyle reviewTitle = reviewTitleStyle;
-            GUI.Label(new Rect(panel.x + 28f, panel.y + 140f, width - 56f, 40f),
+            float reviewScale = Mathf.Clamp((height - 150f) / 380f, 0.72f, 1f);
+            GUI.Label(new Rect(panel.x + 28f, panel.y + 140f * reviewScale, width - 56f, 40f * reviewScale),
                 "MICROSCOPE TRAINING  |  " + sampleName, reviewTitle);
-            GUI.Label(new Rect(panel.x + 38f, panel.y + 184f, width - 76f, 76f),
+            GUI.Label(new Rect(panel.x + 38f, panel.y + 184f * reviewScale, width - 76f, 76f * reviewScale),
                 "FIELD MORPHOLOGY: " + morphologyClue +
                 "\nMICROSCOPE TASK: " + microscopyTask +
                 "\nIDENTIFICATION LIMIT: " + identificationLimit, body);
-            GUI.Label(new Rect(panel.x + 40f, panel.y + 260f, width - 80f, 30f),
-                CollectAlgae.GetSampleEvidenceSummary(activeReviewRecord), smallStyle);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 292f, width - 84f, 20f),
+            GUI.Label(new Rect(panel.x + 40f, panel.y + 260f * reviewScale, width - 80f, 30f * reviewScale),
+                CollectAlgae.GetSampleEvidenceSummary(activeReviewRecord), dossierStyle);
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 292f * reviewScale, width - 84f, 20f * reviewScale),
                 "EVIDENCE CHECK " + (reviewQuestionIndex + 1) + " / 3", body);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 314f, width - 84f, 48f),
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 314f * reviewScale, width - 84f, 48f * reviewScale),
                 questions[reviewQuestionIndex], body);
             GUIStyle answerStyle = this.answerStyle;
-            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 366f, width - 84f, 48f),
+            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 366f * reviewScale, width - 84f, 48f * reviewScale),
                 answerA[reviewQuestionIndex], answerStyle);
-            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 418f, width - 84f, 52f),
+            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 418f * reviewScale, width - 84f, 52f * reviewScale),
                 answerB[reviewQuestionIndex], answerStyle);
             if (choseA || choseB)
             {
@@ -1779,7 +1780,7 @@ public class MicroscopeStation : MonoBehaviour
                 }
             }
             GUIStyle feedbackStyle = reviewFeedbackStyle;
-            GUI.Label(new Rect(panel.x + 36f, panel.y + 474f, width - 72f, 40f), reviewFeedback, feedbackStyle);
+            GUI.Label(new Rect(panel.x + 36f, panel.y + 474f * reviewScale, width - 72f, 40f * reviewScale), reviewFeedback, feedbackStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f, width * 0.3f, 30f), "BACK TO SAMPLES"))
             {
                 activeReviewRecord = null;
