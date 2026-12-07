@@ -265,6 +265,21 @@ public class CollectAlgae : MonoBehaviour
         return fieldJournalEntries.ToArray();
     }
 
+    /// <summary>
+    /// Returns only secured specimen records created during the active expedition.
+    /// Lifetime Field Journal history remains available through GetCollectedSampleRecords.
+    /// </summary>
+    public static string[] GetCurrentExpeditionSampleRecords()
+    {
+        LoadFieldJournal();
+        string prefix = "\\nSAMPLE ID: EXP-" + CurrentExpeditionGeneration.ToString("000") + "-";
+        List<string> currentRecords = new List<string>();
+        foreach (string record in fieldJournalEntries)
+            if (!string.IsNullOrEmpty(record) && record.Contains(prefix))
+                currentRecords.Add(record);
+        return currentRecords.ToArray();
+    }
+
     public static string[] GetRiverTransectRecords()
     {
         LoadFieldJournal();
