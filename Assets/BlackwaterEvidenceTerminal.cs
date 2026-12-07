@@ -27,6 +27,21 @@ public class BlackwaterEvidenceTerminal : MonoBehaviour
         PlayerPrefs.Save();
         EvidenceRecovered = false;
         EvidenceTransmitted = false;
+
+        // Reset live terminal instances as well as PlayerPrefs. Otherwise a panel
+        // left open during a campaign reset could retain reviewed clue flags.
+        BlackwaterEvidenceTerminal[] terminals =
+            Object.FindObjectsByType<BlackwaterEvidenceTerminal>(FindObjectsSortMode.None);
+        foreach (BlackwaterEvidenceTerminal terminal in terminals)
+        {
+            if (terminal == null) continue;
+            if (terminal.panelOpen) terminal.ClosePanel();
+            terminal.selectedClueIndex = 0;
+            terminal.evidenceScrollPosition = Vector2.zero;
+            terminal.showInteractionPrompt = false;
+            for (int i = 0; i < terminal.cluesReviewed.Length; i++)
+                terminal.cluesReviewed[i] = false;
+        }
     }
     private bool panelOpen;
     private float previousTimeScale = 1f;
