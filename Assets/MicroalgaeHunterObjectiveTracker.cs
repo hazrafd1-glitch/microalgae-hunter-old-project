@@ -57,7 +57,7 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
         int samples = CollectAlgae.GetCurrentExpeditionSampleRecords().Length;
         int habitats = CountDistinctHabitats();
         int reviewed = MicroscopeStation.GetExpeditionAnalysedSampleCount();
-        int transects = CollectAlgae.RiverTransectCount;
+        int transects = CollectAlgae.ExpeditionRiverTransectCount;
 
         string text = "EXPEDITION CHECKLIST\n";
         text += ProgressLine("Secure field samples", samples, 3) + "\n";
