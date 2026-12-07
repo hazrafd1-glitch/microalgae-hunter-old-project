@@ -531,3 +531,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The identity sets are persisted with the existing contract save data and cleared only when New Expedition resets optional contract progress. Existing saves remain compatible: their saved numeric counters are retained, while new identity tracking starts empty.
 - Sample collection passes its persistent specimen key; wildlife journaling passes the exact observation record. The Field Journal's existing per-expedition de-duplication remains in place as an additional guard.
 - Source-level verification only. Confirm repeat interaction behaviour, legacy-save migration, New Expedition reset, and PlayerPrefs round trips in Unity Play Mode.
+
+
+## Individual wildlife observation identity
+
+- Wildlife journal records now include a stable individual-observation ID, using an optional Inspector identity or the animal GameObject name as a fallback. Two animals of the same species can therefore be logged separately, while repeatedly scanning the same animal during one expedition remains de-duplicated.
+- The existing expedition-generation reset allows that same individual to be observed again on a later expedition without erasing its lifetime journal history.
+- Source-level verification only. Confirm generated animal names are unique and stable, repeat scans do not increase contract progress, and a new expedition allows a fresh observation in Unity Play Mode.
