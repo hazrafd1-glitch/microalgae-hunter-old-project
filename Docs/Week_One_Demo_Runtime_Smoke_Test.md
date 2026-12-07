@@ -98,3 +98,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Start a New Expedition and confirm the director resolution resets with campaign progress.
 - [ ] Verify the director blockout proxy is positioned on the facility floor, is reachable and does not overlap the door, tanks or player spawn.
 - [ ] Verify ESC/E close restores the prior time scale and cursor state.
+
+
+## BLACKWATER threat search and obstacle response
+
+- [ ] In clear sight, confirm the threat approaches and rotates toward the player smoothly.
+- [ ] Move behind a solid obstacle; confirm the threat does not attack through cover.
+- [ ] Break line of sight and move around a nearby obstacle; confirm the threat searches toward the last known position for a short time, then stops.
+- [ ] Confirm nearby obstacle steering does not push the threat through walls, into water, through the facility floor or into the player.
+- [ ] Test narrow doors, corners, stairs, multiple obstacles and two threats in the same area. Record any cases where steering oscillates or becomes stuck.
+- [ ] Re-run the structural preflight and confirm the BLACKWATER obstacle/search configuration check passes.
