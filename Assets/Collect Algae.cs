@@ -272,7 +272,7 @@ public class CollectAlgae : MonoBehaviour
     public static string[] GetCurrentExpeditionSampleRecords()
     {
         LoadFieldJournal();
-        string prefix = "\\nSAMPLE ID: EXP-" + CurrentExpeditionGeneration.ToString("000") + "-";
+        string prefix = "\nSAMPLE ID: EXP-" + CurrentExpeditionGeneration.ToString("000") + "-";
         List<string> currentRecords = new List<string>();
         foreach (string record in fieldJournalEntries)
             if (!string.IsNullOrEmpty(record) && record.Contains(prefix))
