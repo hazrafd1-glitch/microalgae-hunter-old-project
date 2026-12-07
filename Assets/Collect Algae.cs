@@ -534,22 +534,30 @@ public class CollectAlgae : MonoBehaviour
     // The bio-scanner provides a preliminary field observation; it never confirms species identity.
     public void DisplayScannerObservation()
     {
+        LoadFieldJournal();
         if (collected || Time.unscaledTime < nextScannerObservationTime) return;
 
         nextScannerObservationTime = Time.unscaledTime + 1.25f;
         string observation = "BIO-SCANNER SCREENING — " + sampleName +
             "\nHABITAT: " + habitatType +
             "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
-        if (!fieldObservationEntries.Contains(observation))
+        if (fieldObservationEntries.Contains(observation))
+        {
+            latestCollectionMessage = "OBSERVATION ALREADY IN FIELD JOURNAL — " + sampleName;
+        }
+        else
+        {
             fieldObservationEntries.Add(observation);
             SaveFieldJournal();
-        latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
+            latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
+        }
         latestCollectionMessageTime = Time.unscaledTime;
     }
 
     // Closing the sample's information card confirms collection in the field log.
     public void CloseInfoCard()
     {
+        LoadFieldJournal();
         if (activeReader != this || collected) return;
 
         if (infoCardUI != null) infoCardUI.SetActive(false);
