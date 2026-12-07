@@ -469,3 +469,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - If the dialogue-owning component is disabled during a conversation, it restores the saved control state to avoid leaving the game paused.
 - The dialogue panel remains visible while gameplay is paused. This change uses the existing Unity input paths and does not add a plugin or external dependency.
 - Source-level checks were completed after editing. Pause/resume behaviour, UI visibility and interaction input still require Unity Play Mode testing.
+
+
+## BLACKWATER researcher rescue records in the Field Journal
+
+- Each completed rescue now writes a dedicated permanent story record to the Field Journal, including the researcher name, role, rescue status and configured rescue note.
+- Rescue records are de-duplicated by the researcher identity and saved separately from specimen, water-quality, wildlife and river-transect entries. They remain available across New Expedition resets.
+- The journal save schema is upgraded from version 4 to version 5 with backward-compatible optional fields; existing sample and observation records are retained.
+- The record explicitly labels the rescue as a fictional campaign event, not a real-world personnel or incident report. Source-level checks only; Unity compilation, journal UI layout, save migration and end-to-end rescue tests remain pending.
