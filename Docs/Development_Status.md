@@ -459,3 +459,13 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added a visible dialogue line counter and a screen-relative dialogue panel, with a safe fallback line if a dialogue array is missing or empty.
 - Both Unity Input System and legacy input paths are supported for the Escape action.
 - Source structure was checked after the edit. Actual input behaviour, layout and dialogue flow still require Unity Play Mode testing.
+
+
+## BLACKWATER researcher conversation pause behaviour
+
+- Starting a rescue conversation now pauses gameplay and unlocks/shows the cursor, preventing the player from walking or looking around while reading dialogue.
+- Pressing Escape closes the conversation without completing the rescue, then restores the previous time scale and cursor state.
+- Completing the final dialogue line also restores the exact previous gameplay and cursor state before recording the rescue.
+- If the dialogue-owning component is disabled during a conversation, it restores the saved control state to avoid leaving the game paused.
+- The dialogue panel remains visible while gameplay is paused. This change uses the existing Unity input paths and does not add a plugin or external dependency.
+- Source-level checks were completed after editing. Pause/resume behaviour, UI visibility and interaction input still require Unity Play Mode testing.
