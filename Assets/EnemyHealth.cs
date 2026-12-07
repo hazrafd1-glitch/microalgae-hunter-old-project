@@ -205,18 +205,15 @@ public class EnemyHealth : MonoBehaviour
         float probeDistance = Mathf.Max(0.5f, obstacleProbeDistance);
         float probeRadius = Mathf.Max(0.1f, obstacleProbeRadius);
 
-        if (!Physics.SphereCast(origin, probeRadius, desiredDirection, out RaycastHit hit,
-            probeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        if (!TryGetObstacleHit(origin, probeRadius, desiredDirection, probeDistance, out RaycastHit hit))
             return desiredDirection;
 
         // Probe both sides and steer toward the clearer route. This is deliberately
         // lightweight steering for the demo; it is not a replacement for NavMesh.
         Vector3 left = Vector3.Cross(Vector3.up, desiredDirection).normalized;
         Vector3 right = -left;
-        bool leftBlocked = Physics.SphereCast(origin, probeRadius, left, out RaycastHit leftHit,
-            probeDistance * 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        bool rightBlocked = Physics.SphereCast(origin, probeRadius, right, out RaycastHit rightHit,
-            probeDistance * 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        bool leftBlocked = TryGetObstacleHit(origin, probeRadius, left, probeDistance * 0.8f, out RaycastHit leftHit);
+        bool rightBlocked = TryGetObstacleHit(origin, probeRadius, right, probeDistance * 0.8f, out RaycastHit rightHit);
 
         float leftClearance = leftBlocked ? leftHit.distance : probeDistance;
         float rightClearance = rightBlocked ? rightHit.distance : probeDistance;
@@ -224,11 +221,42 @@ public class EnemyHealth : MonoBehaviour
         Vector3 steer = (desiredDirection + preferredSide * avoidanceStrength).normalized;
 
         // If the blended direction is still obstructed, take the clearer side directly.
-        if (Physics.SphereCast(origin, probeRadius, steer, out RaycastHit steerHit,
-            probeDistance * 0.75f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        if (TryGetObstacleHit(origin, probeRadius, steer, probeDistance * 0.75f, out RaycastHit steerHit))
             steer = preferredSide;
 
         return steer;
+    }
+
+    private bool TryGetObstacleHit(Vector3 origin, float radius, Vector3 direction,
+        float distance, out RaycastHit nearestHit)
+    {
+        nearestHit = new RaycastHit();
+        RaycastHit[] hits = Physics.SphereCastAll(origin, radius, direction, distance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        bool found = false;
+        float nearestDistance = float.MaxValue;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider candidate = hits[i].collider;
+            if (candidate == null) continue;
+
+            Transform hitTransform = candidate.transform;
+            // Ignore this threat's own body and the player capsule. Neither is scenery.
+            if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
+            if (player != null &&
+                (hitTransform == player || hitTransform.IsChildOf(player) ||
+                 player.IsChildOf(hitTransform))) continue;
+
+            if (hits[i].distance < nearestDistance)
+            {
+                nearestDistance = hits[i].distance;
+                nearestHit = hits[i];
+                found = true;
+            }
+        }
+
+        return found;
     }
 
     private void CachePlayer()
