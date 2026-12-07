@@ -26,6 +26,22 @@ public class BlackwaterFacilityDoor : MonoBehaviour
         CachePlayerCamera(true);
     }
 
+    public static void ResetCampaignDoorState()
+    {
+        IsOpen = false;
+        BlackwaterFacilityDoor[] doors =
+            Object.FindObjectsByType<BlackwaterFacilityDoor>(FindObjectsSortMode.None);
+        foreach (BlackwaterFacilityDoor door in doors)
+        {
+            if (door == null) continue;
+            door.opening = false;
+            door.transform.localPosition = door.closedPosition;
+            door.statusMessage = "";
+            door.statusMessageUntil = 0f;
+            door.showInteractionPrompt = false;
+        }
+    }
+
     private void CachePlayerCamera(bool force = false)
     {
         if (!force && Time.unscaledTime < nextCameraRetryTime)
