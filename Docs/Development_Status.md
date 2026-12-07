@@ -568,3 +568,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added an Editor menu shortcut, `Microalgae Hunter > Build > Build Complete Playable Demo`, to run the existing Sarawak scene generator, first-person/sample setup and title-menu builder in the correct order.
 - The shortcut creates/saves the generated field scene, opens it for gameplay setup, then creates the MainMenu scene and adds both scenes to Build Settings. It reuses existing generation tools and does not create a prebuilt executable.
 - Requires Unity Editor to finish compiling/importing and the user to confirm the existing generator dialogs. First Play Mode launch, controls, scene references, UI and performance still require actual Unity testing.
+
+## Non-lethal BLACKWATER threat resolution
+
+- BLACKWATER human-security threats can be briefly disrupted by the bio-scanner, then captured at close range with E; their threat colliders are disabled and the actor remains for narrative continuity.
+- Security drones use the same close-range interaction but are classified as disabled rather than captured. Set `Threat Type` to `SecurityDrone` in the Inspector; human security remains the default.
+- Legacy calls to `EnemyHealth.TakeDamage` now incapacitate rather than destroy the actor. No living target is removed by this component.
+- The capture/disable prompt appears only while the target is disrupted or incapacitated and the player is within interaction range.
+- Source-level implementation only. Assign the correct threat type to scene objects and validate scanner hit detection, E interaction, collider disabling and prompt placement in Unity Play Mode.
+
