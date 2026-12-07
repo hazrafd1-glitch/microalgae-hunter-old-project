@@ -182,3 +182,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] After 4/4 rescues, confirm the tracker directs the player to the GREEN LAB dossier, three post-rescue conclusions and final debrief.
 - [ ] After debrief, confirm the tracker directs the player to Dr. Viktor Kade for final accountability review; after custody, confirm campaign completion text.
 - [ ] Test F1 panel text and responsive height at 1920x1080, 1280x720 and smaller window sizes; check that it does not extend beyond screen bounds.
+
+
+## Standalone Windows x64 release pipeline
+
+- [ ] Run the structural demo validator and resolve all errors.
+- [ ] Confirm MainMenu is enabled at Build Settings index 0 and SarawakFieldScene at index 1.
+- [ ] Run Build Windows x64 Release; if Unity switches target, wait for reimport and rerun.
+- [ ] Confirm Builds/Windows/MicroalgaeHunter.exe and its _Data folder are created, along with README.txt.
+- [ ] Launch the EXE outside the Unity Editor; test title menu, ENTER FIELD, pause, controls, sampling and a complete mission loop.
+- [ ] Test on a second Windows account or PC without Unity installed. Record Unity version, build version, test PC and any errors before distributing.
