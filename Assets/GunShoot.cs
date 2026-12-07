@@ -96,6 +96,31 @@ public class GunShoot : MonoBehaviour
         }
     }
 
+    private GUIStyle scannerHudStyle;
+
+    private void OnGUI()
+    {
+        if (!IsBioScannerSelected() || Time.timeScale <= 0f)
+            return;
+
+        if (scannerHudStyle == null)
+        {
+            scannerHudStyle = new GUIStyle(GUI.skin.box)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontSize = Mathf.Clamp(Screen.width / 115, 11, 15),
+                fontStyle = FontStyle.Bold
+            };
+            scannerHudStyle.normal.textColor = new Color(0.78f, 1f, 0.94f);
+        }
+
+        float remaining = Mathf.Max(0f, nextPulseTime - Time.time);
+        string status = remaining <= 0f
+            ? "BIO-SCANNER PULSE READY  [LEFT CLICK / F]"
+            : "BIO-SCANNER RECHARGING  " + remaining.ToString("0.0") + "s";
+        GUI.Box(new Rect(18f, Screen.height - 104f, 300f, 36f), status, scannerHudStyle);
+    }
+
     private IEnumerator FlashEffect()
     {
         muzzleFlash.SetActive(true);
