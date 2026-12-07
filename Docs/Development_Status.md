@@ -609,3 +609,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Each profile includes broad habitat context, morphology clues, research value, identification cautions and a literature/DOI link.
 - Attached the codex to the field player in the playable scene setup and added a structural preflight check.
 - Source checks only; test the K/Esc controls, cursor restoration, scrolling and panel layout in Unity Play Mode.
+
+## BLACKWATER encounter navigation and non-lethal timing
+
+- Security pursuit now checks line of sight before moving or attacking. Solid cover should interrupt pursuit and prevent attacks through walls.
+- Threat HUD reports when cover blocks visibility.
+- Bio-scanner disruption default increased to 3 seconds to give players a more practical window to approach and complete the required non-lethal capture/disable interaction.
+- This remains a lightweight direct-movement prototype, not NavMesh pathfinding. Complex obstacle navigation, patrol routes, animations and Play Mode behaviour still require Unity testing.
