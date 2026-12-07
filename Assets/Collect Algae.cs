@@ -47,6 +47,18 @@ public class CollectAlgae : MonoBehaviour
     private static readonly List<string> wildlifeObservationEntries = new List<string>();
     private static readonly List<string> riverTransectEntries = new List<string>();
     private static readonly HashSet<string> recordedRiverTransects = new HashSet<string>();
+    private const string FieldJournalSaveKey = "MicroalgaeHunter.FieldJournal.v1";
+    private static bool fieldJournalLoaded;
+    [System.Serializable]
+    private class FieldJournalSave
+    {
+        public string[] samples;
+        public string[] fieldObservations;
+        public string[] wildlifeObservations;
+        public string[] riverTransects;
+        public string[] collectedSampleNames;
+    }
+    private static readonly HashSet<string> collectedSampleNames = new HashSet<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -72,6 +84,47 @@ public class CollectAlgae : MonoBehaviour
     private int cachedGuiWidth = -1;
     private int cachedGuiHeight = -1;
 
+
+    private static void LoadFieldJournal()
+    {
+        if (fieldJournalLoaded) return;
+        fieldJournalLoaded = true;
+        if (!PlayerPrefs.HasKey(FieldJournalSaveKey)) return;
+        FieldJournalSave save = JsonUtility.FromJson<FieldJournalSave>(PlayerPrefs.GetString(FieldJournalSaveKey, ""));
+        if (save == null) return;
+        RestoreEntries(fieldJournalEntries, save.samples);
+        RestoreEntries(fieldObservationEntries, save.fieldObservations);
+        RestoreEntries(wildlifeObservationEntries, save.wildlifeObservations);
+        RestoreEntries(riverTransectEntries, save.riverTransects);
+        if (save.collectedSampleNames != null)
+            foreach (string savedName in save.collectedSampleNames)
+                if (!string.IsNullOrWhiteSpace(savedName)) collectedSampleNames.Add(savedName);
+        collectedCount = collectedSampleNames.Count;
+    }
+
+    private static void RestoreEntries(List<string> target, string[] source)
+    {
+        target.Clear();
+        if (source == null) return;
+        for (int i = 0; i < source.Length; i++)
+            if (!string.IsNullOrWhiteSpace(source[i])) target.Add(source[i]);
+    }
+
+    private static void SaveFieldJournal()
+    {
+        FieldJournalSave save = new FieldJournalSave
+        {
+            samples = fieldJournalEntries.ToArray(),
+            fieldObservations = fieldObservationEntries.ToArray(),
+            wildlifeObservations = wildlifeObservationEntries.ToArray(),
+            riverTransects = riverTransectEntries.ToArray(),
+            collectedSampleNames = new string[collectedSampleNames.Count]
+        };
+        collectedSampleNames.CopyTo(save.collectedSampleNames);
+        PlayerPrefs.SetString(FieldJournalSaveKey, JsonUtility.ToJson(save));
+        PlayerPrefs.Save();
+    }
+
     public static int CollectedSampleCount { get { return collectedCount; } }
     public static int WildlifeObservationCount { get { return wildlifeObservationEntries.Count; } }
     public static int RiverTransectCount { get { return riverTransectEntries.Count; } }
@@ -82,6 +135,7 @@ public class CollectAlgae : MonoBehaviour
         riverTransectEntries.Add(stationName + "\nHABITAT: " + habitatNote +
             "\nMETHOD: Boat-based visual transect stop; no specimen collected." +
             "\nDATA STATUS: Training scenario observation only. No real water-quality measurement or species identification is implied.");
+        SaveFieldJournal();
         latestCollectionMessage = "RIVER TRANSECT LOGGED — " + stationName;
         latestCollectionMessageTime = Time.unscaledTime;
     }
@@ -110,32 +164,34 @@ public class CollectAlgae : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(entry) || wildlifeObservationEntries.Contains(entry)) return;
         wildlifeObservationEntries.Add(entry);
+        SaveFieldJournal();
         latestCollectionMessage = "WILDLIFE OBSERVATION LOGGED";
         latestCollectionMessageTime = Time.time;
     }
 
     private void OnEnable()
     {
-        // A fresh scene/session starts a fresh field survey.
+        LoadFieldJournal();
         if (activeSamples.Count == 0)
         {
-            collectedCount = 0;
             nextRegistrationOrder = 0;
             latestCollectionMessage = "";
             latestCollectionMessageTime = 0f;
-            fieldJournalEntries.Clear();
-            fieldObservationEntries.Clear();
-            wildlifeObservationEntries.Clear();
-            riverTransectEntries.Clear();
-            recordedRiverTransects.Clear();
             fieldJournalOpen = false;
-            MicroscopeStation.ResetAnalysisProgress();
         }
 
+        collected = collectedSampleNames.Contains(sampleName);
         if (!collected && activeSamples.Add(this))
         {
             registrationOrder = nextRegistrationOrder++;
             InvalidateNearestSampleCache();
+        }
+        else if (collected)
+        {
+            foreach (Renderer sampleRenderer in GetComponentsInChildren<Renderer>())
+                sampleRenderer.enabled = false;
+            foreach (Collider sampleCollider in GetComponentsInChildren<Collider>())
+                sampleCollider.enabled = false;
         }
     }
 
@@ -332,6 +388,7 @@ public class CollectAlgae : MonoBehaviour
             "\nRESULT: Preliminary field observation only. This is not a species identification; confirm morphology with microscopy and suitable references.";
         if (!fieldObservationEntries.Contains(observation))
             fieldObservationEntries.Add(observation);
+            SaveFieldJournal();
         latestCollectionMessage = "BIO-SCANNER OBSERVATION LOGGED — " + sampleName;
         latestCollectionMessageTime = Time.unscaledTime;
     }
@@ -349,6 +406,7 @@ public class CollectAlgae : MonoBehaviour
                 "\nHABITAT: " + habitatType +
                 "\nSIMULATED READINGS: " + FormatMeasurements() +
                 "\nINTERPRETATION: These readings describe this training scenario only. Compare sites and sampling conditions; do not use pH, salinity or turbidity alone to identify organisms or diagnose pollution.");
+            SaveFieldJournal();
             latestCollectionMessage = "WATER-QUALITY OBSERVATION RECORDED — " + sampleName;
             latestCollectionMessageTime = Time.unscaledTime;
             measurementOnly = false;
@@ -358,7 +416,8 @@ public class CollectAlgae : MonoBehaviour
             return;
         }
         collected = true;
-        collectedCount++;
+        collectedSampleNames.Add(sampleName);
+        collectedCount = collectedSampleNames.Count;
         InvalidateNearestSampleCache();
         string collectionTool = WeaponSwitch.ActiveToolName;
         string toolDisplayName = collectionTool == "Plankton_Net" ? "PLANKTON NET" :
@@ -379,6 +438,7 @@ public class CollectAlgae : MonoBehaviour
             "\nSAMPLE QUALITY NOTE: " + qualityCaution +
             "\n" + handlingChecklist +
             "\nSIMULATED FIELD READINGS: " + FormatMeasurements() + "\n" + learningNote);
+        SaveFieldJournal();
         bool surveyComplete = collectedCount >= activeSamples.Count;
         latestCollectionMessage = surveyComplete
             ? "SURVEY COMPLETE: ALL FIELD SAMPLES SECURED"
