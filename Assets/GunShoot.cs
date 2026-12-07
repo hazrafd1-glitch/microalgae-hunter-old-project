@@ -97,11 +97,20 @@ public class GunShoot : MonoBehaviour
     }
 
     private GUIStyle scannerHudStyle;
+    private int cachedHudWidth = -1;
+    private int cachedHudHeight = -1;
 
     private void OnGUI()
     {
         if (!IsBioScannerSelected() || Time.timeScale <= 0f)
             return;
+
+        if (cachedHudWidth != Screen.width || cachedHudHeight != Screen.height)
+        {
+            cachedHudWidth = Screen.width;
+            cachedHudHeight = Screen.height;
+            scannerHudStyle = null;
+        }
 
         if (scannerHudStyle == null)
         {
@@ -118,7 +127,10 @@ public class GunShoot : MonoBehaviour
         string status = remaining <= 0f
             ? "BIO-SCANNER PULSE READY  [LEFT CLICK / F]"
             : "BIO-SCANNER RECHARGING  " + remaining.ToString("0.0") + "s";
-        GUI.Box(new Rect(18f, Screen.height - 104f, 300f, 36f), status, scannerHudStyle);
+        float hudWidth = Mathf.Max(190f, Mathf.Min(360f, Screen.width - 36f));
+        float hudHeight = 36f;
+        GUI.Box(new Rect(18f, Mathf.Max(8f, Screen.height - hudHeight - 18f),
+            hudWidth, hudHeight), status, scannerHudStyle);
     }
 
     private IEnumerator FlashEffect()
