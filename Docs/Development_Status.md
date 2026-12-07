@@ -634,3 +634,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The resolution is saved across sessions and reset when the player starts a New Expedition.
 - The scene builder places a capsule blockout proxy for the director inside the facility. This is not a final realistic character model.
 - The demo validator now checks for the finale component. Static source checks only; actual interaction, scene placement, prerequisites, pause/cursor restoration and persistence still require Unity Play Mode testing.
+
+
+## BLACKWATER threat search and obstacle steering
+
+- Improved the lightweight threat controller with sphere-cast obstacle probes and side-clearance checks. When a visible player is approached, a threat can steer around nearby obstacles instead of relying only on a straight-line MoveTowards path.
+- When the player breaks line of sight, the threat can investigate the last known position for a short, configurable window. It cannot attack while the player is not visible.
+- The scene builder assigns slightly different probe/search tuning to human security and the patrol drone. The demo preflight checks that every configured threat has positive obstacle-probe and investigation settings.
+- This is local steering, not NavMesh or full navigation: complex corridors, stairs, doorways, crowds and uneven terrain still require Play Mode testing and may need authored NavMesh paths.
+- Source-level checks only; no Unity runtime or Windows build test has been run.
