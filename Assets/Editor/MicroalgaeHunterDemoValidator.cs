@@ -53,6 +53,8 @@ public static class MicroalgaeHunterDemoValidator
                     "Player has recovery/health component", errors, passed);
                 Check(player.GetComponent<MicroalgaeSpeciesCodex>() != null,
                     "Player has the unlockable scientific discovery codex", errors, passed);
+                Check(player.GetComponent<MicroalgaeHunterObjectiveTracker>() != null,
+                    "Player has the live plain-language expedition objective tracker", errors, passed);
             }
 
             Camera mainCamera = Camera.main;
