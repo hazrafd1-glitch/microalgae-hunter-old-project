@@ -37,6 +37,12 @@ public class SarawakEnvironmentDirector : MonoBehaviour
     private int cachedScreenHeight = -1;
     private Color originalSunColor;
     private Quaternion originalSunRotation;
+    private Color originalAmbientSky;
+    private Color originalAmbientEquator;
+    private Color originalAmbientGround;
+    private float originalAmbientIntensity;
+    private float originalReflectionIntensity;
+    private Material originalSkybox;
 
     private void Awake()
     {
@@ -49,10 +55,16 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         originalFogDensity = RenderSettings.fogDensity;
         originalFogMode = RenderSettings.fogMode;
         originalAmbientMode = RenderSettings.ambientMode;
+        originalAmbientSky = RenderSettings.ambientSkyColor;
+        originalAmbientEquator = RenderSettings.ambientEquatorColor;
+        originalAmbientGround = RenderSettings.ambientGroundColor;
+        originalAmbientIntensity = RenderSettings.ambientIntensity;
+        originalReflectionIntensity = RenderSettings.reflectionIntensity;
+        originalSkybox = RenderSettings.skybox;
         originalSunIntensity = sun.intensity;
         originalSunColor = sun.color;
         originalSunRotation = transform.rotation;
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
         ApplyEnvironment();
@@ -99,9 +111,16 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         float intensity = Mathf.Lerp(0.035f, 1.2f, Mathf.Pow(daylight, 0.65f));
         sun.intensity = intensity;
         sun.color = Color.Lerp(new Color(0.30f, 0.38f, 0.58f), new Color(1f, 0.91f, 0.76f), daylight);
-        RenderSettings.ambientLight = Color.Lerp(
-            new Color(0.075f, 0.09f, 0.15f),
-            new Color(0.42f, 0.48f, 0.39f), Mathf.Lerp(0.15f, 1f, daylight));
+        float ambientDaylight = Mathf.Lerp(0.18f, 1f, daylight);
+        RenderSettings.ambientSkyColor = Color.Lerp(
+            new Color(0.075f, 0.09f, 0.16f),
+            new Color(0.52f, 0.63f, 0.61f), ambientDaylight);
+        RenderSettings.ambientEquatorColor = Color.Lerp(
+            new Color(0.055f, 0.075f, 0.09f),
+            new Color(0.38f, 0.46f, 0.37f), ambientDaylight);
+        RenderSettings.ambientGroundColor = Color.Lerp(
+            new Color(0.025f, 0.035f, 0.04f),
+            new Color(0.20f, 0.23f, 0.16f), ambientDaylight);
         Color clearFog = Color.Lerp(new Color(0.045f, 0.065f, 0.12f), new Color(0.63f, 0.72f, 0.64f), daylight);
         Color mistFog = Color.Lerp(new Color(0.10f, 0.13f, 0.19f), new Color(0.70f, 0.77f, 0.72f), daylight);
         RenderSettings.fogColor = mist ? mistFog : clearFog;
@@ -152,6 +171,12 @@ public class SarawakEnvironmentDirector : MonoBehaviour
     {
         RenderSettings.fogColor = originalFogColor;
         RenderSettings.ambientLight = originalAmbient;
+        RenderSettings.ambientSkyColor = originalAmbientSky;
+        RenderSettings.ambientEquatorColor = originalAmbientEquator;
+        RenderSettings.ambientGroundColor = originalAmbientGround;
+        RenderSettings.ambientIntensity = originalAmbientIntensity;
+        RenderSettings.reflectionIntensity = originalReflectionIntensity;
+        RenderSettings.skybox = originalSkybox;
         RenderSettings.fog = originalFogEnabled;
         RenderSettings.fogDensity = originalFogDensity;
         RenderSettings.fogMode = originalFogMode;
