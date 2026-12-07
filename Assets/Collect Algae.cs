@@ -303,6 +303,29 @@ public class CollectAlgae : MonoBehaviour
         return currentRecords.ToArray();
     }
 
+    /// <summary>
+    /// Counts distinct habitat labels consistently across campaign systems.
+    /// Whitespace and letter casing do not create additional habitats.
+    /// </summary>
+    public static int CountDistinctHabitats(string[] records)
+    {
+        if (records == null || records.Length == 0) return 0;
+        HashSet<string> habitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (string record in records)
+        {
+            if (string.IsNullOrEmpty(record)) continue;
+            string[] lines = record.Split('\n');
+            foreach (string line in lines)
+            {
+                if (!line.StartsWith("HABITAT:", System.StringComparison.OrdinalIgnoreCase)) continue;
+                string habitat = line.Substring("HABITAT:".Length).Trim();
+                if (!string.IsNullOrEmpty(habitat)) habitats.Add(habitat);
+                break;
+            }
+        }
+        return habitats.Count;
+    }
+
     public static string[] GetRiverTransectRecords()
     {
         LoadFieldJournal();
