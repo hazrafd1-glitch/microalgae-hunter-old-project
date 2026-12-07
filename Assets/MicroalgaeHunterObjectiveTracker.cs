@@ -31,7 +31,7 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
 
     private static int CountDistinctHabitats()
     {
-        string[] records = CollectAlgae.GetCollectedSampleRecords();
+        string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
         HashSet<string> habitats = new HashSet<string>();
         foreach (string record in records)
         {
@@ -54,9 +54,9 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
 
     private string BuildObjectiveText()
     {
-        int samples = CollectAlgae.ExpeditionCollectedSampleCount;
+        int samples = CollectAlgae.GetCurrentExpeditionSampleRecords().Length;
         int habitats = CountDistinctHabitats();
-        int reviewed = MicroscopeStation.AnalysedSampleCount;
+        int reviewed = MicroscopeStation.GetExpeditionAnalysedSampleCount();
         int transects = CollectAlgae.RiverTransectCount;
 
         string text = "EXPEDITION CHECKLIST\n";
