@@ -1014,7 +1014,7 @@ public class MicroscopeStation : MonoBehaviour
                         HashSet<string> traceableHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
                         foreach (string sampleRecord in expeditionRecords)
                         {
-                            bool hasId = sampleRecord.Contains("SAMPLE ID: FIELD-");
+                            bool hasId = sampleRecord.Contains("\nSAMPLE ID: EXP-");
                             bool hasHabitat = sampleRecord.Contains("\nHABITAT: ");
                             bool hasTime = sampleRecord.Contains("\nSCENARIO TIME: ");
                             bool hasEquipment = sampleRecord.Contains("\nCOLLECTION EQUIPMENT: ");
@@ -1034,7 +1034,7 @@ public class MicroscopeStation : MonoBehaviour
                             (traceableSamples >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Review three sample records with an ID, habitat, scenario time, equipment and method notes. Progress: " + Mathf.Min(traceableSamples, 3) + " / 3\n" +
                             (traceableHabitats.Count >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Make sure those records represent three different habitats. Progress: " + Mathf.Min(traceableHabitats.Count, 3) + " / 3\n" +
                             "3. Read the handling and sample-quality notes. They explain labelling, preservation guidance, equipment rinsing and method limitations.\n\n" +
-                            (sampleTraceabilityReportFiled ? "REPORT FILED — The sample traceability training review is archived." : traceabilityReady ? "RECORDS READY — Open Mission 12 and file the traceability review." : "OPEN THE FIELD JOURNAL — Existing complete sample records count; no new collection is needed.");
+                            (sampleTraceabilityReportFiled ? "REPORT FILED — The sample traceability training review is archived." : traceabilityReady ? "RECORDS READY — Open Mission 12 and file the traceability review." : "COLLECT AND REVIEW THIS EXPEDITION’S RECORDS — older archive entries remain available but do not count toward this mission.");
                     }
                 }
             }
@@ -1552,7 +1552,7 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showSampleTraceability)
         {
-            string[] sampleRecords = CollectAlgae.GetCollectedSampleRecords();
+            string[] sampleRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
             int traceableSamples = 0;
             HashSet<string> traceableHabitats = new HashSet<string>();
             string traceabilityList = "FIELD RECORD CHECK\n";
@@ -1589,12 +1589,12 @@ public class MicroscopeStation : MonoBehaviour
                 "WHY KEEP A GOOD FIELD RECORD?\n\n" +
                 "A sample is much more useful when the lab can tell where it came from and how it was collected. Check the sample ID, habitat, time, equipment, method and sample-quality note.\n\n" +
                 traceabilityList + "\nCOMPLETE RECORDS: " + Mathf.Min(traceableSamples, 3) + "/3  |  DIFFERENT HABITATS: " + Mathf.Min(traceableHabitats.Count, 3) + "/3\n\n" +
-                (traceabilityReady ? "READY — Three complete records cover three habitats. Read their handling notes before filing." : "KEEP REVIEWING — You need three complete records from three different habitats. Existing records count."), body);
+                (traceabilityReady ? "READY — Three complete records cover three habitats. Read their handling notes before filing." : "KEEP REVIEWING — You need three complete records from three different habitats in this expedition."), body);
             GUI.enabled = traceabilityReady && !sampleTraceabilityReportFiled;
             if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
                 sampleTraceabilityReportFiled ? "MISSION 12 REPORT FILED" : "FILE MISSION 12 REVIEW"))
             {
-                string[] latestTraceRecords = CollectAlgae.GetCollectedSampleRecords();
+                string[] latestTraceRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
                 int latestTraceableCount = 0;
                 HashSet<string> latestTraceableHabitats = new HashSet<string>();
                 foreach (string latestRecord in latestTraceRecords)
