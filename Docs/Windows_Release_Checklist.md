@@ -58,3 +58,8 @@ A release is ready only when the scene has been tested in Play Mode, a Windows b
 ## Current status
 
 The source scripts and Editor scene-generation tools are maintained in GitHub. The Sarawak scene is generated locally by the Editor menu and must be saved and tested in Unity. No standalone Windows executable is claimed by this checklist.
+
+
+## One-week demo target
+
+Use [One_Week_Playable_Demo_Plan](One_Week_Playable_Demo_Plan.md) to time-box the first playable PC demo. Prioritise the menu-to-field transition, movement, distinct sampling tools, Field Journal and one GREEN LAB research loop. Production character models, voice acting, full combat progression and mobile support are not release blockers for this first prototype. A Unity Play Mode prototype must not be described as a standalone Windows release until a Windows build has been launched and tested outside the Editor.
