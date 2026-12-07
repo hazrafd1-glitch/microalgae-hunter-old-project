@@ -919,6 +919,7 @@ public class CollectAlgae : MonoBehaviour
             "\nFIELD CLUE: " + next.habitatClue +
             "\n" + distanceHint +
             "\n" + toolHint +
+            "\nPRESS K: open the Species Discovery Codex." +
             "\nClues guide exploration; they do not confirm a species identity.";
         GUI.Label(new Rect(panel.x + 12f, panel.y + 34f, width - 24f, panelHeight - 42f),
             guideText, habitatGuideBodyStyle);
