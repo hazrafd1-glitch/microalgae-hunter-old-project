@@ -734,8 +734,8 @@ public class MicroscopeStation : MonoBehaviour
 
         if (showRiverTransectReview)
         {
-            string[] transects = CollectAlgae.GetRiverTransectRecords();
-            string review = "RIVER TRANSECT REVIEW | POST-EXPEDITION\n\n" +
+            string[] transects = CollectAlgae.GetCurrentExpeditionRiverTransectRecords();
+            string review = "RIVER TRANSECT REVIEW | CURRENT EXPEDITION\n\n" +
                 "Recorded stations: " + transects.Length + " / 4\n\n" +
                 "COMPARE THE REACHES\n" +
                 "UPPER CANOPY REACH — shaded upper-river setting. Canopy cover and bank vegetation are habitat context, not a measurement of water chemistry.\n\n" +
@@ -1856,7 +1856,7 @@ public class MicroscopeStation : MonoBehaviour
 
     private string BuildFieldReport(string[] records)
     {
-        string[] transects = CollectAlgae.GetRiverTransectRecords();
+        string[] transects = CollectAlgae.GetCurrentExpeditionRiverTransectRecords();
         string[] wildlife = CollectAlgae.GetWildlifeObservationRecords();
         string[] fieldObservations = CollectAlgae.GetFieldObservationRecords();
         int waterQualityCount = 0;
