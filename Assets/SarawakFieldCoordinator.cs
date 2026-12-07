@@ -117,29 +117,28 @@ public class SarawakFieldCoordinator : MonoBehaviour
         PlayerPrefs.Save();
     }
 
+    /// <summary>
+    /// Resets optional contract acceptance, claims and active-expedition counters while
+    /// preserving research credits already earned across previous expeditions.
+    /// </summary>
     public static void ClearSavedContractProgress()
     {
+        // A New Expedition can be requested before this component's OnEnable runs.
+        // Load the saved wallet first so a session reset never erases earned credits.
+        LoadProgress();
         if (panelOwner != null) panelOwner.ClosePanel();
-        PlayerPrefs.DeleteKey(SavePrefix + "wildlifeAccepted");
-        PlayerPrefs.DeleteKey(SavePrefix + "sampleAccepted");
-        PlayerPrefs.DeleteKey(SavePrefix + "wildlifeClaimed");
-        PlayerPrefs.DeleteKey(SavePrefix + "sampleClaimed");
-        PlayerPrefs.DeleteKey(SavePrefix + "credits");
-        PlayerPrefs.DeleteKey(SavePrefix + "expeditionSamples");
-        PlayerPrefs.DeleteKey(SavePrefix + "expeditionWildlife");
-        PlayerPrefs.DeleteKey(SavePrefix + "sampleIds");
-        PlayerPrefs.DeleteKey(SavePrefix + "wildlifeIds");
-        PlayerPrefs.Save();
+
         wildlifeContractAccepted = false;
         sampleContractAccepted = false;
         wildlifeRewardClaimed = false;
         sampleRewardClaimed = false;
-        researchCredits = 0;
         expeditionSampleCount = 0;
         expeditionWildlifeCount = 0;
         recordedSampleIds.Clear();
         recordedWildlifeIds.Clear();
-        progressLoaded = true;
+
+        // researchCredits is a lifetime reward balance, not expedition evidence.
+        SaveProgress();
     }
 
     private void OnEnable()
