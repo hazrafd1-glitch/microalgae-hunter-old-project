@@ -19,6 +19,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
     public string scientificName = "Species not recorded";
     [TextArea] public string observationNote = "Observe quietly from a respectful distance.";
     [Min(1f)] public float observationDistance = 14f;
+    [Min(1f)] public float observationRayDistance = 30f;
 
     private Vector3 home;
     private Vector3 destination;
@@ -82,6 +83,8 @@ public class SarawakWildlifeAgent : MonoBehaviour
         float observationDistanceSqr = observationDistance * observationDistance;
         if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr)
             return;
+        if (!IsTargetedByPlayerCamera())
+            return;
 
         Vector3 screen = playerCamera.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
         if (screen.z <= 0f) return;
@@ -90,7 +93,9 @@ public class SarawakWildlifeAgent : MonoBehaviour
             Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f),
             Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f));
         observationPromptText = commonName + "\n" + scientificName +
-            "\n" + observationNote + "\nV  LOG OBSERVATION  |  Keep a respectful distance";
+            "\n" + observationNote + (observationLogged
+                ? "\nALREADY LOGGED THIS EXPEDITION"
+                : "\nV  LOG OBSERVATION  |  Keep a respectful distance");
         showObservationPrompt = true;
     }
 
@@ -150,7 +155,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
         }
         if (observationLogged || !ObservationPressed()) return;
         CacheSceneReferences();
-        if (playerCamera == null) return;
+        if (playerCamera == null || !IsTargetedByPlayerCamera()) return;
         Vector3 observerPosition = GetObserverPosition();
         float observationDistanceSqr = observationDistance * observationDistance;
         if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr)
@@ -168,6 +173,15 @@ public class SarawakWildlifeAgent : MonoBehaviour
         CollectAlgae.RecordWildlifeObservation(record);
         observationLogged = true;
         observationLoggedExpeditionGeneration = currentExpedition;
+    }
+
+    private bool IsTargetedByPlayerCamera()
+    {
+        if (playerCamera == null) return false;
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        if (!Physics.Raycast(ray, out RaycastHit hit, observationRayDistance))
+            return false;
+        return hit.collider.GetComponentInParent<SarawakWildlifeAgent>() == this;
     }
 
     private bool ObservationPressed()
