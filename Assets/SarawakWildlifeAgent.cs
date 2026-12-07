@@ -93,7 +93,8 @@ public class SarawakWildlifeAgent : MonoBehaviour
             Mathf.Clamp(screen.x - 132f, 8f, Screen.width - 272f),
             Mathf.Clamp(Screen.height - screen.y - 72f, 80f, Screen.height - 92f));
         observationPromptText = commonName + "\n" + scientificName +
-            "\n" + observationNote + (observationLogged
+            "\n" + observationNote + "\nHabitat context only — not a microalgae or water-quality test." +
+            (observationLogged
                 ? "\nALREADY LOGGED THIS EXPEDITION"
                 : "\nV  LOG OBSERVATION  |  Keep a respectful distance");
         showObservationPrompt = true;
@@ -102,7 +103,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private void OnGUI()
     {
         if (Time.timeScale <= 0f || !showObservationPrompt) return;
-        GUI.Box(new Rect(observationPromptPosition.x, observationPromptPosition.y, 264f, 82f),
+        GUI.Box(new Rect(observationPromptPosition.x, observationPromptPosition.y, 264f, 104f),
             observationPromptText);
     }
 
@@ -169,7 +170,8 @@ public class SarawakWildlifeAgent : MonoBehaviour
                 Mathf.RoundToInt(transform.position.z * 10f);
         string record = "OBSERVATION ID: " + stableObservationId + "\n" +
             commonName + " (" + scientificName + "): " + observationNote +
-            " Observed in the field from a respectful distance; no specimen collected.";
+            " Habitat context only; this sighting does not identify microalgae or establish water quality. " +
+            "Observed from a respectful distance; no specimen collected.";
         CollectAlgae.RecordWildlifeObservation(record);
         observationLogged = true;
         observationLoggedExpeditionGeneration = currentExpedition;
