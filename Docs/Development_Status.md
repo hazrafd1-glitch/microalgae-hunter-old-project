@@ -719,3 +719,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Existing PlayerPrefs saves that stored display names are migrated to the stable ID on load, so later edits to a researcher's display name do not reset rescue completion.
 - The demo preflight now checks that all four rescue interaction points exist and each has a unique, non-empty stable ID.
 - Dialogue and rescue remain non-lethal; the stable ID changes save identity only, not mission rules.
+
+
+## Persistent BLACKWATER director evidence review
+
+- The final Dr. Viktor Kade encounter now saves the number of supported evidence conclusions after each correct answer, so leaving the panel or restarting the application does not force the player to repeat completed review steps.
+- The encounter restores the saved review step on load and displays a short continuation message. Incorrect answers remain retryable and do not change saved progress.
+- New Expedition deletes the saved review-step key together with the director custody state, keeping a fresh campaign clean.
+- Source-level verification only. Confirm correct-answer save, application restart/reload, incorrect-answer retry, final custody, and New Expedition reset in Unity Play Mode.
