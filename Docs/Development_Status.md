@@ -618,3 +618,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - This remains a lightweight direct-movement prototype, not NavMesh pathfinding. Complex obstacle navigation, patrol routes, animations and Play Mode behaviour still require Unity testing.
 
 - Codex profile unlocks are now stored separately in PlayerPrefs, so earned research-reference knowledge persists across a New Expedition while campaign slide-review progress can reset. The Codex explicitly distinguishes permanent reference unlocks from specimen identification.
+
+## GREEN LAB archive usability and automatic knowledge progression
+
+- The secured-sample archive now uses a scroll view, so every collected record remains reachable instead of showing only the most recent visible rows.
+- Samples display explicit `READY FOR REVIEW` or `SLIDE REVIEWED` states, and an empty archive explains the next field action.
+- The player Codex now watches lab-analysis count changes and persists newly earned literature-profile unlocks immediately, even if the player does not open the Codex before starting a new expedition.
+- Source-level verification only. Test scrolling, long sample names, large archives, milestone unlock timing and new-expedition persistence in Unity Play Mode.
