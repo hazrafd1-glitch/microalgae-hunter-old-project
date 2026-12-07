@@ -24,6 +24,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
     private Terrain terrain;
     private float seed;
     private bool observationLogged;
+    private int observationLoggedExpeditionGeneration = -1;
     private Transform playerTransform;
     private Camera playerCamera;
     private FieldVehicleController vehicleController;
@@ -139,6 +140,12 @@ public class SarawakWildlifeAgent : MonoBehaviour
 
     private void TryLogObservation()
     {
+        int currentExpedition = CollectAlgae.CurrentExpeditionGeneration;
+        if (observationLoggedExpeditionGeneration != currentExpedition)
+        {
+            observationLogged = false;
+            observationLoggedExpeditionGeneration = currentExpedition;
+        }
         if (observationLogged || !ObservationPressed()) return;
         CacheSceneReferences();
         if (playerCamera == null) return;
@@ -151,6 +158,7 @@ public class SarawakWildlifeAgent : MonoBehaviour
             " Observed in the field from a respectful distance; no specimen collected.";
         CollectAlgae.RecordWildlifeObservation(record);
         observationLogged = true;
+        observationLoggedExpeditionGeneration = currentExpedition;
     }
 
     private bool ObservationPressed()
