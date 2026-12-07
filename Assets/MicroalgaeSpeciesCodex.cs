@@ -95,6 +95,7 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
     private int selectedIndex;
+    private int lastObservedAnalysisCount = -1;
     private Vector2 listScroll;
     private Vector2 detailScroll;
     private GUIStyle titleStyle;
@@ -104,6 +105,15 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
 
     private void Update()
     {
+        // Persist newly earned reference unlocks immediately, even if the player
+        // does not open the Codex before starting a new expedition.
+        int currentAnalysisCount = MicroscopeStation.AnalysedSampleCount;
+        if (currentAnalysisCount != lastObservedAnalysisCount)
+        {
+            lastObservedAnalysisCount = currentAnalysisCount;
+            RefreshPermanentUnlocks();
+        }
+
         if (Time.timeScale <= 0f) return;
 #if ENABLE_INPUT_SYSTEM
         bool pressed = Keyboard.current != null && Keyboard.current.kKey.wasPressedThisFrame;
