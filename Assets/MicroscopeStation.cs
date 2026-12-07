@@ -50,6 +50,8 @@ public class MicroscopeStation : MonoBehaviour
     private bool fieldDiscoveryReportFiled;
     private bool showLabEvidenceReview;
     private bool labEvidenceReviewReportFiled;
+    private bool showSampleTraceability;
+    private bool sampleTraceabilityReportFiled;
     private int taxonomyQuestionIndex;
     private string taxonomyFeedback = "No science background needed — use the clues and take your time.";
     private int bloomResponseQuestionIndex;
@@ -788,10 +790,10 @@ public class MicroscopeStation : MonoBehaviour
                 bool discoveryReady = records.Length >= 3 && habitatCount >= 3 && discoveryScans >= 3 && discoveryScanHabitats >= 3;
                 missions += "\n\nMISSION 10 | MICROALGAE FIELD DISCOVERY\n" +
                     (fieldDiscoveryReportFiled ? "[COMPLETE] " : discoveryReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
-                    "Explore three habitats and compare field clues\\n" +
-                    (records.Length >= 3 && habitatCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Secure samples from at least three different habitat types. Progress: " + Mathf.Min(records.Length, 3) + " samples / " + Mathf.Min(habitatCount, 3) + " habitats\\n" +
-                    (discoveryScans >= 3 && discoveryScanHabitats >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Use the bio-scanner for three preliminary observations across three habitats. Progress: " + Mathf.Min(discoveryScans, 3) + " scans / " + Mathf.Min(discoveryScanHabitats, 3) + " habitats\\n" +
-                    "3. Compare your notes in the Field Journal. Look for differences; do not guess an exact species from colour or scanner output.\\n\\n" +
+                    "Explore three habitats and compare field clues\n" +
+                    (records.Length >= 3 && habitatCount >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Secure samples from at least three different habitat types. Progress: " + Mathf.Min(records.Length, 3) + " samples / " + Mathf.Min(habitatCount, 3) + " habitats\n" +
+                    (discoveryScans >= 3 && discoveryScanHabitats >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Use the bio-scanner for three preliminary observations across three habitats. Progress: " + Mathf.Min(discoveryScans, 3) + " scans / " + Mathf.Min(discoveryScanHabitats, 3) + " habitats\n" +
+                    "3. Compare your notes in the Field Journal. Look for differences; do not guess an exact species from colour or scanner output.\n\n" +
                     (fieldDiscoveryReportFiled ? "REPORT FILED — Your field-discovery comparison is archived." : discoveryReady ? "DISCOVERY COMPLETE — Submit the Mission 10 report in the field-discovery panel." : "NEW DEPLOYMENT — Explore at your own pace. Existing valid field records count; use J to review your Field Journal.");
                 if (fieldDiscoveryReportFiled)
                 {
@@ -804,6 +806,34 @@ public class MicroscopeStation : MonoBehaviour
                         (labReviewReady ? "[COMPLETE] " : "[NEXT] ") + "2. Make sure your reviewed samples represent at least three habitat types.\n" +
                         "3. Compare field records with visible structures on the training slides. Keep observations and interpretations separate.\n\n" +
                         (labEvidenceReviewReportFiled ? "REPORT FILED — GREEN LAB has archived the field-to-microscope evidence review." : labReviewReady ? "REVIEW READY — Open the Mission 11 panel and file the evidence review." : "RETURN TO THE DIGITAL MICROSCOPE — Existing sample records count; no new collection is required.");
+                    if (labEvidenceReviewReportFiled)
+                    {
+                        int traceableSamples = 0;
+                        HashSet<string> traceableHabitats = new HashSet<string>();
+                        foreach (string sampleRecord in records)
+                        {
+                            bool hasId = sampleRecord.Contains("SAMPLE ID: FIELD-");
+                            bool hasHabitat = sampleRecord.Contains("\nHABITAT: ");
+                            bool hasTime = sampleRecord.Contains("\nSCENARIO TIME: ");
+                            bool hasEquipment = sampleRecord.Contains("\nCOLLECTION EQUIPMENT: ");
+                            bool hasMethod = sampleRecord.Contains("\nMETHOD NOTE: ");
+                            bool hasQuality = sampleRecord.Contains("\nSAMPLE QUALITY NOTE: ");
+                            if (!(hasId && hasHabitat && hasTime && hasEquipment && hasMethod && hasQuality)) continue;
+                            int habitatStart = sampleRecord.IndexOf("\nHABITAT: ") + "\nHABITAT: ".Length;
+                            int habitatEnd = sampleRecord.IndexOf('\n', habitatStart);
+                            string habitat = habitatEnd >= 0 ? sampleRecord.Substring(habitatStart, habitatEnd - habitatStart) : sampleRecord.Substring(habitatStart);
+                            traceableSamples++;
+                            traceableHabitats.Add(habitat.Trim());
+                        }
+                        bool traceabilityReady = traceableSamples >= 3 && traceableHabitats.Count >= 3;
+                        missions += "\n\nMISSION 12 | SAMPLE TRACEABILITY & CARE\n" +
+                            (sampleTraceabilityReportFiled ? "[COMPLETE] " : traceabilityReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
+                            "Check that field samples carry useful collection records\n" +
+                            (traceableSamples >= 3 ? "[COMPLETE] " : "[NEXT] ") + "1. Review three sample records with an ID, habitat, scenario time, equipment and method notes. Progress: " + Mathf.Min(traceableSamples, 3) + " / 3\n" +
+                            (traceableHabitats.Count >= 3 ? "[COMPLETE] " : "[NEXT] ") + "2. Make sure those records represent three different habitats. Progress: " + Mathf.Min(traceableHabitats.Count, 3) + " / 3\n" +
+                            "3. Read the handling and sample-quality notes. They explain labelling, preservation guidance, equipment rinsing and method limitations.\n\n" +
+                            (sampleTraceabilityReportFiled ? "REPORT FILED — The sample traceability training review is archived." : traceabilityReady ? "RECORDS READY — Open Mission 12 and file the traceability review." : "OPEN THE FIELD JOURNAL — Existing complete sample records count; no new collection is needed.");
+                    }
                 }
             }
             GUIStyle missionStyle = this.missionStyle;
@@ -817,6 +847,7 @@ public class MicroscopeStation : MonoBehaviour
             if (morphologyCalibrationReportFiled) missionScrollHeight -= 32f;
             if (taxonomyMissionReportFiled) missionScrollHeight -= 32f;
             if (fieldDiscoveryReportFiled) missionScrollHeight -= 32f;
+            if (labEvidenceReviewReportFiled) missionScrollHeight -= 32f;
             DrawScrollableText(new Rect(panel.x + 24f, panel.y + 142f, width - 48f, missionScrollHeight), missions, missionStyle, ref missionScrollPosition);
             if (riverRecoveryReportFiled)
             {
@@ -942,6 +973,17 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), labEvidenceReviewReportFiled ? "MICROSCOPE REVIEW REPORT FILED" : "OPEN MICROSCOPE EVIDENCE REVIEW"))
                 {
                     showLabEvidenceReview = true;
+                    showResearchMissions = false;
+                }
+                GUI.enabled = true;
+            }
+            if (labEvidenceReviewReportFiled)
+            {
+                GUI.enabled = !sampleTraceabilityReportFiled;
+                if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 362f,
+                    width * 0.60f, 28f), sampleTraceabilityReportFiled ? "SAMPLE TRACEABILITY REPORT FILED" : "OPEN SAMPLE TRACEABILITY REVIEW"))
+                {
+                    showSampleTraceability = true;
                     showResearchMissions = false;
                 }
                 GUI.enabled = true;
@@ -1252,6 +1294,66 @@ public class MicroscopeStation : MonoBehaviour
             if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f), "BACK TO MISSIONS"))
             {
                 showLabEvidenceReview = false;
+                showResearchMissions = true;
+            }
+            return;
+        }
+
+        if (showSampleTraceability)
+        {
+            string[] sampleRecords = CollectAlgae.GetCollectedSampleRecords();
+            int traceableSamples = 0;
+            HashSet<string> traceableHabitats = new HashSet<string>();
+            string traceabilityList = "FIELD RECORD CHECK\n";
+            foreach (string sampleRecord in sampleRecords)
+            {
+                string[] recordLines = sampleRecord.Split('\n');
+                string sampleTitle = recordLines.Length > 0 ? recordLines[0] : "Unnamed sample";
+                string sampleId = "";
+                string habitat = "";
+                bool hasTime = false, hasEquipment = false, hasMethod = false, hasQuality = false;
+                foreach (string recordLine in recordLines)
+                {
+                    if (recordLine.StartsWith("SAMPLE ID: ")) sampleId = recordLine.Substring("SAMPLE ID: ".Length).Trim();
+                    else if (recordLine.StartsWith("HABITAT: ")) habitat = recordLine.Substring("HABITAT: ".Length).Trim();
+                    else if (recordLine.StartsWith("SCENARIO TIME: ")) hasTime = true;
+                    else if (recordLine.StartsWith("COLLECTION EQUIPMENT: ")) hasEquipment = true;
+                    else if (recordLine.StartsWith("METHOD NOTE: ")) hasMethod = true;
+                    else if (recordLine.StartsWith("SAMPLE QUALITY NOTE: ")) hasQuality = true;
+                }
+                bool complete = !string.IsNullOrEmpty(sampleId) && !string.IsNullOrEmpty(habitat) && hasTime && hasEquipment && hasMethod && hasQuality;
+                if (complete)
+                {
+                    traceableSamples++;
+                    traceableHabitats.Add(habitat);
+                }
+                traceabilityList += (complete ? "[READY] " : "[CHECK] ") + sampleTitle + " — " +
+                    (string.IsNullOrEmpty(sampleId) ? "ID missing" : sampleId) + " — " +
+                    (string.IsNullOrEmpty(habitat) ? "habitat missing" : habitat) + "\n";
+            }
+            bool traceabilityReady = traceableSamples >= 3 && traceableHabitats.Count >= 3;
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, width - 44f, 46f),
+                "MISSION 12 | SAMPLE TRACEABILITY & CARE", heading);
+            GUI.Label(new Rect(panel.x + 30f, panel.y + 118f, width - 60f, 265f),
+                "WHY KEEP A GOOD FIELD RECORD?\n\n" +
+                "A sample is much more useful when the lab can tell where it came from and how it was collected. Check the sample ID, habitat, time, equipment, method and sample-quality note.\n\n" +
+                traceabilityList + "\nCOMPLETE RECORDS: " + Mathf.Min(traceableSamples, 3) + "/3  |  DIFFERENT HABITATS: " + Mathf.Min(traceableHabitats.Count, 3) + "/3\n\n" +
+                (traceabilityReady ? "READY — Three complete records cover three habitats. Read their handling notes before filing." : "KEEP REVIEWING — You need three complete records from three different habitats. Existing records count."), body);
+            GUI.enabled = traceabilityReady && !sampleTraceabilityReportFiled;
+            if (GUI.Button(new Rect(panel.x + 70f, panel.y + 390f, width - 140f, 42f),
+                sampleTraceabilityReportFiled ? "MISSION 12 REPORT FILED" : "FILE MISSION 12 REVIEW"))
+            {
+                sampleTraceabilityReportFiled = true;
+                statusMessage = "MISSION 12 COMPLETE — GREEN LAB has archived the sample traceability and responsible handling review.";
+                showSampleTraceability = false;
+                showResearchMissions = true;
+            }
+            GUI.enabled = true;
+            GUI.Label(new Rect(panel.x + 24f, panel.yMax - 72f, width - 48f, 28f),
+                "Training records are simulated; real sampling requires permission and approved protocols.", noteStyle);
+            if (GUI.Button(new Rect(panel.x + 18f, panel.yMax - 38f, width - 36f, 30f), "BACK TO MISSIONS"))
+            {
+                showSampleTraceability = false;
                 showResearchMissions = true;
             }
             return;
