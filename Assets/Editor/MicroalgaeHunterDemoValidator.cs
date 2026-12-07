@@ -95,6 +95,8 @@ public static class MicroalgaeHunterDemoValidator
                 "BLACKWATER evidence terminal exists", errors, passed);
             Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
                 "Researcher rescue interaction exists", errors, passed);
+            Check(Object.FindFirstObjectByType<BlackwaterDirectorEncounter>() != null,
+                "Evidence-led non-lethal BLACKWATER director finale exists", errors, passed);
         }
 
         StringBuilder report = new StringBuilder();
