@@ -15,6 +15,8 @@ public class CollectAlgae : MonoBehaviour
 
     [Header("Sample")]
     public string sampleName = "Unknown Microalgae";
+    [Tooltip("Optional stable save identity for this specimen, e.g. RIVER-A-CHLORELLA-01. Leave blank to use the legacy sample-name identity.")]
+    public string persistentSampleId = "";
     [Tooltip("Freshwater, Brackish, Marine, or Peat Swamp")]
     public string habitatType = "Freshwater";
     [TextArea(2, 4)]
@@ -57,9 +59,11 @@ public class CollectAlgae : MonoBehaviour
         public string[] wildlifeObservations;
         public string[] riverTransects;
         public string[] collectedSampleNames;
+        public string[] collectedSampleKeys;
         public string[] riverTransectIds;
     }
     private static readonly HashSet<string> collectedSampleNames = new HashSet<string>();
+    private static readonly HashSet<string> collectedSampleKeys = new HashSet<string>();
     private static bool fieldJournalOpen;
     private static Vector2 fieldJournalScrollPosition;
     private static float latestCollectionMessageTime;
@@ -99,7 +103,15 @@ public class CollectAlgae : MonoBehaviour
         RestoreEntries(riverTransectEntries, save.riverTransects);
         if (save.collectedSampleNames != null)
             foreach (string savedName in save.collectedSampleNames)
-                if (!string.IsNullOrWhiteSpace(savedName)) collectedSampleNames.Add(savedName);
+                if (!string.IsNullOrWhiteSpace(savedName))
+                {
+                    collectedSampleNames.Add(savedName);
+                    // Migrate older saves to the legacy-name key without losing collection history.
+                    collectedSampleKeys.Add("name:" + savedName);
+                }
+        if (save.collectedSampleKeys != null)
+            foreach (string savedKey in save.collectedSampleKeys)
+                if (!string.IsNullOrWhiteSpace(savedKey)) collectedSampleKeys.Add(savedKey);
         if (save.riverTransectIds != null)
             foreach (string stationId in save.riverTransectIds)
                 if (!string.IsNullOrWhiteSpace(stationId)) recordedRiverTransects.Add(stationId);
@@ -123,9 +135,11 @@ public class CollectAlgae : MonoBehaviour
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
             riverTransects = riverTransectEntries.ToArray(),
             collectedSampleNames = new string[collectedSampleNames.Count],
+            collectedSampleKeys = new string[collectedSampleKeys.Count],
             riverTransectIds = new string[recordedRiverTransects.Count]
         };
         collectedSampleNames.CopyTo(save.collectedSampleNames);
+        collectedSampleKeys.CopyTo(save.collectedSampleKeys);
         recordedRiverTransects.CopyTo(save.riverTransectIds);
         PlayerPrefs.SetString(FieldJournalSaveKey, JsonUtility.ToJson(save));
         PlayerPrefs.Save();
@@ -177,6 +191,14 @@ public class CollectAlgae : MonoBehaviour
         latestCollectionMessageTime = Time.time;
     }
 
+    private string GetPersistentSampleKey()
+    {
+        string stableId = string.IsNullOrWhiteSpace(persistentSampleId)
+            ? "name:" + sampleName.Trim()
+            : "id:" + persistentSampleId.Trim();
+        return stableId;
+    }
+
     private void OnEnable()
     {
         LoadFieldJournal();
@@ -188,7 +210,8 @@ public class CollectAlgae : MonoBehaviour
             fieldJournalOpen = false;
         }
 
-        collected = collectedSampleNames.Contains(sampleName);
+        collected = collectedSampleKeys.Contains(GetPersistentSampleKey()) ||
+            (string.IsNullOrWhiteSpace(persistentSampleId) && collectedSampleNames.Contains(sampleName));
         if (!collected && activeSamples.Add(this))
         {
             registrationOrder = nextRegistrationOrder++;
@@ -425,6 +448,7 @@ public class CollectAlgae : MonoBehaviour
         }
         collected = true;
         collectedSampleNames.Add(sampleName);
+        collectedSampleKeys.Add(GetPersistentSampleKey());
         collectedCount = collectedSampleNames.Count;
         InvalidateNearestSampleCache();
         string collectionTool = WeaponSwitch.ActiveToolName;
