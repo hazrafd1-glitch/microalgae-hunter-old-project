@@ -364,3 +364,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Re-observe one of the listed species and confirm only the current expedition checklist updates.
 - [ ] Repeat the same sighting during the same expedition and confirm it does not inflate the optional wildlife count.
 - [ ] Confirm no wildlife sighting is required to complete core microalgae missions or the main campaign.
+
+
+## Current-expedition scanner and water-reading regression
+
+- [ ] Record scanner and water-quality observations against a sample in Expedition 1; confirm the Field Journal retains both.
+- [ ] Start a New Expedition and confirm GREEN LAB current research progress does not count Expedition 1 observations.
+- [ ] Record new scanner and water observations against a current sample and confirm the relevant GREEN LAB panels update.
+- [ ] Confirm Field Report and habitat-discovery checks use only current-expedition observations.
+- [ ] Confirm lifetime Field Journal observation history still contains records from both expeditions.
+- [ ] Confirm sample evidence summaries match observations by exact expedition-scoped sample ID, including when specimen display names are duplicated.
