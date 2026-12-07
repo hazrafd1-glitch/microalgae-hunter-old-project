@@ -420,3 +420,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The scene setup keeps a fallback when the procedural sky shader is unavailable; it does not require an external lighting plugin or large sky texture.
 - Original ambient colours, intensity, reflection intensity and skybox are restored when the environment controller is destroyed.
 - These are source-level scene-generation improvements. The generated scene still needs to be rebuilt/opened in Unity and visually reviewed under the project's actual render pipeline; shadow cost and sky shader compatibility have not been runtime-tested here.
+
+## Shallow river surface material refinement
+
+- The Sarawak river builder now configures supported URP Lit and Built-in Standard water materials for restrained alpha transparency, with a high-opacity teal tint and high smoothness. Where supported, the shallow river surface can retain a subtle view of the riverbed rather than appearing as a fully opaque painted strip.
+- The setup is shader-property guarded and keeps the existing compatible-shader fallback. It does not add a water simulation, reflection system, custom shader dependency or external plugin.
+- This is a material-level improvement only. Transparency sorting, visual clarity over the generated terrain, reflection behaviour and performance must still be reviewed in the project's actual render pipeline in Unity.
