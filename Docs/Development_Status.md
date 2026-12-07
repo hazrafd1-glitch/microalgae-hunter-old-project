@@ -658,3 +658,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Expanded the read-only demo validator to count the four generated river transect stops, confirm their stable IDs and habitat names are distinct, and ensure each stop has a habitat-context note.
 - This guards against a field scene that contains a transect component but is missing part of the intended upper-river, forest-bend, peatland-transition and lower-estuary survey route.
 - This is a structural scene check only. It does not prove the skiff can reach every stop, that B interaction works, or that the route is enjoyable; those still require Unity Play Mode testing.
+
+## BLACKWATER steering collision filtering
+
+- Refined the threat obstacle-probe helper to ignore colliders belonging to the threat itself and the player capsule before selecting the nearest environmental obstruction. This reduces false steering caused by actor colliders being mistaken for walls.
+- The controller still uses local sphere-cast steering rather than NavMesh; test narrow corridors, stacked colliders, doorframes and multiple threats in Play Mode.
+- Source-level change only; no Unity runtime test has been run.
