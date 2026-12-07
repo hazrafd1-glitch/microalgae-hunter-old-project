@@ -384,20 +384,29 @@ public class MicroscopeStation : MonoBehaviour
     {
         get
         {
-            string[] records = CollectAlgae.GetCollectedSampleRecords();
-            if (records.Length < 3 || AnalysedSampleCount < 3) return false;
+            string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
+            if (records.Length < 3 || GetExpeditionAnalysedSampleCount() < 3) return false;
             HashSet<string> habitats = new HashSet<string>();
             foreach (string record in records)
             {
                 int start = record.IndexOf("HABITAT: ");
                 if (start < 0) continue;
                 start += "HABITAT: ".Length;
-                int end = record.IndexOf('\n', start);
+                int end = record.IndexOf('\\n', start);
                 string habitat = end >= 0 ? record.Substring(start, end - start) : record.Substring(start);
                 if (!string.IsNullOrWhiteSpace(habitat)) habitats.Add(habitat.Trim());
             }
             return habitats.Count >= 3;
         }
+    }
+
+    /// <summary>GREEN LAB reviews completed for samples collected in this expedition.</summary>
+    public static int GetExpeditionAnalysedSampleCount()
+    {
+        int count = 0;
+        foreach (string record in CollectAlgae.GetCurrentExpeditionSampleRecords())
+            if (analysedRecords.Contains(record)) count++;
+        return count;
     }
 
     public static void ResetAnalysisProgress()
@@ -431,7 +440,7 @@ public class MicroscopeStation : MonoBehaviour
 
     public static string GetResearchProgressSummary()
     {
-        string[] records = CollectAlgae.GetCollectedSampleRecords();
+        string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
         HashSet<string> habitats = new HashSet<string>();
         foreach (string record in records)
         {
@@ -445,7 +454,7 @@ public class MicroscopeStation : MonoBehaviour
         }
 
         return "FIELD SAMPLES " + Mathf.Min(records.Length, 3) + "/3  |  " +
-            "SLIDES REVIEWED " + Mathf.Min(AnalysedSampleCount, 3) + "/3  |  " +
+            "SLIDES REVIEWED " + Mathf.Min(GetExpeditionAnalysedSampleCount(), 3) + "/3  |  " +
             "HABITATS " + Mathf.Min(habitats.Count, 3) + "/3";
     }
 
