@@ -53,6 +53,10 @@ public class EnemyHealth : MonoBehaviour
     private Transform player;
     private Renderer[] threatRenderers;
     private Color[] originalColors;
+    private Collider[] threatColliders;
+    private bool[] originalColliderStates;
+    private Vector3 authoredPosition;
+    private Quaternion authoredRotation;
     private Coroutine hitFlashRoutine;
     private Coroutine disruptionRoutine;
     private bool isDisrupted;
@@ -77,11 +81,66 @@ public class EnemyHealth : MonoBehaviour
     public bool IsResolved { get { return isResolved; } }
     public static int ResolvedThreatCount { get; private set; }
 
+    /// <summary>
+    /// Restores every loaded BLACKWATER threat for a fresh expedition without
+    /// reloading the field scene. Human guards remain capture objectives; drones
+    /// remain disable objectives.
+    /// </summary>
+    public static void ResetCampaignThreats()
+    {
+        ResolvedThreatCount = 0;
+        EnemyHealth[] threats = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+        foreach (EnemyHealth threat in threats)
+        {
+            if (threat == null) continue;
+            threat.ResetForNewExpedition();
+        }
+    }
+
+    private void ResetForNewExpedition()
+    {
+        StopAllCoroutines();
+        hitFlashRoutine = null;
+        disruptionRoutine = null;
+        isDisrupted = false;
+        isIncapacitated = false;
+        isResolved = false;
+        hasLineOfSight = false;
+        hasLastKnownPosition = false;
+        isInvestigating = false;
+        returningToPatrol = false;
+        lastKnownPlayerPosition = Vector3.zero;
+        lastSeenTime = -999f;
+        nextAttackTime = Time.time;
+        health = maximumHealth;
+        transform.position = authoredPosition;
+        transform.rotation = authoredRotation;
+        patrolOrigin = authoredPosition;
+        ChoosePatrolDestination();
+
+        if (threatColliders != null)
+        {
+            for (int i = 0; i < threatColliders.Length; i++)
+                if (threatColliders[i] != null && originalColliderStates != null &&
+                    i < originalColliderStates.Length)
+                    threatColliders[i].enabled = originalColliderStates[i];
+        }
+
+        RestoreThreatColors();
+        enabled = true;
+    }
+
     private void Awake()
     {
         maximumHealth = Mathf.Max(1f, health);
+        authoredPosition = transform.position;
+        authoredRotation = transform.rotation;
         threatRenderers = GetComponentsInChildren<Renderer>(true);
         originalColors = new Color[threatRenderers.Length];
+        threatColliders = GetComponentsInChildren<Collider>(true);
+        originalColliderStates = new bool[threatColliders.Length];
+        for (int i = 0; i < threatColliders.Length; i++)
+            originalColliderStates[i] = threatColliders[i] != null && threatColliders[i].enabled;
 
         for (int i = 0; i < threatRenderers.Length; i++)
         {
