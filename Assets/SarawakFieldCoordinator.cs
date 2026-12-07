@@ -315,7 +315,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
         if (wildlifeContractAccepted && sampleContractAccepted)
             return "You have two active assignments. Observe wildlife with V and collect specimens with approved tools.";
         if (wildlifeContractAccepted)
-            return "The river survey is active. Keep your distance and record three different animals with V.";
+            return "Your optional ecology contract is active. Record three different animals with V, or skip it and continue the main microalgae research.";
         if (sampleContractAccepted)
             return "The baseline survey is active. Secure three samples and record the collection method carefully.";
         if (WildlifeProgress > 0 || SampleProgress > 0)
@@ -408,13 +408,13 @@ public class SarawakFieldCoordinator : MonoBehaviour
         y += 42f;
 
         DrawContract(body, panel.x + 24f, y, width - 48f,
-            "1  LIVING RIVER SURVEY  |  +30 CREDITS",
-            "Record three distinct wildlife sightings with V. Each record is added to your Field Journal.",
+            "1  OPTIONAL ECOLOGY NOTES  |  +30 CREDITS",
+            "Optional side contract: record three distinct wildlife sightings with V. These notes add habitat context only; they do not identify microalgae or prove water quality.",
             WildlifeProgress, 3, wildlifeContractAccepted, wildlifeRewardClaimed);
         y += 112f;
         DrawContract(body, panel.x + 24f, y, width - 48f,
             "2  MICROALGAE BASELINE  |  +25 CREDITS",
-            "Collect three field samples using the approved sampling tools.",
+            "Core research activity: collect three field samples using the approved sampling tools.",
             SampleProgress, 3, sampleContractAccepted, sampleRewardClaimed);
 
         float buttonY = panel.y + height - 48f;
