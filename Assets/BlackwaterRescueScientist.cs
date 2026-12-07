@@ -16,6 +16,12 @@ public class BlackwaterRescueScientist : MonoBehaviour
     public string researcherRole = "Phycologist";
     [TextArea(2, 4)]
     public string rescueMessage = "Thank you. I have the missing research records.";
+    [TextArea(2, 4)]
+    public string[] dialogueLines = {
+        "I am glad someone reached this facility.",
+        "The records must be checked before any culture is moved.",
+        "I am ready to help the team document what happened."
+    };
 
     [Header("Interaction")]
     [Min(1f)] public float interactionDistance = 3.5f;
@@ -31,6 +37,8 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private bool showRescuePrompt;
     private string cachedRescuePrompt = "";
     private BlackwaterRescueScientist promptedRescueTarget;
+    private BlackwaterRescueScientist activeDialogueTarget;
+    private int activeDialogueLine;
 
     public const int RequiredResearcherCount = 4;
     public static int RescuedResearcherCount { get { return rescuedResearcherIds.Count; } }
@@ -70,6 +78,12 @@ public class BlackwaterRescueScientist : MonoBehaviour
         // Only the shared HUD owner performs a camera lookup, raycast and input check.
         if (guiOwner != this) return;
 
+        if (activeDialogueTarget != null)
+        {
+            if (InteractPressed()) AdvanceDialogue();
+            return;
+        }
+
         RefreshRescuePrompt();
         if (promptedRescueTarget != null && InteractPressed())
             TryRescue(promptedRescueTarget);
@@ -87,6 +101,21 @@ public class BlackwaterRescueScientist : MonoBehaviour
             return;
         }
 
+        activeDialogueTarget = target;
+        activeDialogueLine = 0;
+        target.showRescuePrompt = false;
+    }
+
+    private void AdvanceDialogue()
+    {
+        if (activeDialogueTarget == null) return;
+        int lineCount = activeDialogueTarget.dialogueLines == null
+            ? 0 : activeDialogueTarget.dialogueLines.Length;
+        activeDialogueLine++;
+        if (activeDialogueLine < lineCount) return;
+
+        BlackwaterRescueScientist target = activeDialogueTarget;
+        activeDialogueTarget = null;
         target.rescued = true;
         rescuedResearcherIds.Add(target.researcherId);
         latestRescueMessage = target.researcherName.ToUpper() + " RESCUED — " + target.rescueMessage +
@@ -100,7 +129,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
         showRescuePrompt = false;
         cachedRescuePrompt = "";
         promptedRescueTarget = null;
-        if (Time.timeScale <= 0f) return;
+        if (Time.timeScale <= 0f || activeDialogueTarget != null) return;
 
         Camera cam = GetPlayerCamera();
         if (cam == null) return;
@@ -137,7 +166,17 @@ public class BlackwaterRescueScientist : MonoBehaviour
             "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount +
             (AllResearchersRescued ? "\nALL FOUR RESEARCHERS SAFE — MISSION COMPLETE" : "\nLocate and assist the remaining researchers"));
 
-        if (showRescuePrompt)
+        if (activeDialogueTarget != null)
+        {
+            string[] lines = activeDialogueTarget.dialogueLines;
+            string line = lines != null && activeDialogueLine < lines.Length
+                ? lines[activeDialogueLine] : "I am ready to help the research team.";
+            GUI.Box(new Rect(Screen.width * 0.16f, Screen.height * 0.70f,
+                Screen.width * 0.68f, 112f),
+                activeDialogueTarget.researcherName + "  |  " + activeDialogueTarget.researcherRole +
+                "\n\n\"" + line + "\"\n\n[E] CONTINUE");
+        }
+        else if (showRescuePrompt)
         {
             GUI.Box(new Rect(Screen.width * 0.25f, Screen.height * 0.78f,
                 Screen.width * 0.5f, 42f), cachedRescuePrompt);
