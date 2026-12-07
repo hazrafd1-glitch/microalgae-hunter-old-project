@@ -147,6 +147,9 @@ public static class SarawakGameplaySetup
         if (player.GetComponent<SarawakWorldMap>() == null)
             Undo.AddComponent<SarawakWorldMap>(player);
 
+        if (player.GetComponent<MicroalgaeSpeciesCodex>() == null)
+            Undo.AddComponent<MicroalgaeSpeciesCodex>(player);
+
         Transform holder = cam.transform.Find("Weapon_Holder");
         if (holder == null)
         {
