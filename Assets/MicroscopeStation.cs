@@ -321,6 +321,7 @@ public class MicroscopeStation : MonoBehaviour
         // satisfy new mission objectives but can continue to unlock permanent Codex entries.
         BlackwaterEvidenceTerminal.ResetCampaignEvidence();
         BlackwaterRescueScientist.ResetCampaignRescueProgress();
+        BlackwaterDirectorEncounter.ResetCampaignProgress();
         SarawakFieldCoordinator.ClearSavedContractProgress();
 
         // Keep any currently loaded microscope panels in sync with the cleared save.
