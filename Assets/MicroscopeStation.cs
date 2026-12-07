@@ -11,6 +11,12 @@ using UnityEngine.InputSystem;
 public class MicroscopeStation : MonoBehaviour
 {
     private static readonly HashSet<string> analysedRecords = new HashSet<string>();
+    private const string CampaignSavePrefix = "MicroalgaeHunter.Campaign.v1.";
+    [System.Serializable]
+    private class AnalysedRecordSave
+    {
+        public string[] records;
+    }
     private static MicroscopeStation activeStation;
     private Camera playerCamera;
     private float nextCameraRetryTime;
@@ -196,6 +202,88 @@ public class MicroscopeStation : MonoBehaviour
             fontSize = 17,
             fontStyle = FontStyle.Bold
         };
+    }
+
+
+    private void OnEnable()
+    {
+        LoadCampaignProgress();
+    }
+
+    private void SaveCampaignProgress()
+    {
+        PlayerPrefs.SetInt(CampaignSavePrefix + "debrief", debriefFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "riverRecovery", riverRecoveryReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "tidalMangrove", tidalMangroveReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "canopyWatch", canopyWatchReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "waterwayPulse", waterwayPulseReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "riverEstuary", riverEstuarySynthesisReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "bloomDrillComplete", bloomResponseDrillComplete ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "bloomReport", bloomPreparednessReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "morphologyComplete", morphologyCalibrationComplete ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "morphologyReport", morphologyCalibrationReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "taxonomyComplete", taxonomyMissionComplete ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "taxonomyReport", taxonomyMissionReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "fieldDiscovery", fieldDiscoveryReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "labEvidence", labEvidenceReviewReportFiled ? 1 : 0);
+        PlayerPrefs.SetInt(CampaignSavePrefix + "sampleTraceability", sampleTraceabilityReportFiled ? 1 : 0);
+        for (int i = 0; i < investigationComplete.Length; i++)
+            PlayerPrefs.SetInt(CampaignSavePrefix + "investigation" + i, investigationComplete[i] ? 1 : 0);
+
+        AnalysedRecordSave save = new AnalysedRecordSave();
+        save.records = new string[analysedRecords.Count];
+        analysedRecords.CopyTo(save.records);
+        PlayerPrefs.SetString(CampaignSavePrefix + "analysedRecords", JsonUtility.ToJson(save));
+        PlayerPrefs.Save();
+    }
+
+    private void LoadCampaignProgress()
+    {
+        debriefFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "debrief", 0) == 1;
+        riverRecoveryReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "riverRecovery", 0) == 1;
+        tidalMangroveReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "tidalMangrove", 0) == 1;
+        canopyWatchReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "canopyWatch", 0) == 1;
+        waterwayPulseReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "waterwayPulse", 0) == 1;
+        riverEstuarySynthesisReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "riverEstuary", 0) == 1;
+        bloomResponseDrillComplete = PlayerPrefs.GetInt(CampaignSavePrefix + "bloomDrillComplete", 0) == 1;
+        bloomPreparednessReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "bloomReport", 0) == 1;
+        morphologyCalibrationComplete = PlayerPrefs.GetInt(CampaignSavePrefix + "morphologyComplete", 0) == 1;
+        morphologyCalibrationReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "morphologyReport", 0) == 1;
+        taxonomyMissionComplete = PlayerPrefs.GetInt(CampaignSavePrefix + "taxonomyComplete", 0) == 1;
+        taxonomyMissionReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "taxonomyReport", 0) == 1;
+        fieldDiscoveryReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "fieldDiscovery", 0) == 1;
+        labEvidenceReviewReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "labEvidence", 0) == 1;
+        sampleTraceabilityReportFiled = PlayerPrefs.GetInt(CampaignSavePrefix + "sampleTraceability", 0) == 1;
+        for (int i = 0; i < investigationComplete.Length; i++)
+            investigationComplete[i] = PlayerPrefs.GetInt(CampaignSavePrefix + "investigation" + i, 0) == 1;
+
+        string json = PlayerPrefs.GetString(CampaignSavePrefix + "analysedRecords", "");
+        if (!string.IsNullOrEmpty(json))
+        {
+            AnalysedRecordSave save = JsonUtility.FromJson<AnalysedRecordSave>(json);
+            if (save != null && save.records != null)
+            {
+                string[] collected = CollectAlgae.GetCollectedSampleRecords();
+                foreach (string record in save.records)
+                    if (!string.IsNullOrEmpty(record) && System.Array.IndexOf(collected, record) >= 0)
+                        analysedRecords.Add(record);
+            }
+        }
+    }
+
+    public static void ClearSavedCampaignProgress()
+    {
+        string[] keys = {
+            "debrief", "riverRecovery", "tidalMangrove", "canopyWatch",
+            "waterwayPulse", "riverEstuary", "bloomDrillComplete", "bloomReport",
+            "morphologyComplete", "morphologyReport", "taxonomyComplete",
+            "taxonomyReport", "fieldDiscovery", "labEvidence", "sampleTraceability",
+            "analysedRecords", "investigation0", "investigation1", "investigation2"
+        };
+        foreach (string key in keys)
+            PlayerPrefs.DeleteKey(CampaignSavePrefix + key);
+        PlayerPrefs.Save();
+        analysedRecords.Clear();
     }
 
     public static bool ResearchPrerequisitesComplete
@@ -486,6 +574,7 @@ public class MicroscopeStation : MonoBehaviour
                     if (i == correctAnswer)
                     {
                         investigationComplete[selectedInvestigationIndex] = true;
+                        SaveCampaignProgress();
                         investigationFeedback = "SUPPORTED CONCLUSION — This interpretation matches the limits of the record. Keep the distinction between observation and inference.";
                     }
                     else
@@ -516,6 +605,7 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), debriefFiled ? "FIELD DEBRIEF FILED" : "FILE FINAL FIELD DEBRIEF"))
                 {
                     debriefFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "BLACKWATER CHAPTER CLOSED — GREEN LAB has archived the independent evidence review.";
                 }
                 GUI.enabled = true;
@@ -571,6 +661,7 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.42f, 30f), riverRecoveryReportFiled ? "REPORT FILED" : "SUBMIT RIVER RECOVERY REPORT"))
                 {
                     riverRecoveryReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "RIVER RECOVERY COMPLETE — GREEN LAB has received the independent baseline training report.";
                 }
                 GUI.enabled = true;
@@ -867,6 +958,7 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), tidalMangroveReportFiled ? "TIDAL REPORT FILED" : "SUBMIT TIDAL FRONTIER REPORT"))
                 {
                     tidalMangroveReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "TIDAL FRONTIER COMPLETE — GREEN LAB has received the mangrove biodiversity training report.";
                 }
                 GUI.enabled = true;
@@ -888,6 +980,7 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), canopyWatchReportFiled ? "CANOPY WATCH REPORT FILED" : "SUBMIT CANOPY WATCH REPORT"))
                 {
                     canopyWatchReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "CANOPY WATCH COMPLETE — GREEN LAB has received the rainforest biodiversity training report.";
                 }
                 GUI.enabled = true;
@@ -904,6 +997,7 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), waterwayPulseReportFiled ? "WATERWAY PULSE REPORT FILED" : "SUBMIT WATERWAY PULSE REPORT"))
                 {
                     waterwayPulseReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "WATERWAY PULSE COMPLETE — GREEN LAB has received the comparative field training report.";
                 }
                 GUI.enabled = true;
@@ -917,6 +1011,7 @@ public class MicroscopeStation : MonoBehaviour
                     width * 0.60f, 28f), riverEstuarySynthesisReportFiled ? "RIVER-TO-ESTUARY REPORT FILED" : "SUBMIT RIVER-TO-ESTUARY REPORT"))
                 {
                     riverEstuarySynthesisReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "RIVER-TO-ESTUARY SYNTHESIS COMPLETE — GREEN LAB has received the integrated evidence training report.";
                 }
                 GUI.enabled = true;
@@ -1032,6 +1127,7 @@ public class MicroscopeStation : MonoBehaviour
                                 : "CORRECT — The response protects people, wildlife and evidence quality.";
                             if (bloomResponseQuestionIndex >= 3)
                                 bloomResponseDrillComplete = true;
+                                SaveCampaignProgress();
                         }
                         else
                         {
@@ -1048,6 +1144,7 @@ public class MicroscopeStation : MonoBehaviour
                     width - 140f, 42f), "FILE MISSION 07 REPORT"))
                 {
                     bloomPreparednessReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "MISSION 07 COMPLETE — GREEN LAB has archived the responsible bloom-response training report.";
                     showBloomResponseDrill = false;
                     showResearchMissions = true;
@@ -1097,6 +1194,7 @@ public class MicroscopeStation : MonoBehaviour
                                 : "CORRECT — Describe what is visible before making an identification.";
                             if (morphologyCalibrationQuestionIndex >= 3)
                                 morphologyCalibrationComplete = true;
+                                SaveCampaignProgress();
                         }
                         else
                         {
@@ -1113,6 +1211,7 @@ public class MicroscopeStation : MonoBehaviour
                     width - 140f, 42f), "FILE MISSION 08 REPORT"))
                 {
                     morphologyCalibrationReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "MISSION 08 COMPLETE — GREEN LAB has archived the microscope morphology calibration report.";
                     showMorphologyCalibration = false;
                     showResearchMissions = true;
@@ -1172,6 +1271,7 @@ public class MicroscopeStation : MonoBehaviour
                                 : "THAT'S RIGHT — A good scientist starts with clues, not guesses. Keep going!";
                             if (taxonomyQuestionIndex >= 3)
                                 taxonomyMissionComplete = true;
+                                SaveCampaignProgress();
                         }
                         else
                         {
@@ -1194,6 +1294,7 @@ public class MicroscopeStation : MonoBehaviour
                     width - 140f, 42f), "FILE MISSION 09 REPORT"))
                 {
                     taxonomyMissionReportFiled = true;
+                    SaveCampaignProgress();
                     statusMessage = "MISSION 09 COMPLETE — GREEN LAB has archived the beginner-friendly microalgae identification lesson.";
                     showTaxonomyPrimer = false;
                     showResearchMissions = true;
@@ -1235,6 +1336,7 @@ public class MicroscopeStation : MonoBehaviour
                 fieldDiscoveryReportFiled ? "MISSION 10 REPORT FILED" : "FILE MISSION 10 FIELD REPORT"))
             {
                 fieldDiscoveryReportFiled = true;
+                SaveCampaignProgress();
                 statusMessage = "MISSION 10 COMPLETE — GREEN LAB has archived the three-habitat field-discovery comparison.";
                 showFieldDiscovery = false;
                 showResearchMissions = true;
@@ -1284,6 +1386,7 @@ public class MicroscopeStation : MonoBehaviour
                 labEvidenceReviewReportFiled ? "MISSION 11 REPORT FILED" : "FILE MISSION 11 REVIEW"))
             {
                 labEvidenceReviewReportFiled = true;
+                SaveCampaignProgress();
                 statusMessage = "MISSION 11 COMPLETE — GREEN LAB has archived the field-to-microscope evidence review.";
                 showLabEvidenceReview = false;
                 showResearchMissions = true;
@@ -1344,6 +1447,7 @@ public class MicroscopeStation : MonoBehaviour
                 sampleTraceabilityReportFiled ? "MISSION 12 REPORT FILED" : "FILE MISSION 12 REVIEW"))
             {
                 sampleTraceabilityReportFiled = true;
+                SaveCampaignProgress();
                 statusMessage = "MISSION 12 COMPLETE — GREEN LAB has archived the sample traceability and responsible handling review.";
                 showSampleTraceability = false;
                 showResearchMissions = true;
@@ -1467,6 +1571,7 @@ public class MicroscopeStation : MonoBehaviour
                     if (reviewQuestionIndex >= questions.Length)
                     {
                         analysedRecords.Add(activeReviewRecord);
+                        SaveCampaignProgress();
                         statusMessage = BuildMorphologyNote(activeReviewRecord);
                         activeReviewRecord = null;
                         reviewQuestionIndex = 0;
