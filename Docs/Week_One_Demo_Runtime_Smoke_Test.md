@@ -171,3 +171,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the rescue counter advances from 0/4 to 4/4 and remains correct after a scene reload/application restart.
 - [ ] At 4/4, confirm the HUD says the rescue objective is complete and directs the player to the final review; it must not claim the entire campaign is complete before the director is secured.
 - [ ] Test prompt, dialogue and rescue confirmation panels at 1920x1080, 1280x720 and a smaller window for clipping, overlap and readable text.
+
+
+## Campaign objective tracker regression
+
+- [ ] Before GREEN LAB prerequisites are complete, confirm F1 lists field samples, habitat records, reviewed slides and transect archive progress.
+- [ ] After GREEN LAB clearance, confirm F1 displays BLACKWATER log review/transmission and a live researcher rescue counter as distinct steps.
+- [ ] Before transmission, confirm the tracker instructs the player to review all three fragments, recover the log and transmit it.
+- [ ] After transmission but before all rescues, confirm the field-log step is complete and the researcher count remains accurate.
+- [ ] After 4/4 rescues, confirm the tracker directs the player to the GREEN LAB dossier, three post-rescue conclusions and final debrief.
+- [ ] After debrief, confirm the tracker directs the player to Dr. Viktor Kade for final accountability review; after custody, confirm campaign completion text.
+- [ ] Test F1 panel text and responsive height at 1920x1080, 1280x720 and smaller window sizes; check that it does not extend beyond screen bounds.
