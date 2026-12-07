@@ -81,6 +81,15 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
         if (activeDialogueTarget != null)
         {
+            if (CancelDialoguePressed())
+            {
+                // Closing dialogue pauses the conversation; it never counts as a rescue.
+                activeDialogueTarget = null;
+                activeDialogueLine = 0;
+                RefreshRescuePrompt();
+                return;
+            }
+
             if (InteractPressed()) AdvanceDialogue();
             return;
         }
@@ -112,6 +121,8 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (activeDialogueTarget == null) return;
         int lineCount = activeDialogueTarget.dialogueLines == null
             ? 0 : activeDialogueTarget.dialogueLines.Length;
+        // A missing dialogue asset still receives one clear fallback line.
+        lineCount = Mathf.Max(1, lineCount);
         activeDialogueLine++;
         if (activeDialogueLine < lineCount) return;
 
@@ -158,6 +169,15 @@ public class BlackwaterRescueScientist : MonoBehaviour
 #endif
     }
 
+    private bool CancelDialoguePressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
+#endif
+    }
+
     private void OnGUI()
     {
         if (guiOwner == null && isActiveAndEnabled) guiOwner = this;
@@ -170,12 +190,18 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (activeDialogueTarget != null)
         {
             string[] lines = activeDialogueTarget.dialogueLines;
+            int lineCount = Mathf.Max(1, lines == null ? 0 : lines.Length);
             string line = lines != null && activeDialogueLine < lines.Length
                 ? lines[activeDialogueLine] : "I am ready to help the research team.";
-            GUI.Box(new Rect(Screen.width * 0.16f, Screen.height * 0.70f,
-                Screen.width * 0.68f, 112f),
+            float dialogueWidth = Mathf.Min(820f, Screen.width - 32f);
+            float dialogueHeight = Mathf.Min(164f, Screen.height * 0.30f);
+            Rect dialoguePanel = new Rect((Screen.width - dialogueWidth) * 0.5f,
+                Screen.height - dialogueHeight - 28f, dialogueWidth, dialogueHeight);
+            GUI.Box(dialoguePanel,
                 activeDialogueTarget.researcherName + "  |  " + activeDialogueTarget.researcherRole +
-                "\n\n\"" + line + "\"\n\n[E] CONTINUE");
+                "     [" + Mathf.Min(activeDialogueLine + 1, lineCount) + "/" + lineCount + "]" +
+                "\n\n\"" + line + "\"" +
+                "\n\n[E] CONTINUE     [ESC] CLOSE DIALOGUE");
         }
         else if (showRescuePrompt)
         {
