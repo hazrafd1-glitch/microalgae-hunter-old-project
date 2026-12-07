@@ -442,3 +442,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Each layer uses a small procedural 256 × 256 ground texture and independent tiling scale; the terrain remains a single lightweight Unity Terrain rather than adding extra ground meshes.
 - Existing terrain texture/layer assets are reused when present. The upgrade remains available through `Microalgae Hunter > Environment > Upgrade Sarawak Terrain Appearance`, and new field-scene generation applies the same paint automatically.
 - Source structure and delimiters were checked after the change. The Unity scene has not been regenerated or visually tested, so texture import, blending appearance, terrain shader compatibility and frame cost still require Editor review.
+
+
+## Beginner-friendly habitat field guide
+
+- Expanded the in-field habitat guide with short plain-language explanations for freshwater, brackish water, marine water and peat-swamp water.
+- The guide now separates the habitat meaning from the actual field clue, keeps the proximity hint and selected-tool instruction visible, and reminds players that habitat clues do not prove a species identity.
+- The panel uses a screen-relative height with a larger reading area, while keeping the existing clue-led navigation and avoiding exact GPS markers.
+- Source structure was checked after the edit. The updated layout and text wrapping still need review at the target PC resolutions in Unity.
