@@ -241,3 +241,15 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm a threat cannot be captured/disabled from beyond capture distance even if the scanner disruption is active.
 - [ ] Select the bio-scanner and test READY/RECHARGING text at 1920x1080, 1280x720 and 800x480; resize the game window and confirm the HUD remains inside the screen.
 - [ ] Re-run all checks in Unity Play Mode; source inspection alone does not validate physics line-of-sight or actual HUD placement.
+
+
+## BLACKWATER patrol leash and awareness-state regression
+
+- [ ] Before detection, confirm the HUD reports PATROLLING rather than claiming the player is behind cover.
+- [ ] Enter clear sight and confirm the threat switches to active pursuit.
+- [ ] Break line of sight and confirm it searches the last known position for the configured investigation duration.
+- [ ] Allow the search window to expire and confirm the HUD reports the return-to-patrol state.
+- [ ] Draw a threat far beyond its patrol radius; confirm it returns toward its original patrol point instead of wandering indefinitely away from its assigned area.
+- [ ] Confirm the threat resumes local patrol after returning and still respects obstacles, doors, walls and the facility boundary.
+- [ ] Repeat for both human security and the security drone; confirm scanner disruption, capture/disable and line-of-sight checks still work.
+- [ ] Run the checks in Unity Play Mode. Source-level validation does not confirm runtime movement or collision behavior.
