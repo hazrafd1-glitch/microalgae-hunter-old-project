@@ -845,7 +845,7 @@ public class MicroscopeStation : MonoBehaviour
 
                 if (riverRecoveryReportFiled)
                 {
-                    string[] wildlifeRecords = CollectAlgae.GetWildlifeObservationRecords();
+                    string[] wildlifeRecords = CollectAlgae.GetCurrentExpeditionWildlifeObservationRecords();
                     bool kingfisherLogged = false;
                     bool mudskipperLogged = false;
                     bool egretLogged = false;
