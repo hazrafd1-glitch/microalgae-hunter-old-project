@@ -592,3 +592,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added bio-scanner pulse readiness/recharge HUD while the scanner is selected.
 - Added `Docs/Discovery_And_Encounter_Gameplay_Direction.md` as the design baseline.
 - Static source checks only; verify HUD positions, readability, scanner cooldown and encounter flow in Play Mode.
+
+## Encounter preflight coverage
+
+- Extended `Microalgae Hunter/Build/Validate Playable Demo Setup` to check the BLACKWATER clearance door, at least one human-security threat, at least one security drone, and the bio-scanner pulse controller on the research-equipment holder.
+- Improved threat HUD integrity normalization so different configured threat resilience values display correctly.
+- Added explicit status feedback while a threat is active, scanner-disrupted, or incapacitated, including the correct capture/disable action.
+- The validator remains a structural Editor check; it does not prove scanner line-of-sight, AI pathing, UI layout or a successful mission run.
