@@ -13,6 +13,8 @@ public class SarawakWildlifeAgent : MonoBehaviour
     [Min(1f)] public float pauseMax = 6f;
     public bool useTerrainHeight = true;
     [Header("Field Guide")]
+    [Tooltip("Stable identity for this individual in the field journal. Leave blank to use this GameObject name.")]
+    public string persistentObservationId = "";
     public string commonName = "Wildlife";
     public string scientificName = "Species not recorded";
     [TextArea] public string observationNote = "Observe quietly from a respectful distance.";
@@ -154,7 +156,14 @@ public class SarawakWildlifeAgent : MonoBehaviour
         if ((observerPosition - transform.position).sqrMagnitude > observationDistanceSqr)
             return;
 
-        string record = commonName + " (" + scientificName + "): " + observationNote +
+        string stableObservationId = !string.IsNullOrWhiteSpace(persistentObservationId)
+            ? persistentObservationId.Trim()
+            : gameObject.name.Trim();
+        if (string.IsNullOrWhiteSpace(stableObservationId))
+            stableObservationId = commonName.Trim() + "-" + Mathf.RoundToInt(transform.position.x * 10f) + "-" +
+                Mathf.RoundToInt(transform.position.z * 10f);
+        string record = "OBSERVATION ID: " + stableObservationId + "\\n" +
+            commonName + " (" + scientificName + "): " + observationNote +
             " Observed in the field from a respectful distance; no specimen collected.";
         CollectAlgae.RecordWildlifeObservation(record);
         observationLogged = true;
