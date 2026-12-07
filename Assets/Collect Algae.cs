@@ -59,6 +59,7 @@ public class CollectAlgae : MonoBehaviour
     private static readonly List<string> researcherRescueEntries = new List<string>();
     private static readonly HashSet<string> rescuedResearcherRecordIds = new HashSet<string>();
     private static readonly HashSet<string> recordedRiverTransects = new HashSet<string>();
+    private static readonly HashSet<string> expeditionRiverTransectIds = new HashSet<string>();
     private const string FieldJournalSaveKey = "MicroalgaeHunter.FieldJournal.v1";
     private const string ExpeditionGenerationKey = "MicroalgaeHunter.ExpeditionGeneration";
     private static bool fieldJournalLoaded;
@@ -77,6 +78,7 @@ public class CollectAlgae : MonoBehaviour
         public string[] expeditionCollectedSampleKeys;
         public string[] expeditionWildlifeObservationKeys;
         public string[] riverTransectIds;
+        public string[] expeditionRiverTransectIds;
     }
     private static readonly HashSet<string> collectedSampleNames = new HashSet<string>();
     private static readonly HashSet<string> collectedSampleKeys = new HashSet<string>();
@@ -174,8 +176,19 @@ public class CollectAlgae : MonoBehaviour
         if (save.riverTransectIds != null)
             foreach (string stationId in save.riverTransectIds)
                 if (!string.IsNullOrWhiteSpace(stationId)) recordedRiverTransects.Add(stationId);
+        if (save.expeditionRiverTransectIds != null)
+        {
+            foreach (string stationId in save.expeditionRiverTransectIds)
+                if (!string.IsNullOrWhiteSpace(stationId)) expeditionRiverTransectIds.Add(stationId);
+        }
+        else
+        {
+            // Preserve existing saves as already surveyed for their first loaded expedition.
+            foreach (string stationId in recordedRiverTransects)
+                expeditionRiverTransectIds.Add(stationId);
+        }
         collectedCount = collectedSampleNames.Count;
-        if (migrateExpeditionKeys) SaveFieldJournal();
+        if (migrateExpeditionKeys || save.expeditionRiverTransectIds == null) SaveFieldJournal();
     }
 
     private static void RestoreEntries(List<string> target, string[] source)
@@ -190,7 +203,7 @@ public class CollectAlgae : MonoBehaviour
     {
         FieldJournalSave save = new FieldJournalSave
         {
-            schemaVersion = 5,
+            schemaVersion = 6,
             samples = fieldJournalEntries.ToArray(),
             fieldObservations = fieldObservationEntries.ToArray(),
             wildlifeObservations = wildlifeObservationEntries.ToArray(),
@@ -201,7 +214,8 @@ public class CollectAlgae : MonoBehaviour
             collectedSampleKeys = new string[collectedSampleKeys.Count],
             expeditionCollectedSampleKeys = new string[expeditionCollectedSampleKeys.Count],
             expeditionWildlifeObservationKeys = new string[expeditionWildlifeObservationKeys.Count],
-            riverTransectIds = new string[recordedRiverTransects.Count]
+            riverTransectIds = new string[recordedRiverTransects.Count],
+            expeditionRiverTransectIds = new string[expeditionRiverTransectIds.Count]
         };
         rescuedResearcherRecordIds.CopyTo(save.rescuedResearcherRecordIds);
         collectedSampleNames.CopyTo(save.collectedSampleNames);
@@ -209,6 +223,7 @@ public class CollectAlgae : MonoBehaviour
         expeditionCollectedSampleKeys.CopyTo(save.expeditionCollectedSampleKeys);
         expeditionWildlifeObservationKeys.CopyTo(save.expeditionWildlifeObservationKeys);
         recordedRiverTransects.CopyTo(save.riverTransectIds);
+        expeditionRiverTransectIds.CopyTo(save.expeditionRiverTransectIds);
         PlayerPrefs.SetString(FieldJournalSaveKey, JsonUtility.ToJson(save));
         PlayerPrefs.Save();
     }
@@ -222,6 +237,7 @@ public class CollectAlgae : MonoBehaviour
         LoadFieldJournal();
         expeditionCollectedSampleKeys.Clear();
         expeditionWildlifeObservationKeys.Clear();
+        expeditionRiverTransectIds.Clear();
         PlayerPrefs.SetInt(ExpeditionGenerationKey, CurrentExpeditionGeneration + 1);
         PlayerPrefs.Save();
         activeSamples.Clear();
@@ -246,16 +262,23 @@ public class CollectAlgae : MonoBehaviour
     public static int ExpeditionCollectedSampleCount { get { LoadFieldJournal(); return expeditionCollectedSampleKeys.Count; } }
     public static int WildlifeObservationCount { get { LoadFieldJournal(); return wildlifeObservationEntries.Count; } }
     public static int RiverTransectCount { get { LoadFieldJournal(); return riverTransectEntries.Count; } }
+    public static int ExpeditionRiverTransectCount { get { LoadFieldJournal(); return expeditionRiverTransectIds.Count; } }
 
     public static void RecordRiverTransect(string stationId, string stationName, string habitatNote)
     {
         LoadFieldJournal();
-        if (string.IsNullOrWhiteSpace(stationId) || !recordedRiverTransects.Add(stationId)) return;
-        riverTransectEntries.Add(stationName + "\nHABITAT: " + habitatNote +
+        if (string.IsNullOrWhiteSpace(stationId)) return;
+        string stableId = stationId.Trim();
+        if (!expeditionRiverTransectIds.Add(stableId)) return;
+        recordedRiverTransects.Add(stableId);
+        string name = string.IsNullOrWhiteSpace(stationName) ? stableId : stationName.Trim();
+        string note = string.IsNullOrWhiteSpace(habitatNote) ? "Habitat note not supplied." : habitatNote.Trim();
+        riverTransectEntries.Add("EXPEDITION: " + CurrentExpeditionGeneration.ToString("000") +
+            "\nSTATION ID: " + stableId + "\n" + name + "\nHABITAT: " + note +
             "\nMETHOD: Boat-based visual transect stop; no specimen collected." +
             "\nDATA STATUS: Training scenario observation only. No real water-quality measurement or species identification is implied.");
         SaveFieldJournal();
-        latestCollectionMessage = "RIVER TRANSECT LOGGED — " + stationName;
+        latestCollectionMessage = "RIVER TRANSECT LOGGED — " + name;
         latestCollectionMessageTime = Time.unscaledTime;
     }
 
