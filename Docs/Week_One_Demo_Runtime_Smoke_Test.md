@@ -87,3 +87,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Complete a slide review and confirm the Codex profile milestone unlock is saved without opening the Codex.
 - [ ] Start a new expedition and confirm permanently earned Codex references remain unlocked while campaign progress resets as designed.
 - [ ] Test at the target PC resolution and a smaller window size.
+
+## BLACKWATER final director encounter
+- [ ] Confirm the director prompt remains locked until the field log is transmitted, all four researchers are rescued and three-habitat lab research prerequisites are complete.
+- [ ] Open the director review and check that three evidence questions appear in order.
+- [ ] Select an unsupported conclusion; confirm the player can retry without losing progress or being locked out.
+- [ ] Complete all three supported conclusions and confirm the non-lethal custody order becomes available.
+- [ ] Secure the director and confirm the case file records a non-lethal resolution.
+- [ ] Close/reopen the case file and relaunch the game to verify saved resolution.
+- [ ] Start a New Expedition and confirm the director resolution resets with campaign progress.
+- [ ] Verify the director blockout proxy is positioned on the facility floor, is reachable and does not overlap the door, tanks or player spawn.
+- [ ] Verify ESC/E close restores the prior time scale and cursor state.
