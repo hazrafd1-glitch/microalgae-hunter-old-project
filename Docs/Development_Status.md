@@ -688,3 +688,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Added plain-language distinctions between the four research tools: water bottle and plankton net collect samples; the bio-scanner records screening observations and provides a brief non-lethal security-disruption pulse only while selected; the water-quality meter records an illustrative reading and does not collect specimens.
 - Added the Field Journal (J), Species Codex (K), objective checklist (F1), recovery (R), vehicle/boat (G), map (M), weather (T), wildlife observation (V) and Coordinator Nara contract shortcuts.
 - Increased the in-field controls panel height to make the longer guide more readable. This remains source-level UI work; test at 1280x720 and smaller window sizes for clipping and overlap.
+
+
+## Researcher rescue flow and coordinator identity polish
+
+- The field-contract interface now identifies its coordinator as Nara in both the interaction prompt and panel heading, matching the character referenced in the briefing text and control guide.
+- The BLACKWATER rescue HUD now distinguishes completion of the four-person rescue objective from completion of the whole campaign. Once all four researchers are safe, it directs the player back to the final evidence review instead of incorrectly announcing that the entire mission is complete.
+- Rescue dialogue and interaction messages now use screen-width-aware panels to reduce clipping on smaller PC windows. The dialogue remains non-combat: E advances, ESC closes without granting a rescue, and the rescue is recorded only after the final line.
+- Source-level verification only. Check all four rescue interactions, cancel/reopen behaviour, objective transition, and HUD/dialogue layout at 1920x1080, 1280x720 and a smaller window in Unity Play Mode.
