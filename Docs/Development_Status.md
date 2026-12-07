@@ -799,3 +799,5 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Completing the GREEN LAB review updates the journal's displayed progress without rewriting or duplicating the original sample record.
 - "GREEN LAB review complete" is explicitly a training milestone, not a confirmed taxonomic identification or toxin assessment. Species Codex references remain separate from specimen identification.
 - Static checks cover exact-record review lookup, per-sample context matching, live journal status and non-identification wording. Unity Play Mode, PlayerPrefs reload and visual layout checks remain pending.
+
+- Added a compact Field Journal overview showing total secured specimens, exact sample records with completed GREEN LAB reviews, and samples with multi-source field context. The counts are derived from saved records and live evidence status rather than separate counters, avoiding another save-state migration.
