@@ -124,3 +124,9 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Press B at each stop and confirm the Field Journal records each station once.
 - [ ] Confirm the Mission 02/River-to-Estuary objectives count the four records and wildlife observations remain optional.
 - [ ] Check that the boat can approach and leave each station without becoming stuck on riverbanks, bridge geometry or vegetation.
+
+## BLACKWATER obstacle-probe regression checks
+
+- [ ] Confirm obstacle steering ignores the guard/drone's own colliders and the player capsule instead of treating either as a wall.
+- [ ] Test a guard moving toward the player in open ground, around a single obstacle and through a doorway; watch for oscillation or repeated side-switching.
+- [ ] Repeat with two threats nearby and with the player standing close to a wall. Confirm no actor is pushed through geometry.
