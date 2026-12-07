@@ -1740,14 +1740,16 @@ public class MicroscopeStation : MonoBehaviour
                 "FIELD MORPHOLOGY: " + morphologyClue +
                 "\nMICROSCOPE TASK: " + microscopyTask +
                 "\nIDENTIFICATION LIMIT: " + identificationLimit, body);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 264f, width - 84f, 24f),
+            GUI.Label(new Rect(panel.x + 40f, panel.y + 260f, width - 80f, 30f),
+                CollectAlgae.GetSampleEvidenceSummary(activeReviewRecord), smallStyle);
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 292f, width - 84f, 20f),
                 "EVIDENCE CHECK " + (reviewQuestionIndex + 1) + " / 3", body);
-            GUI.Label(new Rect(panel.x + 42f, panel.y + 290f, width - 84f, 72f),
+            GUI.Label(new Rect(panel.x + 42f, panel.y + 314f, width - 84f, 48f),
                 questions[reviewQuestionIndex], body);
             GUIStyle answerStyle = this.answerStyle;
-            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 366f, width - 84f, 52f),
+            bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 366f, width - 84f, 48f),
                 answerA[reviewQuestionIndex], answerStyle);
-            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 422f, width - 84f, 58f),
+            bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 418f, width - 84f, 52f),
                 answerB[reviewQuestionIndex], answerStyle);
             if (choseA || choseB)
             {
@@ -1777,7 +1779,7 @@ public class MicroscopeStation : MonoBehaviour
                 }
             }
             GUIStyle feedbackStyle = reviewFeedbackStyle;
-            GUI.Label(new Rect(panel.x + 36f, panel.y + 484f, width - 72f, 34f), reviewFeedback, feedbackStyle);
+            GUI.Label(new Rect(panel.x + 36f, panel.y + 474f, width - 72f, 40f), reviewFeedback, feedbackStyle);
             if (GUI.Button(new Rect(panel.x + width * 0.35f, panel.yMax - 38f, width * 0.3f, 30f), "BACK TO SAMPLES"))
             {
                 activeReviewRecord = null;
