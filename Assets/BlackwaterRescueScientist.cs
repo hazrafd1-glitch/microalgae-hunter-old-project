@@ -39,6 +39,10 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private BlackwaterRescueScientist promptedRescueTarget;
     private BlackwaterRescueScientist activeDialogueTarget;
     private int activeDialogueLine;
+    private bool dialogueOwnsPause;
+    private float previousDialogueTimeScale = 1f;
+    private CursorLockMode previousDialogueCursorLock;
+    private bool previousDialogueCursorVisible;
 
     public const int RequiredResearcherCount = 4;
     public static int RescuedResearcherCount { get { return rescuedResearcherIds.Count; } }
@@ -86,6 +90,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
                 // Closing dialogue pauses the conversation; it never counts as a rescue.
                 activeDialogueTarget = null;
                 activeDialogueLine = 0;
+                RestoreDialogueControl();
                 RefreshRescuePrompt();
                 return;
             }
@@ -111,6 +116,14 @@ public class BlackwaterRescueScientist : MonoBehaviour
             return;
         }
 
+        previousDialogueTimeScale = Time.timeScale;
+        previousDialogueCursorLock = Cursor.lockState;
+        previousDialogueCursorVisible = Cursor.visible;
+        dialogueOwnsPause = true;
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         activeDialogueTarget = target;
         activeDialogueLine = 0;
         target.showRescuePrompt = false;
@@ -128,12 +141,23 @@ public class BlackwaterRescueScientist : MonoBehaviour
 
         BlackwaterRescueScientist target = activeDialogueTarget;
         activeDialogueTarget = null;
+        RestoreDialogueControl();
         target.rescued = true;
         rescuedResearcherIds.Add(target.researcherId);
         latestRescueMessage = target.researcherName.ToUpper() + " RESCUED — " + target.rescueMessage +
             "  (" + RescuedResearcherCount + " RESEARCHER(S) SAFE)";
         latestRescueMessageTime = Time.unscaledTime;
         RefreshRescuePrompt();
+    }
+
+    private void RestoreDialogueControl()
+    {
+        if (!dialogueOwnsPause) return;
+
+        Time.timeScale = previousDialogueTimeScale;
+        Cursor.lockState = previousDialogueCursorLock;
+        Cursor.visible = previousDialogueCursorVisible;
+        dialogueOwnsPause = false;
     }
 
     private void RefreshRescuePrompt()
@@ -181,7 +205,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private void OnGUI()
     {
         if (guiOwner == null && isActiveAndEnabled) guiOwner = this;
-        if (guiOwner != this || Time.timeScale <= 0f) return;
+        if (guiOwner != this || (Time.timeScale <= 0f && activeDialogueTarget == null)) return;
 
         GUI.Box(new Rect(18f, 18f, 340f, 58f),
             "BLACKWATER RESCUE TEAM  " + RescuedResearcherCount + "/" + RequiredResearcherCount +
@@ -222,6 +246,12 @@ public class BlackwaterRescueScientist : MonoBehaviour
         showRescuePrompt = false;
         cachedRescuePrompt = "";
         promptedRescueTarget = null;
+        if (activeDialogueTarget != null)
+        {
+            activeDialogueTarget = null;
+            activeDialogueLine = 0;
+            RestoreDialogueControl();
+        }
         if (guiOwner != this) return;
 
         guiOwner = null;
