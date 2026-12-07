@@ -336,3 +336,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Confirm river recovery and river-to-estuary synthesis reports remain locked until four transects have been logged in the current expedition.
 - Start another expedition without restarting the scene and confirm all four station prompts become available again.
 - Confirm older save data without the new expedition transect list migrates without losing archived station IDs or records.
+
+
+## Habitat-label normalization regression
+
+- [ ] Create sample records with habitat labels `Freshwater`, `freshwater` and ` Freshwater `; confirm they count as one distinct habitat in the F1 tracker and GREEN LAB gate.
+- [ ] Add records for two genuinely different habitat labels; confirm the total becomes two, not four or five.
+- [ ] Confirm blank or whitespace-only habitat values do not count as a distinct habitat.
+- [ ] Confirm GREEN LAB prerequisites, research progress summary, sample traceability and objective tracker agree on the same distinct-habitat total.
+- [ ] Confirm Field Journal text remains unchanged and lifetime records remain available.
+- [ ] Repeat in Unity Play Mode after loading an existing save and after starting a New Expedition.
