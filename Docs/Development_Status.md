@@ -516,3 +516,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Water-quality training observations now use the same exact-record de-duplication safeguard as bio-scanner observations. Reopening the same measurement-only sample with unchanged scenario readings no longer fills the permanent Field Journal with duplicate entries; the player receives a clear already-logged message. Changed readings still produce a distinct record.
 - Collection records and feedback use the safe display name, keeping incomplete Inspector data from producing blank archive headings.
 - Source-level checks only. Confirm Unity compilation, blank-name fallback, repeat measurement interactions, and save/reload behaviour in Play Mode.
+
+
+## Field coordinator contract interaction accessibility
+
+- Added clickable GUI controls to accept the Living River Survey and Microalgae Baseline contracts, claim completed rewards, and close the coordinator panel. Existing keyboard shortcuts (7, 8, C, E) remain available.
+- Acceptance buttons change to an accepted state and cannot accept the same contract twice. The claim button invokes the existing guarded reward-claim routine before closing the panel; incomplete contracts remain unclaimed.
+- Source-level checks only. Verify button sizing and mouse interaction at supported resolutions and confirm pause/cursor restoration in Unity Play Mode.
