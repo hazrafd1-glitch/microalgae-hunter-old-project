@@ -207,6 +207,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             if (GUILayout.Button("CONFIRM NEW EXPEDITION", buttonStyle))
             {
                 MicroscopeStation.BeginNewExpedition();
+                BlackwaterDirectorEncounter.ResetCampaignProgress();
                 confirmNewExpedition = false;
                 LoadFieldScene();
             }
