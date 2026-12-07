@@ -487,3 +487,6 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Preserved the approved maroon hijab coverage (hair and neck fully covered), neat white lab coat and no-glasses direction. The approved user reference remains the authority for likeness; the written description is not a replacement for a production face asset.
 - Clarified that the eye-shape cue is a personal design reference and must not be generalised to all Sarawak people or copied onto other characters.
 - Documentation update only. No face mesh, texture, portrait or 3D model was generated or imported; visual likeness still requires an approved production asset and Unity review.
+
+
+- BLACKWATER evidence terminal can now be closed with either E or Escape while its panel is open. Closing by either key restores the previous time scale and cursor state through the existing close routine; it does not mark a clue reviewed, recover the field log or transmit evidence. Both the new Input System and legacy input paths are supported. Source-level inspection only; verify keyboard focus and pause restoration in Unity Play Mode.
