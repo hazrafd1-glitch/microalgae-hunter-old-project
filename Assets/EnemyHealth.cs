@@ -232,24 +232,73 @@ public class EnemyHealth : MonoBehaviour
 
     private void OnGUI()
     {
-        if (isResolved || !CanResolve() || player == null ||
-            Vector3.Distance(player.position, transform.position) > captureDistance)
+        if (isResolved || player == null || Camera.main == null)
             return;
 
+        float distance = Vector3.Distance(player.position, transform.position);
+        if (distance > chaseRange + 3f)
+            return;
+
+        Vector3 screenPoint = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 2.2f);
+        if (screenPoint.z <= 0f)
+            return;
+
+        float x = screenPoint.x;
+        float y = Screen.height - screenPoint.y;
+        Rect labelRect = new Rect(x - 86f, y - 34f, 172f, 22f);
+        Rect barBack = new Rect(x - 62f, y - 10f, 124f, 9f);
+        Rect barFill = new Rect(barBack.x, barBack.y, barBack.width * Mathf.Clamp01(health / 100f), barBack.height);
+
+        GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.88f);
+        GUI.Box(new Rect(labelRect.x - 4f, labelRect.y, labelRect.width + 8f, 42f), GUIContent.none);
+        GUI.color = Color.white;
+        GUI.Label(labelRect, targetLabel, GetEncounterLabelStyle());
+        GUI.color = new Color(0.08f, 0.12f, 0.14f, 1f);
+        GUI.DrawTexture(barBack, Texture2D.whiteTexture);
+        GUI.color = isIncapacitated ? new Color(0.25f, 0.9f, 1f) :
+            isDisrupted ? new Color(0.35f, 1f, 0.78f) : new Color(1f, 0.55f, 0.25f);
+        GUI.DrawTexture(barFill, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+
+        if (distance <= captureDistance && CanResolve())
+        {
+            string action = requiresCapture ? "CAPTURE" : "DISABLE";
+            GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.68f, 340f, 48f),
+                "PRESS E TO " + action + "  •  " + targetLabel, GetEncounterPromptStyle());
+        }
+        else if (distance <= chaseRange && !CanResolve())
+        {
+            GUI.Box(new Rect(Screen.width * 0.5f - 150f, Screen.height * 0.76f, 300f, 30f),
+                "THREAT ACTIVE  •  USE BIO-SCANNER [F]", GetEncounterPromptStyle());
+        }
+    }
+
+    private GUIStyle GetEncounterLabelStyle()
+    {
         if (interactionStyle == null)
         {
-            interactionStyle = new GUIStyle(GUI.skin.box)
+            interactionStyle = new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleCenter,
-                fontSize = Mathf.Clamp(Screen.width / 100, 13, 18),
+                fontSize = Mathf.Clamp(Screen.width / 115, 10, 14),
                 fontStyle = FontStyle.Bold,
                 wordWrap = true
             };
             interactionStyle.normal.textColor = Color.white;
         }
+        return interactionStyle;
+    }
 
-        string action = requiresCapture ? "CAPTURE" : "DISABLE";
-        GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.68f, 340f, 48f),
-            "PRESS E TO " + action + "  •  " + targetLabel, interactionStyle);
+    private GUIStyle GetEncounterPromptStyle()
+    {
+        GUIStyle style = new GUIStyle(GUI.skin.box)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = Mathf.Clamp(Screen.width / 105, 12, 17),
+            fontStyle = FontStyle.Bold,
+            wordWrap = true
+        };
+        style.normal.textColor = Color.white;
+        return style;
     }
 }
