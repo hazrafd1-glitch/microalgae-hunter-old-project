@@ -316,3 +316,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 
 - [ ] Confirm the Field Journal overview counts update after sample collection, scanner/meter observations and GREEN LAB review; close/reopen the journal and verify counts remain consistent.
 - [ ] Confirm the new overview line does not overlap the scrollable record area or the close button at 1920x1080, 1280x720 and 800x480.
+
+## Active-expedition research gate regression
+
+- Start a fresh expedition with existing lifetime Field Journal records already present.
+- Confirm the F1 tracker starts at zero for current-expedition samples and slide reviews, while the lifetime Journal archive remains readable.
+- Collect three samples in three distinct habitat categories; confirm only these new records count toward the active expedition.
+- Review two slides and confirm the GREEN LAB campaign gate remains closed; review the third and confirm it opens only when all three habitat records are distinct.
+- Repeat with two samples from the same habitat and one from another habitat; confirm the distinct-habitat requirement remains incomplete.
+- Confirm old sample records and permanent Species Codex unlocks are preserved across New Expedition.
+- Include two specimens with the same display name but different stable sample IDs; confirm each sample's scanner and water-reading context remains attached only to its own record.
