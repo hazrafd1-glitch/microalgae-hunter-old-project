@@ -57,6 +57,28 @@ public class BlackwaterRescueScientist : MonoBehaviour
         rescueProgressLoaded = true;
         PlayerPrefs.DeleteKey(RescueProgressSaveKey);
         PlayerPrefs.Save();
+
+        // Reset every live researcher proxy, not just the shared save set.
+        // This keeps already-loaded scene objects rescuable in the new expedition.
+        BlackwaterRescueScientist[] researchers =
+            Object.FindObjectsByType<BlackwaterRescueScientist>(FindObjectsSortMode.None);
+        foreach (BlackwaterRescueScientist researcher in researchers)
+        {
+            if (researcher == null) continue;
+            researcher.rescued = false;
+            researcher.showRescuePrompt = false;
+            researcher.cachedRescuePrompt = "";
+            researcher.promptedRescueTarget = null;
+            if (researcher.activeDialogueTarget != null)
+            {
+                researcher.activeDialogueTarget = null;
+                researcher.activeDialogueLine = 0;
+                researcher.RestoreDialogueControl();
+            }
+        }
+
+        latestRescueMessage = "New expedition — all four researcher rescue points are available again.";
+        latestRescueMessageTime = Time.unscaledTime;
     }
     private static string latestRescueMessage = "";
     private static float latestRescueMessageTime;
