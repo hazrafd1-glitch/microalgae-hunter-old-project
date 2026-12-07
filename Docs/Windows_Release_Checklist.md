@@ -63,3 +63,16 @@ The source scripts and Editor scene-generation tools are maintained in GitHub. T
 ## One-week demo target
 
 Use [One_Week_Playable_Demo_Plan](One_Week_Playable_Demo_Plan.md) to time-box the first playable PC demo. Prioritise the menu-to-field transition, movement, distinct sampling tools, Field Journal and one GREEN LAB research loop. Production character models, voice acting, full combat progression and mobile support are not release blockers for this first prototype. A Unity Play Mode prototype must not be described as a standalone Windows release until a Windows build has been launched and tested outside the Editor.
+
+## Expanded one-week demo smoke test
+
+Run [Week_One_Demo_Runtime_Smoke_Test](Week_One_Demo_Runtime_Smoke_Test.md) before calling the vertical slice playable. It covers launch, movement/recovery, the three distinct research-tool behaviours, Field Journal, GREEN LAB and standalone Windows validation.
+
+## BLACKWATER threat-resolution rules
+
+- Human security: disrupt, approach and press E to capture; do not make killing a required objective.
+- Security drones: disrupt, approach and press E to disable.
+- Scientists: investigate or rescue; never classify coerced researchers as combat targets.
+- Wildlife: observe from a respectful distance; never hunt or capture.
+
+Assign `EnemyHealth.Threat Type` correctly in each scene. The source supports capture/disable interaction, but scene assignments and interaction range still require Play Mode verification.
