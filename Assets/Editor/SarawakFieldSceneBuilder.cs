@@ -2169,6 +2169,10 @@ public static class SarawakFieldSceneBuilder
         observationCollider.radius = 0.62f;
         observationCollider.height = 1.7f;
         SarawakWildlifeAgent agent = animal.AddComponent<SarawakWildlifeAgent>();
+        // Use an explicit, deterministic record key so renaming a visible animal later
+        // does not silently create a second lifetime identity in the Field Journal.
+        agent.persistentObservationId = "wildlife." +
+            name.Trim().ToLowerInvariant().Replace(" ", "_");
         agent.roamRadius = radius;
         agent.moveSpeed = speed;
         agent.turnSpeed = 2.2f;
