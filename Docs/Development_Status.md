@@ -538,3 +538,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Wildlife journal records now include a stable individual-observation ID, using an optional Inspector identity or the animal GameObject name as a fallback. Two animals of the same species can therefore be logged separately, while repeatedly scanning the same animal during one expedition remains de-duplicated.
 - The existing expedition-generation reset allows that same individual to be observed again on a later expedition without erasing its lifetime journal history.
 - Source-level verification only. Confirm generated animal names are unique and stable, repeat scans do not increase contract progress, and a new expedition allows a fresh observation in Unity Play Mode.
+
+
+## Wildlife observation targeting and interaction
+
+- Wildlife observation prompts now appear only when the player is within the configured observation range and the centre of the camera is aimed at that animal. Pressing V uses the same target check, so a nearby animal cannot be logged accidentally while the player is looking elsewhere.
+- Generated wildlife roots now receive a dedicated capsule collider because the decorative body-part colliders are intentionally removed. This gives the observation ray a reliable target without adding colliders to every visual part. The smaller mudskipper receives a shorter collider and a closer observation range.
+- After a sighting is logged, the prompt changes to an already-recorded state for the rest of that expedition. A new expedition still permits a fresh observation under the existing generation-reset logic.
+- Source-level checks only. Rebuild or reopen the generated wildlife scene in Unity to apply the new root colliders, then verify camera targeting, V interaction, mudskipper targeting, and vehicle/boat camera behaviour in Play Mode.
