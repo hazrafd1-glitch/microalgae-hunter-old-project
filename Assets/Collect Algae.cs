@@ -389,6 +389,24 @@ public class CollectAlgae : MonoBehaviour
     }
 
     /// <summary>
+    /// Returns scanner and water-quality observations linked to sample IDs from the active
+    /// expedition. The permanent observation archive remains available through
+    /// GetFieldObservationRecords().
+    /// </summary>
+    public static string[] GetCurrentExpeditionFieldObservationRecords()
+    {
+        LoadFieldJournal();
+        string sampleIdPrefix = "\\nSAMPLE ID: EXP-" + CurrentExpeditionGeneration.ToString("000") + "-";
+        List<string> currentObservations = new List<string>();
+        foreach (string observation in fieldObservationEntries)
+        {
+            if (!string.IsNullOrEmpty(observation) && observation.Contains(sampleIdPrefix))
+                currentObservations.Add(observation);
+        }
+        return currentObservations.ToArray();
+    }
+
+    /// <summary>
     /// Returns supporting field-context status for a secured specimen. These observations
     /// are not taxonomic confirmation and are never used to assign a species name.
     /// </summary>
