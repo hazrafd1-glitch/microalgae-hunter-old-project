@@ -801,3 +801,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Static checks cover exact-record review lookup, per-sample context matching, live journal status and non-identification wording. Unity Play Mode, PlayerPrefs reload and visual layout checks remain pending.
 
 - Added a compact Field Journal overview showing total secured specimens, exact sample records with completed GREEN LAB reviews, and samples with multi-source field context. The counts are derived from saved records and live evidence status rather than separate counters, avoiding another save-state migration.
+
+
+## Expedition-scoped research prerequisites and objective progress
+
+- Added a read-only Field Journal query that returns specimen records belonging to the active expedition, using the expedition-scoped sample ID already stored with each secured sample. Lifetime records remain visible in the Journal.
+- GREEN LAB campaign prerequisites now require three samples, three distinct habitats and three completed slide reviews from the current expedition. Earlier expedition records can no longer silently satisfy a fresh campaign's research gate.
+- The F1 objective tracker and GREEN LAB progress summary now report current-expedition sample, habitat and slide-review progress. The permanent Species Codex unlock system continues to use lifetime analysis milestones.
+- No save schema change or record deletion was introduced. Existing archived samples and permanent Codex unlocks are preserved.
+- Static source verification only. Test a fresh expedition, a repeat expedition with old lifetime records, duplicate sample names with distinct IDs, three habitats, slide review persistence and the GREEN LAB gate in Unity Play Mode.
