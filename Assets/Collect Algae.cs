@@ -169,9 +169,10 @@ public class CollectAlgae : MonoBehaviour
         }
         else
         {
-            // Preserve legacy records without counting old sightings as fresh contract progress.
-            foreach (string observation in wildlifeObservationEntries)
-                expeditionWildlifeObservationKeys.Add(observation);
+            // Legacy saves contain lifetime sightings but no reliable expedition boundary.
+            // Keep those records in the permanent archive without treating them as fresh
+            // observations for this expedition's optional contract.
+            expeditionWildlifeObservationKeys.Clear();
         }
         if (save.riverTransectIds != null)
             foreach (string stationId in save.riverTransectIds)
@@ -188,7 +189,7 @@ public class CollectAlgae : MonoBehaviour
                 expeditionRiverTransectIds.Add(stationId);
         }
         collectedCount = collectedSampleNames.Count;
-        if (migrateExpeditionKeys || save.expeditionRiverTransectIds == null) SaveFieldJournal();
+        if (migrateExpeditionKeys || save.expeditionWildlifeObservationKeys == null || save.expeditionRiverTransectIds == null) SaveFieldJournal();
     }
 
     private static void RestoreEntries(List<string> target, string[] source)
