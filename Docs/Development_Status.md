@@ -546,3 +546,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Generated wildlife roots now receive a dedicated capsule collider because the decorative body-part colliders are intentionally removed. This gives the observation ray a reliable target without adding colliders to every visual part. The smaller mudskipper receives a shorter collider and a closer observation range.
 - After a sighting is logged, the prompt changes to an already-recorded state for the rest of that expedition. A new expedition still permits a fresh observation under the existing generation-reset logic.
 - Source-level checks only. Rebuild or reopen the generated wildlife scene in Unity to apply the new root colliders, then verify camera targeting, V interaction, mudskipper targeting, and vehicle/boat camera behaviour in Play Mode.
+
+
+## Microalgae campaign focus and optional wildlife field guides
+
+- Rebalanced Mission 02 River Recovery so its report requires the four river transect records, not a minimum number of wildlife sightings. Wildlife notes remain optional supporting habitat context.
+- Reframed the Tidal Frontier and Canopy Watch content as optional Field Journal activities. Players can close either field guide and continue the main research campaign without recording animals.
+- Updated the story dossier, mission board text and report actions to state clearly that wildlife observation is optional. The main campaign remains centred on microalgae sampling, field instruments, transects, microscopy and evidence review.
+- Existing wildlife observation systems, species notes and permanent Field Journal entries are preserved for players who enjoy ecological exploration. Source-level changes only; verify the mission UI, button layout and save progression in Unity Play Mode.
