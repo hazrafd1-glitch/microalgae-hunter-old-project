@@ -44,6 +44,7 @@ public class EnemyHealth : MonoBehaviour
     private bool isDisrupted;
     private bool isIncapacitated;
     private bool isResolved;
+    private float maximumHealth = 100f;
     private float nextAttackTime;
     private GUIStyle interactionStyle;
     private GUIStyle encounterPromptStyle;
@@ -53,6 +54,7 @@ public class EnemyHealth : MonoBehaviour
 
     private void Awake()
     {
+        maximumHealth = Mathf.Max(1f, health);
         threatRenderers = GetComponentsInChildren<Renderer>(true);
         originalColors = new Color[threatRenderers.Length];
 
@@ -248,7 +250,7 @@ public class EnemyHealth : MonoBehaviour
         float y = Screen.height - screenPoint.y;
         Rect labelRect = new Rect(x - 86f, y - 34f, 172f, 22f);
         Rect barBack = new Rect(x - 62f, y - 10f, 124f, 9f);
-        Rect barFill = new Rect(barBack.x, barBack.y, barBack.width * Mathf.Clamp01(health / 100f), barBack.height);
+        Rect barFill = new Rect(barBack.x, barBack.y, barBack.width * Mathf.Clamp01(health / maximumHealth), barBack.height);
 
         GUI.color = new Color(0.015f, 0.055f, 0.06f, 0.88f);
         GUI.Box(new Rect(labelRect.x - 4f, labelRect.y, labelRect.width + 8f, 42f), GUIContent.none);
@@ -267,10 +269,18 @@ public class EnemyHealth : MonoBehaviour
             GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.68f, 340f, 48f),
                 "PRESS E TO " + action + "  •  " + targetLabel, GetEncounterPromptStyle());
         }
-        else if (distance <= chaseRange && !CanResolve())
+        else if (distance <= chaseRange)
         {
-            GUI.Box(new Rect(Screen.width * 0.5f - 150f, Screen.height * 0.76f, 300f, 30f),
-                "THREAT ACTIVE  •  USE BIO-SCANNER [F]", GetEncounterPromptStyle());
+            string status;
+            if (isIncapacitated)
+                status = "INCAPACITATED  •  APPROACH TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
+            else if (isDisrupted)
+                status = "SCANNER DISRUPTION ACTIVE  •  CLOSE IN";
+            else
+                status = "THREAT ACTIVE  •  USE BIO-SCANNER [F]";
+
+            GUI.Box(new Rect(Screen.width * 0.5f - 170f, Screen.height * 0.76f, 340f, 34f),
+                status, GetEncounterPromptStyle());
         }
     }
 
