@@ -443,7 +443,9 @@ public class EnemyHealth : MonoBehaviour
         else if (distance <= chaseRange)
         {
             string status;
-            if (isIncapacitated)
+            if (CanResolve() && distance <= captureDistance && !HasLineOfSight(distance))
+                status = "CLEAR THE OBSTRUCTION TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
+            else if (isIncapacitated)
                 status = "INCAPACITATED  •  APPROACH TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
             else if (isDisrupted)
                 status = "SCANNER DISRUPTION ACTIVE  •  CLOSE IN";
@@ -451,8 +453,6 @@ public class EnemyHealth : MonoBehaviour
                 status = "SEARCHING LAST KNOWN POSITION";
             else if (!hasLineOfSight)
                 status = "COVER DETECTED  •  BREAK LINE OF SIGHT";
-            else if (CanResolve() && distance <= captureDistance)
-                status = "CLEAR THE OBSTRUCTION TO " + (requiresCapture ? "CAPTURE" : "DISABLE");
             else
                 status = "THREAT ACTIVE  •  USE BIO-SCANNER [F]";
 
