@@ -275,3 +275,15 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the simulated field readings remain labelled as scenario data and are not described as real sensor measurements.
 - [ ] Close and reopen the Field Journal or restart the scene; confirm the expanded text record persists without a save-schema migration.
 - [ ] Confirm an unverified field sample is not automatically assigned a species name by the scanner or collection flow.
+
+
+## GREEN LAB microscope review regression checks
+
+- [ ] Open a secured sample's VIEW SLIDE screen and confirm its own field morphology clue, microscopy task and identification limitation are displayed.
+- [ ] Answer all three evidence questions using option B; confirm the slide review completes and the sample becomes SLIDE REVIEWED.
+- [ ] On the toxin-screening question, choose the unsafe appearance-based option A; confirm it is rejected and does not complete that question.
+- [ ] Retry after an incorrect answer; confirm no penalty and the current evidence question remains available.
+- [ ] Reopen a previously reviewed sample; confirm it is no longer offered as READY FOR REVIEW.
+- [ ] Restart the scene and confirm reviewed records remain saved for the current campaign.
+- [ ] Confirm successful review is described as a simulated morphology exercise, not a confirmed species identification.
+- [ ] Check the clue/task text and answer buttons at the smallest supported game window; confirm no overlap with the feedback or BACK TO SAMPLES control.
