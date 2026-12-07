@@ -479,3 +479,11 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The record explicitly labels the rescue as a fictional campaign event, not a real-world personnel or incident report. Source-level checks only; Unity compilation, journal UI layout, save migration and end-to-end rescue tests remain pending.
 - Fixed BLACKWATER researcher-rescue Field Journal formatting: rescue records and their section heading now use actual line breaks instead of displaying literal `\n` characters. This improves readability without changing rescue gating, evidence, or saved-record structure. Source-level string checks completed; verify the rendered journal in Unity Play Mode.
 - Revised the four BLACKWATER researcher conversations for players outside science: Dr. Liyana explains microalgae cultures and sample tracking; Dr. Hafiz explains upstream versus estuary comparisons; Dr. Mei Lin clarifies why usefulness does not automatically mean safety; Dr. Arman explains why habitat impact needs multiple observations. The dialogue preserves evidence-first wording and avoids presenting uncertain causes as established facts. Source-level checks only; review text wrapping and progression in Unity Play Mode.
+
+
+## Dr. Z facial likeness art-direction update
+
+- Refined the character production guide with the user's clarified Dr. Z facial direction: naturally upturned almond/cat-shaped eyes with gently raised outer corners, fair/light complexion, balanced Southeast Asian-inspired facial proportions, a small-to-medium natural nose with moderate nostril size, and medium proportionate lips.
+- Preserved the approved maroon hijab coverage (hair and neck fully covered), neat white lab coat and no-glasses direction. The approved user reference remains the authority for likeness; the written description is not a replacement for a production face asset.
+- Clarified that the eye-shape cue is a personal design reference and must not be generalised to all Sarawak people or copied onto other characters.
+- Documentation update only. No face mesh, texture, portrait or 3D model was generated or imported; visual likeness still requires an approved production asset and Unity review.
