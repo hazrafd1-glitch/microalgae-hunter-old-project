@@ -332,6 +332,21 @@ public class CollectAlgae : MonoBehaviour
         return riverTransectEntries.ToArray();
     }
 
+    /// <summary>
+    /// Returns only river transect observations recorded during the active expedition.
+    /// The full archive remains available through GetRiverTransectRecords().
+    /// </summary>
+    public static string[] GetCurrentExpeditionRiverTransectRecords()
+    {
+        LoadFieldJournal();
+        string prefix = "EXPEDITION: " + CurrentExpeditionGeneration.ToString("000");
+        List<string> currentRecords = new List<string>();
+        foreach (string record in riverTransectEntries)
+            if (!string.IsNullOrEmpty(record) && record.StartsWith(prefix, System.StringComparison.Ordinal))
+                currentRecords.Add(record);
+        return currentRecords.ToArray();
+    }
+
     /// <summary>Stores a permanent, de-duplicated story record when a named researcher is rescued.</summary>
     public static void RecordResearcherRescue(string researcherId, string researcherName, string role, string rescueNote)
     {
