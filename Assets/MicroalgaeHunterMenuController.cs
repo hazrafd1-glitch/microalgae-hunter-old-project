@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Lightweight keyboard/mouse main menu and pause overlay for Microalgae Hunter.
+/// Lightweight keyboard/mouse title menu for Microalgae Hunter.
 /// The menu controller persists while switching between the menu and field scenes.
 /// </summary>
 public class MicroalgaeHunterMenuController : MonoBehaviour
@@ -16,7 +16,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
     private static MicroalgaeHunterMenuController instance;
 
     private bool isMainMenu = true;
-    private bool paused;
+    private Vector2 menuScrollPosition;
     private bool showControls;
     private bool showCharacterSelect;
     private int selectedCharacterIndex;
@@ -47,8 +47,6 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         SceneManager.sceneLoaded += HandleSceneLoaded;
         isMainMenu = SceneManager.GetActiveScene().name == MainMenuSceneName;
         selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
-        selectedCharacterIndex = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, CharacterNames.Length - 1);
-        paused = false;
         Time.timeScale = 1f;
         Cursor.visible = isMainMenu;
         Cursor.lockState = isMainMenu ? CursorLockMode.None : CursorLockMode.Locked;
@@ -65,7 +63,6 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         isMainMenu = scene.name == MainMenuSceneName;
-        paused = false;
         showControls = false;
         confirmNewExpedition = false;
         sceneMessage = "";
@@ -77,15 +74,6 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
     private void Update()
     {
         // SarawakFirstPersonController owns the in-field pause menu.
-    }
-
-    private bool EscapePressed()
-    {
-#if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.Escape);
-#endif
     }
 
     private void EnsureStyles()
@@ -132,7 +120,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         EnsureStyles();
 
         float panelWidth = Mathf.Min(620f, Screen.width - 32f);
-        float panelHeight = isMainMenu ? Mathf.Min(690f, Screen.height - 32f) : Mathf.Min(560f, Screen.height - 32f);
+        float panelHeight = Mathf.Min(690f, Screen.height - 32f);
         Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
             (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
 
@@ -147,7 +135,9 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         GUILayout.Label("FIELD RESEARCH • SARAWAK", bodyStyle);
         GUILayout.Space(18f);
 
+        menuScrollPosition = GUILayout.BeginScrollView(menuScrollPosition, false, true);
         DrawMainMenu();
+        GUILayout.EndScrollView();
 
         GUILayout.EndArea();
     }
@@ -230,36 +220,6 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
 
         GUILayout.FlexibleSpace();
         GUILayout.Label("A science adventure for curious minds — no science experience required.", bodyStyle);
-    }
-
-    private void DrawPauseMenu()
-    {
-        GUILayout.Label("EXPEDITION PAUSED", headingStyle);
-        GUILayout.Space(16f);
-        if (GUILayout.Button("RESUME", buttonStyle))
-            SetPaused(false);
-        if (GUILayout.Button(showControls ? "HIDE CONTROLS" : "CONTROLS", buttonStyle))
-            showControls = !showControls;
-        if (showControls)
-        {
-            GUILayout.Label("WASD — Move    •    Mouse — Look", bodyStyle);
-            GUILayout.Label("E — Interact    •    J — Field Journal", bodyStyle);
-            GUILayout.Label("Left Mouse — Use selected field tool", bodyStyle);
-            GUILayout.Label("ESC — Resume / Pause", bodyStyle);
-        }
-        if (GUILayout.Button("RETURN TO MAIN MENU", buttonStyle))
-        {
-            SetPaused(false);
-            SceneManager.LoadScene(MainMenuSceneName);
-        }
-    }
-
-    private void SetPaused(bool value)
-    {
-        paused = value;
-        Time.timeScale = value ? 0f : 1f;
-        Cursor.visible = value;
-        Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
     }
 
     private void LoadFieldScene()
