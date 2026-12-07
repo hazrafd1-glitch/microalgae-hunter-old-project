@@ -297,6 +297,8 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Scan a different specimen and confirm its context status does not inherit the first specimen's scanner or water-reading record.
 - [ ] Leave scanner and water meter unused; confirm both remain not logged and slide review is still available.
 - [ ] Confirm the context row says these records do not confirm species identity or toxin status.
+- [ ] Place two different specimens with the same display name in a test scene; scan only one and confirm the other remains unscanned in GREEN LAB.
+- [ ] Restart the same expedition and confirm its sample IDs remain consistent; begin a New Expedition and confirm the generation changes so old observations do not leak into the new expedition.
 - [ ] Confirm the Codex reference profile list and species unlock thresholds are unchanged.
 - [ ] Check the GREEN LAB review at 1920x1080, 1280x720 and 800x480; confirm clue/task, context row, answer buttons, feedback and BACK control remain readable and non-overlapping.
 - [ ] Repeat in Unity Play Mode; source-level checks do not verify rendered layout or PlayerPrefs behavior.
