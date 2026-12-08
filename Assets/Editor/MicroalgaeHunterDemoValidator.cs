@@ -89,15 +89,21 @@ public static class MicroalgaeHunterDemoValidator
 
     private static void ValidateMenuScene(List<string> errors, List<string> warnings, List<string> passed)
     {
-        Scene menuScene = default;
+        Scene menuScene = SceneManager.GetActiveScene();
         bool opened = false;
         try
         {
-            menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
-            opened = menuScene.IsValid();
-            if (!opened)
+            // Reuse MainMenu when it is already active. Loading the same scene
+            // additively a second time is unnecessary and can create duplicate cameras.
+            if (menuScene.path != MenuScenePath)
             {
-                Check(false, "Main Menu scene can be opened additively for validation", errors, passed);
+                menuScene = EditorSceneManager.OpenScene(MenuScenePath, OpenSceneMode.Additive);
+                opened = menuScene.IsValid() && menuScene.isLoaded;
+            }
+
+            if (!menuScene.IsValid() || !menuScene.isLoaded || menuScene.path != MenuScenePath)
+            {
+                Check(false, "Main Menu scene is loaded for validation", errors, passed);
                 return;
             }
 
