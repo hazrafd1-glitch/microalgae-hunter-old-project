@@ -988,3 +988,9 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - The centre-reticle interaction raycasts for field specimens, GREEN LAB microscope, BLACKWATER security door and evidence terminal, researcher rescue, field coordinator and final director now explicitly use `QueryTriggerInteraction.Collide` with the default raycast layers.
 - This removes dependence on the project's global Physics Queries Hit Triggers setting when an authored interaction target uses a trigger collider. It keeps the existing centre-reticle targeting and each object's own interaction distance checks.
 - Source-level verification only. Confirm in Unity that each generated or prefab collider is hit correctly and that nearby trigger volumes do not intercept the reticle unexpectedly.
+
+## Modal close and pause-menu input ownership
+
+- The first-person controller now leaves Escape to a paused gameplay modal instead of opening the main pause menu over it. The controller only toggles the gameplay pause menu when gameplay is not already paused by a modal.
+- Field specimen information cards and the GREEN LAB microscope panel now close with either E or Escape. BLACKWATER evidence and researcher dialogue already support Escape and retain their existing close behavior.
+- This prevents the common stacked-menu/time-scale conflict during ordinary interaction. Source-level verification only; confirm input ordering and cursor restoration in Unity Play Mode with both input backends where available.
