@@ -321,14 +321,19 @@ public class SarawakFirstPersonController : MonoBehaviour
         EnsureGuiStyles();
         if (menuOpen)
         {
-            float panelWidth = Mathf.Min(560f, Screen.width - 40f);
-            float panelHeight = showControls ? Mathf.Min(560f, Screen.height - 32f) : (showCharacterSelect ? Mathf.Min(610f, Screen.height - 32f) : 430f);
+            float panelWidth = Mathf.Min(610f, Screen.width - 40f);
+            float panelHeight = showControls ? Mathf.Min(560f, Screen.height - 32f) : (showCharacterSelect ? Mathf.Min(640f, Screen.height - 32f) : 470f);
             Rect panel = new Rect((Screen.width - panelWidth) * 0.5f,
                 (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
+            Color previousPanelColor = GUI.color;
+            GUI.color = new Color(0.018f, 0.045f, 0.048f, 0.96f);
             GUI.Box(panel, GUIContent.none);
+            GUI.color = new Color(0.28f, 0.78f, 0.66f, 0.9f);
+            GUI.DrawTexture(new Rect(panel.x + 18f, panel.y + 9f, panel.width - 36f, 2f), Texture2D.whiteTexture);
+            GUI.color = previousPanelColor;
             GUILayout.BeginArea(new Rect(panel.x + 24f, panel.y + 18f, panel.width - 48f, panel.height - 36f));
             GUILayout.Label("MICROALGAE HUNTER", menuHeadingStyle, GUILayout.Height(42));
-            GUILayout.Label("FOR SCIENCE • FOR NATURE • FOR HUMANITY", menuBodyStyle, GUILayout.Height(28));
+            GUILayout.Label("SARAWAK FIELD RESEARCH PROGRAMME  /  01", menuBodyStyle, GUILayout.Height(28));
             GUILayout.Space(14);
             if (showCharacterSelect)
             {
@@ -370,14 +375,14 @@ public class SarawakFirstPersonController : MonoBehaviour
             }
             else
             {
-                GUILayout.Label("SELECTED RESEARCHER: " + CharacterNames[selectedCharacterIndex], menuBodyStyle, GUILayout.Height(24));
-                if (GUILayout.Button("CHOOSE RESEARCHER", GUILayout.Height(42)))
+                GUILayout.Label("ACTIVE RESEARCHER  /  " + CharacterNames[selectedCharacterIndex], menuBodyStyle, GUILayout.Height(28));
+                if (GUILayout.Button("SELECT RESEARCHER", GUILayout.Height(44)))
                 {
                     showCharacterSelect = true;
                     showControls = false;
                 }
-                if (GUILayout.Button(gameStarted ? "RESUME EXPEDITION" : "START EXPEDITION", GUILayout.Height(48))) StartGame();
-                if (GUILayout.Button("HOW TO PLAY / CONTROLS", GUILayout.Height(42))) showControls = true;
+                if (GUILayout.Button(gameStarted ? "RESUME EXPEDITION" : "BEGIN EXPEDITION", GUILayout.Height(48))) StartGame();
+                if (GUILayout.Button("FIELD GUIDE  /  CONTROLS", GUILayout.Height(42))) showControls = true;
                 if (gameStarted && GUILayout.Button("RETURN TO TITLE MENU", GUILayout.Height(42)))
                 {
                     gameStarted = false;
@@ -386,9 +391,9 @@ public class SarawakFirstPersonController : MonoBehaviour
                     Time.timeScale = 0f;
                     CaptureCursor(false);
                 }
-                if (!gameStarted && GUILayout.Button("QUIT GAME", GUILayout.Height(38))) QuitGame();
+                if (!gameStarted && GUILayout.Button("EXIT TO DESKTOP", GUILayout.Height(38))) QuitGame();
                 GUILayout.Space(6);
-                GUILayout.Label("An open-world scientific adventure through the ecosystems of Sarawak.", menuBodyStyle, GUILayout.Height(38));
+                GUILayout.Label("A field investigation into the hidden ecology of tropical waters.", menuBodyStyle, GUILayout.Height(38));
             }
             GUILayout.EndArea();
             return;
@@ -419,9 +424,11 @@ public class SarawakFirstPersonController : MonoBehaviour
         menuHeadingStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Clamp(Screen.width / 52, 22, 30),
+            fontSize = Mathf.Clamp(Screen.width / 58, 20, 27),
             fontStyle = FontStyle.Bold
         };
+
+        menuHeadingStyle.normal.textColor = new Color(0.50f, 0.91f, 0.80f);
 
         menuBodyStyle = new GUIStyle(GUI.skin.label)
         {
@@ -437,6 +444,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             padding = new RectOffset(10, 10, 6, 6),
             wordWrap = true
         };
+        menuBodyStyle.normal.textColor = new Color(0.78f, 0.86f, 0.84f);
         gameplayHelpStyle.normal.textColor = Color.white;
     }
 
