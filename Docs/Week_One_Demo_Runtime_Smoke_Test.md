@@ -8,6 +8,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] HOW TO PLAY lists the actual PC controls and explains that the bio-scanner pulse is non-lethal.
 - [ ] ENTER FIELD loads SarawakFieldScene; player spawns above walkable ground and the camera follows the player.
 
+
+## Scene-scoped preflight regression
+
+- [ ] Keep MainMenu active and run `Microalgae Hunter > Build > Validate Playable Demo Setup`; confirm field-object checks are performed against SarawakFieldScene only.
+- [ ] Temporarily add a test Terrain, player-named object or sample component to a separate additive scene; confirm it does not satisfy missing field-scene requirements.
+- [ ] Confirm inactive child components inside SarawakFieldScene are still included in structural checks.
+- [ ] Confirm temporary additive field-scene validation closes only the scene it opened and leaves MainMenu active.
+
 ## B. Movement and recovery
 - [ ] WASD movement, mouse look, Space jump and Shift sprint work.
 - [ ] Escape pauses and resumes without leaving timeScale at zero.
