@@ -64,8 +64,13 @@ public static class MicroalgaeHunterQuickStartBuilder
             return;
         }
 
+        // Run the structural preflight immediately while MainMenu is active.
+        // The validator temporarily opens the field scene additively and closes it
+        // afterwards, so the user receives a readiness report without extra setup.
+        MicroalgaeHunterDemoValidator.ValidatePlayableDemoSetup();
+
         EditorUtility.DisplayDialog("Playable Demo Scenes Prepared",
-            "The field environment, first-person player, six field samples and title menu have been generated. MainMenu should now be open. Press Play, choose ENTER FIELD, and test the first expedition. This is not yet a Windows executable; complete Play Mode checks before building one.",
+            "The field environment, first-person player, six field samples and title menu have been generated. The structural preflight report is in the Unity Console. MainMenu should now be open. Press Play, choose ENTER FIELD, and test the first expedition. This is not yet a Windows executable; complete Play Mode checks before building one.",
             "OK");
     }
 }
