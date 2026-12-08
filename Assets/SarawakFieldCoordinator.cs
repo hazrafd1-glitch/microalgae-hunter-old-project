@@ -515,7 +515,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
             "Keyboard shortcuts: 7 / 8 accept   •   C claim   •   E close", body);
     }
 
-    private static void DrawContract(GUIStyle body, float x, float y, float width,
+    private void DrawContract(GUIStyle body, float x, float y, float width,
         string heading, string description, int progress, int required, bool accepted, bool claimed)
     {
         GUIStyle headingStyle = contractHeadingStyle;
