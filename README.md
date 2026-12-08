@@ -55,6 +55,10 @@ The scene generator creates the environment as a separate scene. It does not ove
 
 The game currently targets PC. Mobile controls are not yet implemented or advertised as supported.
 
+## Approved hybrid gameplay direction
+
+The approved design combines field exploration and specimen collection with non-lethal tactical missions and a clearly fictional GREEN LAB Bio-Duel training simulation. Real specimen records and scientific notes remain separate from fictional gameplay effects. See [Hybrid Gameplay Design](Docs/Hybrid_Gameplay_Design.md) for the gameplay loop, boundaries and vertical-slice priorities.
+
 ## Scientific integrity
 
 All in-game field measurements are illustrative scenario values, not real Sarawak environmental monitoring data. The scanner provides a preliminary observation only. It does not collect a sample or confirm species identity. The microscope exercise is a training simulation, not a real microscope image or taxonomic determination.
