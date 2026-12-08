@@ -1222,8 +1222,10 @@ public class CollectAlgae : MonoBehaviour
         GUI.Label(new Rect(0f, 0f, content.width, contentHeight), cardText, fallbackCardBodyStyle);
         GUI.EndScrollView();
 
+        GUI.Label(new Rect(panel.x + 24f, panel.y + height - 92f, width - 48f, 22f),
+            "[ESC] CANCEL WITHOUT RECORDING", fallbackCardBodyStyle);
         if (GUI.Button(new Rect(panel.x + width * 0.2f, panel.y + height - 62f,
-            width * 0.6f, 42f), measurementOnly ? "CLOSE READOUT  [E]" : "SECURE SAMPLE  [E]", fallbackCardButtonStyle))
+            width * 0.6f, 42f), measurementOnly ? "SAVE READOUT  [E]" : "SECURE SAMPLE  [E]", fallbackCardButtonStyle))
         {
             CloseInfoCard();
         }
