@@ -83,6 +83,13 @@ public static class SarawakGameplaySetup
     public static void SetupPlayableScene()
     {
         LastSetupSucceeded = false;
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before adding the field player or samples. No scene changes have been made.",
+                "OK");
+            return;
+        }
         if (Object.FindFirstObjectByType<Terrain>() == null)
         {
             EditorUtility.DisplayDialog("Sarawak Gameplay Setup",
