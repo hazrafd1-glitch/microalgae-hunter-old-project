@@ -2202,9 +2202,11 @@ public static class SarawakFieldSceneBuilder
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_03_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/DatePalm_01_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/DatePalm_02_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Palms/SagoPalm_04_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/BushGroup_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/GrassGroup_Prefab.prefab",
-            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/LongGrassGroup_Prefab.prefab"
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/LongGrassGroup_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/PalmBushGrou_Prefab.prefab"
         };
 
         GameObject[] prefabs = new GameObject[prefabPaths.Length];
@@ -2254,9 +2256,9 @@ public static class SarawakFieldSceneBuilder
             // weighted toward the forest interior to keep the waterway readable.
             int index;
             if (riverDistance < 65f)
-                index = Random.value < 0.18f ? Random.Range(0, 3) : Random.Range(5, 8);
+                index = Random.value < 0.24f ? Random.Range(0, 6) : Random.Range(6, 10);
             else
-                index = Random.value < 0.62f ? Random.Range(0, 5) : Random.Range(5, 8);
+                index = Random.value < 0.48f ? Random.Range(0, 6) : Random.Range(6, 10);
             if (prefabs[index] == null) continue;
 
             Vector3 position = new Vector3(x, 0f, z);
@@ -2266,7 +2268,7 @@ public static class SarawakFieldSceneBuilder
             instance.transform.SetParent(root.transform);
             instance.transform.position = position;
             instance.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-            float scale = index <= 4 ? Random.Range(1.0f, 1.75f) : Random.Range(0.9f, 1.45f);
+            float scale = index <= 5 ? Random.Range(1.05f, 1.85f) : Random.Range(1.0f, 1.65f);
             instance.transform.localScale *= scale;
             placed++;
         }
