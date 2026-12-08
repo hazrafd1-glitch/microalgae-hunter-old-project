@@ -447,7 +447,7 @@ public class MicroscopeStation : MonoBehaviour
         showStationPrompt = false;
         if (panelOpen)
         {
-            if (InteractPressed()) ClosePanel();
+            if (InteractPressed() || CancelPressed()) ClosePanel();
             return;
         }
         if (Time.timeScale <= 0f)
