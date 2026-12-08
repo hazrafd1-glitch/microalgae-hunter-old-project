@@ -22,6 +22,8 @@ public class SarawakEnvironmentDirector : MonoBehaviour
 
     private Light sun;
     private float hour;
+    public float CurrentHour { get { return hour; } }
+    public float NightFactor { get { return 1f - Mathf.Clamp01(Mathf.Sin((hour - 6f) / 12f * Mathf.PI)); } }
     private bool mist;
     private Color originalFogColor;
     private Color originalAmbient;
@@ -108,23 +110,27 @@ public class SarawakEnvironmentDirector : MonoBehaviour
         transform.rotation = Quaternion.Euler(sunAngle, -32f, 0f);
 
         float daylight = Mathf.Clamp01(Mathf.Sin((hour - 6f) / 12f * Mathf.PI));
-        float intensity = Mathf.Lerp(0.035f, 1.2f, Mathf.Pow(daylight, 0.65f));
+        float intensity = Mathf.Lerp(0.12f, 1.2f, Mathf.Pow(daylight, 0.65f));
         sun.intensity = intensity;
-        sun.color = Color.Lerp(new Color(0.30f, 0.38f, 0.58f), new Color(1f, 0.91f, 0.76f), daylight);
-        float ambientDaylight = Mathf.Lerp(0.18f, 1f, daylight);
+        sun.color = Color.Lerp(new Color(0.48f, 0.59f, 0.82f), new Color(1f, 0.91f, 0.76f), daylight);
+        // Keep the forest readable at night: moonlight and restrained ambient fill
+        // prevent near-black gameplay while preserving a clearly nocturnal mood.
+        float ambientDaylight = Mathf.Lerp(0.34f, 1f, daylight);
         RenderSettings.ambientSkyColor = Color.Lerp(
-            new Color(0.075f, 0.09f, 0.16f),
+            new Color(0.12f, 0.15f, 0.25f),
             new Color(0.52f, 0.63f, 0.61f), ambientDaylight);
         RenderSettings.ambientEquatorColor = Color.Lerp(
-            new Color(0.055f, 0.075f, 0.09f),
+            new Color(0.085f, 0.11f, 0.16f),
             new Color(0.38f, 0.46f, 0.37f), ambientDaylight);
         RenderSettings.ambientGroundColor = Color.Lerp(
-            new Color(0.025f, 0.035f, 0.04f),
+            new Color(0.045f, 0.06f, 0.075f),
             new Color(0.20f, 0.23f, 0.16f), ambientDaylight);
         Color clearFog = Color.Lerp(new Color(0.045f, 0.065f, 0.12f), new Color(0.63f, 0.72f, 0.64f), daylight);
         Color mistFog = Color.Lerp(new Color(0.10f, 0.13f, 0.19f), new Color(0.70f, 0.77f, 0.72f), daylight);
         RenderSettings.fogColor = mist ? mistFog : clearFog;
-        RenderSettings.fogDensity = mist ? Mathf.Lerp(mistFogDensity * 1.15f, mistFogDensity, daylight) : clearFogDensity;
+        RenderSettings.fogDensity = mist
+            ? Mathf.Lerp(mistFogDensity * 0.72f, mistFogDensity, daylight)
+            : Mathf.Lerp(clearFogDensity * 0.72f, clearFogDensity, daylight);
     }
 
     private void OnGUI()
