@@ -989,6 +989,12 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - This removes dependence on the project's global Physics Queries Hit Triggers setting when an authored interaction target uses a trigger collider. It keeps the existing centre-reticle targeting and each object's own interaction distance checks.
 - Source-level verification only. Confirm in Unity that each generated or prefab collider is hit correctly and that nearby trigger volumes do not intercept the reticle unexpectedly.
 
+## Trigger-aware bio-scanner targeting
+
+- The bio-scanner centre-screen pulse now uses `QueryTriggerInteraction.Collide` with the default raycast layers, matching the field interaction targeting policy.
+- BLACKWATER threats and field specimens whose authored target collider is a trigger can therefore receive the scanner pulse without relying on the project's global Queries Hit Triggers setting. The scanner still uses its configured range and only disrupts `EnemyHealth` targets; it does not cause lethal damage.
+- Source-level verification only. In Unity, test trigger and non-trigger threat/sample colliders, and check that nearby trigger volumes do not intercept the intended target.
+
 ## Modal close and pause-menu input ownership
 
 - The first-person controller now leaves Escape to a paused gameplay modal instead of opening the main pause menu over it. The controller only toggles the gameplay pause menu when gameplay is not already paused by a modal.
