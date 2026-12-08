@@ -590,7 +590,7 @@ public class CollectAlgae : MonoBehaviour
 
         if (activeReader != null)
         {
-            if (activeReader == this && InteractPressed())
+            if (activeReader == this && (InteractPressed() || CancelPressed()))
                 CloseInfoCard();
             SetPromptVisible(false);
             return;
