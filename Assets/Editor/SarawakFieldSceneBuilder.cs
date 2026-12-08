@@ -838,7 +838,7 @@ public static class SarawakFieldSceneBuilder
             lettering.transform.position = board.transform.position + (-side * 0.105f) + Vector3.up * 0.04f;
             lettering.transform.rotation = facing;
             TextMesh textMesh = lettering.AddComponent<TextMesh>();
-            textMesh.text = headings[i] + "\\n" + subtitles[i];
+            textMesh.text = headings[i] + "\n" + subtitles[i];
             textMesh.fontSize = 42;
             textMesh.characterSize = 0.055f;
             textMesh.anchor = TextAnchor.MiddleCenter;
