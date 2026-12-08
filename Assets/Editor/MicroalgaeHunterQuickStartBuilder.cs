@@ -17,6 +17,14 @@ public static class MicroalgaeHunterQuickStartBuilder
     [MenuItem("Microalgae Hunter/Build/Build Complete Playable Demo", false, 0)]
     public static void BuildCompletePlayableDemo()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before generating or validating demo scenes. No scene-generation steps have been run.",
+                "OK");
+            return;
+        }
+
         if (!EditorUtility.DisplayDialog(
             "Build Complete Playable Demo",
             "This runs the Sarawak environment generator, adds the first-person player and field samples, then creates the title menu and Build Settings entries. Existing original sample scenes are preserved. Unity may take a while to generate terrain and import assets.",
