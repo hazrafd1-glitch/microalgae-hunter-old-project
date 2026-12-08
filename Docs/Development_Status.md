@@ -962,3 +962,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Legacy display-name save entries are retained for the existing migration path, but arbitrary or unknown IDs cannot inflate the verified rescue count.
 - A live rescue interaction with a missing or invalid stable identity now fails closed with a clear setup message rather than recording unverified campaign progress.
 - This hardens the evidence → transmission → four verified rescues → director review → final debrief progression. Source-level checks only; verify save migration and the complete chain in Unity Play Mode.
+
+## Playable demo builder cancellation and overwrite safety
+
+- The quick-start workflow now checks explicit completion flags from the field-scene builder, gameplay setup and Main Menu builder. Cancelling any nested confirmation stops the workflow instead of treating an older scene or existing player as proof that the step succeeded.
+- Rebuilding an existing Sarawak field scene now displays an explicit replacement warning before generation begins.
+- The builder completion flags are set only after each step saves its scene or updates Build Settings successfully. These are source-level safeguards; verify the confirmation paths and generated scenes in Unity Editor.
