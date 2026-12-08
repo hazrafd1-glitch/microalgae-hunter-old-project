@@ -14,7 +14,7 @@ The intended experience combines:
 
 If you want the quickest setup, open the project in Unity 6.6.8f1, wait for import to finish, then choose **Microalgae Hunter → Build → Build Complete Playable Demo**. The editor tool creates the Sarawak field scene, adds the first-person player and six field samples, creates the title menu, and places both scenes in Build Settings. Confirm the prompts and let Unity finish saving/importing.
 
-When the tool finishes, press Play from the generated MainMenu scene. Choose **ENTER FIELD** to begin. If Unity reports compile errors or missing packages, resolve those first; the generator cannot bypass project import or compile failures.
+When generation finishes, the quick-start tool automatically runs the structural demo preflight and writes its PASS / ERRORS / WARNINGS report to the Unity Console. MainMenu remains open. Press Play and choose **ENTER FIELD** to begin the first expedition. Fix preflight errors and Unity Console compile errors before playtesting; the preflight checks scene structure, not actual runtime behaviour.
 
 This is an editor-assisted setup, not a prebuilt game download. The first successful Play Mode run is the milestone before making a Windows executable.
 
