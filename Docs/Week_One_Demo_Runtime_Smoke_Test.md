@@ -726,3 +726,15 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] In Play Mode, test WASD, mouse look, sprint, jump, safe-ground recovery, the four research tools and the first three-habitat sampling objective.
 - [ ] Stop Play Mode before using any scene-generation or gameplay-setup menu command.
 - [ ] This launch shortcut does not prove the mission or visual quality is complete; record actual Unity Console errors and runtime behaviour during the test.
+
+
+## Consolidated nature showcase refresh
+
+- [ ] Open `Assets/Scenes/Sarawak/SarawakFieldScene.unity` and stop Play Mode.
+- [ ] Run `Microalgae Hunter > Environment > Refresh Nature Showcase` and confirm the refresh.
+- [ ] Confirm the command updates terrain appearance, vegetation, riverbank rocks, forest trail, trail signs, mangrove reserve, observation-only wildlife and tropical lighting.
+- [ ] Confirm the existing player, research stations, samples, mission structures, river spline and gameplay objects remain present.
+- [ ] Confirm the refreshed scene is saved and no duplicate generated nature roots accumulate after running the command twice.
+- [ ] Inspect the Scene view for floating vegetation/rocks, blocked sample approaches, trail clearance, mangrove boardwalk placement and wildlife visibility.
+- [ ] Check the Unity Console for errors and warnings, then run `Microalgae Hunter > Play > Launch Field Demo in Play Mode` and test movement, sampling, HUD and performance.
+- [ ] Record actual runtime results; source-level checks do not count as a successful Unity test.
