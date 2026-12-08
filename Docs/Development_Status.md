@@ -1112,3 +1112,18 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Slowed default walking and sprinting to 4.6 and 7.2 metres per second respectively. Added a camera-mounted field headlamp that activates after dusk.
 - Improved night ambient fill and minimum moonlight, reduced night fog density, and added a lightweight star field with occasional shooting stars. The full day/night cycle is now 30 minutes.
 - Static source checks confirm balanced braces, matching expanded coastline masks, the new star/headlamp components, the larger vegetation pass, and removal of the 4x4 spawn call from initial field generation. Unity compilation, actual lighting, star rendering, lab navigation/collisions, terrain performance and Play Mode remain unverified. Rebuild the field scene outside Play Mode to see the new generated architecture and island footprint; the nature-refresh command updates an existing scene's vegetation/coast appearance but does not rebuild the laboratory or replace the scene terrain asset.
+
+
+## Estuary connection and riverbed depth pass
+
+- Extended the shared river spline beyond the island's coastline so the lower river continues out into the surrounding sea rather than stopping visibly inland.
+- Increased the lower river width to form a broad estuary and blended the final water-mesh section toward the sea surface level.
+- Deepened and widened the terrain river cut in both new-scene generation and the legacy-scene upgrade path. The channel marker is now version 3 so scenes with the previous v2 cut can receive the deeper bed once.
+- The Nature Showcase refresh now upgrades the existing scene's river channel, water mesh, banks and bridge as well as its nature layers.
+- This is a source-level geometry improvement only. It does not prove that the player can no longer appear to walk on water: verify terrain/water contact, river depth, shore transitions, bridge access, skiff access and recovery in Unity Play Mode. The water surface intentionally has no walkable collider.
+
+## Production completion plan
+
+- Added `Docs/Production_Completion_Plan.md` to lock the approved campaign story, Malaysian tropical-island world design, production gates, known limitations and vertical-slice definition of done.
+- The plan explicitly records that the current IMGUI menu, missing finished human character models, placeholder geometry and earlier Console errors remain blockers until verified and addressed.
+- No Unity compile, Play Mode or Windows build result is implied by this document.
