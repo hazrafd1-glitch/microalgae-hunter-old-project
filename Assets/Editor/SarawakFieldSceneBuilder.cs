@@ -453,7 +453,12 @@ public static class SarawakFieldSceneBuilder
                     float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.035f;
                     float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.009f;
                     float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
-                    float baseHeight = broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f;
+                    float coastNoise = (Mathf.PerlinNoise(
+                        worldX * 0.0105f + 31f, worldZ * 0.0105f + 17f) - 0.5f) * 22f;
+                    float coastDistance = world.magnitude + coastNoise;
+                    float islandMask = 1f - Mathf.SmoothStep(286f, 348f, coastDistance);
+                    float baseHeight = 0.125f + broad + detail +
+                        Mathf.Clamp01(edge * 5f) * 0.045f;
 
                     float hills = 0f;
                     for (int h = 0; h < hillCentres.Length; h++)
@@ -473,7 +478,10 @@ public static class SarawakFieldSceneBuilder
                     if (Vector2.Distance(world, new Vector2(92f, -105f)) < 38f)
                         hills *= 0.12f;
 
-                    heights[z, x] = Mathf.Clamp(baseHeight + hills + ridgeDetail - riverCut,
+                    // Keep the coastline below sea level when the optional hill
+                    // refresh runs; otherwise it would restore the old square terrain.
+                    heights[z, x] = Mathf.Clamp(
+                        (baseHeight + hills + ridgeDetail - riverCut) * islandMask,
                         0f, 0.42f);
                 }
             }
@@ -2478,8 +2486,10 @@ public static class SarawakFieldSceneBuilder
 
         CreateProboscisMonkey(root.transform, "Proboscis Monkey - Forest Group A", positions[0], fur, dark, cream, eye);
         CreateProboscisMonkey(root.transform, "Proboscis Monkey - Forest Group B", positions[1], fur, dark, cream, eye);
-        CreateHornbill(root.transform, "Rhinoceros Hornbill - Forest Clearing A", positions[2], dark, cream, beak, bill, eye);
-        CreateHornbill(root.transform, "Rhinoceros Hornbill - Forest Clearing B", positions[3], dark, cream, beak, bill, eye);
+        // Do not spawn the old primitive-built hornbill: its sphere/cube assembly
+        // reads as a toy placeholder at player scale. Keep the habitat slots reserved
+        // until a proper authored bird mesh and animation are added.
+        Debug.LogWarning("Microalgae Hunter: hornbill placeholders were intentionally withheld; an authored wildlife model is required.");
         CreateMonitorLizard(root.transform, "Water Monitor - Forest Edge A", positions[4], scale, dark, eye);
         CreateMonitorLizard(root.transform, "Water Monitor - Forest Edge B", positions[5], scale, dark, eye);
     }
