@@ -96,8 +96,8 @@ public static class SarawakFieldSceneBuilder
             {
                 float nx = (float)x / (resolution - 1);
                 float nz = (float)z / (resolution - 1);
-                float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.035f;
-                float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.009f;
+                float broad = Mathf.PerlinNoise(nx * 3.2f + 11f, nz * 3.2f + 7f) * 0.075f;
+                float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.018f;
                 float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
 
                 // Carve a shallow, continuous river channel into the terrain itself.
@@ -110,8 +110,8 @@ public static class SarawakFieldSceneBuilder
                 float riverCut = channel * 0.022f;
 
                 heights[z, x] = Mathf.Clamp(
-                    broad + detail + Mathf.Clamp01(edge * 5f) * 0.025f - riverCut,
-                    0f, 0.12f);
+                    broad + detail + Mathf.Clamp01(edge * 5f) * 0.045f - riverCut,
+                    0f, 0.20f);
             }
         }
         data.SetHeights(0, 0, heights);
@@ -2401,8 +2401,8 @@ public static class SarawakFieldSceneBuilder
         GameObject sun = new GameObject("Sarawak Tropical Sun");
         Light light = sun.AddComponent<Light>();
         light.type = LightType.Directional;
-        light.intensity = 1.15f;
-        light.color = new Color(1f, 0.91f, 0.76f);
+        light.intensity = 1.25f;
+        light.color = new Color(1f, 0.86f, 0.70f);
         light.shadows = LightShadows.Soft;
         light.shadowStrength = 0.82f;
         light.shadowBias = 0.045f;
@@ -2436,11 +2436,11 @@ public static class SarawakFieldSceneBuilder
         RenderSettings.ambientSkyColor = new Color(0.48f, 0.59f, 0.57f);
         RenderSettings.ambientEquatorColor = new Color(0.36f, 0.43f, 0.35f);
         RenderSettings.ambientGroundColor = new Color(0.19f, 0.22f, 0.16f);
-        RenderSettings.ambientIntensity = 1f;
-        RenderSettings.reflectionIntensity = 0.72f;
+        RenderSettings.ambientIntensity = 0.88f;
+        RenderSettings.reflectionIntensity = 0.82f;
         RenderSettings.fog = true;
         RenderSettings.fogColor = new Color(0.63f, 0.72f, 0.64f);
         RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogDensity = 0.0018f;
+        RenderSettings.fogDensity = 0.0024f;
     }
 }
