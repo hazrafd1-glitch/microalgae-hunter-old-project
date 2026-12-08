@@ -485,3 +485,9 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm patrol, last-known-position search, line-of-sight and attack cooldown begin in a clean state; verify the resolved-threat count starts at zero.
 - [ ] Confirm resetting an encounter does not alter the player's permanent Field Journal, Codex unlocks or lifetime Research Credits.
 - [ ] Repeat in Unity Play Mode and inspect the Console; source-level checks do not verify collision restoration, AI movement or runtime input.
+
+## New Expedition — destination preflight and progress preservation
+- [ ] With `SarawakFieldScene` temporarily absent from Build Settings, confirm New Expedition; verify a clear warning appears and no campaign, evidence, rescue, contract or director progress is erased.
+- [ ] Restore `SarawakFieldScene` to Build Settings, confirm New Expedition again and verify the field scene loads with a clean campaign.
+- [ ] Confirm the reset is executed once through `MicroscopeStation.BeginNewExpedition()` and permanent Field Journal, specimen history and lifetime Research Credits remain intact.
+- [ ] Verify the menu remains usable after cancelling the confirmation and after the unavailable-scene warning.
