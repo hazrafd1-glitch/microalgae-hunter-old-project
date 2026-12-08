@@ -11,8 +11,8 @@ using UnityEngine.InputSystem;
 public class SarawakFirstPersonController : MonoBehaviour
 {
     [Header("Movement")]
-    [Min(0.1f)] public float walkSpeed = 4.6f;
-    [Min(0.1f)] public float sprintSpeed = 7.2f;
+    [Min(0.1f)] public float walkSpeed = 3.8f;
+    [Min(0.1f)] public float sprintSpeed = 5.6f;
     [Min(0.1f)] public float jumpHeight = 1.6f;
     [Min(0.1f)] public float gravity = 22f;
 
