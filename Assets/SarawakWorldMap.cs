@@ -178,7 +178,10 @@ public class SarawakWorldMap : MonoBehaviour
         float x = expanded ? (Screen.width - width) * 0.5f : Screen.width - width - 18f;
         float y = expanded ? (Screen.height - height) * 0.5f : 18f;
         Rect panel = new Rect(x, y, width, height);
+        Color previousPanelColor = GUI.color;
+        GUI.color = new Color(0.045f, 0.075f, 0.075f, 0.93f);
         GUI.Box(panel, GUIContent.none);
+        GUI.color = previousPanelColor;
         GUI.Label(new Rect(x + 10f, y + 5f, width - 20f, 22f),
             expanded ? "SARAWAK FIELD MAP  |  M CLOSES" : "FIELD MAP  |  M EXPAND", titleStyle);
 
@@ -200,10 +203,8 @@ public class SarawakWorldMap : MonoBehaviour
 
         if (expanded)
         {
-            GUIStyle note = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true };
-            note.normal.textColor = new Color(0.78f, 0.88f, 0.84f);
             GUI.Label(new Rect(x + 14f, y + height - 29f, width - 28f, 22f),
-                hasTarget ? "NEXT: " + objective + "  •  Follow the gold waypoint." : objective, note);
+                hasTarget ? "NEXT  /  " + objective + "  •  Follow the gold waypoint." : objective, objectiveStyle);
         }
 
         DrawCompass(player, hasTarget ? target : player, hasTarget ? objective : "EXPEDITION COMPLETE");
