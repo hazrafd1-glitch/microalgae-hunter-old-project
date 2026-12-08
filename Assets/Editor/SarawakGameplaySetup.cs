@@ -224,6 +224,24 @@ public static class SarawakGameplaySetup
             "Marine microalgae are diverse photosynthetic organisms at the base of many aquatic food webs. Salinity and light are important environmental factors.",
             "Mangrove creeks are dynamic estuarine habitats. Record tide state and water conditions because salinity can vary substantially."
         };
+        string[] morphologyClues =
+        {
+            "FIELD CLUE: No species can be identified by water colour alone. At the microscope, note whether cells are solitary or colonial and record visible shape without guessing a name.",
+            "FIELD CLUE: Compare the sample with the first freshwater site. In the lab, record cell arrangement, approximate size class and any visible structures; differences need not mean different species.",
+            "FIELD CLUE: Dark tea-coloured water can result from dissolved peat-derived organic matter. At the microscope, describe cell shape and abundance separately from the colour of the water.",
+            "FIELD CLUE: A mixing zone can contain organisms from both freshwater and marine sources. Record salinity context, then compare cell forms without assuming a single origin.",
+            "FIELD CLUE: Marine conditions select for organisms tolerant of higher salinity. At the microscope, document cell shape and arrangement before consulting reference profiles.",
+            "FIELD CLUE: Mangrove creeks change with tides and freshwater input. Record tide context and look for variation in cell size, shape and grouping under the microscope."
+        };
+        string[] microscopyTasks =
+        {
+            "GREEN LAB TASK: Prepare a wet mount. Record three observations: cell arrangement, approximate size category and visible structures. Compare these notes with the Codex; leave the identity unconfirmed if evidence is weak.",
+            "GREEN LAB TASK: Compare this slide with Freshwater Sample A. List one similarity and one difference in cell appearance, then decide whether the evidence supports a distinct morphotype.",
+            "GREEN LAB TASK: Separate water-colour observations from cell observations. Describe any visible cell forms and note that dissolved organic colour is not itself an organism.",
+            "GREEN LAB TASK: Compare this slide with the freshwater and marine examples. Note whether the observed forms appear consistent with a mixed habitat, while avoiding species-level claims.",
+            "GREEN LAB TASK: Describe the dominant cell forms and any visible grouping. Use the Codex as a reference, not as automatic identification.",
+            "GREEN LAB TASK: Record the habitat and tide context beside your microscopy notes. Compare the observed forms with the estuary slide and explain any uncertainty."
+        };
 
         CollectAlgae[] existingSamples = parent.GetComponentsInChildren<CollectAlgae>(true);
         for (int i = 0; i < existingSamples.Length && i < names.Length; i++)
@@ -234,6 +252,9 @@ public static class SarawakGameplaySetup
             sample.habitatType = habitats[i];
             sample.habitatClue = clues[i];
             sample.learningNote = notes[i];
+            sample.fieldMorphologyClue = morphologyClues[i];
+            sample.microscopyTask = microscopyTasks[i];
+            sample.identificationCaution = "Training habitat context is not a taxonomic identification. Confirm species only when diagnostic evidence and suitable references support the conclusion.";
             sample.waterTemperatureC = temperatures[i];
             sample.pH = acidity[i];
             sample.salinityPsu = salinities[i];
@@ -287,6 +308,24 @@ public static class SarawakGameplaySetup
             "Brackish water has variable salinity because freshwater and seawater mix. Tides and rainfall can change conditions over time.",
             "Marine microalgae are diverse photosynthetic organisms at the base of many aquatic food webs. Salinity and light are important environmental factors.",
             "Mangrove creeks are dynamic estuarine habitats. Record tide state and water conditions because salinity can vary substantially."
+        };
+        string[] morphologyClues =
+        {
+            "FIELD CLUE: No species can be identified by water colour alone. At the microscope, note whether cells are solitary or colonial and record visible shape without guessing a name.",
+            "FIELD CLUE: Compare the sample with the first freshwater site. In the lab, record cell arrangement, approximate size class and any visible structures; differences need not mean different species.",
+            "FIELD CLUE: Dark tea-coloured water can result from dissolved peat-derived organic matter. At the microscope, describe cell shape and abundance separately from the colour of the water.",
+            "FIELD CLUE: A mixing zone can contain organisms from both freshwater and marine sources. Record salinity context, then compare cell forms without assuming a single origin.",
+            "FIELD CLUE: Marine conditions select for organisms tolerant of higher salinity. At the microscope, document cell shape and arrangement before consulting reference profiles.",
+            "FIELD CLUE: Mangrove creeks change with tides and freshwater input. Record tide context and look for variation in cell size, shape and grouping under the microscope."
+        };
+        string[] microscopyTasks =
+        {
+            "GREEN LAB TASK: Prepare a wet mount. Record three observations: cell arrangement, approximate size category and visible structures. Compare these notes with the Codex; leave the identity unconfirmed if evidence is weak.",
+            "GREEN LAB TASK: Compare this slide with Freshwater Sample A. List one similarity and one difference in cell appearance, then decide whether the evidence supports a distinct morphotype.",
+            "GREEN LAB TASK: Separate water-colour observations from cell observations. Describe any visible cell forms and note that dissolved organic colour is not itself an organism.",
+            "GREEN LAB TASK: Compare this slide with the freshwater and marine examples. Note whether the observed forms appear consistent with a mixed habitat, while avoiding species-level claims.",
+            "GREEN LAB TASK: Describe the dominant cell forms and any visible grouping. Use the Codex as a reference, not as automatic identification.",
+            "GREEN LAB TASK: Record the habitat and tide context beside your microscopy notes. Compare the observed forms with the estuary slide and explain any uncertainty."
         };
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -348,6 +387,9 @@ public static class SarawakGameplaySetup
             collectible.habitatType = habitats[i];
             collectible.habitatClue = clues[i];
             collectible.learningNote = notes[i];
+            collectible.fieldMorphologyClue = morphologyClues[i];
+            collectible.microscopyTask = microscopyTasks[i];
+            collectible.identificationCaution = "Training habitat context is not a taxonomic identification. Confirm species only when diagnostic evidence and suitable references support the conclusion.";
             collectible.waterTemperatureC = temperatures[i];
             collectible.pH = acidity[i];
             collectible.salinityPsu = salinities[i];
