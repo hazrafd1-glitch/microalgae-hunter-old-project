@@ -123,10 +123,13 @@ public static class MicroalgaeHunterWindowsBuild
             "HOW TO START\n" +
             "Run MicroalgaeHunter.exe. Choose ENTER FIELD from the main menu.\n\n" +
             "CONTROLS\n" +
-            "WASD: move | Mouse: look | Space: jump | Shift: sprint | E: interact\n" +
+            "WASD: move | Mouse: look | Space: jump | Shift: sprint | E: interact with the aimed target\n" +
             "1-4: select research tools | Q: cycle tools | J: Field Journal | K: Species Codex\n" +
-            "F1: objective checklist | R: recover to safe ground | Esc: pause\n\n" +
-            "RESEARCH TOOLS\n" +
+            "F1: objective checklist | R: recover to safe ground | Esc: pause\n" +
+            "G: board / exit the 4x4 or river skiff | M: world map | T: weather | V: observe wildlife\n" +
+            "At Coordinator Nara: E talk | 7 accept optional wildlife survey | 8 accept sample contract | C claim rewards\n" +
+            "4x4: W/S drive, A/D steer, Space brake | River skiff: W/S move, A/D steer\n\n" +
+            "RESEARCH TOOLS\n"
             "Water bottle and plankton net collect samples. The bio-scanner records observations\n" +
             "and can briefly disrupt BLACKWATER security non-lethally. The water-quality meter\n" +
             "records illustrative in-game readings; it does not collect specimens.\n\n" +
