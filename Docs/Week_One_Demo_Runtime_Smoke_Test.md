@@ -510,3 +510,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] In a disposable legacy-save test, use an old display-name rescue entry and verify the matching scene researcher migrates it to the stable ID without losing legitimate progress.
 - [ ] Temporarily clear one required scene researcher ID in a test copy; verify that interaction does not count as a rescue and shows a clear setup warning.
 - [ ] Confirm the director remains locked until the field log is transmitted, all four verified researchers are rescued, and current-expedition GREEN LAB prerequisites are complete.
+
+## Playable demo builder cancellation and overwrite safety
+
+- [ ] Run Build Complete Playable Demo and cancel the field-scene confirmation; verify the workflow stops and does not open or reuse an older SarawakFieldScene as a successful build.
+- [ ] In a disposable project copy with an existing SarawakFieldScene, run the field builder and verify the replacement warning appears before the old scene is replaced.
+- [ ] Continue the quick-start workflow, then cancel the gameplay setup confirmation; verify MainMenu is not generated as though setup succeeded.
+- [ ] Continue again and cancel the Main Menu replacement confirmation; verify the workflow reports that setup is incomplete and does not show the final success message.
+- [ ] Complete all confirmations and verify both scenes are saved and MainMenu is first in Build Settings.
