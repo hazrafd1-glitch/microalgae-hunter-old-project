@@ -11,8 +11,8 @@ using UnityEngine.InputSystem;
 public class SarawakFirstPersonController : MonoBehaviour
 {
     [Header("Movement")]
-    [Min(0.1f)] public float walkSpeed = 8f;
-    [Min(0.1f)] public float sprintSpeed = 14.5f;
+    [Min(0.1f)] public float walkSpeed = 4.6f;
+    [Min(0.1f)] public float sprintSpeed = 7.2f;
     [Min(0.1f)] public float jumpHeight = 1.6f;
     [Min(0.1f)] public float gravity = 22f;
 
@@ -71,6 +71,8 @@ public class SarawakFirstPersonController : MonoBehaviour
     {
         characterController = GetComponent<CharacterController>();
         cachedPlayerHealth = GetComponent<PlayerHealth>();
+        if (playerCamera != null && playerCamera.GetComponent<SarawakFieldHeadlamp>() == null)
+            playerCamera.gameObject.AddComponent<SarawakFieldHeadlamp>();
         CacheSceneReferences(true);
         spawnPosition = transform.position;
         lastSafePosition = spawnPosition;
@@ -354,16 +356,16 @@ public class SarawakFirstPersonController : MonoBehaviour
             else if (showControls)
             {
                 GUILayout.Label("MOVEMENT & CAMERA", menuHeadingStyle, GUILayout.Height(30));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look / aim camera\nMouse movement controls the camera; hold RIGHT MOUSE or SHIFT to sprint.\nSHIFT or RIGHT MOUSE — Sprint     |     SPACE — Jump     |     R — Recover to safe ground\nESC — Pause / Menu", menuBodyStyle, GUILayout.Height(92));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look / aim camera\nMouse movement controls the camera; hold SHIFT to sprint.\nSHIFT — Sprint     |     SPACE — Jump     |     R — Recover to safe ground\nESC — Pause / Menu", menuBodyStyle, GUILayout.Height(92));
                 GUILayout.Space(6);
                 GUILayout.Label("RESEARCH EQUIPMENT", menuHeadingStyle, GUILayout.Height(30));
                 GUILayout.Label("1 — Water Bottle     |     2 — Plankton Net\n3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nAim at a sample or object and press E to interact. The bottle and net collect samples; the meter records water conditions; the scanner records observations and can briefly disrupt BLACKWATER security non-lethally with Left Click or F.", menuBodyStyle, GUILayout.Height(112));
                 GUILayout.Space(6);
                 GUILayout.Label("NAVIGATION & FIELD ACTIVITIES", menuHeadingStyle, GUILayout.Height(30));
-                GUILayout.Label("M — World Map     |     F1 — Objective checklist\nJ — Field Journal     |     K — Species Codex\nG — Enter / exit 4x4 or river skiff     |     T — Weather     |     V — Wildlife observation\nAt Coordinator Nara: E — Talk     |     7 — Wildlife survey     |     8 — Sample contract     |     C — Claim rewards\nWildlife observation is optional. Follow the next-objective direction and map markers; no science background is needed.", menuBodyStyle, GUILayout.Height(132));
+                GUILayout.Label("M — World Map     |     F1 — Objective checklist\nJ — Field Journal     |     K — Species Codex\nG — Board / leave river research skiff     |     T — Weather     |     V — Wildlife observation\nAt Coordinator Nara: E — Talk     |     7 — Wildlife survey     |     8 — Sample contract     |     C — Claim rewards\nWildlife observation is optional. Follow the next-objective direction and map markers; no science background is needed.", menuBodyStyle, GUILayout.Height(132));
                 GUILayout.Space(6);
                 GUILayout.Label("VEHICLES & SAFETY", menuHeadingStyle, GUILayout.Height(30));
-                GUILayout.Label("4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake. River skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark. BLACKWATER encounters use non-lethal capture, disable and rescue actions.", menuBodyStyle, GUILayout.Height(82));
+                GUILayout.Label("River research skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark. BLACKWATER encounters use non-lethal capture, disable and rescue actions.", menuBodyStyle, GUILayout.Height(82));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
@@ -396,7 +398,7 @@ public class SarawakFirstPersonController : MonoBehaviour
 
         GUI.Box(new Rect(18f, Screen.height - 70f, 560f, 52f),
             "RESEARCHER: " + CharacterNames[selectedCharacterIndex] +
-            "  |  WASD Move | E Interact | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Recover | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", gameplayHelpStyle);
+            "  |  WASD Move | E Interact | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Recover | G Research Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", gameplayHelpStyle);
     }
 
 
