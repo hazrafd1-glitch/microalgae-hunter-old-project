@@ -633,3 +633,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Review the Unity Console report for PASS, ERRORS and WARNINGS. Resolve all structural errors before entering Play Mode.
 - [ ] Confirm MainMenu remains the active scene after preflight and no duplicate menu camera or temporary field scene remains loaded.
 - [ ] Press Play, choose ENTER FIELD, then continue with the full runtime smoke test below. A clean preflight is not a runtime pass.
+
+## Movement, objective compass and live waypoint check
+
+- Enter the field and confirm WASD moves the researcher, mouse movement rotates the camera, Shift sprints, Space jumps and R returns the player to safe ground.
+- Confirm default walking and sprint speeds feel responsive without making narrow field interactions difficult.
+- Confirm the compact map shows the player and a gold next-objective marker; M opens the larger map.
+- Before three distinct habitats are documented, the gold waypoint should point to the nearest uncollected specimen. After three samples from three habitats, it should point to GREEN LAB for slide review.
+- After the GREEN LAB prerequisites are complete, confirm the waypoint progresses to BLACKWATER evidence / the nearest unrescued researcher, then back to GREEN LAB for the final debrief, and finally to BLACKWATER for the director review.
+- Check that the top-centre compass destination and distance update as the player moves and turns, and that it does not overlap the objective tracker or tool HUD.
+- Confirm the selected researcher name and role are visible on the title screen and that the PC guide is grouped by movement, equipment, navigation and safety.
+- The realistic 3D character faces/portraits and final environment art are not included in this source-only pass; do not mark those art milestones complete until real assets are integrated and visually reviewed.
