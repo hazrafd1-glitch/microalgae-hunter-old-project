@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
 {
-    private bool visible = true;
+    private bool visible = false;
     private GUIStyle panelStyle;
     private GUIStyle titleStyle;
     private GUIStyle bodyStyle;
