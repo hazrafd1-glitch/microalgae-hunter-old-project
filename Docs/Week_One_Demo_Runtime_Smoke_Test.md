@@ -593,3 +593,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Verify the transport controls in the field: G boards/exits, W/S moves, A/D steers and Space brakes the 4x4; the river skiff uses G at the jetty and W/S plus A/D while aboard.
 - [ ] Confirm the README is written only after a successful Windows build and remains alongside the EXE and its required data folder.
 
+## Habitat-specific microscopy learning progression
+
+- [ ] Run the complete demo builder and confirm six field specimens are created or refreshed with their habitat-specific learning content.
+- [ ] Confirm the validator reports six specimens and four habitat categories: freshwater, peat swamp, brackish and marine.
+- [ ] Read each sample's field card and confirm its morphology clue and GREEN LAB task differ by habitat and do not assert an unverified species identity.
+- [ ] Collect the six specimens with both the water bottle and plankton net across separate test runs; confirm the Field Journal retains the matching habitat, method note, morphology clue, microscopy task and identification caution.
+- [ ] Review the peat-swamp sample and confirm dark water is not automatically described as pollution; review the estuary and mangrove samples and confirm salinity/tide context is presented as variable.
+- [ ] At GREEN LAB, compare at least three specimens and record uncertainty where the available evidence does not support species-level identification.
+
