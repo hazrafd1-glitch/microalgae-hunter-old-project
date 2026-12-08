@@ -695,3 +695,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Repeat until three distinct habitats are represented; confirm the waypoint then switches to GREEN LAB for microscope review.
 - Confirm habitat matching is case-insensitive and ignores surrounding whitespace in saved habitat labels.
 - If no uncollected specimen exists in a new habitat, confirm the map still provides a sensible fallback field-site marker rather than hiding navigation entirely.
+
+
+## BLACKWATER radio-alert behaviour
+
+- [ ] Place two human security guards within 22 world units; confirm the second guard investigates the first guard's last known player position after detection.
+- [ ] Confirm a guard outside its configured `radioAlertRadius` does not react to that alert.
+- [ ] Confirm a receiver investigates the last known position and does not gain line of sight through walls or instantly track later player movement.
+- [ ] Confirm security drones do not relay or receive human radio alerts.
+- [ ] Confirm incapacitated, disrupted, resolved and freshly reset guards do not retain stale radio-alert state.
+- [ ] Confirm the HUD shows `RADIO ALERT • INVESTIGATING LAST KNOWN POSITION` only while a received alert is being investigated.
