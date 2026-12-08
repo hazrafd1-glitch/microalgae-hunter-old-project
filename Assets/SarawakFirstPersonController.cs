@@ -94,6 +94,12 @@ public class SarawakFirstPersonController : MonoBehaviour
 
         if (EscapePressed())
         {
+            // A paused gameplay modal (sample card, microscope, evidence terminal
+            // or researcher dialogue) owns Escape while it is open. Do not stack
+            // the main pause menu on top of that modal.
+            if (gameStarted && !menuOpen && Time.timeScale <= 0f)
+                return;
+
             if (gameStarted) TogglePauseMenu();
             else { menuOpen = true; showControls = false; Time.timeScale = 0f; CaptureCursor(false); }
             return;
