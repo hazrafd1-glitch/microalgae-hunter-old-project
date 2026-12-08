@@ -310,7 +310,7 @@ public class SarawakFieldCoordinator : MonoBehaviour
 
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         showInteractionPrompt =
-            Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
+            Physics.Raycast(ray, out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) &&
             hit.collider.GetComponentInParent<SarawakFieldCoordinator>() == this;
 
         if (showInteractionPrompt && InteractPressed())
