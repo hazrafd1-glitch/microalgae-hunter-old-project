@@ -13,10 +13,14 @@ public static class MicroalgaeHunterQuickStartBuilder
     private const string FieldScenePath = "Assets/Scenes/Sarawak/SarawakFieldScene.unity";
     private const string MainMenuPath = "Assets/Scenes/MainMenu.unity";
     private const string PlayerName = "Sarawak Field Player";
+    public static bool LastBuildSucceeded { get; private set; }
 
     [MenuItem("Microalgae Hunter/Build/Build Complete Playable Demo", false, 0)]
     public static void BuildCompletePlayableDemo()
     {
+        // Reset on every attempt so a cancelled or failed build cannot inherit
+        // a previous successful result and accidentally enter Play Mode.
+        LastBuildSucceeded = false;
         if (EditorApplication.isPlayingOrWillChangePlaymode)
         {
             EditorUtility.DisplayDialog("Exit Play Mode First",
@@ -76,6 +80,7 @@ public static class MicroalgaeHunterQuickStartBuilder
         // The validator temporarily opens the field scene additively and closes it
         // afterwards, so the user receives a readiness report without extra setup.
         MicroalgaeHunterDemoValidator.ValidatePlayableDemoSetup();
+        LastBuildSucceeded = true;
 
         EditorUtility.DisplayDialog("Playable Demo Scenes Prepared",
             "The field environment, first-person player, six field samples and title menu have been generated. The structural preflight report is in the Unity Console. MainMenu should now be open. Press Play, choose ENTER FIELD, and test the first expedition. This is not yet a Windows executable; complete Play Mode checks before building one.",
@@ -95,7 +100,7 @@ public static class MicroalgaeHunterQuickStartBuilder
         // Reuse the single supported build pipeline so scene generation, player
         // setup, Build Settings and structural validation stay in one order.
         BuildCompletePlayableDemo();
-        if (!MicroalgaeHunterMenuSceneBuilder.LastCreationSucceeded)
+        if (!LastBuildSucceeded)
             return;
 
         if (!File.Exists(FieldScenePath))
