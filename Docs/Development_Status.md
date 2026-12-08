@@ -994,3 +994,9 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - The first-person controller now leaves Escape to a paused gameplay modal instead of opening the main pause menu over it. The controller only toggles the gameplay pause menu when gameplay is not already paused by a modal.
 - Field specimen information cards and the GREEN LAB microscope panel now close with either E or Escape. BLACKWATER evidence and researcher dialogue already support Escape and retain their existing close behavior.
 - This prevents the common stacked-menu/time-scale conflict during ordinary interaction. Source-level verification only; confirm input ordering and cursor restoration in Unity Play Mode with both input backends where available.
+
+### Field review cancellation semantics
+
+- E (or the on-screen confirmation button) commits the field action: a sample is secured or a water-quality observation is recorded.
+- Escape now cancels the open field review without collecting the specimen or saving a measurement. The panel explicitly labels Escape as a non-destructive cancel action, so players can inspect information before deciding.
+- Source-level checks only; verify the sample remains available and no Field Journal entry or contract progress is added after cancellation in Unity Play Mode.
