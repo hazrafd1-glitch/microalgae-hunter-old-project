@@ -1026,3 +1026,8 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - The campaign-wide GREEN LAB prerequisite now requires at least three reviewed specimen records from at least three distinct, explicitly recorded habitat types. It no longer combines three reviewed slides from one habitat with unrelated, unreviewed samples from other habitats.
 - Added a shared active-expedition reviewed-habitat count. It ignores unreviewed records and blank habitat labels, and is used by both the director-access prerequisite and Mission 11 report filing validation.
 - Source-level verification only. In Unity, review three samples from one habitat and confirm the gate stays locked; then review one sample from each of three habitats and confirm it unlocks. Also verify that previous-expedition reviews do not count.
+
+## Final director encounter story-gate integrity
+
+- The BLACKWATER director encounter now requires the GREEN LAB final field debrief to be formally filed in addition to transmitted evidence, all four verified rescues, and the three-habitat reviewed-sample prerequisite. This prevents players from bypassing the investigation and debrief chapter before the final accountability encounter.
+- The locked interaction prompt now names the debrief requirement. Source-level verification only; test both locked and unlocked states in Unity Play Mode, including save/restart and New Expedition.
