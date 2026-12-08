@@ -19,6 +19,13 @@ public static class SarawakFieldSceneBuilder
     public static void BuildScene()
     {
         LastBuildSucceeded = false;
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before generating the Sarawak field scene. No scene changes have been made.",
+                "OK");
+            return;
+        }
         string replacementNotice = File.Exists(ScenePath)
             ? "\\n\\nWARNING: An existing SarawakFieldScene will be replaced. Any unsaved or manually authored changes in that scene may be lost."
             : string.Empty;
