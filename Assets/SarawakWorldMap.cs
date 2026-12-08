@@ -260,13 +260,19 @@ public class SarawakWorldMap : MonoBehaviour
 
     private void DrawMarker(Rect map, Vector3 world, string label, Color color, bool showLabel)
     {
-        Vector2 point = WorldToMap(map, world);
+        Vector2 rawPoint = WorldToMap(map, world);
+        const float inset = 9f;
+        Vector2 point = new Vector2(
+            Mathf.Clamp(rawPoint.x, map.xMin + inset, map.xMax - inset),
+            Mathf.Clamp(rawPoint.y, map.yMin + inset, map.yMax - inset));
+        bool isAtMapEdge = (point - rawPoint).sqrMagnitude > 0.5f;
         Color previous = GUI.color;
         GUI.color = color;
         float size = label == "YOU" ? 11f : label == "NEXT" ? 10f : 7f;
         GUI.DrawTexture(new Rect(point.x - size * 0.5f, point.y - size * 0.5f, size, size), Texture2D.whiteTexture);
         GUI.color = previous;
         if (!showLabel) return;
-        GUI.Label(new Rect(point.x + 7f, point.y - 9f, 124f, 18f), label, labelStyle);
+        string displayLabel = isAtMapEdge ? label + "  (EDGE)" : label;
+        GUI.Label(new Rect(point.x + 7f, point.y - 9f, 124f, 18f), displayLabel, labelStyle);
     }
 }
