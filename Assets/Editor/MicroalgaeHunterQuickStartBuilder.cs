@@ -81,4 +81,59 @@ public static class MicroalgaeHunterQuickStartBuilder
             "The field environment, first-person player, six field samples and title menu have been generated. The structural preflight report is in the Unity Console. MainMenu should now be open. Press Play, choose ENTER FIELD, and test the first expedition. This is not yet a Windows executable; complete Play Mode checks before building one.",
             "OK");
     }
+
+    [MenuItem("Microalgae Hunter/Play/Launch Field Demo in Play Mode", false, 0)]
+    public static void LaunchFieldDemoInPlayMode()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.Log("Microalgae Hunter: Play Mode is already active or starting.");
+            return;
+        }
+
+        if (!File.Exists(FieldScenePath))
+        {
+            EditorUtility.DisplayDialog("Field Demo Not Found",
+                "Build the demo first using Microalgae Hunter > Build > Build Complete Playable Demo.",
+                "OK");
+            return;
+        }
+
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        Scene fieldScene;
+        try
+        {
+            fieldScene = EditorSceneManager.OpenScene(FieldScenePath, OpenSceneMode.Single);
+        }
+        catch (System.Exception exception)
+        {
+            EditorUtility.DisplayDialog("Could Not Open Field Demo",
+                "Unity could not open SarawakFieldScene. Check the Console for details.\n\n" +
+                exception.GetType().Name + ": " + exception.Message, "OK");
+            return;
+        }
+
+        GameObject player = GameObject.Find(PlayerName);
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        SarawakFirstPersonController controller =
+            player != null ? player.GetComponent<SarawakFirstPersonController>() : null;
+        Camera playerCamera =
+            player != null ? player.GetComponentInChildren<Camera>(true) : null;
+
+        if (!fieldScene.IsValid() || !fieldScene.isLoaded || terrain == null ||
+            player == null || controller == null || playerCamera == null || !playerCamera.enabled)
+        {
+            EditorUtility.DisplayDialog("Field Demo Needs Setup",
+                "The field scene is missing a required runtime object (Terrain, player, first-person controller or enabled player camera). " +
+                "Run Microalgae Hunter > Build > Build Complete Playable Demo, then try again. " +
+                "No Play Mode transition was started.", "OK");
+            return;
+        }
+
+        Debug.Log("Microalgae Hunter: launching the existing Sarawak field scene directly in Play Mode. No scene rebuild was performed.");
+        EditorApplication.isPlaying = true;
+    }
+
 }
