@@ -1014,3 +1014,5 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Source-level checks only; verify the sample remains available and no Field Journal entry or contract progress is added after cancellation in Unity Play Mode.
 
 - GREEN LAB review-archive recovery now validates the deserialized record array, preserves the first damaged raw save under a dedicated recovery-backup key, and writes a clean active archive before continuing. Valid review records are still filtered against the secured specimen archive. Source-level checks completed; damaged PlayerPrefs recovery and restart behaviour still require Unity runtime testing.
+
+- Playable-demo preflight now verifies that the field scene contains at least three distinct sample habitats and that every sample has a name, habitat clue, plain-language learning note, visible-morphology clue and microscopy task. This catches scene setups that would otherwise make the three-habitat GREEN LAB gate impossible or leave specimens without usable educational context. Source-level checks completed; the generated scene still needs Unity preflight execution.
