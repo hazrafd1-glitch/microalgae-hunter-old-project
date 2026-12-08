@@ -384,7 +384,7 @@ public class SarawakFirstPersonController : MonoBehaviour
 
         GUI.Box(new Rect(18f, Screen.height - 70f, 560f, 52f),
             "RESEARCHER: " + CharacterNames[selectedCharacterIndex] +
-            "  |  WASD Move | E Collect | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Rescue | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", gameplayHelpStyle);
+            "  |  WASD Move | E Interact | 1 Bottle | 2 Net | 3 Scanner | 4 Meter\nJ Journal | R Recover | G 4x4 / Skiff | M Map | T Weather | V Observe | Nara: E / 7 / 8 / C | ESC Menu", gameplayHelpStyle);
     }
 
 
