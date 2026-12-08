@@ -81,7 +81,7 @@ public class GunShoot : MonoBehaviour
 
         // Fire from the centre of the camera so the shot follows the crosshair.
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        if (Physics.Raycast(ray, out RaycastHit hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
         {
             // Outside restricted combat areas, the scanner can inspect a field sample.
             CollectAlgae sample = hit.collider.GetComponentInParent<CollectAlgae>();
