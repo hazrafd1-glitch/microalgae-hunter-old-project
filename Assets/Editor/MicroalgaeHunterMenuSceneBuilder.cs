@@ -12,10 +12,12 @@ public static class MicroalgaeHunterMenuSceneBuilder
 {
     private const string MenuScenePath = "Assets/Scenes/MainMenu.unity";
     private const string FieldScenePath = "Assets/Scenes/Sarawak/SarawakFieldScene.unity";
+    public static bool LastCreationSucceeded { get; private set; }
 
     [MenuItem("Microalgae Hunter/Build/Create Main Menu Scene")]
     public static void CreateMainMenuScene()
     {
+        LastCreationSucceeded = false;
         if (File.Exists(MenuScenePath) &&
             !EditorUtility.DisplayDialog("Replace Main Menu Scene?",
                 "A MainMenu scene already exists. Replace it with the lightweight Microalgae Hunter menu?",
@@ -58,6 +60,7 @@ public static class MicroalgaeHunterMenuSceneBuilder
             buildScenes.Add(existing);
         }
         EditorBuildSettings.scenes = buildScenes.ToArray();
+        LastCreationSucceeded = true;
 
         EditorUtility.DisplayDialog("Main Menu Created",
             "The lightweight MainMenu scene has been saved and placed first in Build Settings. " +
