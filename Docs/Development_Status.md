@@ -989,6 +989,12 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - This removes dependence on the project's global Physics Queries Hit Triggers setting when an authored interaction target uses a trigger collider. It keeps the existing centre-reticle targeting and each object's own interaction distance checks.
 - Source-level verification only. Confirm in Unity that each generated or prefab collider is hit correctly and that nearby trigger volumes do not intercept the reticle unexpectedly.
 
+## Field Journal damaged-save recovery
+
+- If the Field Journal JSON cannot be parsed or deserializes to a null object, the original raw value is first copied to `MicroalgaeHunter.FieldJournal.v1.recovery_backup` (without overwriting an earlier backup).
+- The active Field Journal is then initialized as a clean, valid archive so the player can continue recording new work. This avoids repeatedly loading an unusable save while retaining the original value for manual recovery.
+- Source-level verification only. Test with a disposable profile containing malformed JSON and confirm the backup exists before new journal writes replace the active key.
+
 ## Trigger-aware bio-scanner targeting
 
 - The bio-scanner centre-screen pulse now uses `QueryTriggerInteraction.Collide` with the default raycast layers, matching the field interaction targeting policy.
