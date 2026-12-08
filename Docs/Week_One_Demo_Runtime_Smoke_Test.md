@@ -569,3 +569,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Aim at a specimen and press E to open its information card. Press Escape; verify the card closes, the specimen remains visible/collectable, and no Field Journal or contract progress is added.
 - Reopen the same specimen and press the on-screen `SECURE SAMPLE` button (or E); verify exactly one sample record is added and the specimen becomes unavailable.
 - Select the water-quality meter and repeat: Escape must cancel without recording a water-quality observation; E must save the readout once.
+
+## GREEN LAB damaged review-save recovery
+
+- [ ] In a disposable test profile, back up the current PlayerPrefs before replacing the GREEN LAB `analysedRecords` value with malformed JSON.
+- [ ] Launch the field scene and confirm the GREEN LAB station remains usable, a recovery warning is logged, and the original raw value is preserved under `MicroalgaeHunter.Campaign.v1.analysedRecords.recovery_backup`.
+- [ ] Confirm the active `analysedRecords` value is rewritten as a valid empty record list and new specimen reviews can be saved normally.
+- [ ] Restart the application and confirm the clean review archive loads without another recovery warning; verify the original recovery backup remains unchanged.
+- [ ] Repeat with a valid JSON object that omits the `records` array; confirm it is treated as damaged rather than silently accepted.
+- [ ] Confirm ordinary valid review records still restore only when their exact specimen record exists in the Field Journal archive.
+
