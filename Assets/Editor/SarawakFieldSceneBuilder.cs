@@ -766,7 +766,7 @@ public static class SarawakFieldSceneBuilder
                         Random.Range(-12f, 12f),
                         Random.Range(0f, 360f),
                         Random.Range(-12f, 12f));
-                    float size = Random.Range(0.8f, 1.8f);
+                    float size = Random.Range(0.45f, 1.05f);
                     rock.transform.localScale = new Vector3(
                         size * Random.Range(1.1f, 1.8f),
                         size * Random.Range(0.45f, 0.8f),
@@ -1824,7 +1824,10 @@ public static class SarawakFieldSceneBuilder
             new Vector2(28f, -72f), new Vector2(104f, -28f),
             new Vector2(194f, 48f), new Vector2(-204f, 112f)
         };
-        for (int i = 0; i < 220; i++)
+        // A denser canopy is essential to make the field read as a tropical
+        // rainforest rather than an open test terrain. Prefab placement stays
+        // deterministic and continues to respect sample, lab and river clearings.
+        for (int i = 0; i < 520; i++)
         {
             float x = Random.Range(-270f, 270f);
             float z = Random.Range(-270f, 270f);
@@ -1862,7 +1865,7 @@ public static class SarawakFieldSceneBuilder
             instance.transform.SetParent(root.transform);
             instance.transform.position = position;
             instance.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-            float scale = index <= 4 ? Random.Range(0.85f, 1.45f) : Random.Range(0.8f, 1.3f);
+            float scale = index <= 4 ? Random.Range(1.0f, 1.75f) : Random.Range(0.9f, 1.45f);
             instance.transform.localScale *= scale;
             placed++;
         }
