@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Lightweight schematic navigation map for the 600 m Sarawak open-world field.
-/// M toggles a full map; a compact orientation map remains visible while exploring.
+/// Lightweight field navigation map with a live next-objective waypoint and heading cue.
+/// M toggles the expanded map; the compact map and compass remain visible during play.
 /// </summary>
 public class SarawakWorldMap : MonoBehaviour
 {
@@ -14,10 +14,12 @@ public class SarawakWorldMap : MonoBehaviour
     private bool expanded;
     private FieldVehicleController vehicle;
     private SarawakResearchBoatController boat;
+    private GUIStyle titleStyle;
+    private GUIStyle labelStyle;
+    private GUIStyle compassStyle;
 
     private void Start()
     {
-        // Resolve transport references once; OnGUI can run several times per frame.
         vehicle = FindFirstObjectByType<FieldVehicleController>();
         boat = FindFirstObjectByType<SarawakResearchBoatController>();
     }
@@ -37,63 +39,200 @@ public class SarawakWorldMap : MonoBehaviour
 #endif
     }
 
+    private Vector3 GetPlayerPosition()
+    {
+        bool inVehicle = vehicle != null && vehicle.IsOccupied;
+        bool inBoat = boat != null && boat.IsOccupied;
+        return inVehicle ? vehicle.transform.position : inBoat ? boat.transform.position : transform.position;
+    }
+
+    private bool TryGetNextObjective(out Vector3 target, out string label)
+    {
+        target = new Vector3(0f, 0f, 35f);
+        label = "FIELD OUTPOST";
+
+        if (!MicroscopeStation.ResearchPrerequisitesComplete)
+        {
+            CollectAlgae[] samples = FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None);
+            CollectAlgae nearest = null;
+            float nearestDistance = float.MaxValue;
+            Vector3 player = GetPlayerPosition();
+            foreach (CollectAlgae sample in samples)
+            {
+                if (sample == null || sample.IsCollected) continue;
+                float distance = (sample.transform.position - player).sqrMagnitude;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearest = sample;
+                }
+            }
+            if (nearest != null)
+            {
+                target = nearest.transform.position;
+                label = "NEXT SPECIMEN: " + nearest.sampleName;
+                return true;
+            }
+            label = "FIELD SITES";
+            return true;
+        }
+
+        if (!BlackwaterEvidenceTerminal.EvidenceTransmitted ||
+            !BlackwaterRescueScientist.AllResearchersRescued)
+        {
+            BlackwaterEvidenceTerminal terminal = FindFirstObjectByType<BlackwaterEvidenceTerminal>();
+            BlackwaterRescueScientist rescue = FindFirstObjectByType<BlackwaterRescueScientist>();
+            if (!BlackwaterEvidenceTerminal.EvidenceTransmitted && terminal != null)
+            {
+                target = terminal.transform.position;
+                label = "BLACKWATER: FIELD EVIDENCE";
+                return true;
+            }
+            if (rescue != null)
+            {
+                target = rescue.transform.position;
+                label = "BLACKWATER: RESCUE RESEARCHERS";
+                return true;
+            }
+            target = new Vector3(-145f, 0f, 170f);
+            label = "BLACKWATER FACILITY";
+            return true;
+        }
+
+        if (!MicroscopeStation.CampaignDebriefFiled)
+        {
+            MicroscopeStation lab = FindFirstObjectByType<MicroscopeStation>();
+            target = lab != null ? lab.transform.position : new Vector3(92f, 0f, -105f);
+            label = "GREEN LAB: FILE DEBRIEF";
+            return true;
+        }
+
+        if (!BlackwaterDirectorEncounter.IsDirectorSecured)
+        {
+            BlackwaterDirectorEncounter director = FindFirstObjectByType<BlackwaterDirectorEncounter>();
+            target = director != null ? director.transform.position : new Vector3(-145f, 0f, 170f);
+            label = "BLACKWATER: FINAL REVIEW";
+            return true;
+        }
+
+        label = "EXPEDITION COMPLETE";
+        target = GetPlayerPosition();
+        return false;
+    }
+
+    private void EnsureStyles()
+    {
+        if (titleStyle != null) return;
+        titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold };
+        titleStyle.normal.textColor = new Color(0.55f, 1f, 0.82f);
+        labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold };
+        labelStyle.normal.textColor = Color.white;
+        compassStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 13, fontStyle = FontStyle.Bold };
+        compassStyle.normal.textColor = Color.white;
+    }
+
     private void OnGUI()
     {
         if (Time.timeScale <= 0f || !showMiniMap) return;
+        EnsureStyles();
 
-        float width = expanded ? Mathf.Min(560f, Screen.width - 32f) : 218f;
-        float height = expanded ? Mathf.Min(500f, Screen.height - 32f) : 174f;
+        float width = expanded ? Mathf.Min(560f, Screen.width - 32f) : 224f;
+        float height = expanded ? Mathf.Min(500f, Screen.height - 32f) : 184f;
         float x = expanded ? (Screen.width - width) * 0.5f : Screen.width - width - 18f;
         float y = expanded ? (Screen.height - height) * 0.5f : 18f;
         Rect panel = new Rect(x, y, width, height);
         GUI.Box(panel, GUIContent.none);
+        GUI.Label(new Rect(x + 10f, y + 5f, width - 20f, 22f),
+            expanded ? "SARAWAK FIELD MAP  |  M CLOSES" : "FIELD MAP  |  M EXPAND", titleStyle);
 
-        GUIStyle title = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = expanded ? 18 : 12,
-            fontStyle = FontStyle.Bold,
-            alignment = TextAnchor.MiddleLeft
-        };
-        title.normal.textColor = Color.white;
-        GUI.Label(new Rect(x + 10f, y + 5f, width - 20f, 24f),
-            expanded ? "SARAWAK FIELD MAP  |  M CLOSES" : "FIELD MAP  |  M EXPAND", title);
-
-        Rect map = new Rect(x + 12f, y + 32f, width - 24f, height - 44f);
+        Rect map = new Rect(x + 12f, y + 31f, width - 24f, height - 44f);
         GUI.Box(map, GUIContent.none);
         DrawMarker(map, new Vector3(0f, 0f, 35f), "FIELD OUTPOST", new Color(0.95f, 0.82f, 0.35f), expanded);
         DrawMarker(map, new Vector3(92f, 0f, -105f), "GREEN LAB", new Color(0.32f, 1f, 0.62f), expanded);
         DrawMarker(map, new Vector3(-145f, 0f, 170f), "BLACKWATER", new Color(1f, 0.42f, 0.32f), expanded);
         DrawMarker(map, new Vector3(61f, 0f, 91f), "RIVER JETTY", new Color(0.45f, 0.82f, 1f), expanded);
-        bool inVehicle = vehicle != null && vehicle.IsOccupied;
-        bool inBoat = boat != null && boat.IsOccupied;
-        Vector3 playerMapPosition = inVehicle ? vehicle.transform.position :
-            inBoat ? boat.transform.position : transform.position;
-        string playerLabel = inVehicle ? "YOU / 4x4" : inBoat ? "YOU / SKIFF" : "YOU";
-        DrawMarker(map, playerMapPosition, playerLabel, Color.white, expanded);
+
+        Vector3 player = GetPlayerPosition();
+        bool hasTarget = TryGetNextObjective(out Vector3 target, out string objective);
+        if (hasTarget)
+        {
+            DrawRouteLine(map, player, target);
+            DrawMarker(map, target, "NEXT", new Color(1f, 0.92f, 0.35f), true);
+        }
+        DrawMarker(map, player, "YOU", Color.white, expanded);
+
         if (expanded)
         {
             GUIStyle note = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true };
             note.normal.textColor = new Color(0.78f, 0.88f, 0.84f);
-            GUI.Label(new Rect(x + 14f, y + height - 29f, width - 28f, 20f),
-                "Schematic navigation only • explore trails and landmarks to find field sites.", note);
+            GUI.Label(new Rect(x + 14f, y + height - 29f, width - 28f, 22f),
+                hasTarget ? "NEXT: " + objective + "  •  Follow the gold waypoint." : objective, note);
         }
+
+        DrawCompass(player, hasTarget ? target : player, hasTarget ? objective : "EXPEDITION COMPLETE");
+    }
+
+    private void DrawCompass(Vector3 player, Vector3 target, string objective)
+    {
+        Camera camera = GetComponentInChildren<Camera>();
+        if (camera == null) camera = Camera.main;
+        if (camera == null) return;
+
+        float width = Mathf.Min(430f, Screen.width - 32f);
+        float x = (Screen.width - width) * 0.5f;
+        Rect panel = new Rect(x, 16f, width, 42f);
+        GUI.Box(panel, GUIContent.none);
+        Vector3 direction = target - player;
+        direction.y = 0f;
+        float bearing = direction.sqrMagnitude > 0.01f
+            ? Vector3.SignedAngle(camera.transform.forward, direction.normalized, Vector3.up)
+            : 0f;
+        string arrow = direction.sqrMagnitude > 0.01f ? (bearing >= 0f ? "➤" : "➤") : "•";
+        GUIUtility.RotateAroundPivot(bearing, new Vector2(x + 24f, 37f));
+        GUI.Label(new Rect(x + 9f, 18f, 30f, 36f), arrow, compassStyle);
+        GUIUtility.RotateAroundPivot(-bearing, new Vector2(x + 24f, 37f));
+
+        float distance = direction.magnitude;
+        GUI.Label(new Rect(x + 46f, 18f, width - 58f, 18f),
+            "NEXT OBJECTIVE  •  " + objective, labelStyle);
+        GUI.Label(new Rect(x + 46f, 36f, width - 58f, 16f),
+            (distance < 1f ? "DESTINATION REACHED" : distance.ToString("0") + " m  •  turn toward the gold marker"),
+            labelStyle);
+    }
+
+    private void DrawRouteLine(Rect map, Vector3 from, Vector3 to)
+    {
+        Vector2 a = WorldToMap(map, from);
+        Vector2 b = WorldToMap(map, to);
+        Vector2 delta = b - a;
+        float length = delta.magnitude;
+        if (length < 2f) return;
+        float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+        Color previous = GUI.color;
+        GUI.color = new Color(1f, 0.84f, 0.28f, 0.8f);
+        GUIUtility.RotateAroundPivot(angle, (a + b) * 0.5f);
+        GUI.DrawTexture(new Rect((a.x + b.x) * 0.5f - length * 0.5f,
+            (a.y + b.y) * 0.5f - 1f, length, 2f), Texture2D.whiteTexture);
+        GUIUtility.RotateAroundPivot(-angle, (a + b) * 0.5f);
+        GUI.color = previous;
+    }
+
+    private Vector2 WorldToMap(Rect map, Vector3 world)
+    {
+        float nx = Mathf.InverseLerp(-worldHalfExtent, worldHalfExtent, world.x);
+        float nz = Mathf.InverseLerp(-worldHalfExtent, worldHalfExtent, world.z);
+        return new Vector2(map.x + nx * map.width, map.yMax - nz * map.height);
     }
 
     private void DrawMarker(Rect map, Vector3 world, string label, Color color, bool showLabel)
     {
-        float nx = Mathf.InverseLerp(-worldHalfExtent, worldHalfExtent, world.x);
-        float nz = Mathf.InverseLerp(-worldHalfExtent, worldHalfExtent, world.z);
-        float px = map.x + nx * map.width;
-        float py = map.yMax - nz * map.height;
+        Vector2 point = WorldToMap(map, world);
         Color previous = GUI.color;
         GUI.color = color;
-        float size = label.StartsWith("YOU") ? 11f : 8f;
-        GUI.DrawTexture(new Rect(px - size * 0.5f, py - size * 0.5f, size, size), Texture2D.whiteTexture);
+        float size = label == "YOU" ? 11f : label == "NEXT" ? 10f : 7f;
+        GUI.DrawTexture(new Rect(point.x - size * 0.5f, point.y - size * 0.5f, size, size), Texture2D.whiteTexture);
         GUI.color = previous;
-
         if (!showLabel) return;
-        GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold };
-        style.normal.textColor = color;
-        GUI.Label(new Rect(px + 7f, py - 9f, 112f, 18f), label, style);
+        GUI.Label(new Rect(point.x + 7f, point.y - 9f, 124f, 18f), label, labelStyle);
     }
 }
