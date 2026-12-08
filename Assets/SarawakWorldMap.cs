@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -47,6 +48,31 @@ public class SarawakWorldMap : MonoBehaviour
         return inVehicle ? vehicle.transform.position : inBoat ? boat.transform.position : transform.position;
     }
 
+    private static HashSet<string> GetRecordedHabitats(string[] records)
+    {
+        HashSet<string> habitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        if (records == null) return habitats;
+
+        foreach (string record in records)
+        {
+            if (string.IsNullOrEmpty(record)) continue;
+            string[] lines = record.Split('\n');
+            foreach (string line in lines)
+            {
+                const string prefix = "HABITAT:";
+                if (!line.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string habitat = line.Substring(prefix.Length).Trim();
+                if (!string.IsNullOrEmpty(habitat))
+                    habitats.Add(habitat);
+                break;
+            }
+        }
+
+        return habitats;
+    }
+
     private bool TryGetNextObjective(out Vector3 target, out string label)
     {
         target = new Vector3(0f, 0f, 35f);
@@ -68,24 +94,45 @@ public class SarawakWorldMap : MonoBehaviour
                 return true;
             }
 
+            // Prefer an unvisited habitat. A nearby specimen from a habitat already
+            // represented in the expedition log must not keep pulling the player away
+            // from the three-distinct-habitats campaign requirement.
+            HashSet<string> recordedHabitats = GetRecordedHabitats(securedRecords);
             CollectAlgae[] samples = FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None);
-            CollectAlgae nearest = null;
-            float nearestDistance = float.MaxValue;
+            CollectAlgae nearestNewHabitat = null;
+            CollectAlgae nearestAny = null;
+            float nearestNewHabitatDistance = float.MaxValue;
+            float nearestAnyDistance = float.MaxValue;
             Vector3 player = GetPlayerPosition();
             foreach (CollectAlgae sample in samples)
             {
                 if (sample == null || sample.IsCollected) continue;
                 float distance = (sample.transform.position - player).sqrMagnitude;
-                if (distance < nearestDistance)
+                if (distance < nearestAnyDistance)
                 {
-                    nearestDistance = distance;
-                    nearest = sample;
+                    nearestAnyDistance = distance;
+                    nearestAny = sample;
+                }
+
+                string habitat = string.IsNullOrWhiteSpace(sample.habitatType)
+                    ? string.Empty : sample.habitatType.Trim();
+                if (string.IsNullOrEmpty(habitat) || recordedHabitats.Contains(habitat))
+                    continue;
+
+                if (distance < nearestNewHabitatDistance)
+                {
+                    nearestNewHabitatDistance = distance;
+                    nearestNewHabitat = sample;
                 }
             }
-            if (nearest != null)
+
+            CollectAlgae nextSample = nearestNewHabitat != null ? nearestNewHabitat : nearestAny;
+            if (nextSample != null)
             {
-                target = nearest.transform.position;
-                label = "NEXT SPECIMEN: " + nearest.sampleName;
+                target = nextSample.transform.position;
+                label = nearestNewHabitat != null
+                    ? "NEW HABITAT: " + nextSample.habitatType + " / " + nextSample.sampleName
+                    : "FIELD SITE: " + nextSample.sampleName;
                 return true;
             }
             MicroscopeStation station = FindFirstObjectByType<MicroscopeStation>();
