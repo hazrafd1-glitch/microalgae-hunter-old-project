@@ -81,17 +81,30 @@ public class SarawakWorldMap : MonoBehaviour
             !BlackwaterRescueScientist.AllResearchersRescued)
         {
             BlackwaterEvidenceTerminal terminal = FindFirstObjectByType<BlackwaterEvidenceTerminal>();
-            BlackwaterRescueScientist rescue = FindFirstObjectByType<BlackwaterRescueScientist>();
             if (!BlackwaterEvidenceTerminal.EvidenceTransmitted && terminal != null)
             {
                 target = terminal.transform.position;
                 label = "BLACKWATER: FIELD EVIDENCE";
                 return true;
             }
-            if (rescue != null)
+            BlackwaterRescueScientist[] researchers = FindObjectsByType<BlackwaterRescueScientist>(FindObjectsSortMode.None);
+            BlackwaterRescueScientist nearestRescue = null;
+            float nearestRescueDistance = float.MaxValue;
+            Vector3 currentPosition = GetPlayerPosition();
+            foreach (BlackwaterRescueScientist researcher in researchers)
             {
-                target = rescue.transform.position;
-                label = "BLACKWATER: RESCUE RESEARCHERS";
+                if (researcher == null || researcher.IsRescued) continue;
+                float distance = (researcher.transform.position - currentPosition).sqrMagnitude;
+                if (distance < nearestRescueDistance)
+                {
+                    nearestRescueDistance = distance;
+                    nearestRescue = researcher;
+                }
+            }
+            if (nearestRescue != null)
+            {
+                target = nearestRescue.transform.position;
+                label = "RESCUE: " + nearestRescue.name;
                 return true;
             }
             target = new Vector3(-145f, 0f, 170f);
