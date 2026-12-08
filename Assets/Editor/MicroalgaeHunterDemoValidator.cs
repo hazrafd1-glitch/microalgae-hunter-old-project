@@ -235,6 +235,19 @@ public static class MicroalgaeHunterDemoValidator
 
         Check(GetComponentsInScene<MicroscopeStation>(fieldScene).Length > 0,
             "GREEN LAB microscope station exists", errors, passed);
+        Check(FindRootObject(fieldScene, "GREEN LAB - Sarawak Eco Research Centre") != null,
+            "GREEN LAB research facility shell exists", errors, passed);
+        Check(FindRootObject(fieldScene, "Borneo Island - Surrounding Ocean") != null,
+            "Sarawak field is surrounded by the ocean plane", errors, passed);
+        SarawakEnvironmentDirector[] environmentDirectors =
+            GetComponentsInScene<SarawakEnvironmentDirector>(fieldScene);
+        Check(environmentDirectors.Length > 0,
+            "Tropical day/night environment director exists", errors, passed);
+        SarawakNightSky[] nightSkies = GetComponentsInScene<SarawakNightSky>(fieldScene);
+        Check(nightSkies.Length > 0 && nightSkies[0] != null && nightSkies[0].environment != null,
+            "Night sky has its starfield and linked day/night clock", errors, passed);
+        Check(FindRootObject(fieldScene, "Sarawak Field 4x4") == null,
+            "Unused placeholder 4x4 is absent from the expedition route", errors, passed);
         Check(GetComponentsInScene<SarawakFieldCoordinator>(fieldScene).Length > 0,
             "Field Coordinator and contract board exist", errors, passed);
         Check(GetComponentsInScene<SarawakRiverTransectStation>(fieldScene).Length > 0,
