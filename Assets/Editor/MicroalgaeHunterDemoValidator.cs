@@ -171,6 +171,8 @@ public static class MicroalgaeHunterDemoValidator
                 "Player has the unlockable scientific discovery codex", errors, passed);
             Check(player.GetComponent<MicroalgaeHunterObjectiveTracker>() != null,
                 "Player has the live plain-language expedition objective tracker", errors, passed);
+            Check(player.GetComponent<SarawakWorldMap>() != null,
+                "Player has the live field map, objective waypoint and compass", errors, passed);
             Check(player.GetComponent<WeaponSwitch>() != null,
                 "Player has the research-equipment holder", errors, passed);
             Check(player.GetComponentInChildren<Camera>(true) != null,
