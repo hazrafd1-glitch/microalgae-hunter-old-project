@@ -955,3 +955,10 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The unique sample/wildlife ID sets are now the authoritative source for expedition contract counts. Saved counters are reconciled against the verified unique-ID totals, preventing stale values from creating phantom progress or duplicate rewards.
 - Lifetime Research Credits are loaded and preserved independently when New Expedition clears active contracts.
 - Source-level verification only; corrupt-save recovery and reward claiming still require runtime testing in Unity.
+
+## BLACKWATER rescue identity and completion integrity
+
+- The rescue campaign now counts only the four authored stable researcher IDs (`bw_researcher_01` through `bw_researcher_04`) toward the 4/4 objective and final director unlock.
+- Legacy display-name save entries are retained for the existing migration path, but arbitrary or unknown IDs cannot inflate the verified rescue count.
+- A live rescue interaction with a missing or invalid stable identity now fails closed with a clear setup message rather than recording unverified campaign progress.
+- This hardens the evidence → transmission → four verified rescues → director review → final debrief progression. Source-level checks only; verify save migration and the complete chain in Unity Play Mode.
