@@ -37,7 +37,7 @@ public class SarawakFieldHeadlamp : MonoBehaviour
         }
 
         if (lamp == null) return;
-        bool night = environment != null && environment.NightFactor > 0.18f;
+        bool night = environment != null && environment.NightFactor > 0.62f;
         lamp.enabled = night;
     }
 }
