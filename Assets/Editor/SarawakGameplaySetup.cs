@@ -113,8 +113,10 @@ public static class SarawakGameplaySetup
         }
 
         Terrain terrain = Object.FindFirstObjectByType<Terrain>();
-        Vector3 spawn = new Vector3(0f, terrain.SampleHeight(new Vector3(0f, 0f, -18f)) +
-            terrain.transform.position.y + 0.05f, -18f);
+        // Terrain.SampleHeight returns a world-space height. Do not add the Terrain
+        // transform Y again, or the player spawns below the actual ground surface.
+        Vector3 spawn = new Vector3(0f,
+            terrain.SampleHeight(new Vector3(0f, 0f, -18f)) + 0.05f, -18f);
         player.transform.position = spawn;
         player.transform.rotation = Quaternion.identity;
 
@@ -363,7 +365,9 @@ public static class SarawakGameplaySetup
         for (int i = 0; i < positions.Length; i++)
         {
             Vector3 position = positions[i];
-            position.y = terrain.SampleHeight(position) + terrain.transform.position.y + 0.85f;
+            // SampleHeight is already world-space; adding the Terrain origin twice
+            // places every specimen below the ground on lowered terrain.
+            position.y = terrain.SampleHeight(position) + 0.85f;
 
             GameObject sample = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Undo.RegisterCreatedObjectUndo(sample, "Create Microalgae Sample");
