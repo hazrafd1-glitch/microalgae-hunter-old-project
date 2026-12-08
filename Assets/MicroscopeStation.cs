@@ -413,9 +413,8 @@ public class MicroscopeStation : MonoBehaviour
     {
         get
         {
-            string[] records = CollectAlgae.GetCurrentExpeditionSampleRecords();
-            if (records.Length < 3 || GetExpeditionAnalysedSampleCount() < 3) return false;
-            return CollectAlgae.CountDistinctHabitats(records) >= 3;
+            return GetExpeditionAnalysedSampleCount() >= 3 &&
+                GetExpeditionAnalysedHabitatCount() >= 3;
         }
     }
 
@@ -426,6 +425,33 @@ public class MicroscopeStation : MonoBehaviour
         foreach (string record in CollectAlgae.GetCurrentExpeditionSampleRecords())
             if (analysedRecords.Contains(record)) count++;
         return count;
+    }
+
+    /// <summary>
+    /// Counts distinct, non-empty habitats represented by reviewed samples from the
+    /// active expedition. Unreviewed specimens and missing habitat labels never count.
+    /// </summary>
+    public static int GetExpeditionAnalysedHabitatCount()
+    {
+        HashSet<string> habitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (string record in CollectAlgae.GetCurrentExpeditionSampleRecords())
+        {
+            if (!analysedRecords.Contains(record) || string.IsNullOrEmpty(record))
+                continue;
+
+            foreach (string line in record.Split('\\n'))
+            {
+                if (!line.StartsWith("HABITAT: ", System.StringComparison.Ordinal))
+                    continue;
+
+                string habitat = line.Substring("HABITAT: ".Length).Trim();
+                if (!string.IsNullOrEmpty(habitat))
+                    habitats.Add(habitat);
+                break;
+            }
+        }
+
+        return habitats.Count;
     }
 
     public static void ResetAnalysisProgress()
@@ -1566,7 +1592,7 @@ public class MicroscopeStation : MonoBehaviour
                     latestReviewedHabitats.Add(latestHabitat);
                 }
                 if (latestLabRecords.Length < 3 || GetExpeditionAnalysedSampleCount() < 3 ||
-                    latestReviewedHabitats.Count < 3 || labEvidenceReviewReportFiled)
+                    GetExpeditionAnalysedHabitatCount() < 3 || labEvidenceReviewReportFiled)
                 {
                     statusMessage = "REPORT NOT FILED — Review at least three slides from three different habitats.";
                     return;
