@@ -68,6 +68,7 @@ See:
 - [Playtest Matrix](Docs/Playtest_Matrix.md)
 - [Windows Release Checklist](Docs/Windows_Release_Checklist.md)
 - [Development Status](Docs/Development_Status.md)
+- [Production Completion Plan](Docs/Production_Completion_Plan.md)
 
 ## Build status
 
