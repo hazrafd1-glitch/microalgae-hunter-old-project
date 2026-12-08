@@ -6,7 +6,7 @@ using UnityEngine;
 /// </summary>
 public class SarawakNightSky : MonoBehaviour
 {
-    [Min(40)] public int starCount = 240;
+    [Min(40)] public int starCount = 520;
     [Min(80f)] public float starRadius = 340f;
     public SarawakEnvironmentDirector environment;
 
@@ -25,7 +25,7 @@ public class SarawakNightSky : MonoBehaviour
     {
         BuildStars();
         BuildMeteorTrail();
-        nextMeteorTime = Time.time + Random.Range(12f, 24f);
+        nextMeteorTime = Time.time + Random.Range(10f, 20f);
     }
 
     private void LateUpdate()
@@ -52,7 +52,7 @@ public class SarawakNightSky : MonoBehaviour
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
         main.startLifetime = 100000f;
         main.startSpeed = 0f;
-        main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 1.45f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
         main.startColor = new Color(0.78f, 0.86f, 1f, 0f);
 
         var emission = stars.emission;
@@ -92,7 +92,7 @@ public class SarawakNightSky : MonoBehaviour
             {
                 position = direction * starRadius,
                 startLifetime = 100000f,
-                startSize = Random.Range(0.55f, 1.45f),
+                startSize = Random.Range(0.8f, 1.8f),
                 startColor = new Color(0.78f, 0.86f, 1f, 0f)
             };
             stars.Emit(emit, 1);
