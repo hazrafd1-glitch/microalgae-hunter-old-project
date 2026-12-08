@@ -197,8 +197,7 @@ public class MicroscopeStation : MonoBehaviour
         };
         noteStyle.normal.textColor = new Color(0.65f, 1f, 0.83f);
 
-        stationPromptStyle = new GUIStyle(GUI.skin.box)
-        {
+        stationPromptStyle = new GUIStyle(GUI.skin.box)        {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 17,
             fontStyle = FontStyle.Bold
@@ -397,8 +396,7 @@ public class MicroscopeStation : MonoBehaviour
         showMorphologyCalibration = false;
         showTaxonomyPrimer = false;
         showTaxonomyHint = false;
-        showFieldDiscovery = false;
-        showLabEvidenceReview = false;
+        showFieldDiscovery = false;        showLabEvidenceReview = false;
         showSampleTraceability = false;
         statusMessage = "New campaign ready. Your Field Journal records remain available.";
     }
@@ -439,7 +437,7 @@ public class MicroscopeStation : MonoBehaviour
             if (!analysedRecords.Contains(record) || string.IsNullOrEmpty(record))
                 continue;
 
-            foreach (string line in record.Split('\\n'))
+            foreach (string line in record.Split('\n'))
             {
                 if (!line.StartsWith("HABITAT: ", System.StringComparison.Ordinal))
                     continue;
@@ -597,8 +595,7 @@ public class MicroscopeStation : MonoBehaviour
             string summary = "FIELD SAMPLES SECURED: " + records.Length +
                 "\nSAMPLES ANALYSED: " + analysed +
                 "\n\nChoose a secured sample below. The game presents a simulated morphology exercise, not a verified species identification.";
-            GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);
-        }
+            GUI.Label(new Rect(panel.x + 24f, panel.y + 58f, width - 48f, 76f), summary, body);        }
 
         if (showStoryDossier)
         {
@@ -797,8 +794,7 @@ public class MicroscopeStation : MonoBehaviour
         }
 
         if (showRiverTransectReview)
-        {
-            string[] transects = CollectAlgae.GetCurrentExpeditionRiverTransectRecords();
+        {            string[] transects = CollectAlgae.GetCurrentExpeditionRiverTransectRecords();
             string review = "RIVER TRANSECT REVIEW | CURRENT EXPEDITION\n\n" +
                 "Recorded stations: " + transects.Length + " / 4\n\n" +
                 "COMPARE THE REACHES\n" +
@@ -997,8 +993,7 @@ public class MicroscopeStation : MonoBehaviour
                             missions += "\n\nMISSION 06 | RIVER-TO-ESTUARY SYNTHESIS\n" +
                                 (riverEstuarySynthesisReportFiled ? "[COMPLETE] " : synthesisReady ? "[READY FOR REPORT] " : "[ACTIVE] ") +
                                 "Integrated habitat and microscopy evidence review\n" +
-                                (synthesisTransects >= 4 ? "[COMPLETE] " : "[NEXT] ") +
-                                "1. Review all four river transect records. Progress: " + Mathf.Min(synthesisTransects, 4) + " / 4\n" +
+                                (synthesisTransects >= 4 ? "[COMPLETE] " : "[NEXT] ") +                                "1. Review all four river transect records. Progress: " + Mathf.Min(synthesisTransects, 4) + " / 4\n" +
                                 (synthesisSamples >= 3 && ResearchPrerequisitesComplete ? "[COMPLETE] " : "[NEXT] ") +
                                 "2. Review at least three analysed sample slides representing three habitat types. Progress: " + Mathf.Min(synthesisSamples, 3) + " / 3\n" +
                                 "3. Compare habitat notes with microscope morphology exercises. Keep field observations separate from laboratory interpretation; neither dataset alone confirms species identity, toxins or pollution.\n\n" +
@@ -1197,8 +1192,7 @@ public class MicroscopeStation : MonoBehaviour
                 if (GUI.Button(new Rect(panel.x + width * 0.20f, panel.yMax - 234f,
                     width * 0.60f, 28f), morphologyCalibrationReportFiled ? "MORPHOLOGY REPORT FILED" : morphologyCalibrationComplete ? "RESUME / FILE MORPHOLOGY REPORT" : "OPEN MORPHOLOGY CALIBRATION"))
                 {
-                    showMorphologyCalibration = true;
-                    showResearchMissions = false;
+                    showMorphologyCalibration = true;                    showResearchMissions = false;
                 }
                 GUI.enabled = true;
             }
@@ -1397,8 +1391,7 @@ public class MicroscopeStation : MonoBehaviour
                 "BACK TO MISSIONS"))
             {
                 showMorphologyCalibration = false;
-                showResearchMissions = true;
-            }
+                showResearchMissions = true;            }
             return;
         }
 
@@ -1598,7 +1591,6 @@ public class MicroscopeStation : MonoBehaviour
             }
             return;
         }
-
         if (showSampleTraceability)
         {
             string[] sampleRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
@@ -1797,8 +1789,7 @@ public class MicroscopeStation : MonoBehaviour
             GUI.Label(new Rect(panel.x + 42f, panel.y + 292f * reviewScale, width - 84f, 20f * reviewScale),
                 "EVIDENCE CHECK " + (reviewQuestionIndex + 1) + " / 3", body);
             GUI.Label(new Rect(panel.x + 42f, panel.y + 314f * reviewScale, width - 84f, 48f * reviewScale),
-                questions[reviewQuestionIndex], body);
-            GUIStyle answerStyle = this.answerStyle;
+                questions[reviewQuestionIndex], body);            GUIStyle answerStyle = this.answerStyle;
             bool choseA = GUI.Button(new Rect(panel.x + 42f, panel.y + 366f * reviewScale, width - 84f, 48f * reviewScale),
                 answerA[reviewQuestionIndex], answerStyle);
             bool choseB = GUI.Button(new Rect(panel.x + 42f, panel.y + 418f * reviewScale, width - 84f, 52f * reviewScale),
@@ -1997,7 +1988,6 @@ public class MicroscopeStation : MonoBehaviour
                 count++;
         return count;
     }
-
     private int InvestigationCompletionCount()
     {
         int count = 0;
