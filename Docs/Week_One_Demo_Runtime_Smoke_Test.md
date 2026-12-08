@@ -543,6 +543,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Aim the centre reticle at each target and verify its correct prompt and E interaction still work, independent of the project's global Queries Hit Triggers setting.
 - Restore the intended collider settings after testing. Confirm nearby trigger volumes do not block a target behind them and that the player can still reach each interaction within its configured range.
 
+## Field Journal damaged-save recovery
+
+- In a disposable test profile, back up the existing PlayerPrefs first, then replace `MicroalgaeHunter.FieldJournal.v1` with malformed JSON.
+- Launch the field scene and confirm it remains usable, a recovery warning is logged, and a backup is preserved under `MicroalgaeHunter.FieldJournal.v1.recovery_backup`.
+- Record a new sample and restart the application; confirm the new Field Journal loads normally and the recovery backup remains unchanged.
+- Repeat with a valid JSON object containing empty/legacy fields to confirm ordinary schema migration is not mistaken for corruption.
+
 ## Bio-scanner trigger-collider targeting
 
 - In a disposable test scene, set a BLACKWATER threat collider to `Is Trigger`, select the Bio-Scanner, aim at the threat and pulse. Confirm the threat is disrupted and remains non-lethally recoverable.
