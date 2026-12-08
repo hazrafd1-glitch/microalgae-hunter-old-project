@@ -67,6 +67,7 @@ public static class SarawakFieldSceneBuilder
         // Include the riverbank expedition trail in first-time scene generation,
         // not only when the optional forest-upgrade menu is run later.
         BuildForestTrail();
+        BuildExpeditionTrailSignage();
         BuildSarawakWildlife();
         BuildTidalMangroveReserve();
         BuildLighting();
@@ -726,6 +727,85 @@ public static class SarawakFieldSceneBuilder
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = true;
         trail.isStatic = true;
+    }
+
+    /// <summary>
+    /// Adds restrained, readable field-wayfinding along the riverbank trail.
+    /// The signs are scenery only: they do not replace the live objective waypoint.
+    /// </summary>
+    private static void BuildExpeditionTrailSignage()
+    {
+        GameObject previous = GameObject.Find("Borneo Expedition Trail Signage");
+        if (previous != null) DestroyGeneratedObject(previous);
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        Vector3[] riverPath = GetRiverPath();
+        if (terrain == null || riverPath == null || riverPath.Length < 4) return;
+
+        GameObject root = new GameObject("Borneo Expedition Trail Signage");
+        Material timber = new Material(FindCompatibleShader());
+        timber.name = "Expedition Sign Timber";
+        timber.color = new Color(0.16f, 0.105f, 0.065f);
+        timber = SaveMaterialAsset(timber, "ExpeditionSignTimber.mat");
+
+        Material face = new Material(FindCompatibleShader());
+        face.name = "Expedition Sign Deep Teal";
+        face.color = new Color(0.035f, 0.12f, 0.115f);
+        face = SaveMaterialAsset(face, "ExpeditionSignDeepTeal.mat");
+
+        int[] pathIndices = { 1, riverPath.Length / 2, riverPath.Length - 2 };
+        string[] headings = { "FIELD SURVEY 01", "FIELD SURVEY 02", "ESTUARY RESEARCH" };
+        string[] subtitles = { "RIVER EDGE  |  SAMPLING ZONE", "UPSTREAM  |  WATER OBSERVATION", "TIDAL REACH  |  OBSERVE CONDITIONS" };
+
+        for (int i = 0; i < pathIndices.Length; i++)
+        {
+            int index = Mathf.Clamp(pathIndices[i], 1, riverPath.Length - 2);
+            Vector3 tangent = riverPath[index + 1] - riverPath[index - 1];
+            tangent.y = 0f;
+            if (tangent.sqrMagnitude < 0.001f) continue;
+            tangent.Normalize();
+            Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+            float progress = index / (float)(riverPath.Length - 1);
+            Vector3 position = riverPath[index] + side * (GetRiverHalfWidth(progress) + 14f);
+            position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
+            Quaternion facing = Quaternion.LookRotation(-side, Vector3.up);
+
+            GameObject postLeft = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            postLeft.name = headings[i] + " - Left Timber Post";
+            postLeft.transform.SetParent(root.transform);
+            postLeft.transform.position = position + tangent * -1.55f + Vector3.up * 1.25f;
+            postLeft.transform.rotation = facing;
+            postLeft.transform.localScale = new Vector3(0.22f, 2.5f, 0.24f);
+            postLeft.GetComponent<Renderer>().sharedMaterial = timber;
+
+            GameObject postRight = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            postRight.name = headings[i] + " - Right Timber Post";
+            postRight.transform.SetParent(root.transform);
+            postRight.transform.position = position + tangent * 1.55f + Vector3.up * 1.25f;
+            postRight.transform.rotation = facing;
+            postRight.transform.localScale = new Vector3(0.22f, 2.5f, 0.24f);
+            postRight.GetComponent<Renderer>().sharedMaterial = timber;
+
+            GameObject board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            board.name = headings[i] + " - Wayfinding Board";
+            board.transform.SetParent(root.transform);
+            board.transform.position = position + Vector3.up * 2.15f;
+            board.transform.rotation = facing;
+            board.transform.localScale = new Vector3(3.35f, 0.92f, 0.18f);
+            board.GetComponent<Renderer>().sharedMaterial = face;
+
+            GameObject lettering = new GameObject(headings[i] + " - Text");
+            lettering.transform.SetParent(root.transform);
+            lettering.transform.position = board.transform.position + (-side * 0.105f) + Vector3.up * 0.04f;
+            lettering.transform.rotation = facing;
+            TextMesh textMesh = lettering.AddComponent<TextMesh>();
+            textMesh.text = headings[i] + "\\n" + subtitles[i];
+            textMesh.fontSize = 42;
+            textMesh.characterSize = 0.055f;
+            textMesh.anchor = TextAnchor.MiddleCenter;
+            textMesh.alignment = TextAlignment.Center;
+            textMesh.color = new Color(0.78f, 0.91f, 0.82f);
+        }
     }
 
     private static void BuildRiverBanks()
