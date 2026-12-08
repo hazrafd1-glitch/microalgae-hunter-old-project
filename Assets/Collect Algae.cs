@@ -92,6 +92,7 @@ public class CollectAlgae : MonoBehaviour
     private CursorLockMode previousCursorLock;
     private bool previousCursorVisible;
     private bool collected;
+    public bool IsCollected { get { return collected; } }
     private bool measurementOnly;
     private float nextScannerObservationTime;
     private int registrationOrder;
