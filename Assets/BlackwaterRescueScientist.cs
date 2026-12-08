@@ -42,7 +42,13 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (string.IsNullOrEmpty(savedIds)) return;
         string[] ids = savedIds.Split('|');
         for (int i = 0; i < ids.Length; i++)
-            if (!string.IsNullOrWhiteSpace(ids[i])) rescuedResearcherIds.Add(ids[i]);
+        {
+            string id = ids[i].Trim();
+            // Ignore unknown IDs: a damaged or edited save must never fabricate
+            // the four required rescues and unlock the final director encounter.
+            if (IsRequiredResearcherId(id))
+                rescuedResearcherIds.Add(id);
+        }
     }
 
     private static void SaveCampaignProgress()
@@ -97,8 +103,37 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private bool previousDialogueCursorVisible;
 
     public const int RequiredResearcherCount = 4;
-    public static int RescuedResearcherCount { get { EnsureCampaignProgressLoaded(); return rescuedResearcherIds.Count; } }
-    public static bool AllResearchersRescued { get { return RescuedResearcherCount >= RequiredResearcherCount; } }
+    private static readonly string[] RequiredResearcherIds =
+    {
+        "bw_researcher_01", "bw_researcher_02",
+        "bw_researcher_03", "bw_researcher_04"
+    };
+
+    private static bool IsRequiredResearcherId(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return false;
+        for (int i = 0; i < RequiredResearcherIds.Length; i++)
+            if (string.Equals(RequiredResearcherIds[i], id.Trim(), System.StringComparison.Ordinal))
+                return true;
+        return false;
+    }
+
+    public static int RescuedResearcherCount
+    {
+        get
+        {
+            EnsureCampaignProgressLoaded();
+            int count = 0;
+            for (int i = 0; i < RequiredResearcherIds.Length; i++)
+                if (rescuedResearcherIds.Contains(RequiredResearcherIds[i])) count++;
+            return count;
+        }
+    }
+
+    public static bool AllResearchersRescued
+    {
+        get { return RescuedResearcherCount == RequiredResearcherCount; }
+    }
     public bool IsRescued { get { return rescued; } }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -172,6 +207,13 @@ public class BlackwaterRescueScientist : MonoBehaviour
     {
         if (target == null || target.rescued || Time.timeScale <= 0f)
             return;
+
+        if (!IsRequiredResearcherId(target.resolvedResearcherId))
+        {
+            latestRescueMessage = "RESCUE RECORD UNAVAILABLE — This researcher has no valid campaign identity. Please report this setup issue.";
+            latestRescueMessageTime = Time.unscaledTime;
+            return;
+        }
 
         if (target.requiresEvidenceTransmission && !BlackwaterEvidenceTerminal.EvidenceTransmitted)
         {
