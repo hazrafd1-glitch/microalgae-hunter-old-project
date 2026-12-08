@@ -13,14 +13,19 @@ public static class SarawakFieldSceneBuilder
 {
     private const string SceneFolder = "Assets/Scenes/Sarawak";
     private const string ScenePath = SceneFolder + "/SarawakFieldScene.unity";
+    public static bool LastBuildSucceeded { get; private set; }
 
     [MenuItem("Microalgae Hunter/Environment/Build Sarawak Field Scene")]
     public static void BuildScene()
     {
+        LastBuildSucceeded = false;
+        string replacementNotice = File.Exists(ScenePath)
+            ? "\\n\\nWARNING: An existing SarawakFieldScene will be replaced. Any unsaved or manually authored changes in that scene may be lost."
+            : string.Empty;
         if (!EditorUtility.DisplayDialog(
             "Build Sarawak Field Scene",
             "This creates a NEW scene at " + ScenePath +
-            ". Your existing TerminalScene will not be changed.",
+            ". Your existing TerminalScene will not be changed." + replacementNotice,
             "Create Scene", "Cancel"))
             return;
 
@@ -61,6 +66,7 @@ public static class SarawakFieldSceneBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
+        LastBuildSucceeded = true;
         EditorUtility.DisplayDialog(
             "Sarawak Field Scene Created",
             "The new scene is saved at:\n" + ScenePath +
