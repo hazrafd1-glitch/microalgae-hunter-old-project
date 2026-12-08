@@ -1557,16 +1557,46 @@ public static class SarawakFieldSceneBuilder
         GameObject previousCamp = GameObject.Find("Sarawak Field Research Outpost");
         if (previousCamp != null) Object.DestroyImmediate(previousCamp);
         GameObject camp = new GameObject("Sarawak Field Research Outpost");
-        CreateBlock(camp.transform, "Main Research Lab", new Vector3(0f, 2f, 35f),
-            new Vector3(18f, 4f, 12f), new Color(0.72f, 0.76f, 0.68f));
+        // A legible field research hub: raised foundation, separate wings,
+        // glazed entrance, roof canopy and a clearly marked operations frontage.
+        CreateBlock(camp.transform, "Main Research Lab Foundation",
+            new Vector3(0f, 0.25f, 35f), new Vector3(22f, 0.5f, 15f),
+            new Color(0.22f, 0.28f, 0.26f));
+        CreateBlock(camp.transform, "Research Lab Rear Wall",
+            new Vector3(0f, 3.3f, 41.5f), new Vector3(21f, 6.1f, 0.8f),
+            new Color(0.56f, 0.64f, 0.59f));
+        CreateBlock(camp.transform, "Research Lab West Wing",
+            new Vector3(-10.2f, 3.3f, 35f), new Vector3(0.8f, 6.1f, 13f),
+            new Color(0.56f, 0.64f, 0.59f));
+        CreateBlock(camp.transform, "Research Lab East Wing",
+            new Vector3(10.2f, 3.3f, 35f), new Vector3(0.8f, 6.1f, 13f),
+            new Color(0.56f, 0.64f, 0.59f));
+        CreateBlock(camp.transform, "Research Lab Roof Canopy",
+            new Vector3(0f, 6.55f, 35f), new Vector3(23f, 0.55f, 16f),
+            new Color(0.09f, 0.18f, 0.17f));
+        CreateBlock(camp.transform, "Research Lab Entrance Glass West",
+            new Vector3(-3.3f, 3.0f, 28.6f), new Vector3(5.4f, 5.2f, 0.16f),
+            new Color(0.20f, 0.42f, 0.43f));
+        CreateBlock(camp.transform, "Research Lab Entrance Glass East",
+            new Vector3(3.3f, 3.0f, 28.6f), new Vector3(5.4f, 5.2f, 0.16f),
+            new Color(0.20f, 0.42f, 0.43f));
+        CreateBlock(camp.transform, "Research Lab Entrance Header",
+            new Vector3(0f, 5.9f, 28.6f), new Vector3(12f, 0.65f, 0.5f),
+            new Color(0.09f, 0.18f, 0.17f));
+        CreateSign(camp.transform, "FIELD RESEARCH CENTRE  |  OPERATIONS",
+            new Vector3(0f, 7.6f, 28.2f), 1.15f, new Color(0.70f, 0.94f, 0.83f));
         CreateBlock(camp.transform, "Covered Sample Station", new Vector3(15f, 1.8f, 20f),
-            new Vector3(9f, 3.6f, 8f), new Color(0.34f, 0.25f, 0.16f));
-        CreateBlock(camp.transform, "Solar Canopy", new Vector3(0f, 5f, 35f),
-            new Vector3(20f, 0.35f, 14f), new Color(0.12f, 0.18f, 0.16f));
+            new Vector3(9f, 3.6f, 8f), new Color(0.24f, 0.29f, 0.25f));
+        CreateBlock(camp.transform, "Solar Canopy", new Vector3(0f, 7.0f, 35f),
+            new Vector3(24f, 0.22f, 17f), new Color(0.08f, 0.15f, 0.18f));
         CreateBlock(camp.transform, "Sample Storage", new Vector3(-13f, 1.5f, 25f),
-            new Vector3(5f, 3f, 6f), new Color(0.42f, 0.48f, 0.40f));
+            new Vector3(5f, 3f, 6f), new Color(0.30f, 0.37f, 0.33f));
         CreateBlock(camp.transform, "Field Equipment Crate", new Vector3(12f, 0.8f, 12f),
-            new Vector3(2f, 1.6f, 2f), new Color(0.25f, 0.31f, 0.22f));
+            new Vector3(2f, 1.6f, 2f), new Color(0.18f, 0.23f, 0.20f));
+        CreateAreaLight("Field Research Centre Entrance Light",
+            new Vector3(0f, 5.2f, 27.2f), new Color(0.78f, 0.90f, 0.82f), 4.5f, 19f);
+        CreateAreaLight("Field Research Centre North Light",
+            new Vector3(0f, 5.5f, 43f), new Color(0.62f, 0.78f, 0.72f), 3.2f, 15f);
     }
 
     private static void CreateBlock(Transform parent, string objectName, Vector3 position,
@@ -2236,7 +2266,7 @@ public static class SarawakFieldSceneBuilder
         // A denser canopy is essential to make the field read as a tropical
         // rainforest rather than an open test terrain. Prefab placement stays
         // deterministic and continues to respect sample, lab and river clearings.
-        for (int i = 0; i < 1650; i++)
+        for (int i = 0; i < 3000; i++)
         {
             float x = Random.Range(-450f, 450f);
             float z = Random.Range(-450f, 450f);
@@ -2264,9 +2294,9 @@ public static class SarawakFieldSceneBuilder
             // weighted toward the forest interior to keep the waterway readable.
             int index;
             if (riverDistance < 65f)
-                index = Random.value < 0.24f ? Random.Range(0, 6) : Random.Range(6, 10);
+                index = Random.value < 0.12f ? Random.Range(0, 6) : Random.Range(6, 10);
             else
-                index = Random.value < 0.48f ? Random.Range(0, 6) : Random.Range(6, 10);
+                index = Random.value < 0.28f ? Random.Range(0, 6) : Random.Range(6, 10);
             if (prefabs[index] == null) continue;
 
             Vector3 position = new Vector3(x, 0f, z);
@@ -2741,5 +2771,24 @@ public static class SarawakFieldSceneBuilder
         RenderSettings.fogColor = new Color(0.63f, 0.72f, 0.64f);
         RenderSettings.fogMode = FogMode.Exponential;
         RenderSettings.fogDensity = 0.0024f;
+
+        // Low-glare warm wayfinding pools keep the field route readable at night.
+        CreateAreaLight("Forest Trail Lantern 01", new Vector3(-24f, 3.2f, 62f),
+            new Color(1f, 0.72f, 0.43f), 2.0f, 13f);
+        CreateAreaLight("Forest Trail Lantern 02", new Vector3(28f, 3.2f, 112f),
+            new Color(1f, 0.72f, 0.43f), 2.0f, 13f);
+        CreateAreaLight("Forest Trail Lantern 03", new Vector3(74f, 3.2f, 178f),
+            new Color(1f, 0.72f, 0.43f), 2.0f, 13f);
+        CreateAreaLight("Forest Trail Lantern 04", new Vector3(150f, 3.2f, 214f),
+            new Color(1f, 0.72f, 0.43f), 2.0f, 13f);
+        CreateAreaLight("Field Outpost Perimeter Lantern West", new Vector3(-15f, 3.5f, 34f),
+            new Color(1f, 0.76f, 0.52f), 2.4f, 15f);
+        CreateAreaLight("Field Outpost Perimeter Lantern East", new Vector3(15f, 3.5f, 34f),
+            new Color(1f, 0.76f, 0.52f), 2.4f, 15f);
+
+        // The 4x4 prototype is not part of the current expedition loop; remove
+        // any leftover instance from older scene builds instead of leaving a prop.
+        GameObject oldFieldVehicle = GameObject.Find("Sarawak Field 4x4");
+        if (oldFieldVehicle != null) Object.DestroyImmediate(oldFieldVehicle);
     }
 }
