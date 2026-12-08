@@ -132,7 +132,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         GUILayout.BeginArea(new Rect(panel.x + 28f, panel.y + 20f, panel.width - 56f, panel.height - 40f));
         GUILayout.Space(8f);
         GUILayout.Label("MICROALGAE HUNTER", titleStyle);
-        GUILayout.Label("FIELD RESEARCH • SARAWAK", bodyStyle);
+        GUILayout.Label("SARAWAK FIELD RESEARCH PROGRAMME", bodyStyle);
         GUILayout.Space(18f);
 
         menuScrollPosition = GUILayout.BeginScrollView(menuScrollPosition, false, true);
@@ -144,7 +144,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
 
     private void DrawMainMenu()
     {
-        GUILayout.Label("Explore living waters. Discover the microscopic world.", bodyStyle);
+        GUILayout.Label("A field investigation into the hidden ecology of tropical waters.", bodyStyle);
         GUILayout.Space(10f);
 
         // Keep the selected researcher visible on the title screen so the avatar
@@ -207,10 +207,10 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             GUILayout.Label("1 — Water Bottle     •     2 — Plankton Net\n3 — Bio-Scanner     •     4 — Water-Quality Meter     •     Q — Cycle tools\nAim at a sample or object and press E. Bottle / net collect specimens; meter records water conditions; scanner records observations and can briefly disrupt BLACKWATER security non-lethally with Left Click or F.", bodyStyle);
             GUILayout.Space(8f);
             GUILayout.Label("NAVIGATION & FIELD ACTIVITIES", headingStyle);
-            GUILayout.Label("M — World Map     •     F1 — Objective checklist\nJ — Field Journal     •     K — Species Codex\nG — Enter / exit 4x4 or river skiff     •     T — Weather     •     V — Wildlife observation\nAt Coordinator Nara: E — Talk     •     7 — Wildlife survey     •     8 — Sample contract     •     C — Claim rewards\nFollow the next-objective compass and gold map waypoint. Wildlife observation is optional.", bodyStyle);
+            GUILayout.Label("M — World Map     •     F1 — Objective checklist\nJ — Field Journal     •     K — Species Codex\nG — Board / leave river research skiff     •     T — Weather     •     V — Wildlife observation\nAt Coordinator Nara: E — Talk     •     7 — Wildlife survey     •     8 — Sample contract     •     C — Claim rewards\nFollow the next-objective compass and gold map waypoint. Wildlife observation is optional.", bodyStyle);
             GUILayout.Space(8f);
             GUILayout.Label("VEHICLES & SAFETY", headingStyle);
-            GUILayout.Label("4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake. River skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look. BLACKWATER encounters use non-lethal capture, disable and rescue actions.", bodyStyle);
+            GUILayout.Label("River research skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to the jetty to disembark. BLACKWATER encounters use non-lethal capture, disable and rescue actions.", bodyStyle);
         }
 
         if (confirmNewExpedition && !showCharacterSelect && !showControls)
@@ -244,7 +244,7 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             GUILayout.Label(sceneMessage, bodyStyle);
 
         GUILayout.FlexibleSpace();
-        GUILayout.Label("A science adventure for curious minds — no science experience required.", bodyStyle);
+        GUILayout.Label("FIELD OPERATIONS  /  ECOLOGY • SPECIMEN RESEARCH • CONSERVATION", bodyStyle);
     }
 
     private void LoadFieldScene()
