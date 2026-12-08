@@ -617,7 +617,7 @@ public class CollectAlgae : MonoBehaviour
 
         float range = Mathf.Max(0.1f, interactDistance);
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, range))
+        if (!Physics.Raycast(ray, out RaycastHit hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
             return false;
 
         // Only the specimen under the centre reticle receives E. This prevents a
