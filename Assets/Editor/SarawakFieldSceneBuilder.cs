@@ -1631,13 +1631,13 @@ public static class SarawakFieldSceneBuilder
         Color glass = new Color(0.20f, 0.48f, 0.48f);
 
         CreateBlock(parent, "GreenLab North Structural Wall",
-            centre + new Vector3(0f, 4.7f, -9.5f), new Vector3(30f, 8.8f, 0.8f), wall);
+            centre + new Vector3(0f, 6.15f, -9.5f), new Vector3(30f, 11.7f, 0.8f), wall);
         for (int side = -1; side <= 1; side += 2)
         {
             CreateBlock(parent, "GreenLab Lower Side Wall " + side,
                 centre + new Vector3(side * 14.5f, 1.8f, 0f), new Vector3(0.8f, 3.0f, 20f), wall);
             CreateBlock(parent, "GreenLab Upper Side Wall " + side,
-                centre + new Vector3(side * 14.5f, 10.0f, 0f), new Vector3(0.8f, 1.6f, 20f), wall);
+                centre + new Vector3(side * 14.5f, 11.1f, 0f), new Vector3(0.8f, 1.8f, 20f), wall);
             for (int pier = -1; pier <= 1; pier++)
             {
                 CreateBlock(parent, "GreenLab Structural Pier " + side + " " + pier,
@@ -1646,11 +1646,11 @@ public static class SarawakFieldSceneBuilder
             }
         }
         CreateBlock(parent, "GreenLab Front Wing Left",
-            centre + new Vector3(-10.5f, 4.7f, 9.5f), new Vector3(8f, 8.8f, 0.8f), wall);
+            centre + new Vector3(-10.5f, 6.15f, 9.5f), new Vector3(8f, 11.7f, 0.8f), wall);
         CreateBlock(parent, "GreenLab Front Wing Right",
-            centre + new Vector3(10.5f, 4.7f, 9.5f), new Vector3(8f, 8.8f, 0.8f), wall);
+            centre + new Vector3(10.5f, 6.15f, 9.5f), new Vector3(8f, 11.7f, 0.8f), wall);
         CreateBlock(parent, "GreenLab Entrance Header",
-            centre + new Vector3(0f, 10.0f, 9.5f), new Vector3(13f, 1.8f, 0.8f), frame);
+            centre + new Vector3(0f, 11.1f, 9.5f), new Vector3(13f, 1.8f, 0.8f), frame);
 
         // Tall glazed windows break up the solid wall surfaces and reveal the
         // illuminated laboratory interior from the forest approach.
@@ -1670,8 +1670,8 @@ public static class SarawakFieldSceneBuilder
         for (int i = -1; i <= 1; i += 2)
         {
             CreateBlock(parent, "GreenLab Entrance Pillar " + i,
-                centre + new Vector3(i * 6.7f, 4.7f, 9.5f),
-                new Vector3(0.55f, 8.8f, 0.9f), frame);
+                centre + new Vector3(i * 6.7f, 6.15f, 9.5f),
+                new Vector3(0.55f, 11.7f, 0.9f), frame);
         }
     }
 
