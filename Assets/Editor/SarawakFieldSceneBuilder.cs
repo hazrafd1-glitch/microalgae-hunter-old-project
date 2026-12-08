@@ -53,6 +53,7 @@ public static class SarawakFieldSceneBuilder
         if (generatedTerrain != null) ApplySarawakTerrainLook(generatedTerrain, true);
         BuildWaterway();
         BuildRiverBanks();
+        BuildRiverbankRockPrefabs();
         BuildWoodenRiverBridge();
         BuildResearchCamp();
         BuildFieldCoordinator();
@@ -1790,6 +1791,116 @@ public static class SarawakFieldSceneBuilder
             best = Mathf.Min(best, Vector2.Distance(point, a + ab * t));
         }
         return best;
+    }
+
+    /// <summary>
+    /// Dresses the river edge with the project's authored rock meshes rather than
+    /// relying only on primitive spheres. Placement follows the same curved river
+    /// spline used by the water mesh and keeps the rocks on the terrain bank.
+    /// </summary>
+    private static void BuildRiverbankRockPrefabs()
+    {
+        GameObject previous = GameObject.Find("Sarawak Riverbank Rock Prefabs");
+        if (previous != null) Object.DestroyImmediate(previous);
+
+        string[] prefabPaths =
+        {
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/BigRock_01_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/Rock_01_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/Rock_02_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/Rock_03_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/Rock_04_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/Rock_05_Prefab.prefab",
+            "Assets/Scenes/Oasis/Art/Environment/Prefabs/Rock_06_Prefab.prefab"
+        };
+
+        GameObject[] prefabs = new GameObject[prefabPaths.Length];
+        int available = 0;
+        for (int i = 0; i < prefabPaths.Length; i++)
+        {
+            prefabs[i] = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPaths[i]);
+            if (prefabs[i] != null) available++;
+        }
+
+        if (available == 0)
+        {
+            Debug.LogWarning("Sarawak riverbank dressing skipped: no authored rock prefabs were found.");
+            return;
+        }
+
+        GameObject root = new GameObject("Sarawak Riverbank Rock Prefabs");
+        Vector3[] control = GetRiverPath();
+        if (control == null || control.Length < 2)
+        {
+            Object.DestroyImmediate(root);
+            Debug.LogWarning("Sarawak riverbank dressing skipped: river spline is unavailable.");
+            return;
+        }
+
+        Random.State previousRandomState = Random.state;
+        Random.InitState(2608);
+        int placed = 0;
+        const int stepsPerCurve = 12;
+        for (int segment = 0; segment < control.Length - 1; segment++)
+        {
+            Vector3 p0 = control[Mathf.Max(0, segment - 1)];
+            Vector3 p1 = control[segment];
+            Vector3 p2 = control[segment + 1];
+            Vector3 p3 = control[Mathf.Min(control.Length - 1, segment + 2)];
+
+            for (int step = 0; step < stepsPerCurve; step += 2)
+            {
+                float t = (step + Random.Range(0.15f, 0.85f)) / stepsPerCurve;
+                Vector3 centre = CatmullRom(p0, p1, p2, p3, t);
+                Vector3 tangent = CatmullRom(p0, p1, p2, p3, Mathf.Min(1f, t + 0.03f)) -
+                    CatmullRom(p0, p1, p2, p3, Mathf.Max(0f, t - 0.03f));
+                tangent.y = 0f;
+                if (tangent.sqrMagnitude < 0.001f) continue;
+                tangent.Normalize();
+                Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
+                float halfWidth = GetRiverHalfWidth(
+                    (segment + t) / (control.Length - 1f));
+
+                for (int bank = -1; bank <= 1; bank += 2)
+                {
+                    if (Random.value < 0.18f) continue;
+                    Vector3 position = centre + side * bank *
+                        (halfWidth + Random.Range(1.8f, 6.5f));
+                    position.x += Random.Range(-1.5f, 1.5f);
+                    position.z += Random.Range(-1.5f, 1.5f);
+                    position.y = SampleTerrainHeight(position.x, position.z);
+
+                    int prefabIndex = Random.Range(0, prefabs.Length);
+                    if (prefabs[prefabIndex] == null)
+                    {
+                        for (int search = 0; search < prefabs.Length; search++)
+                        {
+                            prefabIndex = (prefabIndex + 1) % prefabs.Length;
+                            if (prefabs[prefabIndex] != null) break;
+                        }
+                    }
+                    if (prefabs[prefabIndex] == null) continue;
+
+                    GameObject rock = (GameObject)PrefabUtility.InstantiatePrefab(
+                        prefabs[prefabIndex], root.scene);
+                    if (rock == null) continue;
+                    rock.transform.SetParent(root.transform);
+                    rock.transform.position = position;
+                    rock.transform.rotation = Quaternion.Euler(
+                        Random.Range(-8f, 8f), Random.Range(0f, 360f), Random.Range(-8f, 8f));
+                    float scale = prefabIndex == 0
+                        ? Random.Range(0.75f, 1.55f)
+                        : Random.Range(0.65f, 1.35f);
+                    rock.transform.localScale *= scale;
+                    placed++;
+                }
+            }
+        }
+
+        Random.state = previousRandomState;
+        root.name = "Sarawak Riverbank Rock Prefabs (" + placed + ")";
+        Debug.Log("Sarawak riverbank dressing: placed " + placed +
+            " authored rock prefabs along the curved waterway.");
     }
 
     private static void ScatterVegetation()
