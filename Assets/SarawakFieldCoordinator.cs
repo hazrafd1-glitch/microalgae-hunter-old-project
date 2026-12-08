@@ -120,6 +120,9 @@ public class SarawakFieldCoordinator : MonoBehaviour
             // A damaged optional-contract list must not prevent the field scene
             // from loading. Rebuild that list from valid future interactions.
             destination.Clear();
+            PlayerPrefs.SetString(SavePrefix + key,
+                JsonUtility.ToJson(new ProgressIdData { ids = new string[0] }));
+            PlayerPrefs.Save();
             Debug.LogWarning("Field contract save list '" + key +
                 "' could not be read and has been reset safely. " + exception.Message);
         }
