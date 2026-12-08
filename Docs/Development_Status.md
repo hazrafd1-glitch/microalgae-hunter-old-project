@@ -1094,3 +1094,11 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Added three restrained expedition wayfinding boards along the generated riverbank trail, grounded to terrain height and labelled for river-edge sampling, upstream observation and estuary research. Added an Editor preview command that opens the existing SarawakFieldScene without rebuilding or overwriting it and frames the terrain in Scene view for inspection. Source-level implementation only; sign readability, orientation, terrain placement, scene appearance and Play Mode behaviour still require Unity Editor inspection.
 
 - Added a direct Editor launch command, `Microalgae Hunter > Play > Launch Field Demo in Play Mode`, which opens the existing SarawakFieldScene without rebuilding it, checks for Terrain/player/controller/enabled player camera, then enters Play Mode. This bypasses the title menu and Build Settings for the first hands-on field test. Static source checks passed; Unity compilation and actual Play Mode remain unverified.
+
+
+## One-click nature showcase refresh
+
+- Added `Microalgae Hunter > Environment > Refresh Nature Showcase` for an already-open `SarawakFieldScene`. It refreshes the rainforest terrain appearance and generated nature layers: vegetation, riverbank rock prefabs, winding riverbank trail, expedition signage, tidal mangrove reserve, observation-only wildlife and tropical lighting.
+- The command refuses to run during Play Mode, requires the intended field scene and a valid Terrain, asks for confirmation, and saves the active scene after the refresh.
+- It replaces only the generated nature roots owned by these builder methods; it does not rebuild the field scene or intentionally replace the player, mission structures, research stations, sample objects or river spline.
+- This provides a consolidated visual-refresh path without forcing a full scene rebuild. Source-level checks only: run the command in the user's Unity Editor, inspect generated placements and Console output, then launch the field demo. Unity compilation, visual quality, collision clearance and performance are not yet verified.
