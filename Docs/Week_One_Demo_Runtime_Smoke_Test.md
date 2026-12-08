@@ -586,3 +586,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] In Play Mode, collect samples from three different habitats and confirm GREEN LAB progress reaches the three-habitat requirement without relying on wildlife observations.
 - [ ] Temporarily duplicate one habitat label across all sample objects in a test copy; confirm structural preflight reports insufficient habitat diversity, then restore the authored values.
 
+## HUD and Windows player control reference
+
+- [ ] In Play Mode, confirm the persistent HUD labels E as Interact and R as Recover; neither label should imply that R rescues a character.
+- [ ] Confirm the generated Windows `README.txt` lists research tools, Field Journal, Species Codex, objective checklist, recovery, 4x4/skiff boarding, world map, weather, wildlife observation and Nara's contract shortcuts.
+- [ ] Verify the transport controls in the field: G boards/exits, W/S moves, A/D steers and Space brakes the 4x4; the river skiff uses G at the jetty and W/S plus A/D while aboard.
+- [ ] Confirm the README is written only after a successful Windows build and remains alongside the EXE and its required data folder.
+
