@@ -518,3 +518,9 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Continue the quick-start workflow, then cancel the gameplay setup confirmation; verify MainMenu is not generated as though setup succeeded.
 - [ ] Continue again and cancel the Main Menu replacement confirmation; verify the workflow reports that setup is incomplete and does not show the final success message.
 - [ ] Complete all confirmations and verify both scenes are saved and MainMenu is first in Build Settings.
+
+## Menu-first structural preflight
+- After running Build Complete Playable Demo, MainMenu remains the active scene. Run Validate Playable Demo Setup directly from that state; the validator checks the loaded MainMenu and temporarily loads SarawakFieldScene additively for field-object checks.
+- If SarawakFieldScene is already active, the validator reuses it. It does not load a duplicate copy of the active scene, and any temporary validation scene is closed after the checks.
+- Confirm the Unity Console report includes both Main Menu checks and field checks before starting the manual Play Mode tests below.
+- Structural preflight does not replace manual checks for movement, camera look, sample collection, microscope analysis, vehicle boarding, door access, BLACKWATER encounters, researcher rescue, final review, pause/recovery, or Windows player launch.
