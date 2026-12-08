@@ -118,18 +118,22 @@ public class CollectAlgae : MonoBehaviour
         fieldJournalLoaded = true;
         if (!PlayerPrefs.HasKey(FieldJournalSaveKey)) return;
         FieldJournalSave save;
+        string json = PlayerPrefs.GetString(FieldJournalSaveKey, "");
+        if (string.IsNullOrWhiteSpace(json)) return;
         try
         {
-            string json = PlayerPrefs.GetString(FieldJournalSaveKey, "");
-            if (string.IsNullOrWhiteSpace(json)) return;
             save = JsonUtility.FromJson<FieldJournalSave>(json);
         }
         catch (System.Exception exception)
         {
-            Debug.LogWarning("Field Journal save could not be read. A fresh journal will be used; the original PlayerPrefs value is left untouched. " + exception.Message);
+            PreserveDamagedFieldJournal(json, "The saved data could not be parsed. " + exception.Message);
             return;
         }
-        if (save == null) return;
+        if (save == null)
+        {
+            PreserveDamagedFieldJournal(json, "The saved data returned an empty journal object.");
+            return;
+        }
         RestoreEntries(fieldJournalEntries, save.samples);
         RestoreEntries(fieldObservationEntries, save.fieldObservations);
         RestoreEntries(wildlifeObservationEntries, save.wildlifeObservations);
@@ -190,6 +194,36 @@ public class CollectAlgae : MonoBehaviour
         }
         collectedCount = collectedSampleNames.Count;
         if (migrateExpeditionKeys || save.expeditionWildlifeObservationKeys == null || save.expeditionRiverTransectIds == null) SaveFieldJournal();
+    }
+
+    private static void PreserveDamagedFieldJournal(string rawSave, string reason)
+    {
+        const string backupKey = "MicroalgaeHunter.FieldJournal.v1.recovery_backup";
+        // Preserve the original bytes before allowing the player to continue with a
+        // clean journal. Never replace an earlier recovery copy automatically.
+        if (!PlayerPrefs.HasKey(backupKey) || string.IsNullOrWhiteSpace(PlayerPrefs.GetString(backupKey, "")))
+            PlayerPrefs.SetString(backupKey, rawSave ?? "");
+
+        fieldJournalEntries.Clear();
+        fieldObservationEntries.Clear();
+        wildlifeObservationEntries.Clear();
+        riverTransectEntries.Clear();
+        researcherRescueEntries.Clear();
+        rescuedResearcherRecordIds.Clear();
+        collectedSampleNames.Clear();
+        collectedSampleKeys.Clear();
+        expeditionCollectedSampleKeys.Clear();
+        expeditionWildlifeObservationKeys.Clear();
+        recordedRiverTransects.Clear();
+        expeditionRiverTransectIds.Clear();
+        collectedCount = 0;
+
+        // The untouched source is retained in the recovery key; the active key is
+        // rewritten only after that backup has been stored.
+        SaveFieldJournal();
+        Debug.LogWarning("Field Journal save recovery: " + reason +
+            " A backup of the original value was preserved in PlayerPrefs key '" +
+            backupKey + "' and a clean journal was initialized.");
     }
 
     private static void RestoreEntries(List<string> target, string[] source)
