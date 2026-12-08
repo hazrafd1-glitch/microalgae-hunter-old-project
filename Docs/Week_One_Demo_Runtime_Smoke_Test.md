@@ -602,3 +602,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Review the peat-swamp sample and confirm dark water is not automatically described as pollution; review the estuary and mangrove samples and confirm salinity/tide context is presented as variable.
 - [ ] At GREEN LAB, compare at least three specimens and record uncertainty where the available evidence does not support species-level identification.
 
+
+
+## GREEN LAB reviewed-habitat gate integrity
+
+- The campaign-wide GREEN LAB prerequisite now requires at least three reviewed specimen records from at least three distinct, explicitly recorded habitat types. It no longer combines three reviewed slides from one habitat with unrelated, unreviewed samples from other habitats.
+- Added a shared active-expedition reviewed-habitat count. It ignores unreviewed records and blank habitat labels, and is used by both the director-access prerequisite and Mission 11 report filing validation.
+- Source-level verification only. In Unity, review three samples from one habitat and confirm the gate stays locked; then review one sample from each of three habitats and confirm it unlocks. Also verify that previous-expedition reviews do not count.
