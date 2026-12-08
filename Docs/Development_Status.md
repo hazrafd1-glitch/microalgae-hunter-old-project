@@ -1080,3 +1080,6 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 
 
 - Navigation usability pass: the objective checklist now opens on demand with F1 instead of occupying the screen immediately, leaving the compact field map and live compass as the default navigation layer. World-map markers are clamped to the map frame and marked when their real position falls beyond the displayed boundary, preventing off-screen markers when the player moves outside the nominal map extent. Source-level change only; confirm readability and marker behaviour in Unity Play Mode.
+
+
+- Updated the optional F1 expedition-intel panel to use player-facing mission language rather than implying that the Field Journal must be opened. Distinct habitats are described as field sites sampled; the main objective hint points to the map waypoint. The panel is visually separated from the persistent world clock, with a subdued dark field-ops treatment. The world map and compass now use a consistent dark, high-contrast treatment and clearer objective label. This is a lightweight IMGUI pass with no added packages or runtime assets. Source-level checks only; Unity layout, readability and visual appearance still require Play Mode verification.
