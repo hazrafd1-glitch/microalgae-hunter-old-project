@@ -18,6 +18,13 @@ public static class MicroalgaeHunterMenuSceneBuilder
     public static void CreateMainMenuScene()
     {
         LastCreationSucceeded = false;
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before creating or replacing the MainMenu scene. No scene changes have been made.",
+                "OK");
+            return;
+        }
         if (File.Exists(MenuScenePath) &&
             !EditorUtility.DisplayDialog("Replace Main Menu Scene?",
                 "A MainMenu scene already exists. Replace it with the lightweight Microalgae Hunter menu?",
