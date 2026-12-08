@@ -1031,3 +1031,9 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 
 - The BLACKWATER director encounter now requires the GREEN LAB final field debrief to be formally filed in addition to transmitted evidence, all four verified rescues, and the three-habitat reviewed-sample prerequisite. This prevents players from bypassing the investigation and debrief chapter before the final accountability encounter.
 - The locked interaction prompt now names the debrief requirement. Source-level verification only; test both locked and unlocked states in Unity Play Mode, including save/restart and New Expedition.
+
+## One-click playable demo preflight
+
+- The `Build Complete Playable Demo` quick-start now invokes `Validate Playable Demo Setup` automatically after the field scene, player/tools/samples and MainMenu have been generated successfully.
+- The validator temporarily opens the field scene additively while MainMenu is active, checks the menu and field structure, closes the temporary field scene, and writes its PASS / ERRORS / WARNINGS report to the Unity Console. MainMenu remains the intended Play Mode starting scene.
+- This removes a separate manual preflight step from the first-run workflow. It is still a structural Editor check, not a substitute for entering Play Mode and completing the gameplay smoke test.
