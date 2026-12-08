@@ -1086,3 +1086,6 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 
 
 - Improved live expedition waypoint selection: while the player is building the three-habitat baseline, navigation now prefers the nearest uncollected specimen from a habitat not yet represented in the current expedition records. Habitat comparisons ignore case and whitespace. If no new-habitat specimen is available, the map retains a nearest-field-site fallback. This fixes a gameplay-navigation issue where the nearest sample could repeatedly point toward an already-logged habitat. Requires Play Mode verification with the generated field scene.
+
+
+- Added a lightweight BLACKWATER guard radio-alert response. When a human guard first spots the player, nearby human guards within their configured alert radius receive only the last known position and investigate it; they do not gain artificial line of sight or exact player tracking. Drones do not relay human radio alerts. The HUD distinguishes a radio-alert investigation from an ordinary search. Source-level implementation only; guard spacing, alert timing, navigation around scene geometry and encounter balance still require Unity Play Mode testing.
