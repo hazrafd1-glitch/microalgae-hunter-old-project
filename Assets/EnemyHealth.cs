@@ -39,6 +39,7 @@ public class EnemyHealth : MonoBehaviour
     [Range(1.1f, 3f)] public float patrolLeashMultiplier = 1.8f;
     [Range(0.1f, 1f)] public float patrolSpeedMultiplier = 0.42f;
     [Min(0f)] public float patrolPause = 1.4f;
+    [Min(0f)] public float radioAlertRadius = 22f;
 
     [Header("Attack")]
     [Min(0f)] public float attackDamage = 12f;
@@ -73,6 +74,7 @@ public class EnemyHealth : MonoBehaviour
     private Vector3 patrolDestination;
     private float nextPatrolMoveTime;
     private bool returningToPatrol;
+    private bool receivedRadioAlert;
     private GUIStyle interactionStyle;
     private GUIStyle encounterPromptStyle;
     private int cachedHudWidth = -1;
@@ -109,6 +111,7 @@ public class EnemyHealth : MonoBehaviour
         hasLastKnownPosition = false;
         isInvestigating = false;
         returningToPatrol = false;
+        receivedRadioAlert = false;
         lastKnownPlayerPosition = Vector3.zero;
         lastSeenTime = -999f;
         nextAttackTime = Time.time;
@@ -189,10 +192,14 @@ public class EnemyHealth : MonoBehaviour
 
         Vector3 visibleTarget = new Vector3(player.position.x, transform.position.y, player.position.z);
         distance = Vector3.Distance(transform.position, visibleTarget);
+        bool previouslyVisible = hasLineOfSight;
         hasLineOfSight = distance <= chaseRange && HasLineOfSight(distance);
 
         if (hasLineOfSight)
         {
+            if (!previouslyVisible && threatType == ThreatType.HumanSecurity)
+                BroadcastRadioAlert(visibleTarget);
+            receivedRadioAlert = false;
             lastKnownPlayerPosition = visibleTarget;
             lastSeenTime = Time.time;
             hasLastKnownPosition = true;
@@ -246,6 +253,39 @@ public class EnemyHealth : MonoBehaviour
         {
             UpdatePatrol();
         }
+    }
+
+    /// <summary>
+    /// Nearby human guards share a short radio alert when one guard first spots
+    /// the player. Receivers investigate the last known position rather than
+    /// magically gaining line of sight or immediately knowing the player's route.
+    /// </summary>
+    private void BroadcastRadioAlert(Vector3 position)
+    {
+        EnemyHealth[] nearbyThreats = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+        for (int i = 0; i < nearbyThreats.Length; i++)
+        {
+            EnemyHealth receiver = nearbyThreats[i];
+            if (receiver == null || receiver == this || receiver.isResolved ||
+                receiver.isIncapacitated || receiver.isDisrupted ||
+                receiver.threatType != ThreatType.HumanSecurity)
+                continue;
+
+            float radius = Mathf.Max(0f, receiver.radioAlertRadius);
+            if (Vector3.SqrMagnitude(receiver.transform.position - transform.position) > radius * radius)
+                continue;
+
+            receiver.ReceiveRadioAlert(position);
+        }
+    }
+
+    private void ReceiveRadioAlert(Vector3 position)
+    {
+        lastKnownPlayerPosition = position;
+        lastSeenTime = Time.time;
+        hasLastKnownPosition = true;
+        isInvestigating = true;
+        receivedRadioAlert = true;
     }
 
     private void ChoosePatrolDestination()
@@ -534,7 +574,7 @@ public class EnemyHealth : MonoBehaviour
             else if (isDisrupted)
                 status = "SCANNER DISRUPTION ACTIVE  •  CLOSE IN";
             else if (isInvestigating)
-                status = "SEARCHING LAST KNOWN POSITION";
+                status = receivedRadioAlert ? "RADIO ALERT  •  INVESTIGATING LAST KNOWN POSITION" : "SEARCHING LAST KNOWN POSITION";
             else if (!hasLineOfSight && !hasLastKnownPosition)
                 status = "PATROLLING  •  STAY OUT OF SIGHT";
             else if (!hasLineOfSight)
