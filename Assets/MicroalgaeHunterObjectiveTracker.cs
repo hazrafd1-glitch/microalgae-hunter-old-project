@@ -81,7 +81,7 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
         }
         else
         {
-            text += "EXPEDITION COMPLETE\nThe BLACKWATER director is in non-lethal custody. Review your Field Journal or begin a New Expedition.";
+            text += "EXPEDITION COMPLETE\nThe BLACKWATER director is in non-lethal custody. Your investigation is complete. Begin a New Expedition when ready.";
         }
 
         return text;
