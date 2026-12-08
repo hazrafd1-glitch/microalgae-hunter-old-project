@@ -1122,11 +1122,11 @@ public class CollectAlgae : MonoBehaviour
                     : "FURTHER AHEAD — continue exploring connected habitat areas.";
         string toolHint = WeaponSwitch.ActiveToolName == "Water_Sampling_Bottle" ||
             WeaponSwitch.ActiveToolName == "Plankton_Net"
-                ? "READY: press E near a sample to inspect and collect."
+                ? "READY: aim at a sample and press E to inspect and collect."
                 : WeaponSwitch.ActiveToolName == "Microalgae_Scanner"
                     ? "BIO-SCANNER: left click / F for a preliminary observation only."
                     : WeaponSwitch.ActiveToolName == "Water_Quality_Meter"
-                        ? "METER: press E near a sample to read illustrative water conditions."
+                        ? "METER: aim at a sample and press E to read illustrative water conditions."
                         : "Choose the water bottle or plankton net to collect a sample.";
 
         string guideText = next.habitatType.ToUpperInvariant() +
@@ -1147,9 +1147,9 @@ public class CollectAlgae : MonoBehaviour
         string prompt = activeTool == "Microalgae_Scanner"
             ? "[LEFT CLICK / F]  SCAN SAMPLE  •  " + sampleName
             : activeTool == "Water_Quality_Meter"
-                ? "[E]  READ WATER CONDITIONS  •  " + sampleName
+                ? "[E]  AIM + READ WATER CONDITIONS  •  " + sampleName
                 : activeTool == "Water_Sampling_Bottle" || activeTool == "Plankton_Net"
-                    ? "[E]  COLLECT FIELD SAMPLE  •  " + sampleName
+                    ? "[E]  AIM + COLLECT FIELD SAMPLE  •  " + sampleName
                     : "SELECT WATER BOTTLE OR PLANKTON NET TO COLLECT";
         GUI.Box(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.72f,
             width, 48f), prompt, fallbackPromptStyle);
