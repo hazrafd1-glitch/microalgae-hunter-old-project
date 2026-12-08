@@ -602,16 +602,27 @@ public class CollectAlgae : MonoBehaviour
             return;
         }
 
-        CollectAlgae nearest = FindNearestSample();
-        bool isNearest = nearest == this;
-        float interactionRange = Mathf.Max(0.1f, interactDistance);
-        bool canInteract = isNearest &&
-            cachedNearestSampleSqrDistance <= interactionRange * interactionRange;
+        bool canInteract = IsAimedAtByPlayer();
 
         SetPromptVisible(canInteract);
 
         if (canInteract && InteractPressed())
             OpenInfoCard();
+    }
+
+    private bool IsAimedAtByPlayer()
+    {
+        if (playerCamera == null || collected || Time.timeScale <= 0f)
+            return false;
+
+        float range = Mathf.Max(0.1f, interactDistance);
+        Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        if (!Physics.Raycast(ray, out RaycastHit hit, range))
+            return false;
+
+        // Only the specimen under the centre reticle receives E. This prevents a
+        // nearby sample from stealing input intended for a door, NPC or lab station.
+        return hit.collider.GetComponentInParent<CollectAlgae>() == this;
     }
 
     private static void InvalidateNearestSampleCache()
@@ -946,16 +957,8 @@ public class CollectAlgae : MonoBehaviour
             return;
         }
 
-        if (activeReader == null && promptTextUI == null && playerTransform != null)
-        {
-            CollectAlgae nearest = FindNearestSample();
-            float interactionRange = Mathf.Max(0.1f, interactDistance);
-            if (nearest == this &&
-                cachedNearestSampleSqrDistance <= interactionRange * interactionRange)
-            {
-                DrawFallbackInteractionPrompt();
-            }
-        }
+        if (activeReader == null && promptTextUI == null && IsAimedAtByPlayer())
+            DrawFallbackInteractionPrompt();
 
         if (GetHudOwner() != this) return;
 
