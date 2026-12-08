@@ -186,7 +186,13 @@ public static class MicroalgaeHunterDemoValidator
         int samples = fieldSamples.Length;
         Check(samples >= 3, "At least three collectible microalgae samples exist (" + samples + ")",
             errors, passed);
+        Check(samples >= 6, "The complete first expedition has six authored field samples (" + samples + ")",
+            errors, passed);
 
+        const string genericMorphology =
+            "Visible morphology is not confirmed at this field stage. Use microscopy to compare cell shape, size, arrangement and diagnostic structures.";
+        const string genericMicroscopyTask =
+            "Prepare a slide and compare visible cell shape, arrangement and structures with the Species Codex. Record uncertainty when the evidence is insufficient.";
         HashSet<string> sampleHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         bool samplesHaveLearningGuidance = samples > 0;
         foreach (CollectAlgae sample in fieldSamples)
@@ -204,13 +210,15 @@ public static class MicroalgaeHunterDemoValidator
                 string.IsNullOrWhiteSpace(sample.habitatClue) ||
                 string.IsNullOrWhiteSpace(sample.learningNote) ||
                 string.IsNullOrWhiteSpace(sample.fieldMorphologyClue) ||
-                string.IsNullOrWhiteSpace(sample.microscopyTask))
+                string.IsNullOrWhiteSpace(sample.microscopyTask) ||
+                sample.fieldMorphologyClue.Trim() == genericMorphology ||
+                sample.microscopyTask.Trim() == genericMicroscopyTask)
                 samplesHaveLearningGuidance = false;
         }
 
-        Check(sampleHabitats.Count >= 3,
-            "Field samples cover at least three distinct habitats for GREEN LAB progression (" +
-            sampleHabitats.Count + ")", errors, passed);
+        Check(sampleHabitats.Count >= 4,
+            "Field samples cover freshwater, peat-swamp, brackish and marine habitat categories (" +
+            sampleHabitats.Count + " distinct categories)", errors, passed);
         Check(samplesHaveLearningGuidance,
             "Every field sample has a name, habitat clue, learning note and microscopy guidance",
             errors, passed);
