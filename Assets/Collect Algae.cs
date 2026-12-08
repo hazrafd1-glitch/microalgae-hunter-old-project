@@ -689,6 +689,15 @@ public class CollectAlgae : MonoBehaviour
 #endif
     }
 
+    private bool CancelPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
+#endif
+    }
+
     private void SetPromptVisible(bool visible)
     {
         if (promptTextUI != null && promptTextUI.activeSelf != visible)
