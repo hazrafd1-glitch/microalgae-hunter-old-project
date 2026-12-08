@@ -662,3 +662,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the riverbank instances use the existing Oasis rock mesh prefabs, sit on terrain rather than floating, and do not obstruct the waterway, trail, bridge, samples, research camp or laboratory entrances.
 - [ ] Walk the riverbank in Play Mode and check collision behaviour and frame rate. Rebuilding the scene should replace the dedicated rock root rather than duplicate it.
 - [ ] This is a source/editor-scene-generation change; visual quality and runtime performance are not verified until checked in Unity.
+
+
+## Rainforest terrain relief and lighting visual check
+
+- [ ] Rebuild SarawakFieldScene outside Play Mode and inspect the new rolling terrain silhouette from the starting area, river trail, GREEN LAB approach and distant viewpoints.
+- [ ] Confirm the river channel remains continuous and walkable terrain does not develop steep or obstructive slopes around samples, camp, lab and BLACKWATER access.
+- [ ] Check warm directional lighting, shadow readability, fog distance and sky horizon at the start of the day/night cycle.
+- [ ] Test frame rate on the target laptop. These changes are not visually or performance verified until tested in Unity.
