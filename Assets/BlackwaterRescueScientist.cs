@@ -44,9 +44,9 @@ public class BlackwaterRescueScientist : MonoBehaviour
         for (int i = 0; i < ids.Length; i++)
         {
             string id = ids[i].Trim();
-            // Ignore unknown IDs: a damaged or edited save must never fabricate
-            // the four required rescues and unlock the final director encounter.
-            if (IsRequiredResearcherId(id))
+            // Retain legacy display-name entries so Awake() can migrate them to
+            // stable IDs. Only the four allow-listed IDs count toward completion.
+            if (!string.IsNullOrWhiteSpace(id))
                 rescuedResearcherIds.Add(id);
         }
     }
