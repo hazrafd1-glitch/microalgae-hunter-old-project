@@ -24,7 +24,7 @@ public static class MicroalgaeHunterQuickStartBuilder
             return;
 
         SarawakFieldSceneBuilder.BuildScene();
-        if (!File.Exists(FieldScenePath))
+        if (!SarawakFieldSceneBuilder.LastBuildSucceeded || !File.Exists(FieldScenePath))
         {
             EditorUtility.DisplayDialog("Demo Setup Stopped",
                 "The Sarawak field scene was not created. Check the previous Unity dialog and Console, then try again.",
@@ -45,7 +45,8 @@ public static class MicroalgaeHunterQuickStartBuilder
         }
 
         SarawakGameplaySetup.SetupPlayableScene();
-        if (Object.FindFirstObjectByType<Terrain>() == null ||
+        if (!SarawakGameplaySetup.LastSetupSucceeded ||
+            Object.FindFirstObjectByType<Terrain>() == null ||
             GameObject.Find(PlayerName) == null)
         {
             EditorUtility.DisplayDialog("Demo Setup Incomplete",
@@ -55,7 +56,7 @@ public static class MicroalgaeHunterQuickStartBuilder
         }
 
         MicroalgaeHunterMenuSceneBuilder.CreateMainMenuScene();
-        if (!File.Exists(MainMenuPath))
+        if (!MicroalgaeHunterMenuSceneBuilder.LastCreationSucceeded || !File.Exists(MainMenuPath))
         {
             EditorUtility.DisplayDialog("Demo Setup Incomplete",
                 "The MainMenu scene was not created. You can still test the field scene directly by opening SarawakFieldScene and pressing Play.",
