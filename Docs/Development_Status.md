@@ -974,3 +974,7 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The playable-demo validator now opens SarawakFieldScene additively when MainMenu is active, so the standard quick-start workflow checks both the menu and field scene without requiring a manual scene switch.
 - Field camera validation is scoped to the player hierarchy, avoiding false results when the menu and field scenes are loaded together.
 - The temporary field scene is closed after the structural check; this remains an Editor preflight, not a substitute for Play Mode testing.
+
+## Four-tool equipment preflight
+- The demo validator now checks the player-owned equipment holder for all four required tools: water-sampling bottle, plankton net, bio-scanner and water-quality meter. It also verifies the scanner pulse component is attached to that holder.
+- This catches incomplete authored holders before Play Mode instead of relying only on the empty-holder runtime fallback.
