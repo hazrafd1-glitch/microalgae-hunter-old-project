@@ -458,7 +458,7 @@ public class MicroscopeStation : MonoBehaviour
         if (cam == null) return;
 
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        showStationPrompt = Physics.Raycast(ray, out RaycastHit hit, 4f) &&
+        showStationPrompt = Physics.Raycast(ray, out RaycastHit hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) &&
             hit.collider.GetComponentInParent<MicroscopeStation>() == this;
         if (showStationPrompt && InteractPressed())
             OpenPanel();
