@@ -132,7 +132,7 @@ public class SarawakNightSky : MonoBehaviour
     {
         if (stars == null) return;
         int count = stars.GetParticles(starBuffer);
-        float alpha = Mathf.Clamp01((night - 0.12f) / 0.55f);
+        float alpha = Mathf.Clamp01((night - 0.58f) / 0.38f);
         Color tint = new Color(0.78f, 0.86f, 1f, alpha);
         for (int i = 0; i < count; i++)
             starBuffer[i].startColor = tint;
