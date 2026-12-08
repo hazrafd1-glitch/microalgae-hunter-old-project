@@ -1042,3 +1042,13 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - The `Build Complete Playable Demo` quick-start now invokes `Validate Playable Demo Setup` automatically after the field scene, player/tools/samples and MainMenu have been generated successfully.
 - The validator temporarily opens the field scene additively while MainMenu is active, checks the menu and field structure, closes the temporary field scene, and writes its PASS / ERRORS / WARNINGS report to the Unity Console. MainMenu remains the intended Play Mode starting scene.
 - This removes a separate manual preflight step from the first-run workflow. It is still a structural Editor check, not a substitute for entering Play Mode and completing the gameplay smoke test.
+
+## First playable feedback — movement, navigation and interface pass
+
+- Increased default walking speed to 6.5 and sprint speed to 11.5 while retaining the standard PC layout: WASD movement, mouse camera look, Shift sprint and Space jump.
+- Reorganized the in-field PC guide into movement/camera, research equipment, navigation/field activities, and vehicle/safety sections so the instructions are easier to scan.
+- The world map now shows a live next-objective label, a gold waypoint and a route line. The top-centre compass reports the current destination and distance; early specimen collection points toward the nearest uncollected sample, BLACKWATER stages point toward evidence or the nearest unrescued researcher, and the debrief/finale stages point back to GREEN LAB or BLACKWATER.
+- The selected researcher name and role now remain visible on the title screen rather than appearing only inside character selection.
+- Reduced the generated first-person research kit presentation scale to keep the tools from dominating the view.
+- Source-level changes only. The updated map, movement feel, HUD overlap and tool framing must be checked in Unity Play Mode on the user's machine.
+- Important art limitation: the current repository does not yet contain finished realistic 3D character models or portrait artwork for Dr. Z, Dr. Ren, Dr. Aya and Dr. Sfiso. The menu now exposes the selected identity, but realistic face previews and a cinematic environment rebuild remain separate art-production work; no placeholder is being represented as a finished character model.
