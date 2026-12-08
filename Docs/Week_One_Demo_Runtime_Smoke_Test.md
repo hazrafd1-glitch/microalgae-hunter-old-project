@@ -670,3 +670,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm the river channel remains continuous and walkable terrain does not develop steep or obstructive slopes around samples, camp, lab and BLACKWATER access.
 - [ ] Check warm directional lighting, shadow readability, fog distance and sky horizon at the start of the day/night cycle.
 - [ ] Test frame rate on the target laptop. These changes are not visually or performance verified until tested in Unity.
+
+
+## Field map and objective navigation
+- [ ] Confirm the compact field map and live compass appear during active play without opening the objective checklist.
+- [ ] Press M to expand and close the map; confirm player, outpost, GREEN LAB, BLACKWATER, jetty and current objective markers are visible.
+- [ ] Walk or drive toward the edge of the world-map extent; confirm markers remain within the map frame and out-of-range locations are indicated at the edge.
+- [ ] Press F1 to open and close the objective checklist; confirm it does not cover the normal map/compass view when closed.
