@@ -161,12 +161,16 @@ public static class SarawakFieldSceneBuilder
 
         if (!EditorUtility.DisplayDialog(
             "Refresh Nature Showcase",
-            "Refresh the expanded rainforest island, dense canopy, riverbank rocks, winding trail, wayfinding, mangrove reserve, observation-only wildlife and tropical day/night lighting?\n\nGameplay objects, mission structures and the player are preserved.",
+            "Refresh the expanded rainforest island, deeper winding river and estuary mouth, riverbank rocks, dense canopy, trail, wayfinding, mangrove reserve, observation-only wildlife and tropical day/night lighting?\n\nGameplay objects, mission structures and the player are preserved.",
             "Refresh Nature", "Cancel"))
             return;
 
         ApplySarawakTerrainLook(terrain, true);
         BuildSurroundingOcean();
+        EnsureRiverChannelCarved(terrain);
+        BuildWaterway();
+        BuildRiverBanks();
+        BuildWoodenRiverBridge();
         BuildResearchCamp();
         ScatterVegetation();
         BuildForestTrail();
@@ -286,10 +290,10 @@ public static class SarawakFieldSceneBuilder
         terrain.drawInstanced = true;
         terrain.heightmapPixelError = 8f;
         terrain.basemapDistance = 1000f;
-        // The heightmap above already includes the current river cut. Use the
-        // same v2 marker checked by EnsureRiverChannelCarved so the upgrade command
+        // The heightmap above already includes the deeper river cut. Use the
+        // v3 marker checked by EnsureRiverChannelCarved so the upgrade command
         // does not carve the riverbed twice in a freshly generated scene.
-        GameObject channelMarker = new GameObject("Sarawak River Channel - Carved v2");
+        GameObject channelMarker = new GameObject("Sarawak River Channel - Carved v3");
         channelMarker.transform.SetParent(terrain.transform, false);
     }
 
@@ -550,7 +554,7 @@ public static class SarawakFieldSceneBuilder
 
     private static void EnsureRiverChannelCarved(Terrain terrain)
     {
-        if (GameObject.Find("Sarawak River Channel - Carved v2") != null)
+        if (GameObject.Find("Sarawak River Channel - Carved v3") != null)
             return;
 
         TerrainData data = terrain.terrainData;
@@ -573,7 +577,7 @@ public static class SarawakFieldSceneBuilder
 
         data.SetHeights(0, 0, heights);
         EditorUtility.SetDirty(data);
-        GameObject marker = new GameObject("Sarawak River Channel - Carved v2");
+        GameObject marker = new GameObject("Sarawak River Channel - Carved v3");
         marker.transform.SetParent(terrain.transform, false);
     }
 
