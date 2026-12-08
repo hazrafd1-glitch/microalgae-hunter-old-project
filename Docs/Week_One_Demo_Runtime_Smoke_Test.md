@@ -537,3 +537,8 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Stand near a specimen while aiming at a BLACKWATER door, researcher or GREEN LAB station. Press E and confirm the sample does not open instead of the targeted interaction.
 - Repeat with the water bottle, plankton net, bio-scanner and water-quality meter selected; confirm the existing tool-specific rules remain intact.
 
+## Trigger-collider interaction compatibility
+
+- In a test copy, set the GREEN LAB station, one sample, one BLACKWATER door, the evidence terminal, a researcher, the field coordinator and the director interaction collider to `Is Trigger` one at a time.
+- Aim the centre reticle at each target and verify its correct prompt and E interaction still work, independent of the project's global Queries Hit Triggers setting.
+- Restore the intended collider settings after testing. Confirm nearby trigger volumes do not block a target behind them and that the player can still reach each interaction within its configured range.
