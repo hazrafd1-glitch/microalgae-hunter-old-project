@@ -1092,3 +1092,5 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 
 
 - Added three restrained expedition wayfinding boards along the generated riverbank trail, grounded to terrain height and labelled for river-edge sampling, upstream observation and estuary research. Added an Editor preview command that opens the existing SarawakFieldScene without rebuilding or overwriting it and frames the terrain in Scene view for inspection. Source-level implementation only; sign readability, orientation, terrain placement, scene appearance and Play Mode behaviour still require Unity Editor inspection.
+
+- Added a direct Editor launch command, `Microalgae Hunter > Play > Launch Field Demo in Play Mode`, which opens the existing SarawakFieldScene without rebuilding it, checks for Terrain/player/controller/enabled player camera, then enters Play Mode. This bypasses the title menu and Build Settings for the first hands-on field test. Static source checks passed; Unity compilation and actual Play Mode remain unverified.
