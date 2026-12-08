@@ -1019,3 +1019,10 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - The in-field HUD now labels E as target interaction and R as safe-ground recovery, matching the actual controller input. The generated Windows player README now documents transport, map, weather, wildlife-observation and coordinator contract shortcuts as well as core research controls. Source-level checks completed; rendered HUD layout and packaged README still require a Windows build/runtime check.
 
 - The six generated field-sample profiles now include habitat-specific microscopy prompts, observation guidance and explicit identification cautions for freshwater, peat-swamp, estuary, coastal and mangrove contexts. The setup refresh path updates existing generated specimens as well as newly created ones. The structural validator now requires the full six-sample first-expedition set, four habitat categories (freshwater, peat swamp, brackish and marine), and non-generic morphology/microscopy guidance. This improves educational progression without assigning unsupported species identities. Source-level checks completed; generated-scene validation and Play Mode remain outstanding.
+
+
+## GREEN LAB reviewed-habitat gate integrity
+
+- The campaign-wide GREEN LAB prerequisite now requires at least three reviewed specimen records from at least three distinct, explicitly recorded habitat types. It no longer combines three reviewed slides from one habitat with unrelated, unreviewed samples from other habitats.
+- Added a shared active-expedition reviewed-habitat count. It ignores unreviewed records and blank habitat labels, and is used by both the director-access prerequisite and Mission 11 report filing validation.
+- Source-level verification only. In Unity, review three samples from one habitat and confirm the gate stays locked; then review one sample from each of three habitats and confirm it unlocks. Also verify that previous-expedition reviews do not count.
