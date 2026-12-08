@@ -280,7 +280,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
         if (cam == null) return;
 
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
+        if (!Physics.Raycast(ray, out RaycastHit hit, 100f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)) return;
 
         BlackwaterRescueScientist target =
             hit.collider.GetComponentInParent<BlackwaterRescueScientist>();
