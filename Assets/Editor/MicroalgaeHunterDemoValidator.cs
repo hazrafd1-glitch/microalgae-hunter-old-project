@@ -37,14 +37,32 @@ public static class MicroalgaeHunterDemoValidator
         if (menuAssetExists)
             ValidateMenuScene(errors, warnings, passed);
 
-        if (active.path != FieldScenePath)
+        // The quick-start builder intentionally leaves MainMenu open. Load the field
+        // scene additively for validation so the normal menu-first workflow still checks
+        // the actual playable scene without discarding the user's active scene.
+        Scene fieldValidationScene = active;
+        bool openedFieldForValidation = false;
+        if (active.path != FieldScenePath && fieldAssetExists)
         {
-            warnings.Add("Open SarawakFieldScene to run the detailed field-object checks.");
+            try
+            {
+                fieldValidationScene = EditorSceneManager.OpenScene(FieldScenePath, OpenSceneMode.Additive);
+                openedFieldForValidation = fieldValidationScene.IsValid() && fieldValidationScene.isLoaded;
+            }
+            catch (System.Exception exception)
+            {
+                errors.Add("Sarawak field scene could not be opened for validation (" +
+                    exception.GetType().Name + ").");
+            }
         }
+
+        if (fieldValidationScene.IsValid() && fieldValidationScene.path == FieldScenePath)
+            ValidateFieldScene(errors, warnings, passed, fieldValidationScene);
         else
-        {
-            ValidateFieldScene(errors, warnings, passed);
-        }
+            warnings.Add("Open SarawakFieldScene to run the detailed field-object checks.");
+
+        if (openedFieldForValidation && fieldValidationScene.IsValid() && fieldValidationScene.isLoaded)
+            EditorSceneManager.CloseScene(fieldValidationScene, true);
 
         StringBuilder report = new StringBuilder();
         report.AppendLine("MICROALGAE HUNTER — DEMO PREFLIGHT");
@@ -119,7 +137,7 @@ public static class MicroalgaeHunterDemoValidator
         }
     }
 
-    private static void ValidateFieldScene(List<string> errors, List<string> warnings, List<string> passed)
+    private static void ValidateFieldScene(List<string> errors, List<string> warnings, List<string> passed, Scene fieldScene)
     {
         Terrain terrain = Object.FindFirstObjectByType<Terrain>();
         Check(terrain != null, "Sarawak Terrain exists", errors, passed);
@@ -144,14 +162,16 @@ public static class MicroalgaeHunterDemoValidator
                 "Player hierarchy contains its first-person camera", errors, passed);
         }
 
-        Camera mainCamera = Camera.main;
-        Check(mainCamera != null, "Main Camera is tagged and active", errors, passed);
+        Camera mainCamera = player != null
+            ? player.GetComponentInChildren<Camera>(true) : null;
+        Check(mainCamera != null && mainCamera.enabled && mainCamera.CompareTag("MainCamera"),
+            "Field player has an enabled MainCamera-tagged camera", errors, passed);
         if (mainCamera != null)
-            CheckWarning(player != null && mainCamera.transform.root == player.transform,
+            CheckWarning(mainCamera.transform.root == player.transform,
                 "Main Camera belongs to the field player", warnings, passed);
 
         int missingScripts = 0;
-        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        foreach (GameObject root in fieldScene.GetRootGameObjects())
             if (root != null) missingScripts += CountMissingScripts(root);
         Check(missingScripts == 0, "Sarawak field scene has no missing script components (" + missingScripts + ")",
             errors, passed);
