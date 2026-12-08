@@ -644,3 +644,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Check that the top-centre compass destination and distance update as the player moves and turns, and that it does not overlap the objective tracker or tool HUD.
 - Confirm the selected researcher name and role are visible on the title screen and that the PC guide is grouped by movement, equipment, navigation and safety.
 - The realistic 3D character faces/portraits and final environment art are not included in this source-only pass; do not mark those art milestones complete until real assets are integrated and visually reviewed.
+
+
+## Play Mode guard and faster mouse-input regression check
+
+1. Enter Play Mode and invoke the Sarawak field-scene generator, MainMenu scene builder, or gameplay setup command. Each must show an "Exit Play Mode First" dialog and must not attempt to create or replace scenes.
+2. Exit Play Mode. Run the normal complete-demo generation workflow and confirm it remains available.
+3. In Play Mode, compare normal movement against the updated default speed (8.0) and sprint speed (14.5).
+4. Hold either Shift or Right Mouse Button while moving. Both must activate sprint; releasing both must return to walk speed.
+5. Move the mouse to check camera response at the updated default sensitivity (0.20). Left Mouse Button must remain available for the scanner pulse.
+6. Confirm no new compile errors appear. These source-level changes have not yet been runtime-tested in Unity.
