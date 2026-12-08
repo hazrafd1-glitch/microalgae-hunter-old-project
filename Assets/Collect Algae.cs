@@ -414,7 +414,7 @@ public class CollectAlgae : MonoBehaviour
     public static string[] GetCurrentExpeditionWildlifeObservationRecords()
     {
         LoadFieldJournal();
-        return expeditionWildlifeObservationKeys.ToArray();
+        return new List<string>(expeditionWildlifeObservationKeys).ToArray();
     }
 
     public static string[] GetFieldObservationRecords()
