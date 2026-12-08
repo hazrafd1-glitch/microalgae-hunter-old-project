@@ -579,3 +579,10 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Repeat with a valid JSON object that omits the `records` array; confirm it is treated as damaged rather than silently accepted.
 - [ ] Confirm ordinary valid review records still restore only when their exact specimen record exists in the Field Journal archive.
 
+## Field sample diversity and learning-content preflight
+
+- [ ] Run Validate Playable Demo Setup and confirm at least three distinct sample habitats are reported; the generated six-sample set should cover freshwater, peat swamp, brackish and marine environments.
+- [ ] Confirm every field sample has a readable name, habitat clue, plain-language learning note, visible-morphology clue and microscopy task.
+- [ ] In Play Mode, collect samples from three different habitats and confirm GREEN LAB progress reaches the three-habitat requirement without relying on wildlife observations.
+- [ ] Temporarily duplicate one habitat label across all sample objects in a test copy; confirm structural preflight reports insufficient habitat diversity, then restore the authored values.
+
