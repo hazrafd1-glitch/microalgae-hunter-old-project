@@ -716,3 +716,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Rebuild the field scene twice; confirm the signage root is replaced rather than duplicated.
 - [ ] Enter Play Mode and check that all posts and boards sit on the terrain, have no floating gaps and do not block the player's route.
 - [ ] Confirm the signs are supplementary landmarks and do not replace or conflict with the live objective HUD and gold waypoint.
+
+
+## Direct field-demo Play Mode launch
+
+- [ ] After the complete demo builder succeeds, use `Microalgae Hunter > Play > Launch Field Demo in Play Mode` to open the existing SarawakFieldScene and enter Play Mode directly.
+- [ ] Confirm the command does not rebuild or overwrite the scene and does not require MainMenu / Build Settings to launch the field test.
+- [ ] Confirm it stops with a clear dialog if the field scene, Terrain, player, first-person controller or enabled player camera is missing.
+- [ ] In Play Mode, test WASD, mouse look, sprint, jump, safe-ground recovery, the four research tools and the first three-habitat sampling objective.
+- [ ] Stop Play Mode before using any scene-generation or gameplay-setup menu command.
+- [ ] This launch shortcut does not prove the mission or visual quality is complete; record actual Unity Console errors and runtime behaviour during the test.
