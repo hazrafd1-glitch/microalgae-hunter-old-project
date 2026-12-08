@@ -119,9 +119,13 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
 
     private bool PrerequisitesComplete()
     {
+        // The final encounter follows the complete GREEN LAB investigation:
+        // transmit the evidence, assist all four researchers, review three
+        // habitat-diverse samples, and formally file the field debrief.
         return BlackwaterEvidenceTerminal.EvidenceTransmitted &&
             BlackwaterRescueScientist.AllResearchersRescued &&
-            MicroscopeStation.ResearchPrerequisitesComplete;
+            MicroscopeStation.ResearchPrerequisitesComplete &&
+            MicroscopeStation.CampaignDebriefFiled;
     }
 
     private bool InteractPressed()
@@ -199,7 +203,7 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
                     ? "[E] REVIEW FINAL BLACKWATER CASE FILE"
                     : PrerequisitesComplete()
                         ? "[E] CONFRONT BLACKWATER DIRECTOR — EVIDENCE REVIEW"
-                        : "DIRECTOR ACCESS LOCKED  |  TRANSMIT FIELD LOG, RESCUE 4 RESEARCHERS AND COMPLETE 3-HABITAT LAB REVIEW";
+                        : "DIRECTOR ACCESS LOCKED  |  TRANSMIT FIELD LOG, RESCUE 4 RESEARCHERS, COMPLETE 3-HABITAT LAB REVIEW AND FILE THE GREEN LAB DEBRIEF";
                 GUI.Box(new Rect(Screen.width * 0.12f, Screen.height * 0.78f,
                     Screen.width * 0.76f, 58f), prompt);
             }
