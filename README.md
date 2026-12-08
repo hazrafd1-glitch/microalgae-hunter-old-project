@@ -46,6 +46,11 @@ The scene generator creates the environment as a separate scene. It does not ove
 | Left click or F | Bio-scanner pulse |
 | J | Open/close field journal |
 | R | Return to safe ground |
+| M | Field map / objective waypoint |
+| F1 | Objective checklist |
+| G | Board / exit research 4x4 or river skiff |
+| T | Weather panel |
+| V | Observe nearby wildlife |
 | Escape | Pause/menu |
 
 The game currently targets PC. Mobile controls are not yet implemented or advertised as supported.
