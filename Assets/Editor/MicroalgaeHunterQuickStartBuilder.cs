@@ -82,6 +82,64 @@ public static class MicroalgaeHunterQuickStartBuilder
             "OK");
     }
 
+    [MenuItem("Microalgae Hunter/Play/Build And Play Field Demo", false, 1)]
+    public static void BuildAndPlayFieldDemo()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before building the field demo.", "OK");
+            return;
+        }
+
+        // Reuse the single supported build pipeline so scene generation, player
+        // setup, Build Settings and structural validation stay in one order.
+        BuildCompletePlayableDemo();
+        if (!MicroalgaeHunterMenuSceneBuilder.LastCreationSucceeded)
+            return;
+
+        if (!File.Exists(FieldScenePath))
+        {
+            EditorUtility.DisplayDialog("Field Demo Missing",
+                "The build pipeline did not leave a field scene at the expected path.", "OK");
+            return;
+        }
+
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        Scene fieldScene;
+        try
+        {
+            fieldScene = EditorSceneManager.OpenScene(FieldScenePath, OpenSceneMode.Single);
+        }
+        catch (System.Exception exception)
+        {
+            EditorUtility.DisplayDialog("Could Not Open Field Demo",
+                exception.GetType().Name + ": " + exception.Message, "OK");
+            return;
+        }
+
+        GameObject player = GameObject.Find(PlayerName);
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        SarawakFirstPersonController controller = player != null
+            ? player.GetComponent<SarawakFirstPersonController>() : null;
+        Camera playerCamera = player != null
+            ? player.GetComponentInChildren<Camera>(true) : null;
+
+        if (!fieldScene.IsValid() || !fieldScene.isLoaded || terrain == null ||
+            controller == null || playerCamera == null || !playerCamera.enabled)
+        {
+            EditorUtility.DisplayDialog("Field Demo Needs Setup",
+                "The generated scene is missing its Terrain, player controller or enabled player camera. Check the Unity Console.",
+                "OK");
+            return;
+        }
+
+        Debug.Log("Microalgae Hunter: build pipeline completed; launching the generated field scene directly in Play Mode.");
+        EditorApplication.isPlaying = true;
+    }
+
     [MenuItem("Microalgae Hunter/Play/Launch Field Demo in Play Mode", false, 0)]
     public static void LaunchFieldDemoInPlayMode()
     {
