@@ -940,3 +940,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - Human security remains a CAPTURE objective and security drones remain DISABLE objectives. No lethal or destroy behavior was added.
 - `MicroscopeStation.ClearSavedCampaignProgress()` now invokes this reset alongside evidence, rescue, director and door resets.
 - Source-level verification only; Unity Play Mode and collision/navigation behavior still require runtime testing.
+
+## New Expedition — preserve progress when the field scene is unavailable
+- The main-menu confirmation now checks `Application.CanStreamedLevelBeLoaded(FieldSceneName)` before calling `MicroscopeStation.BeginNewExpedition()`.
+- If `SarawakFieldScene` is missing from Build Settings, the menu reports that New Expedition was not started and leaves the current campaign progress untouched.
+- Removed the redundant second `BlackwaterDirectorEncounter.ResetCampaignProgress()` call; the central New Expedition reset already handles the director, evidence, rescue, door and threat state.
+- This protects saved progress from being erased by a configuration error before the field scene can launch. Source-level verification only; confirm both branches in Unity Play Mode.
