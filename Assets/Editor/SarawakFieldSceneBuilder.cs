@@ -2466,8 +2466,6 @@ public static class SarawakFieldSceneBuilder
         Material fur = CreateWildlifeMaterial("Wildlife Warm Brown", new Color(0.32f, 0.16f, 0.09f));
         Material dark = CreateWildlifeMaterial("Wildlife Dark Fur", new Color(0.12f, 0.085f, 0.065f));
         Material cream = CreateWildlifeMaterial("Wildlife Cream", new Color(0.78f, 0.68f, 0.49f));
-        Material beak = CreateWildlifeMaterial("Wildlife Hornbill Beak", new Color(0.92f, 0.48f, 0.08f));
-        Material bill = CreateWildlifeMaterial("Wildlife Hornbill Casque", new Color(0.88f, 0.66f, 0.18f));
         Material scale = CreateWildlifeMaterial("Wildlife Monitor Scales", new Color(0.22f, 0.27f, 0.19f));
         Material eye = CreateWildlifeMaterial("Wildlife Eyes", new Color(0.025f, 0.02f, 0.015f));
 
