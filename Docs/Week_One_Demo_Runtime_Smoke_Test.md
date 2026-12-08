@@ -542,3 +542,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - In a test copy, set the GREEN LAB station, one sample, one BLACKWATER door, the evidence terminal, a researcher, the field coordinator and the director interaction collider to `Is Trigger` one at a time.
 - Aim the centre reticle at each target and verify its correct prompt and E interaction still work, independent of the project's global Queries Hit Triggers setting.
 - Restore the intended collider settings after testing. Confirm nearby trigger volumes do not block a target behind them and that the player can still reach each interaction within its configured range.
+
+## Modal close and pause-menu ownership
+
+- Open a field specimen information card, press Escape and confirm only the card closes, movement resumes, and the cursor returns to its previous state. Repeat using E.
+- Open the GREEN LAB microscope panel, press Escape and confirm only the microscope panel closes and gameplay resumes. Repeat using E.
+- Open the BLACKWATER evidence terminal and researcher dialogue; confirm Escape closes the active panel/dialogue without opening the main pause menu underneath.
+- With no modal open, press Escape during normal gameplay and confirm the main pause menu still opens and resumes correctly.
+- Open each modal after resuming from the main pause menu; confirm the modal does not inherit a stale paused time scale or unlocked cursor.
