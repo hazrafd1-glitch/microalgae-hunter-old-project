@@ -982,3 +982,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 ## Targeted sample interaction
 
 Field specimen interaction now uses a short centre-screen camera raycast rather than selecting whichever specimen happens to be nearest to the player. The E prompt and fallback prompt appear only when the reticle is on that specimen within its interaction range. This reduces accidental sample-card opening when the player is trying to use a nearby BLACKWATER door, rescue a researcher, or operate the GREEN LAB station. The other interactables retain their own targeted raycast checks. Source-level checks are recorded; Unity Play Mode still needs to confirm the authored sample colliders are raycastable.
+
+## Trigger-aware interaction targeting
+
+- The centre-reticle interaction raycasts for field specimens, GREEN LAB microscope, BLACKWATER security door and evidence terminal, researcher rescue, field coordinator and final director now explicitly use `QueryTriggerInteraction.Collide` with the default raycast layers.
+- This removes dependence on the project's global Physics Queries Hit Triggers setting when an authored interaction target uses a trigger collider. It keeps the existing centre-reticle targeting and each object's own interaction distance checks.
+- Source-level verification only. Confirm in Unity that each generated or prefab collider is hit correctly and that nearby trigger volumes do not intercept the reticle unexpectedly.
