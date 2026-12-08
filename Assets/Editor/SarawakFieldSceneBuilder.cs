@@ -57,8 +57,10 @@ public static class SarawakFieldSceneBuilder
         BuildRiverbankRockPrefabs();
         BuildWoodenRiverBridge();
         BuildResearchCamp();
+        CreateAreaLight("Field Outpost Lantern North", new Vector3(-8f, 4.2f, 37f), new Color(1f, 0.72f, 0.43f), 2.4f, 13f);
+        CreateAreaLight("Field Outpost Lantern South", new Vector3(8f, 4.2f, 37f), new Color(1f, 0.72f, 0.43f), 2.4f, 13f);
         BuildFieldCoordinator();
-        BuildFieldVehicle();
+        // The old placeholder 4x4 was removed from the expedition route. The river skiff remains the purposeful research transport.
         BuildResearchBoat();
         BuildEcoLaboratory();
         BuildForbiddenLaboratory();
@@ -159,7 +161,7 @@ public static class SarawakFieldSceneBuilder
 
         if (!EditorUtility.DisplayDialog(
             "Refresh Nature Showcase",
-            "Refresh the rainforest terrain look, vegetation, riverbank rocks, winding trail, wayfinding, mangrove reserve, observation-only wildlife and tropical lighting?\n\nGameplay objects, mission structures and the player are preserved.",
+            "Refresh the expanded rainforest island, dense canopy, riverbank rocks, winding trail, wayfinding, mangrove reserve, observation-only wildlife and tropical day/night lighting?\n\nGameplay objects, mission structures and the player are preserved.",
             "Refresh Nature", "Cancel"))
             return;
 
@@ -221,7 +223,7 @@ public static class SarawakFieldSceneBuilder
         data.heightmapResolution = 257;
         // An 800 m terrain footprint gives the island a natural circular coastline
         // with a broad ocean margin, instead of exposing the square terrain edge.
-        data.size = new Vector3(800f, 55f, 800f);
+        data.size = new Vector3(1000f, 65f, 1000f);
 
         int resolution = data.heightmapResolution;
         float[,] heights = new float[resolution, resolution];
@@ -243,7 +245,7 @@ public static class SarawakFieldSceneBuilder
                 float coastNoise = (Mathf.PerlinNoise(
                     worldX * 0.0105f + 31f, worldZ * 0.0105f + 17f) - 0.5f) * 22f;
                 float coastDistance = new Vector2(worldX, worldZ).magnitude + coastNoise;
-                float islandMask = 1f - Mathf.SmoothStep(286f, 348f, coastDistance);
+                float islandMask = 1f - Mathf.SmoothStep(405f, 465f, coastDistance);
 
                 // Carve a shallow, continuous river channel into the land itself.
                 float riverDistance = DistanceToRiver(new Vector2(worldX, worldZ));
@@ -276,7 +278,7 @@ public static class SarawakFieldSceneBuilder
         Terrain terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
         terrain.name = "Sarawak Rainforest Terrain";
         // Lower the terrain datum so the outer island shelf can sit below sea level.
-        terrain.transform.position = new Vector3(-400f, -5f, -400f);
+        terrain.transform.position = new Vector3(-500f, -5f, -500f);
         terrain.drawInstanced = true;
         terrain.heightmapPixelError = 8f;
         terrain.basemapDistance = 1000f;
@@ -1591,14 +1593,15 @@ public static class SarawakFieldSceneBuilder
 
         CreateBlock(lab.transform, "GreenLab Foundation", centre + new Vector3(0f, 1f, 0f),
             new Vector3(34f, 2f, 24f), new Color(0.25f, 0.34f, 0.29f));
-        CreateBlock(lab.transform, "GreenLab Glass Research Hall", centre + new Vector3(0f, 7f, 0f),
-            new Vector3(30f, 10f, 20f), new Color(0.36f, 0.67f, 0.57f));
+        BuildGreenLabArchitecture(lab.transform, centre);
         CreateBlock(lab.transform, "GreenLab Living Roof", centre + new Vector3(0f, 12.4f, 0f),
             new Vector3(34f, 0.8f, 24f), new Color(0.16f, 0.34f, 0.20f));
         CreateBlock(lab.transform, "GreenLab Solar Array", centre + new Vector3(-13f, 13.2f, -3f),
             new Vector3(8f, 0.25f, 12f), new Color(0.08f, 0.16f, 0.23f));
-        CreateBlock(lab.transform, "GreenLab Entrance", centre + new Vector3(0f, 2.5f, 12.2f),
-            new Vector3(8f, 5f, 0.5f), new Color(0.65f, 0.83f, 0.76f));
+        CreateBlock(lab.transform, "GreenLab Sliding Glass Door Left", centre + new Vector3(-1.65f, 2.5f, 9.9f),
+            new Vector3(3.1f, 5f, 0.22f), new Color(0.34f, 0.62f, 0.60f));
+        CreateBlock(lab.transform, "GreenLab Sliding Glass Door Right", centre + new Vector3(1.65f, 2.5f, 9.9f),
+            new Vector3(3.1f, 5f, 0.22f), new Color(0.34f, 0.62f, 0.60f));
 
         CreateSign(lab.transform, "GREEN LAB  |  SARAWAK ECO RESEARCH",
             centre + new Vector3(0f, 5.8f, 12.7f), 2.0f, new Color(0.72f, 1f, 0.82f));
@@ -1614,6 +1617,53 @@ public static class SarawakFieldSceneBuilder
             new Color(0.48f, 1f, 0.72f), 7f, 18f);
 
         BuildMicroscopeStation(lab.transform, centre);
+        CreateAreaLight("GreenLab Entrance Warm Exterior Light", centre + new Vector3(0f, 5.2f, 13.4f), new Color(0.78f, 0.88f, 0.76f), 2.8f, 15f);
+        CreateAreaLight("GreenLab East Perimeter Light", centre + new Vector3(16f, 4.2f, 0f), new Color(0.42f, 0.72f, 0.78f), 2.2f, 12f);
+        CreateAreaLight("GreenLab West Perimeter Light", centre + new Vector3(-16f, 4.2f, 0f), new Color(0.42f, 0.72f, 0.78f), 2.2f, 12f);
+    }
+
+    private static void BuildGreenLabArchitecture(Transform parent, Vector3 centre)
+    {
+        // A recognizable research facility: separate structural walls, glazed
+        // observation bays, a clear entrance and an open interior volume.
+        Color wall = new Color(0.72f, 0.79f, 0.73f);
+        Color frame = new Color(0.12f, 0.22f, 0.20f);
+        Color glass = new Color(0.20f, 0.48f, 0.48f);
+
+        CreateBlock(parent, "GreenLab North Structural Wall",
+            centre + new Vector3(0f, 6.4f, -9.5f), new Vector3(30f, 8.8f, 0.8f), wall);
+        CreateBlock(parent, "GreenLab East Structural Wall",
+            centre + new Vector3(14.5f, 6.4f, 0f), new Vector3(0.8f, 8.8f, 20f), wall);
+        CreateBlock(parent, "GreenLab West Structural Wall",
+            centre + new Vector3(-14.5f, 6.4f, 0f), new Vector3(0.8f, 8.8f, 20f), wall);
+        CreateBlock(parent, "GreenLab Front Wing Left",
+            centre + new Vector3(-10.5f, 6.4f, 9.5f), new Vector3(8f, 8.8f, 0.8f), wall);
+        CreateBlock(parent, "GreenLab Front Wing Right",
+            centre + new Vector3(10.5f, 6.4f, 9.5f), new Vector3(8f, 8.8f, 0.8f), wall);
+        CreateBlock(parent, "GreenLab Entrance Header",
+            centre + new Vector3(0f, 10.9f, 9.5f), new Vector3(13f, 1.8f, 0.8f), frame);
+
+        // Tall glazed windows break up the solid wall surfaces and reveal the
+        // illuminated laboratory interior from the forest approach.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int bay = -1; bay <= 1; bay++)
+            {
+                CreateBlock(parent, "GreenLab Observation Window " + side + " " + bay,
+                    centre + new Vector3(side * 14.02f, 7.0f, bay * 5.8f),
+                    new Vector3(0.12f, 4.6f, 4.2f), glass);
+                CreateBlock(parent, "GreenLab Window Mullion " + side + " " + bay,
+                    centre + new Vector3(side * 14.08f, 7.0f, bay * 5.8f),
+                    new Vector3(0.16f, 0.12f, 4.35f), frame);
+            }
+        }
+
+        for (int i = -1; i <= 1; i += 2)
+        {
+            CreateBlock(parent, "GreenLab Entrance Pillar " + i,
+                centre + new Vector3(i * 6.7f, 6.4f, 9.5f),
+                new Vector3(0.55f, 8.8f, 0.9f), frame);
+        }
     }
 
     private static void BuildMicroscopeStation(Transform parent, Vector3 centre)
@@ -2176,11 +2226,13 @@ public static class SarawakFieldSceneBuilder
         // A denser canopy is essential to make the field read as a tropical
         // rainforest rather than an open test terrain. Prefab placement stays
         // deterministic and continues to respect sample, lab and river clearings.
-        for (int i = 0; i < 520; i++)
+        for (int i = 0; i < 1650; i++)
         {
-            float x = Random.Range(-270f, 270f);
-            float z = Random.Range(-270f, 270f);
+            float x = Random.Range(-450f, 450f);
+            float z = Random.Range(-450f, 450f);
             Vector2 candidate = new Vector2(x, z);
+            // Keep generated foliage on the raised island interior, away from the tidal shelf.
+            if (candidate.magnitude > 420f) continue;
             // Keep the research camp, river channel and sample approaches open.
             if (Mathf.Abs(x) < 30f && z > -5f && z < 75f) continue;
             float riverDistance = DistanceToRiver(candidate);
@@ -2659,9 +2711,15 @@ public static class SarawakFieldSceneBuilder
 
         SarawakEnvironmentDirector environment = sun.AddComponent<SarawakEnvironmentDirector>();
         environment.startingHour = 8.5f;
-        environment.fullDayDurationSeconds = 1200f;
+        environment.fullDayDurationSeconds = 1800f;
         environment.timeFlows = true;
         environment.startWithMist = false;
+
+        GameObject previousNightSky = GameObject.Find("Sarawak Night Sky System");
+        if (previousNightSky != null) Object.DestroyImmediate(previousNightSky);
+        GameObject nightSkyObject = new GameObject("Sarawak Night Sky System");
+        SarawakNightSky nightSky = nightSkyObject.AddComponent<SarawakNightSky>();
+        nightSky.environment = environment;
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
         RenderSettings.ambientSkyColor = new Color(0.48f, 0.59f, 0.57f);
