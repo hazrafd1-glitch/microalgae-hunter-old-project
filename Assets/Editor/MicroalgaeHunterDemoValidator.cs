@@ -182,9 +182,39 @@ public static class MicroalgaeHunterDemoValidator
         Check(missingScripts == 0, "Sarawak field scene has no missing script components (" + missingScripts + ")",
             errors, passed);
 
-        int samples = Object.FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None).Length;
+        CollectAlgae[] fieldSamples = Object.FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None);
+        int samples = fieldSamples.Length;
         Check(samples >= 3, "At least three collectible microalgae samples exist (" + samples + ")",
             errors, passed);
+
+        HashSet<string> sampleHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        bool samplesHaveLearningGuidance = samples > 0;
+        foreach (CollectAlgae sample in fieldSamples)
+        {
+            if (sample == null)
+            {
+                samplesHaveLearningGuidance = false;
+                continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(sample.habitatType))
+                sampleHabitats.Add(sample.habitatType.Trim());
+
+            if (string.IsNullOrWhiteSpace(sample.sampleName) ||
+                string.IsNullOrWhiteSpace(sample.habitatClue) ||
+                string.IsNullOrWhiteSpace(sample.learningNote) ||
+                string.IsNullOrWhiteSpace(sample.fieldMorphologyClue) ||
+                string.IsNullOrWhiteSpace(sample.microscopyTask))
+                samplesHaveLearningGuidance = false;
+        }
+
+        Check(sampleHabitats.Count >= 3,
+            "Field samples cover at least three distinct habitats for GREEN LAB progression (" +
+            sampleHabitats.Count + ")", errors, passed);
+        Check(samplesHaveLearningGuidance,
+            "Every field sample has a name, habitat clue, learning note and microscopy guidance",
+            errors, passed);
+
         Check(Object.FindFirstObjectByType<MicroscopeStation>() != null,
             "GREEN LAB microscope station exists", errors, passed);
         Check(Object.FindFirstObjectByType<SarawakFieldCoordinator>() != null,
