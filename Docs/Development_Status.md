@@ -978,3 +978,7 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 ## Four-tool equipment preflight
 - The demo validator now checks the player-owned equipment holder for all four required tools: water-sampling bottle, plankton net, bio-scanner and water-quality meter. It also verifies the scanner pulse component is attached to that holder.
 - This catches incomplete authored holders before Play Mode instead of relying only on the empty-holder runtime fallback.
+
+## Targeted sample interaction
+
+Field specimen interaction now uses a short centre-screen camera raycast rather than selecting whichever specimen happens to be nearest to the player. The E prompt and fallback prompt appear only when the reticle is on that specimen within its interaction range. This reduces accidental sample-card opening when the player is trying to use a nearby BLACKWATER door, rescue a researcher, or operate the GREEN LAB station. The other interactables retain their own targeted raycast checks. Source-level checks are recorded; Unity Play Mode still needs to confirm the authored sample colliders are raycastable.
