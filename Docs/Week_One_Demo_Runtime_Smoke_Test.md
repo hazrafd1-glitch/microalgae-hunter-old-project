@@ -705,3 +705,14 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Confirm security drones do not relay or receive human radio alerts.
 - [ ] Confirm incapacitated, disrupted, resolved and freshly reset guards do not retain stale radio-alert state.
 - [ ] Confirm the HUD shows `RADIO ALERT • INVESTIGATING LAST KNOWN POSITION` only while a received alert is being investigated.
+
+
+## River-trail wayfinding and Editor preview
+
+- [ ] After building SarawakFieldScene, run `Microalgae Hunter > Preview > Open Sarawak Field Scene`; confirm the existing scene opens without triggering a rebuild or replacement confirmation.
+- [ ] Confirm the Scene view frames the terrain from an elevated oblique angle and the Terrain object is selected.
+- [ ] Confirm the generated `Borneo Expedition Trail Signage` root contains three boards: FIELD SURVEY 01, FIELD SURVEY 02 and ESTUARY RESEARCH.
+- [ ] Inspect each board from the riverbank trail; confirm lettering faces the approach, remains readable at normal gameplay distance and does not obstruct the trail or river.
+- [ ] Rebuild the field scene twice; confirm the signage root is replaced rather than duplicated.
+- [ ] Enter Play Mode and check that all posts and boards sit on the terrain, have no floating gaps and do not block the player's route.
+- [ ] Confirm the signs are supplementary landmarks and do not replace or conflict with the live objective HUD and gold waypoint.
