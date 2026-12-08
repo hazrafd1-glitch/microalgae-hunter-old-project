@@ -47,6 +47,7 @@ public static class SarawakFieldSceneBuilder
         scene.name = "SarawakFieldScene";
 
         BuildTerrain();
+        BuildSurroundingOcean();
         // Apply the rainforest ground texture and visible forest ridges during initial generation.
         // This prevents a newly built scene from keeping Unity's default checkerboard terrain.
         Terrain generatedTerrain = Object.FindAnyObjectByType<Terrain>();
@@ -163,6 +164,7 @@ public static class SarawakFieldSceneBuilder
             return;
 
         ApplySarawakTerrainLook(terrain, true);
+        BuildSurroundingOcean();
         ScatterVegetation();
         BuildForestTrail();
         BuildExpeditionTrailSignage();
@@ -181,11 +183,45 @@ public static class SarawakFieldSceneBuilder
             "OK");
     }
 
+    private static void BuildSurroundingOcean()
+    {
+        GameObject previousOcean = GameObject.Find("Borneo Island - Surrounding Ocean");
+        if (previousOcean != null) Object.DestroyImmediate(previousOcean);
+
+        GameObject ocean = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ocean.name = "Borneo Island - Surrounding Ocean";
+        ocean.transform.position = Vector3.zero;
+        ocean.transform.localScale = new Vector3(500f, 1f, 500f);
+
+        // The ocean is scenery, not a walkable floor. Removing the primitive
+        // collider prevents the player from standing on the water surface.
+        Collider oceanCollider = ocean.GetComponent<Collider>();
+        if (oceanCollider != null) Object.DestroyImmediate(oceanCollider);
+
+        Material oceanMaterial = new Material(FindCompatibleShader());
+        oceanMaterial.name = "Borneo Island Deep Tropical Ocean";
+        Color seaColor = new Color(0.018f, 0.16f, 0.21f, 1f);
+        oceanMaterial.color = seaColor;
+        if (oceanMaterial.HasProperty("_BaseColor"))
+            oceanMaterial.SetColor("_BaseColor", seaColor);
+        if (oceanMaterial.HasProperty("_Color"))
+            oceanMaterial.SetColor("_Color", seaColor);
+        if (oceanMaterial.HasProperty("_Smoothness"))
+            oceanMaterial.SetFloat("_Smoothness", 0.82f);
+        if (oceanMaterial.HasProperty("_Metallic"))
+            oceanMaterial.SetFloat("_Metallic", 0.12f);
+
+        ocean.GetComponent<Renderer>().sharedMaterial =
+            SaveMaterialAsset(oceanMaterial, "BorneoIslandOcean.mat");
+    }
+
     private static void BuildTerrain()
     {
         TerrainData data = new TerrainData();
         data.heightmapResolution = 257;
-        data.size = new Vector3(600f, 55f, 600f);
+        // An 800 m terrain footprint gives the island a natural circular coastline
+        // with a broad ocean margin, instead of exposing the square terrain edge.
+        data.size = new Vector3(800f, 55f, 800f);
 
         int resolution = data.heightmapResolution;
         float[,] heights = new float[resolution, resolution];
@@ -199,18 +235,26 @@ public static class SarawakFieldSceneBuilder
                 float detail = Mathf.PerlinNoise(nx * 11f, nz * 11f) * 0.018f;
                 float edge = Mathf.Min(nx, 1f - nx, nz, 1f - nz);
 
-                // Carve a shallow, continuous river channel into the terrain itself.
-                // This gives the water a natural bank instead of making it look like
-                // a flat blue strip hovering above the checkerboard terrain.
+                // The playable land is an irregular tropical island, not a square
+                // terrain slab. A low-frequency noise field breaks the coastline
+                // into coves and headlands; the outer shelf falls below sea level.
                 float worldX = nx * data.size.x - data.size.x * 0.5f;
                 float worldZ = nz * data.size.z - data.size.z * 0.5f;
+                float coastNoise = (Mathf.PerlinNoise(
+                    worldX * 0.0105f + 31f, worldZ * 0.0105f + 17f) - 0.5f) * 22f;
+                float coastDistance = new Vector2(worldX, worldZ).magnitude + coastNoise;
+                float islandMask = 1f - Mathf.SmoothStep(286f, 348f, coastDistance);
+
+                // Carve a shallow, continuous river channel into the land itself.
                 float riverDistance = DistanceToRiver(new Vector2(worldX, worldZ));
                 float channel = 1f - Mathf.SmoothStep(8f, 23f, riverDistance);
                 float riverCut = channel * 0.022f;
 
-                heights[z, x] = Mathf.Clamp(
-                    broad + detail + Mathf.Clamp01(edge * 5f) * 0.045f - riverCut,
-                    0f, 0.20f);
+                // Raise the island's interior above sea level while allowing its
+                // irregular coastal shelf to descend beneath the surrounding ocean.
+                float interior = 0.125f + broad + detail +
+                    Mathf.Clamp01(edge * 5f) * 0.045f - riverCut;
+                heights[z, x] = Mathf.Clamp(interior * islandMask, 0f, 0.32f);
             }
         }
         data.SetHeights(0, 0, heights);
@@ -231,7 +275,8 @@ public static class SarawakFieldSceneBuilder
         }
         Terrain terrain = Terrain.CreateTerrainGameObject(data).GetComponent<Terrain>();
         terrain.name = "Sarawak Rainforest Terrain";
-        terrain.transform.position = new Vector3(-300f, 0f, -300f);
+        // Lower the terrain datum so the outer island shelf can sit below sea level.
+        terrain.transform.position = new Vector3(-400f, -5f, -400f);
         terrain.drawInstanced = true;
         terrain.heightmapPixelError = 8f;
         terrain.basemapDistance = 1000f;
