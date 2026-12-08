@@ -167,6 +167,7 @@ public static class SarawakFieldSceneBuilder
 
         ApplySarawakTerrainLook(terrain, true);
         BuildSurroundingOcean();
+        BuildResearchCamp();
         ScatterVegetation();
         BuildForestTrail();
         BuildExpeditionTrailSignage();
