@@ -90,7 +90,7 @@ public class BlackwaterFacilityDoor : MonoBehaviour
 
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         showInteractionPrompt =
-            Physics.Raycast(ray, out RaycastHit hit, 4f) &&
+            Physics.Raycast(ray, out RaycastHit hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) &&
             hit.collider.GetComponentInParent<BlackwaterFacilityDoor>() == this;
 
         if (!showInteractionPrompt || !InteractPressed()) return;
