@@ -524,3 +524,7 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - If SarawakFieldScene is already active, the validator reuses it. It does not load a duplicate copy of the active scene, and any temporary validation scene is closed after the checks.
 - Confirm the Unity Console report includes both Main Menu checks and field checks before starting the manual Play Mode tests below.
 - Structural preflight does not replace manual checks for movement, camera look, sample collection, microscope analysis, vehicle boarding, door access, BLACKWATER encounters, researcher rescue, final review, pause/recovery, or Windows player launch.
+
+## Four-tool research kit check
+- In the Unity Console preflight, confirm the equipment holder reports all four tools: Water_Sampling_Bottle, Plankton_Net, Microalgae_Scanner and Water_Quality_Meter.
+- Confirm the Bio-scanner pulse controller is attached to the same player equipment holder. If this check fails, fix the authored holder before running the field interaction tests.
