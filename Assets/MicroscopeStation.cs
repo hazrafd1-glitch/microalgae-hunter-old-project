@@ -273,19 +273,43 @@ public class MicroscopeStation : MonoBehaviour
             try
             {
                 AnalysedRecordSave save = JsonUtility.FromJson<AnalysedRecordSave>(json);
-                if (save != null && save.records != null)
-                {
-                    string[] collected = CollectAlgae.GetCollectedSampleRecords();
-                    foreach (string record in save.records)
-                        if (!string.IsNullOrEmpty(record) && System.Array.IndexOf(collected, record) >= 0)
-                            analysedRecords.Add(record);
-                }
+                if (save == null || save.records == null)
+                    throw new System.FormatException("The saved slide-review record list is missing or invalid.");
+
+                string[] collected = CollectAlgae.GetCollectedSampleRecords();
+                foreach (string record in save.records)
+                    if (!string.IsNullOrEmpty(record) && System.Array.IndexOf(collected, record) >= 0)
+                        analysedRecords.Add(record);
             }
             catch (System.Exception exception)
             {
-                Debug.LogWarning("Campaign slide-review save could not be read. Slide reviews will be rebuilt from valid progress; the original saved value is left untouched. " + exception.Message);
+                PreserveDamagedAnalysisSave(json, exception.Message);
             }
         }
+    }
+
+    /// <summary>
+    /// Preserve a damaged GREEN LAB review archive before replacing it with a valid,
+    /// empty archive. The first recovery copy is retained for manual diagnosis.
+    /// </summary>
+    private static void PreserveDamagedAnalysisSave(string originalJson, string reason)
+    {
+        const string recoveryKey = CampaignSavePrefix + "analysedRecords.recovery_backup";
+        if (!PlayerPrefs.HasKey(recoveryKey) ||
+            string.IsNullOrWhiteSpace(PlayerPrefs.GetString(recoveryKey, "")))
+        {
+            PlayerPrefs.SetString(recoveryKey, originalJson ?? "");
+        }
+
+        analysedRecords.Clear();
+        AnalysedRecordSave cleanSave = new AnalysedRecordSave
+        {
+            records = new string[0]
+        };
+        PlayerPrefs.SetString(CampaignSavePrefix + "analysedRecords", JsonUtility.ToJson(cleanSave));
+        PlayerPrefs.Save();
+        Debug.LogWarning("GREEN LAB slide-review data was damaged. The original value was preserved at '" +
+            recoveryKey + "' and the active review archive was safely reset. " + reason);
     }
 
     /// <summary>
