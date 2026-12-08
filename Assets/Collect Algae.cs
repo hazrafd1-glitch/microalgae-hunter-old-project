@@ -745,6 +745,21 @@ public class CollectAlgae : MonoBehaviour
         Cursor.visible = true;
     }
 
+    // Escape dismisses the review without collecting the specimen or recording a measurement.
+    private void CancelInfoCard()
+    {
+        if (activeReader != this) return;
+
+        if (infoCardUI != null) infoCardUI.SetActive(false);
+        activeReader = null;
+        measurementOnly = false;
+        latestCollectionMessage = "FIELD REVIEW CANCELLED — NO SAMPLE OR MEASUREMENT RECORDED";
+        latestCollectionMessageTime = Time.unscaledTime;
+        Time.timeScale = previousTimeScale;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
+    }
+
     // The bio-scanner provides a preliminary field observation; it never confirms species identity.
     public void DisplayScannerObservation()
     {
