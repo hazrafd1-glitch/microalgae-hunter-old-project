@@ -1077,3 +1077,6 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Tuned directional sunlight toward a warmer tropical morning, reduced ambient intensity slightly to retain shadow shape, increased reflection intensity and adjusted exponential mist density for more atmospheric depth.
 - The terrain and lighting values are authored in the field-scene builder; existing generated scenes must be rebuilt outside Play Mode to receive the changes.
 - Source checks confirm the intended values and that the river cut remains in the height calculation. Visual appearance, terrain walkability, facility clearings, shadows and performance still require Unity review.
+
+
+- Navigation usability pass: the objective checklist now opens on demand with F1 instead of occupying the screen immediately, leaving the compact field map and live compass as the default navigation layer. World-map markers are clamped to the map frame and marked when their real position falls beyond the displayed boundary, preventing off-screen markers when the player moves outside the nominal map extent. Source-level change only; confirm readability and marker behaviour in Unity Play Mode.
