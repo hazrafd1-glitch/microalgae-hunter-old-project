@@ -83,6 +83,45 @@ public static class SarawakFieldSceneBuilder
             "OK");
     }
 
+    [MenuItem("Microalgae Hunter/Preview/Open Sarawak Field Scene")]
+    public static void OpenSarawakFieldScenePreview()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before opening the field-scene preview.", "OK");
+            return;
+        }
+
+        if (!File.Exists(ScenePath))
+        {
+            EditorUtility.DisplayDialog("Field Scene Not Found",
+                "Build the scene first using Microalgae Hunter > Build > Build Complete Playable Demo, or Microalgae Hunter > Environment > Build Sarawak Field Scene.",
+                "OK");
+            return;
+        }
+
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null || terrain.terrainData == null)
+        {
+            EditorUtility.DisplayDialog("Preview Could Not Be Framed",
+                "The field scene opened, but no Terrain was found to frame in the Scene view.", "OK");
+            return;
+        }
+
+        SceneView view = SceneView.lastActiveSceneView;
+        if (view == null) view = EditorWindow.GetWindow<SceneView>();
+        Vector3 centre = terrain.transform.position + terrain.terrainData.size * 0.5f;
+        view.pivot = centre;
+        view.rotation = Quaternion.Euler(38f, -35f, 0f);
+        view.size = Mathf.Max(terrain.terrainData.size.x, terrain.terrainData.size.z) * 0.72f;
+        view.orthographic = false;
+        view.Repaint();
+        Selection.activeObject = terrain.gameObject;
+        Debug.Log("Microalgae Hunter: Sarawak field scene opened and framed for visual inspection. This is an Editor Scene view, not a Play Mode test.");
+    }
+
     private static void BuildTerrain()
     {
         TerrainData data = new TerrainData();
