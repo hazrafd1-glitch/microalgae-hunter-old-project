@@ -968,3 +968,9 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - The quick-start workflow now checks explicit completion flags from the field-scene builder, gameplay setup and Main Menu builder. Cancelling any nested confirmation stops the workflow instead of treating an older scene or existing player as proof that the step succeeded.
 - Rebuilding an existing Sarawak field scene now displays an explicit replacement warning before generation begins.
 - The builder completion flags are set only after each step saves its scene or updates Build Settings successfully. These are source-level safeguards; verify the confirmation paths and generated scenes in Unity Editor.
+
+## Menu-first demo preflight
+
+- The playable-demo validator now opens SarawakFieldScene additively when MainMenu is active, so the standard quick-start workflow checks both the menu and field scene without requiring a manual scene switch.
+- Field camera validation is scoped to the player hierarchy, avoiding false results when the menu and field scenes are loaded together.
+- The temporary field scene is closed after the structural check; this remains an Editor preflight, not a substitute for Play Mode testing.
