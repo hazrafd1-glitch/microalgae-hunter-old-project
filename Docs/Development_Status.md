@@ -1052,3 +1052,13 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Reduced the generated first-person research kit presentation scale to keep the tools from dominating the view.
 - Source-level changes only. The updated map, movement feel, HUD overlap and tool framing must be checked in Unity Play Mode on the user's machine.
 - Important art limitation: the current repository does not yet contain finished realistic 3D character models or portrait artwork for Dr. Z, Dr. Ren, Dr. Aya and Dr. Sfiso. The menu now exposes the selected identity, but realistic face previews and a cinematic environment rebuild remain separate art-production work; no placeholder is being represented as a finished character model.
+
+
+## Play Mode-safe editor generation and faster mouse controls
+
+- Added explicit Play Mode guards to the Sarawak field-scene generator, MainMenu scene builder and gameplay setup command. Direct use of these menu commands now stops with a clear dialog before calling Editor-only scene APIs, avoiding the `EditorSceneManager.NewScene` exception seen when generation is attempted while Play Mode is active.
+- Increased default field movement speed from 6.5 to 8.0 and sprint speed from 11.5 to 14.5.
+- Increased default mouse look sensitivity from 0.12 to 0.20.
+- Right Mouse Button now also holds sprint, alongside Shift. Left Mouse Button remains the scanner pulse input.
+- The character roster still has no authored 3D face/body models or portrait assets in this change. The current generated field scene remains a first-person prototype; this commit does not claim a third-person cinematic upgrade or finished visual environment.
+- Static source checks passed 8/8 for the guards and input defaults. Unity compilation, Play Mode, camera feel, and frame-rate behaviour still require a local Editor test.
