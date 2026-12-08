@@ -686,3 +686,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Confirm the current objective and gold waypoint agree at each stage: specimen collection, GREEN LAB slide review, BLACKWATER evidence, researcher rescue, debrief and final encounter.
 - Confirm J (Field Journal) and K (Species Codex) remain optional reference screens and are not required merely to navigate the main mission.
 - Check the interface at 1280x720 and 1920x1080, including expanded map mode.
+
+
+## Distinct-habitat waypoint routing
+
+- Begin a fresh expedition and collect a specimen from one habitat.
+- Confirm the gold waypoint prefers an uncollected specimen in a different habitat, even when a closer uncollected specimen exists in the already-recorded habitat.
+- Repeat until three distinct habitats are represented; confirm the waypoint then switches to GREEN LAB for microscope review.
+- Confirm habitat matching is case-insensitive and ignores surrounding whitespace in saved habitat labels.
+- If no uncollected specimen exists in a new habitat, confirm the map still provides a sensible fallback field-site marker rather than hiding navigation entirely.
