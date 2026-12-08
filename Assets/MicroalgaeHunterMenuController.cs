@@ -145,7 +145,17 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
     private void DrawMainMenu()
     {
         GUILayout.Label("Explore living waters. Discover the microscopic world.", bodyStyle);
-        GUILayout.Space(20f);
+        GUILayout.Space(10f);
+
+        // Keep the selected researcher visible on the title screen so the avatar
+        // choice is part of the player's identity, not hidden in a submenu.
+        GUILayout.BeginVertical(panelStyle);
+        GUILayout.Label("ACTIVE RESEARCHER", headingStyle);
+        GUILayout.Label(CharacterNames[selectedCharacterIndex], titleStyle);
+        GUILayout.Label(CharacterRoles[selectedCharacterIndex] + "  •  " + CharacterDescriptions[selectedCharacterIndex], bodyStyle);
+        GUILayout.Label("Dr. Z remains the central protagonist of the campaign.", bodyStyle);
+        GUILayout.EndVertical();
+        GUILayout.Space(14f);
 
         if (GUILayout.Button("ENTER FIELD", buttonStyle))
             LoadFieldScene();
@@ -190,14 +200,17 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
         if (showControls)
         {
             GUILayout.Space(10f);
-            GUILayout.Label("PC CONTROLS", headingStyle);
-            GUILayout.Label("W A S D — Move     •     Mouse — Look\nSPACE — Jump     •     SHIFT — Sprint\n1 — Water Bottle     •     2 — Plankton Net\n3 — Bio-Scanner     •     4 — Water-Quality Meter     •     Q — Cycle tools\nE — Interact / collect samples\nJ — Field Journal     •     K — Species Codex     •     F1 — Objective checklist\nR — Recover to safe ground     •     ESC — Pause / menu", bodyStyle);
+            GUILayout.Label("MOVEMENT & CAMERA", headingStyle);
+            GUILayout.Label("W A S D — Move     •     Mouse — Look / aim camera\nSHIFT — Sprint     •     SPACE — Jump     •     R — Recover to safe ground\nMouse controls camera direction; use WASD to move.", bodyStyle);
             GUILayout.Space(8f);
-            GUILayout.Label("USE THE RIGHT RESEARCH TOOL", headingStyle);
-            GUILayout.Label("Water bottle / plankton net: collect field samples.\nBio-scanner: record a screening observation; when selected, F or Left Click sends a brief non-lethal pulse to disrupt BLACKWATER security.\nWater-quality meter: record an illustrative water reading; it does not collect a specimen.", bodyStyle);
+            GUILayout.Label("RESEARCH EQUIPMENT", headingStyle);
+            GUILayout.Label("1 — Water Bottle     •     2 — Plankton Net\n3 — Bio-Scanner     •     4 — Water-Quality Meter     •     Q — Cycle tools\nAim at a sample or object and press E. Bottle / net collect specimens; meter records water conditions; scanner records observations and can briefly disrupt BLACKWATER security non-lethally with Left Click or F.", bodyStyle);
             GUILayout.Space(8f);
-            GUILayout.Label("FIELD ACTIVITIES", headingStyle);
-            GUILayout.Label("G — Enter / exit the 4x4 or river skiff     •     M — World Map\nT — Clear / mist weather     •     V — Record wildlife observation\nAt Coordinator Nara: E — Talk     •     7 — Wildlife survey     •     8 — Sample contract     •     C — Claim rewards\nWildlife observations are optional. No science background is needed; follow the on-screen objective tracker.", bodyStyle);
+            GUILayout.Label("NAVIGATION & FIELD ACTIVITIES", headingStyle);
+            GUILayout.Label("M — World Map     •     F1 — Objective checklist\nJ — Field Journal     •     K — Species Codex\nG — Enter / exit 4x4 or river skiff     •     T — Weather     •     V — Wildlife observation\nAt Coordinator Nara: E — Talk     •     7 — Wildlife survey     •     8 — Sample contract     •     C — Claim rewards\nFollow the next-objective compass and gold map waypoint. Wildlife observation is optional.", bodyStyle);
+            GUILayout.Space(8f);
+            GUILayout.Label("VEHICLES & SAFETY", headingStyle);
+            GUILayout.Label("4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake. River skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look. BLACKWATER encounters use non-lethal capture, disable and rescue actions.", bodyStyle);
         }
 
         if (confirmNewExpedition && !showCharacterSelect && !showControls)
