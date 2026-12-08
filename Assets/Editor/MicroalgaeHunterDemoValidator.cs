@@ -252,11 +252,37 @@ public static class MicroalgaeHunterDemoValidator
         Check(allThreatsHaveSearchAndAvoidance,
             "BLACKWATER threats have patrol, obstacle steering and last-known-position search settings", errors, passed);
 
-        WeaponSwitch equipment = Object.FindFirstObjectByType<WeaponSwitch>();
+        WeaponSwitch equipment = player != null ? player.GetComponentInChildren<WeaponSwitch>(true) : null;
         Check(equipment != null, "Player research-equipment holder exists", errors, passed);
         if (equipment != null)
+        {
             Check(equipment.GetComponent<GunShoot>() != null,
                 "Bio-scanner pulse controller is attached to the equipment holder", errors, passed);
+
+            string[] requiredTools = {
+                "Water_Sampling_Bottle", "Plankton_Net",
+                "Microalgae_Scanner", "Water_Quality_Meter"
+            };
+            HashSet<string> availableTools = new HashSet<string>();
+            for (int i = 0; i < equipment.transform.childCount; i++)
+            {
+                Transform child = equipment.transform.GetChild(i);
+                if (child != null && !string.IsNullOrWhiteSpace(child.name))
+                    availableTools.Add(child.name.Trim());
+            }
+
+            bool allToolsPresent = true;
+            foreach (string toolName in requiredTools)
+                if (!availableTools.Contains(toolName))
+                    allToolsPresent = false;
+
+            Check(allToolsPresent,
+                "All four field tools are authored on the equipment holder (bottle, net, scanner, meter)",
+                errors, passed);
+            Check(equipment.transform.childCount >= requiredTools.Length,
+                "Equipment holder has four selectable tool objects (" +
+                equipment.transform.childCount + ")", errors, passed);
+        }
 
         Check(Object.FindFirstObjectByType<BlackwaterEvidenceTerminal>() != null,
             "BLACKWATER evidence terminal exists", errors, passed);
