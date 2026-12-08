@@ -654,3 +654,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 4. Hold either Shift or Right Mouse Button while moving. Both must activate sprint; releasing both must return to walk speed.
 5. Move the mouse to check camera response at the updated default sensitivity (0.20). Left Mouse Button must remain available for the scanner pulse.
 6. Confirm no new compile errors appear. These source-level changes have not yet been runtime-tested in Unity.
+
+
+## Authored riverbank dressing check
+
+- [ ] Outside Play Mode, run the complete demo builder and confirm the generated field scene contains a Sarawak Riverbank Rock Prefabs root.
+- [ ] Confirm the riverbank instances use the existing Oasis rock mesh prefabs, sit on terrain rather than floating, and do not obstruct the waterway, trail, bridge, samples, research camp or laboratory entrances.
+- [ ] Walk the riverbank in Play Mode and check collision behaviour and frame rate. Rebuilding the scene should replace the dedicated rock root rather than duplicate it.
+- [ ] This is a source/editor-scene-generation change; visual quality and runtime performance are not verified until checked in Unity.
