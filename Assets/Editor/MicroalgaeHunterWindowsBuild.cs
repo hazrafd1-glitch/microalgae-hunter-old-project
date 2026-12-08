@@ -129,7 +129,7 @@ public static class MicroalgaeHunterWindowsBuild
             "G: board / exit the 4x4 or river skiff | M: world map | T: weather | V: observe wildlife\n" +
             "At Coordinator Nara: E talk | 7 accept optional wildlife survey | 8 accept sample contract | C claim rewards\n" +
             "4x4: W/S drive, A/D steer, Space brake | River skiff: W/S move, A/D steer\n\n" +
-            "RESEARCH TOOLS\n"
+            "RESEARCH TOOLS\n" +
             "Water bottle and plankton net collect samples. The bio-scanner records observations\n" +
             "and can briefly disrupt BLACKWATER security non-lethally. The water-quality meter\n" +
             "records illustrative in-game readings; it does not collect specimens.\n\n" +
