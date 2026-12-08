@@ -107,7 +107,7 @@ public class BlackwaterDirectorEncounter : MonoBehaviour
         if (playerCamera == null) return;
 
         Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        showPrompt = Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
+        showPrompt = Physics.Raycast(ray, out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) &&
             hit.collider.GetComponentInParent<BlackwaterDirectorEncounter>() == this;
 
         if (showPrompt && InteractPressed())
