@@ -2262,7 +2262,11 @@ public static class SarawakFieldSceneBuilder
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/BushGroup_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/GrassGroup_Prefab.prefab",
             "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/LongGrassGroup_Prefab.prefab",
-            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/PalmBushGrou_Prefab.prefab"
+            "Assets/Scenes/Oasis/Art/Vegetation/Prefabs/Groups/PalmBushGrou_Prefab.prefab",
+            // Existing tropical bamboo assets add a distinct vertical understory
+            // and clustered foliage silhouette beyond the palm-heavy baseline.
+            "Assets/Scenes/Garden/Art/Vegetation/Prefabs/Bamboo_Group.prefab",
+            "Assets/Scenes/Garden/Art/Vegetation/Prefabs/Bamboo_Seedling.prefab"
         };
 
         GameObject[] prefabs = new GameObject[prefabPaths.Length];
@@ -2312,9 +2316,22 @@ public static class SarawakFieldSceneBuilder
             // weighted toward the forest interior to keep the waterway readable.
             int index;
             if (riverDistance < 65f)
-                index = Random.value < 0.12f ? Random.Range(0, 6) : Random.Range(6, 10);
+            {
+                // Keep the water edge readable: low plants dominate, with occasional
+                // palms and compact bamboo clusters set farther back from the bank.
+                float roll = Random.value;
+                index = roll < 0.08f ? Random.Range(0, 6) :
+                    roll < 0.16f ? 10 : Random.Range(6, 10);
+            }
             else
-                index = Random.value < 0.28f ? Random.Range(0, 6) : Random.Range(6, 10);
+            {
+                // Mix palms, bamboo groves and existing shrubs for a less repetitive
+                // tropical understory. Bamboo seedlings fill smaller gaps naturally.
+                float roll = Random.value;
+                index = roll < 0.22f ? Random.Range(0, 6) :
+                    roll < 0.34f ? 10 :
+                    roll < 0.40f ? 11 : Random.Range(6, 10);
+            }
             if (prefabs[index] == null) continue;
 
             Vector3 position = new Vector3(x, 0f, z);
@@ -2324,7 +2341,9 @@ public static class SarawakFieldSceneBuilder
             instance.transform.SetParent(root.transform);
             instance.transform.position = position;
             instance.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-            float scale = index <= 5 ? Random.Range(1.05f, 1.85f) : Random.Range(1.0f, 1.65f);
+            float scale = index <= 5 ? Random.Range(1.05f, 1.85f) :
+                index == 10 ? Random.Range(0.85f, 1.25f) :
+                index == 11 ? Random.Range(0.8f, 1.25f) : Random.Range(1.0f, 1.65f);
             instance.transform.localScale *= scale;
             placed++;
         }
