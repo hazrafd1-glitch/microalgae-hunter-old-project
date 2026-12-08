@@ -250,8 +250,11 @@ public static class SarawakFieldSceneBuilder
 
                 // Carve a shallow, continuous river channel into the land itself.
                 float riverDistance = DistanceToRiver(new Vector2(worldX, worldZ));
-                float channel = 1f - Mathf.SmoothStep(8f, 23f, riverDistance);
-                float riverCut = channel * 0.022f;
+                // A real river corridor needs a readable bank and a bed below the
+                // surrounding floodplain. The deeper cut prevents the player from
+                // appearing to walk on the water surface when standing on the bed.
+                float channel = 1f - Mathf.SmoothStep(10f, 38f, riverDistance);
+                float riverCut = channel * 0.045f;
 
                 // Raise the island's interior above sea level while allowing its
                 // irregular coastal shelf to descend beneath the surrounding ocean.
@@ -522,14 +525,18 @@ public static class SarawakFieldSceneBuilder
             new Vector3(72f, 0f, 184f),
             new Vector3(148f, 0f, 218f),
             new Vector3(232f, 0f, 252f),
-            new Vector3(292f, 0f, 278f)
+            new Vector3(292f, 0f, 278f),
+            new Vector3(362f, 0f, 306f),
+            new Vector3(438f, 0f, 330f)
         };
     }
 
     private static float GetRiverHalfWidth(float progress)
     {
         // A modest upper reach widens into a broad lower river near the estuary.
-        return Mathf.Lerp(7.5f, 17f, Mathf.SmoothStep(0f, 1f, progress));
+        // The upper reach stays relatively narrow; the lower river opens into
+        // a broad estuary with tidal flats before joining the surrounding sea.
+        return Mathf.Lerp(8f, 36f, Mathf.SmoothStep(0f, 1f, progress));
     }
 
     private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
@@ -559,8 +566,8 @@ public static class SarawakFieldSceneBuilder
                 float worldZ = terrain.transform.position.z +
                     (float)z / (resolution - 1) * data.size.z;
                 float distance = DistanceToRiver(new Vector2(worldX, worldZ));
-                float channel = 1f - Mathf.SmoothStep(8f, 23f, distance);
-                heights[z, x] = Mathf.Clamp01(heights[z, x] - channel * 0.022f);
+                float channel = 1f - Mathf.SmoothStep(10f, 38f, distance);
+                heights[z, x] = Mathf.Clamp01(heights[z, x] - channel * 0.045f);
             }
         }
 
@@ -669,6 +676,7 @@ public static class SarawakFieldSceneBuilder
         samples.Add(control[control.Length - 1]);
 
         const float waterLift = 0.16f;
+        const float estuarySeaLevel = 0.12f;
         Vector3[] vertices = new Vector3[samples.Count * 3];
         Vector2[] uvs = new Vector2[vertices.Length];
         int[] triangles = new int[(samples.Count - 1) * 12];
@@ -688,9 +696,14 @@ public static class SarawakFieldSceneBuilder
             Vector3 left = centre + side * (riverWidth * 0.5f);
             Vector3 right = centre - side * (riverWidth * 0.5f);
 
-            left.y = terrain.SampleHeight(left) + terrain.transform.position.y + waterLift;
-            centre.y = terrain.SampleHeight(centre) + terrain.transform.position.y + waterLift;
-            right.y = terrain.SampleHeight(right) + terrain.transform.position.y + waterLift;
+            float progress = i / (float)(samples.Count - 1);
+            float mouthBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.90f, 1f, progress));
+            left.y = Mathf.Lerp(terrain.SampleHeight(left) + terrain.transform.position.y + waterLift,
+                estuarySeaLevel, mouthBlend);
+            centre.y = Mathf.Lerp(terrain.SampleHeight(centre) + terrain.transform.position.y + waterLift,
+                estuarySeaLevel, mouthBlend);
+            right.y = Mathf.Lerp(terrain.SampleHeight(right) + terrain.transform.position.y + waterLift,
+                estuarySeaLevel, mouthBlend);
 
             int v = i * 3;
             vertices[v] = left;
