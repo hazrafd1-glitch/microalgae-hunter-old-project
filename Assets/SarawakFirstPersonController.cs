@@ -11,8 +11,8 @@ using UnityEngine.InputSystem;
 public class SarawakFirstPersonController : MonoBehaviour
 {
     [Header("Movement")]
-    [Min(0.1f)] public float walkSpeed = 6.5f;
-    [Min(0.1f)] public float sprintSpeed = 11.5f;
+    [Min(0.1f)] public float walkSpeed = 8f;
+    [Min(0.1f)] public float sprintSpeed = 14.5f;
     [Min(0.1f)] public float jumpHeight = 1.6f;
     [Min(0.1f)] public float gravity = 22f;
 
@@ -22,7 +22,7 @@ public class SarawakFirstPersonController : MonoBehaviour
     [Header("Playable Character Visuals")]
     [Tooltip("Optional parent containing child objects named DrZ, DrRen, DrAya and DrSfiso.")]
     public Transform characterVisualRoot;
-    [Min(10f)] public float mouseSensitivity = 0.12f;
+    [Min(0.01f)] public float mouseSensitivity = 0.20f;
     [Range(45f, 89f)] public float verticalLimit = 82f;
 
     private CharacterController characterController;
@@ -258,10 +258,13 @@ public class SarawakFirstPersonController : MonoBehaviour
     private bool SprintHeld()
     {
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null &&
+        bool keyboardSprint = Keyboard.current != null &&
             (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
+        bool mouseSprint = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        return keyboardSprint || mouseSprint;
 #else
-        return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ||
+            Input.GetMouseButton(1);
 #endif
     }
 
@@ -351,7 +354,7 @@ public class SarawakFirstPersonController : MonoBehaviour
             else if (showControls)
             {
                 GUILayout.Label("MOVEMENT & CAMERA", menuHeadingStyle, GUILayout.Height(30));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look / aim camera\nMouse movement controls where you look; it does not replace WASD movement.\nSHIFT — Sprint     |     SPACE — Jump     |     R — Recover to safe ground\nESC — Pause / Menu", menuBodyStyle, GUILayout.Height(92));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look / aim camera\nMouse movement controls the camera; hold RIGHT MOUSE or SHIFT to sprint.\nSHIFT or RIGHT MOUSE — Sprint     |     SPACE — Jump     |     R — Recover to safe ground\nESC — Pause / Menu", menuBodyStyle, GUILayout.Height(92));
                 GUILayout.Space(6);
                 GUILayout.Label("RESEARCH EQUIPMENT", menuHeadingStyle, GUILayout.Height(30));
                 GUILayout.Label("1 — Water Bottle     |     2 — Plankton Net\n3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nAim at a sample or object and press E to interact. The bottle and net collect samples; the meter records water conditions; the scanner records observations and can briefly disrupt BLACKWATER security non-lethally with Left Click or F.", menuBodyStyle, GUILayout.Height(112));
