@@ -609,3 +609,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - The campaign-wide GREEN LAB prerequisite now requires at least three reviewed specimen records from at least three distinct, explicitly recorded habitat types. It no longer combines three reviewed slides from one habitat with unrelated, unreviewed samples from other habitats.
 - Added a shared active-expedition reviewed-habitat count. It ignores unreviewed records and blank habitat labels, and is used by both the director-access prerequisite and Mission 11 report filing validation.
 - Source-level verification only. In Unity, review three samples from one habitat and confirm the gate stays locked; then review one sample from each of three habitats and confirm it unlocks. Also verify that previous-expedition reviews do not count.
+
+## Final director encounter progression gate
+
+- [ ] Complete the three GREEN LAB evidence-investigation conclusions, transmit the BLACKWATER field log, assist all four required researchers and review at least three samples from three distinct habitats.
+- [ ] Approach the director before filing the GREEN LAB final field debrief; confirm access remains locked and the prompt explicitly requests the debrief.
+- [ ] File the final field debrief, return to the director and confirm the evidence-review encounter unlocks.
+- [ ] Confirm the director can be secured non-lethally only after all three final evidence questions are answered correctly; incorrect answers remain retryable.
+- [ ] Restart after filing the debrief and confirm the gate remains correctly unlocked. Start a New Expedition and confirm the director gate is locked again.
