@@ -28,6 +28,11 @@ public class WeaponSwitch : MonoBehaviour
         if (createScannerIfHolderEmpty && transform.childCount == 0 && gameObject.name == "Weapon_Holder")
             CreateFieldResearchKit();
 
+        // Keep first-person research props comfortably inside the lower-right view.
+        // The generated fallback models are intentionally lightweight and need a smaller presentation scale.
+        if (transform.localScale == Vector3.one)
+            transform.localScale = Vector3.one * 0.68f;
+
         // Authored equipment holders need the scanner behaviour too; do not rely
         // on the fallback-kit creation path to attach the pulse component.
         if (GetComponent<GunShoot>() == null)
