@@ -1127,3 +1127,6 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Added `Docs/Production_Completion_Plan.md` to lock the approved campaign story, Malaysian tropical-island world design, production gates, known limitations and vertical-slice definition of done.
 - The plan explicitly records that the current IMGUI menu, missing finished human character models, placeholder geometry and earlier Console errors remain blockers until verified and addressed.
 - No Unity compile, Play Mode or Windows build result is implied by this document.
+
+
+- Corrected the field-player spawn and generated sample placement to use `Terrain.SampleHeight` as a world-space height. The previous setup added the Terrain object's Y origin a second time, which could place the player and specimens below the ground on the lowered island terrain. Also added an explicit per-attempt success flag to the one-command build-and-play pipeline so a cancelled/failed rebuild cannot inherit a previous successful menu-creation flag and continue into Play Mode. Source-level edits only; Unity compilation, scene generation and Play Mode still require local verification.
