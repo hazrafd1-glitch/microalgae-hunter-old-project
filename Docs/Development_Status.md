@@ -946,3 +946,12 @@ Microalgae Hunter is designed for curious players, not only science students. Mi
 - If `SarawakFieldScene` is missing from Build Settings, the menu reports that New Expedition was not started and leaves the current campaign progress untouched.
 - Removed the redundant second `BlackwaterDirectorEncounter.ResetCampaignProgress()` call; the central New Expedition reset already handles the director, evidence, rescue, door and threat state.
 - This protects saved progress from being erased by a configuration error before the field scene can launch. Source-level verification only; confirm both branches in Unity Play Mode.
+
+
+## Field contract save recovery and progress reconciliation
+
+- SarawakFieldCoordinator.LoadProgressIds() now catches malformed or incomplete JSON in the optional-contract ID lists instead of allowing a damaged save value to interrupt field-scene initialization.
+- A damaged list is reset to a valid empty serialized list and logged as a warning, allowing the player to continue and record new field actions.
+- The unique sample/wildlife ID sets are now the authoritative source for expedition contract counts. Saved counters are reconciled against the verified unique-ID totals, preventing stale values from creating phantom progress or duplicate rewards.
+- Lifetime Research Credits are loaded and preserved independently when New Expedition clears active contracts.
+- Source-level verification only; corrupt-save recovery and reward claiming still require runtime testing in Unity.
