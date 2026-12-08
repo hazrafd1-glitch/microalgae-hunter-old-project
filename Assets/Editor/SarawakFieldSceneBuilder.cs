@@ -27,7 +27,7 @@ public static class SarawakFieldSceneBuilder
             return;
         }
         string replacementNotice = File.Exists(ScenePath)
-            ? "\\n\\nWARNING: An existing SarawakFieldScene will be replaced. Any unsaved or manually authored changes in that scene may be lost."
+            ? "\n\nWARNING: An existing SarawakFieldScene will be replaced. Any unsaved or manually authored changes in that scene may be lost."
             : string.Empty;
         if (!EditorUtility.DisplayDialog(
             "Build Sarawak Field Scene",
@@ -120,6 +120,65 @@ public static class SarawakFieldSceneBuilder
         view.Repaint();
         Selection.activeObject = terrain.gameObject;
         Debug.Log("Microalgae Hunter: Sarawak field scene opened and framed for visual inspection. This is an Editor Scene view, not a Play Mode test.");
+    }
+
+    /// <summary>
+    /// Refreshes only the generated nature-art layers in the currently open field scene.
+    /// Gameplay objects, mission structures, player setup and the river spline are preserved.
+    /// </summary>
+    [MenuItem("Microalgae Hunter/Environment/Refresh Nature Showcase")]
+    public static void RefreshNatureShowcase()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before refreshing the nature showcase. No scene changes have been made.",
+                "OK");
+            return;
+        }
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (!activeScene.IsValid() || !activeScene.isLoaded ||
+            !activeScene.name.Contains("SarawakFieldScene"))
+        {
+            EditorUtility.DisplayDialog("Open the Sarawak Field Scene",
+                "Open Assets/Scenes/Sarawak/SarawakFieldScene.unity first. This refresh does not create or replace scenes.",
+                "OK");
+            return;
+        }
+
+        Terrain terrain = Object.FindAnyObjectByType<Terrain>();
+        if (terrain == null || terrain.terrainData == null)
+        {
+            EditorUtility.DisplayDialog("Nature Refresh Unavailable",
+                "The active field scene has no valid Terrain. No changes have been made.",
+                "OK");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog(
+            "Refresh Nature Showcase",
+            "Refresh the rainforest terrain look, vegetation, riverbank rocks, winding trail, wayfinding, mangrove reserve, observation-only wildlife and tropical lighting?\n\nGameplay objects, mission structures and the player are preserved.",
+            "Refresh Nature", "Cancel"))
+            return;
+
+        ApplySarawakTerrainLook(terrain, true);
+        ScatterVegetation();
+        BuildForestTrail();
+        BuildExpeditionTrailSignage();
+        BuildRiverbankRockPrefabs();
+        BuildTidalMangroveReserve();
+        BuildSarawakWildlife();
+        BuildLighting();
+
+        EditorSceneManager.MarkSceneDirty(activeScene);
+        EditorSceneManager.SaveScene(activeScene);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Microalgae Hunter: Nature Showcase refreshed. Generated nature layers updated; gameplay and mission roots preserved. Inspect the saved scene before entering Play Mode.");
+        EditorUtility.DisplayDialog(
+            "Nature Showcase Refreshed",
+            "The field environment has been refreshed and saved. Use Microalgae Hunter > Preview > Open Sarawak Field Scene to frame the terrain, then use Microalgae Hunter > Play > Launch Field Demo in Play Mode for the hands-on test.",
+            "OK");
     }
 
     private static void BuildTerrain()
