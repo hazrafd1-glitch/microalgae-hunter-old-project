@@ -550,3 +550,9 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Open the BLACKWATER evidence terminal and researcher dialogue; confirm Escape closes the active panel/dialogue without opening the main pause menu underneath.
 - With no modal open, press Escape during normal gameplay and confirm the main pause menu still opens and resumes correctly.
 - Open each modal after resuming from the main pause menu; confirm the modal does not inherit a stale paused time scale or unlocked cursor.
+
+### Field review confirm versus cancel
+
+- Aim at a specimen and press E to open its information card. Press Escape; verify the card closes, the specimen remains visible/collectable, and no Field Journal or contract progress is added.
+- Reopen the same specimen and press the on-screen `SECURE SAMPLE` button (or E); verify exactly one sample record is added and the specimen becomes unavailable.
+- Select the water-quality meter and repeat: Escape must cancel without recording a water-quality observation; E must save the readout once.
