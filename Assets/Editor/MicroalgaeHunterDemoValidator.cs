@@ -145,10 +145,11 @@ public static class MicroalgaeHunterDemoValidator
 
     private static void ValidateFieldScene(List<string> errors, List<string> warnings, List<string> passed, Scene fieldScene)
     {
-        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        Terrain[] sceneTerrains = GetComponentsInScene<Terrain>(fieldScene);
+        Terrain terrain = sceneTerrains.Length > 0 ? sceneTerrains[0] : null;
         Check(terrain != null, "Sarawak Terrain exists", errors, passed);
 
-        GameObject player = GameObject.Find("Sarawak Field Player");
+        GameObject player = FindRootObject(fieldScene, "Sarawak Field Player");
         Check(player != null, "First-person player root exists", errors, passed);
         if (player != null)
         {
@@ -182,7 +183,7 @@ public static class MicroalgaeHunterDemoValidator
         Check(missingScripts == 0, "Sarawak field scene has no missing script components (" + missingScripts + ")",
             errors, passed);
 
-        CollectAlgae[] fieldSamples = Object.FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None);
+        CollectAlgae[] fieldSamples = GetComponentsInScene<CollectAlgae>(fieldScene);
         int samples = fieldSamples.Length;
         Check(samples >= 3, "At least three collectible microalgae samples exist (" + samples + ")",
             errors, passed);
@@ -197,8 +198,7 @@ public static class MicroalgaeHunterDemoValidator
         bool samplesHaveLearningGuidance = samples > 0;
         foreach (CollectAlgae sample in fieldSamples)
         {
-            if (sample == null)
-            {
+            if (sample == null)            {
                 samplesHaveLearningGuidance = false;
                 continue;
             }
@@ -223,15 +223,15 @@ public static class MicroalgaeHunterDemoValidator
             "Every field sample has a name, habitat clue, learning note and microscopy guidance",
             errors, passed);
 
-        Check(Object.FindFirstObjectByType<MicroscopeStation>() != null,
+        Check(GetComponentsInScene<MicroscopeStation>(fieldScene).Length > 0,
             "GREEN LAB microscope station exists", errors, passed);
-        Check(Object.FindFirstObjectByType<SarawakFieldCoordinator>() != null,
+        Check(GetComponentsInScene<SarawakFieldCoordinator>(fieldScene).Length > 0,
             "Field Coordinator and contract board exist", errors, passed);
-        Check(Object.FindFirstObjectByType<SarawakRiverTransectStation>() != null,
+        Check(GetComponentsInScene<SarawakRiverTransectStation>(fieldScene).Length > 0,
             "River transect stations exist", errors, passed);
 
         SarawakRiverTransectStation[] transects =
-            Object.FindObjectsByType<SarawakRiverTransectStation>(FindObjectsSortMode.None);
+            GetComponentsInScene<SarawakRiverTransectStation>(fieldScene);
         HashSet<string> transectIds = new HashSet<string>();
         HashSet<string> transectNames = new HashSet<string>();
         bool transectsHaveNotes = transects.Length > 0;
@@ -253,7 +253,7 @@ public static class MicroalgaeHunterDemoValidator
             "Every transect stop has a habitat-context note", errors, passed);
 
         SarawakWildlifeAgent[] wildlifeAgents =
-            Object.FindObjectsByType<SarawakWildlifeAgent>(FindObjectsSortMode.None);
+            GetComponentsInScene<SarawakWildlifeAgent>(fieldScene);
         HashSet<string> wildlifeRecordIds = new HashSet<string>();
         bool everyWildlifeHasStableId = wildlifeAgents.Length > 0;
         foreach (SarawakWildlifeAgent wildlife in wildlifeAgents)
@@ -269,10 +269,10 @@ public static class MicroalgaeHunterDemoValidator
         Check(everyWildlifeHasStableId && wildlifeRecordIds.Count == wildlifeAgents.Length,
             "Every wildlife agent has a unique stable Field Journal observation ID",
             errors, passed);
-        Check(Object.FindFirstObjectByType<BlackwaterFacilityDoor>() != null,
+        Check(GetComponentsInScene<BlackwaterFacilityDoor>(fieldScene).Length > 0,
             "BLACKWATER research-clearance door exists", errors, passed);
 
-        EnemyHealth[] threats = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+        EnemyHealth[] threats = GetComponentsInScene<EnemyHealth>(fieldScene);
         int humanThreats = 0;
         int droneThreats = 0;
         bool allThreatsHaveSearchAndAvoidance = threats.Length > 0;
@@ -322,12 +322,12 @@ public static class MicroalgaeHunterDemoValidator
                 equipment.transform.childCount + ")", errors, passed);
         }
 
-        Check(Object.FindFirstObjectByType<BlackwaterEvidenceTerminal>() != null,
+        Check(GetComponentsInScene<BlackwaterEvidenceTerminal>(fieldScene).Length > 0,
             "BLACKWATER evidence terminal exists", errors, passed);
-        Check(Object.FindFirstObjectByType<BlackwaterRescueScientist>() != null,
+        Check(GetComponentsInScene<BlackwaterRescueScientist>(fieldScene).Length > 0,
             "Researcher rescue interaction exists", errors, passed);
         BlackwaterRescueScientist[] researchers =
-            Object.FindObjectsByType<BlackwaterRescueScientist>(FindObjectsSortMode.None);
+            GetComponentsInScene<BlackwaterRescueScientist>(fieldScene);
         HashSet<string> researcherRecordIds = new HashSet<string>();
         bool everyResearcherHasStableId = researchers.Length > 0;
         foreach (BlackwaterRescueScientist researcher in researchers)
@@ -353,8 +353,35 @@ public static class MicroalgaeHunterDemoValidator
             "Every rescue researcher has a unique stable save ID", errors, passed);
         Check(allRequiredResearchersPresent,
             "All four authored researcher identities are present", errors, passed);
-        Check(Object.FindFirstObjectByType<BlackwaterDirectorEncounter>() != null,
+        Check(GetComponentsInScene<BlackwaterDirectorEncounter>(fieldScene).Length > 0,
             "Evidence-led non-lethal BLACKWATER director finale exists", errors, passed);
+    }
+
+    private static T[] GetComponentsInScene<T>(Scene scene) where T : Component
+    {
+        List<T> components = new List<T>();
+        if (!scene.IsValid() || !scene.isLoaded)
+            return components.ToArray();
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root == null) continue;
+            components.AddRange(root.GetComponentsInChildren<T>(true));
+        }
+        return components.ToArray();
+    }
+
+    private static GameObject FindRootObject(Scene scene, string objectName)
+    {
+        if (!scene.IsValid() || !scene.isLoaded)
+            return null;
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root != null && root.name == objectName)
+                return root;
+        }
+        return null;
     }
 
     private static int CountMissingScripts(GameObject root)
