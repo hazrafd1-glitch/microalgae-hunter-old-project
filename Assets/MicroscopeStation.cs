@@ -1576,21 +1576,6 @@ public class MicroscopeStation : MonoBehaviour
                 labEvidenceReviewReportFiled ? "MISSION 11 REPORT FILED" : "FILE MISSION 11 REVIEW"))
             {
                 string[] latestLabRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
-                HashSet<string> latestReviewedHabitats = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
-                foreach (string latestRecord in latestLabRecords)
-                {
-                    if (!analysedRecords.Contains(latestRecord)) continue;
-                    string latestHabitat = "Habitat not recorded";
-                    foreach (string latestLine in latestRecord.Split('\n'))
-                    {
-                        if (latestLine.StartsWith("HABITAT: "))
-                        {
-                            latestHabitat = latestLine.Substring("HABITAT: ".Length).Trim();
-                            break;
-                        }
-                    }
-                    latestReviewedHabitats.Add(latestHabitat);
-                }
                 if (latestLabRecords.Length < 3 || GetExpeditionAnalysedSampleCount() < 3 ||
                     GetExpeditionAnalysedHabitatCount() < 3 || labEvidenceReviewReportFiled)
                 {
