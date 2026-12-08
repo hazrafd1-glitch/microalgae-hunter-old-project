@@ -45,6 +45,11 @@ This page distinguishes source-level implementation from features that still req
 - Added Mission 03, Tidal Frontier, as the next GREEN LAB deployment after the River Recovery report is filed. The generated Sarawak field scene now includes an optional Tidal Mangrove Reserve upgrade with a boardwalk, observation deck, mangrove-style vegetation, an intertidal mudflat and shallow tidal pool, a Collared Kingfisher (*Todiramphus chloris*) and a Mudskipper (*Periophthalmus argentilineatus*), plus an optional Little Egret (*Egretta garzetta*) field-guide encounter. The egret is not required to file the report. All three animals use the existing observation-only wildlife system; players must log each once from a respectful distance and submit the Tidal Frontier report from MISSIONS. This is a simulated training encounter, not a real wildlife census. The reserve can be added to an existing scene from the Environment menu. Source-level implementation only; scene appearance, species model quality, pathing and Play Mode progression remain unverified.
 - Mission 03 report state currently lives in the active GREEN LAB component/session and is not saved across scene reloads. Persistent campaign save data remains a separate task.
 
+
+## Scene-scoped demo preflight
+
+- The structural demo validator now enumerates components only from the specific `Scene` being checked, including inactive child objects. Main Menu checks and Sarawak field checks can no longer accidentally pass because a matching object happens to exist in another additively loaded scene. Root-player lookup is also scoped to the field scene. This improves preflight accuracy when validating MainMenu and SarawakFieldScene together. Source-level inspection completed; Unity Editor compilation and validator execution remain unverified.
+
 ## Must still be verified in Unity
 
 - Open and save the generated Sarawak scene.
