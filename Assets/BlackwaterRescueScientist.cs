@@ -91,6 +91,7 @@ public class BlackwaterRescueScientist : MonoBehaviour
     private static BlackwaterRescueScientist guiOwner;
     private static Camera cachedPlayerCamera;
     private bool rescued;
+    public bool IsRescued { get { return rescued; } }
     private string resolvedResearcherId;
     private bool showRescuePrompt;
     private string cachedRescuePrompt = "";
