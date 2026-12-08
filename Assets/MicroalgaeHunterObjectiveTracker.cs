@@ -49,7 +49,7 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
 
         string text = "EXPEDITION CHECKLIST\n";
         text += ProgressLine("Secure field samples", samples, 3) + "\n";
-        text += ProgressLine("Habitats documented in Field Journal", habitats, 3) + "\n";
+        text += ProgressLine("Distinct field habitats sampled", habitats, 3) + "\n";
         text += ProgressLine("Review microscope slides", reviewed, 3) + "\n";
         text += ProgressLine("Current-expedition river transects", transects, 4) + "\n";
         text += SarawakFieldCoordinator.GetObjectiveTrackerSummary() + "\n\n";
@@ -57,7 +57,7 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
             text += "CURRENT OBJECTIVE\nCollect samples in different habitats, then use the GREEN LAB microscope.\n";
-            text += "TIP  J: Field Journal   K: Species Codex";
+            text += "TIP  Use the map and gold waypoint to find your next field site.";
         }
         else if (!BlackwaterEvidenceTerminal.EvidenceTransmitted ||
                  !BlackwaterRescueScientist.AllResearchersRescued)
@@ -97,9 +97,9 @@ public class MicroalgaeHunterObjectiveTracker : MonoBehaviour
         panelStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, padding = new RectOffset(14, 14, 12, 12) };
         panelStyle.normal.background = GUI.skin.box.normal.background;
         titleStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Clamp(Screen.width / 105, 14, 18), fontStyle = FontStyle.Bold };
-        titleStyle.normal.textColor = new Color(0.55f, 0.95f, 0.78f);
+        titleStyle.normal.textColor = new Color(0.52f, 0.94f, 0.78f);
         bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Clamp(Screen.width / 125, 11, 14), wordWrap = true, richText = false };
-        bodyStyle.normal.textColor = Color.white;
+        bodyStyle.normal.textColor = new Color(0.86f, 0.91f, 0.89f);
     }
 
     private void OnGUI()
