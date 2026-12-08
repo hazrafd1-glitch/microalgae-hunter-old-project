@@ -1632,10 +1632,19 @@ public static class SarawakFieldSceneBuilder
 
         CreateBlock(parent, "GreenLab North Structural Wall",
             centre + new Vector3(0f, 6.4f, -9.5f), new Vector3(30f, 8.8f, 0.8f), wall);
-        CreateBlock(parent, "GreenLab East Structural Wall",
-            centre + new Vector3(14.5f, 6.4f, 0f), new Vector3(0.8f, 8.8f, 20f), wall);
-        CreateBlock(parent, "GreenLab West Structural Wall",
-            centre + new Vector3(-14.5f, 6.4f, 0f), new Vector3(0.8f, 8.8f, 20f), wall);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            CreateBlock(parent, "GreenLab Lower Side Wall " + side,
+                centre + new Vector3(side * 14.5f, 2.8f, 0f), new Vector3(0.8f, 3.2f, 20f), wall);
+            CreateBlock(parent, "GreenLab Upper Side Wall " + side,
+                centre + new Vector3(side * 14.5f, 10.0f, 0f), new Vector3(0.8f, 1.6f, 20f), wall);
+            for (int pier = -1; pier <= 1; pier++)
+            {
+                CreateBlock(parent, "GreenLab Structural Pier " + side + " " + pier,
+                    centre + new Vector3(side * 14.5f, 6.4f, pier * 8f),
+                    new Vector3(0.8f, 6.4f, 0.9f), frame);
+            }
+        }
         CreateBlock(parent, "GreenLab Front Wing Left",
             centre + new Vector3(-10.5f, 6.4f, 9.5f), new Vector3(8f, 8.8f, 0.8f), wall);
         CreateBlock(parent, "GreenLab Front Wing Right",
@@ -1647,14 +1656,14 @@ public static class SarawakFieldSceneBuilder
         // illuminated laboratory interior from the forest approach.
         for (int side = -1; side <= 1; side += 2)
         {
-            for (int bay = -1; bay <= 1; bay++)
+            for (int bay = -1; bay <= 1; bay += 2)
             {
-                CreateBlock(parent, "GreenLab Observation Window " + side + " " + bay,
-                    centre + new Vector3(side * 14.02f, 7.0f, bay * 5.8f),
-                    new Vector3(0.12f, 4.6f, 4.2f), glass);
-                CreateBlock(parent, "GreenLab Window Mullion " + side + " " + bay,
-                    centre + new Vector3(side * 14.08f, 7.0f, bay * 5.8f),
-                    new Vector3(0.16f, 0.12f, 4.35f), frame);
+                CreateBlock(parent, "GreenLab Observation Glass " + side + " " + bay,
+                    centre + new Vector3(side * 14.5f, 6.4f, bay * 4f),
+                    new Vector3(0.10f, 5.8f, 6.7f), glass);
+                CreateBlock(parent, "GreenLab Window Transom " + side + " " + bay,
+                    centre + new Vector3(side * 14.58f, 6.4f, bay * 4f),
+                    new Vector3(0.14f, 0.12f, 6.8f), frame);
             }
         }
 
@@ -1668,9 +1677,8 @@ public static class SarawakFieldSceneBuilder
 
     private static void BuildMicroscopeStation(Transform parent, Vector3 centre)
     {
-        // Place the interactive station just outside the glass hall so it remains
-        // reachable even though the generated building shell is a solid blockout.
-        Vector3 stationPosition = centre + new Vector3(0f, 0f, 18f);
+        // The microscope is placed inside the new open-plan laboratory hall.
+        Vector3 stationPosition = centre + new Vector3(0f, 2f, 0f);
         CreateBlock(parent, "GREEN LAB Microscope Workbench",
             stationPosition + new Vector3(0f, 0.85f, 0f),
             new Vector3(3.8f, 1.1f, 1.8f), new Color(0.12f, 0.20f, 0.19f));
