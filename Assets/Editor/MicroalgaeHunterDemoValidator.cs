@@ -17,6 +17,14 @@ public static class MicroalgaeHunterDemoValidator
     [MenuItem("Microalgae Hunter/Build/Validate Playable Demo Setup", false, 1)]
     public static void ValidatePlayableDemoSetup()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Exit Play Mode First",
+                "Stop Play Mode before running the Editor scene validator. No scenes have been opened or changed.",
+                "OK");
+            return;
+        }
+
         List<string> errors = new List<string>();
         List<string> warnings = new List<string>();
         List<string> passed = new List<string>();
