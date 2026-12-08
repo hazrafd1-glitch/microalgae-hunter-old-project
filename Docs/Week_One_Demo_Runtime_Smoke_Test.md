@@ -491,3 +491,13 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Restore `SarawakFieldScene` to Build Settings, confirm New Expedition again and verify the field scene loads with a clean campaign.
 - [ ] Confirm the reset is executed once through `MicroscopeStation.BeginNewExpedition()` and permanent Field Journal, specimen history and lifetime Research Credits remain intact.
 - [ ] Verify the menu remains usable after cancelling the confirmation and after the unavailable-scene warning.
+
+
+## Field contract save integrity
+
+- [ ] Accept the optional sample contract and record three distinct sample IDs; confirm the tracker reports 3/3 and the reward can be claimed only once.
+- [ ] Repeat with wildlife observations; confirm duplicate observation IDs do not increase progress or award extra credits.
+- [ ] Close and reopen the application; verify accepted contracts, unique-ID progress and lifetime Research Credits restore consistently.
+- [ ] In a disposable test profile only, replace the saved sampleIds JSON with invalid text; relaunch and confirm the field scene remains usable, a warning is logged, and the sample contract restarts at 0/3 rather than showing phantom progress.
+- [ ] Repeat the invalid-save test for wildlifeIds; confirm valid future observations can be recorded after recovery.
+- [ ] Start New Expedition after earning Research Credits; verify active contracts and expedition counters reset while the lifetime credit balance remains unchanged.
