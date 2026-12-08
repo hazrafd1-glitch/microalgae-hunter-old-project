@@ -1598,9 +1598,9 @@ public static class SarawakFieldSceneBuilder
             new Vector3(34f, 0.8f, 24f), new Color(0.16f, 0.34f, 0.20f));
         CreateBlock(lab.transform, "GreenLab Solar Array", centre + new Vector3(-13f, 13.2f, -3f),
             new Vector3(8f, 0.25f, 12f), new Color(0.08f, 0.16f, 0.23f));
-        CreateBlock(lab.transform, "GreenLab Sliding Glass Door Left", centre + new Vector3(-1.65f, 2.5f, 9.9f),
+        CreateBlock(lab.transform, "GreenLab Sliding Glass Door Left", centre + new Vector3(-4.7f, 2.5f, 9.9f),
             new Vector3(3.1f, 5f, 0.22f), new Color(0.34f, 0.62f, 0.60f));
-        CreateBlock(lab.transform, "GreenLab Sliding Glass Door Right", centre + new Vector3(1.65f, 2.5f, 9.9f),
+        CreateBlock(lab.transform, "GreenLab Sliding Glass Door Right", centre + new Vector3(4.7f, 2.5f, 9.9f),
             new Vector3(3.1f, 5f, 0.22f), new Color(0.34f, 0.62f, 0.60f));
 
         CreateSign(lab.transform, "GREEN LAB  |  SARAWAK ECO RESEARCH",
