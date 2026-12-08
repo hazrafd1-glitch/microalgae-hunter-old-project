@@ -543,6 +543,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - Aim the centre reticle at each target and verify its correct prompt and E interaction still work, independent of the project's global Queries Hit Triggers setting.
 - Restore the intended collider settings after testing. Confirm nearby trigger volumes do not block a target behind them and that the player can still reach each interaction within its configured range.
 
+## Bio-scanner trigger-collider targeting
+
+- In a disposable test scene, set a BLACKWATER threat collider to `Is Trigger`, select the Bio-Scanner, aim at the threat and pulse. Confirm the threat is disrupted and remains non-lethally recoverable.
+- Repeat with a non-trigger threat collider and with a field specimen target; confirm the scanner observation still appears where appropriate.
+- Place a separate trigger volume between the camera and the intended target; verify whether it intercepts the pulse and adjust scene collider layers/order if necessary.
+
 ## Modal close and pause-menu ownership
 
 - Open a field specimen information card, press Escape and confirm only the card closes, movement resumes, and the cursor returns to its previous state. Repeat using E.
