@@ -11,8 +11,8 @@ using UnityEngine.InputSystem;
 public class SarawakFirstPersonController : MonoBehaviour
 {
     [Header("Movement")]
-    [Min(0.1f)] public float walkSpeed = 5f;
-    [Min(0.1f)] public float sprintSpeed = 8f;
+    [Min(0.1f)] public float walkSpeed = 6.5f;
+    [Min(0.1f)] public float sprintSpeed = 11.5f;
     [Min(0.1f)] public float jumpHeight = 1.6f;
     [Min(0.1f)] public float gravity = 22f;
 
@@ -350,8 +350,17 @@ public class SarawakFirstPersonController : MonoBehaviour
             }
             else if (showControls)
             {
-                GUILayout.Label("PC CONTROLS", menuHeadingStyle, GUILayout.Height(34));
-                GUILayout.Label("W A S D — Move     |     Mouse — Look\nSPACE — Jump     |     SHIFT — Sprint\n1 — Water Bottle     |     2 — Plankton Net     |     3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nAim at an object and press E — Interact / collect samples     |     J — Field Journal     |     K — Species Codex     |     F1 — Objective checklist\nR — Recover to safe ground     |     ESC — Pause / Menu\n\nTOOL PURPOSE\nWater bottle / plankton net: collect field samples. Bio-scanner: record a screening observation; when selected, Left Click or F sends a brief non-lethal pulse to disrupt BLACKWATER security. Water-quality meter: record an illustrative reading; it does not collect a specimen.\n\nFIELD ACTIVITIES\nG — Enter / exit the field 4x4 or river skiff     |     M — World Map\nT — Clear / mist weather     |     V — Record wildlife observation\nAt Coordinator Nara: E — Talk     |     7 — Accept wildlife survey     |     8 — Accept sample contract     |     C — Claim rewards\nWildlife observations are optional. Follow the on-screen objective tracker; no science background is needed.\n\n4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake\nRiver skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark\nIf incapacitated, use RECOVER EXPEDITION to restore health at a safe position.\nCombat is limited to restricted facility areas. The bio-scanner pulse is non-lethal.", menuBodyStyle, GUILayout.Height(310));
+                GUILayout.Label("MOVEMENT & CAMERA", menuHeadingStyle, GUILayout.Height(30));
+                GUILayout.Label("W A S D — Move     |     Mouse — Look / aim camera\nMouse movement controls where you look; it does not replace WASD movement.\nSHIFT — Sprint     |     SPACE — Jump     |     R — Recover to safe ground\nESC — Pause / Menu", menuBodyStyle, GUILayout.Height(92));
+                GUILayout.Space(6);
+                GUILayout.Label("RESEARCH EQUIPMENT", menuHeadingStyle, GUILayout.Height(30));
+                GUILayout.Label("1 — Water Bottle     |     2 — Plankton Net\n3 — Bio-Scanner     |     4 — Water-Quality Meter     |     Q — Cycle tools\nAim at a sample or object and press E to interact. The bottle and net collect samples; the meter records water conditions; the scanner records observations and can briefly disrupt BLACKWATER security non-lethally with Left Click or F.", menuBodyStyle, GUILayout.Height(112));
+                GUILayout.Space(6);
+                GUILayout.Label("NAVIGATION & FIELD ACTIVITIES", menuHeadingStyle, GUILayout.Height(30));
+                GUILayout.Label("M — World Map     |     F1 — Objective checklist\nJ — Field Journal     |     K — Species Codex\nG — Enter / exit 4x4 or river skiff     |     T — Weather     |     V — Wildlife observation\nAt Coordinator Nara: E — Talk     |     7 — Wildlife survey     |     8 — Sample contract     |     C — Claim rewards\nWildlife observation is optional. Follow the next-objective direction and map markers; no science background is needed.", menuBodyStyle, GUILayout.Height(132));
+                GUILayout.Space(6);
+                GUILayout.Label("VEHICLES & SAFETY", menuHeadingStyle, GUILayout.Height(30));
+                GUILayout.Label("4x4: W/S Drive, A/D Steer, Mouse Look, SPACE Brake. River skiff: G Board at jetty, W/S Move, A/D Steer, Mouse Look; return to jetty to disembark. BLACKWATER encounters use non-lethal capture, disable and rescue actions.", menuBodyStyle, GUILayout.Height(82));
                 if (GUILayout.Button("BACK", GUILayout.Height(42))) showControls = false;
             }
             else
