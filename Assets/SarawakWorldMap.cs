@@ -53,6 +53,20 @@ public class SarawakWorldMap : MonoBehaviour
 
         if (!MicroscopeStation.ResearchPrerequisitesComplete)
         {
+            string[] securedRecords = CollectAlgae.GetCurrentExpeditionSampleRecords();
+            int habitatCount = CollectAlgae.CountDistinctHabitats(securedRecords);
+            int reviewedCount = MicroscopeStation.GetExpeditionAnalysedSampleCount();
+
+            // Once three habitats are documented, stop sending the player to
+            // collect more samples and direct them to GREEN LAB for slide review.
+            if (securedRecords.Length >= 3 && habitatCount >= 3 && reviewedCount < 3)
+            {
+                MicroscopeStation lab = FindFirstObjectByType<MicroscopeStation>();
+                target = lab != null ? lab.transform.position : new Vector3(92f, 0f, -105f);
+                label = "GREEN LAB: REVIEW SPECIMEN SLIDES";
+                return true;
+            }
+
             CollectAlgae[] samples = FindObjectsByType<CollectAlgae>(FindObjectsSortMode.None);
             CollectAlgae nearest = null;
             float nearestDistance = float.MaxValue;
@@ -71,6 +85,13 @@ public class SarawakWorldMap : MonoBehaviour
             {
                 target = nearest.transform.position;
                 label = "NEXT SPECIMEN: " + nearest.sampleName;
+                return true;
+            }
+            MicroscopeStation station = FindFirstObjectByType<MicroscopeStation>();
+            if (securedRecords.Length >= 3 && station != null)
+            {
+                target = station.transform.position;
+                label = "GREEN LAB: REVIEW SPECIMENS";
                 return true;
             }
             label = "FIELD SITES";
