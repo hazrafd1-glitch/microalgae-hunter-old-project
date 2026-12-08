@@ -1083,3 +1083,6 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 
 
 - Updated the optional F1 expedition-intel panel to use player-facing mission language rather than implying that the Field Journal must be opened. Distinct habitats are described as field sites sampled; the main objective hint points to the map waypoint. The panel is visually separated from the persistent world clock, with a subdued dark field-ops treatment. The world map and compass now use a consistent dark, high-contrast treatment and clearer objective label. This is a lightweight IMGUI pass with no added packages or runtime assets. Source-level checks only; Unity layout, readability and visual appearance still require Play Mode verification.
+
+
+- Improved live expedition waypoint selection: while the player is building the three-habitat baseline, navigation now prefers the nearest uncollected specimen from a habitat not yet represented in the current expedition records. Habitat comparisons ignore case and whitespace. If no new-habitat specimen is available, the map retains a nearest-field-site fallback. This fixes a gameplay-navigation issue where the nearest sample could repeatedly point toward an already-logged habitat. Requires Play Mode verification with the generated field scene.
