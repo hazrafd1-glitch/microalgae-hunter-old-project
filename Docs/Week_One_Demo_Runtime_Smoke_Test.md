@@ -528,3 +528,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 ## Four-tool research kit check
 - In the Unity Console preflight, confirm the equipment holder reports all four tools: Water_Sampling_Bottle, Plankton_Net, Microalgae_Scanner and Water_Quality_Meter.
 - Confirm the Bio-scanner pulse controller is attached to the same player equipment holder. If this check fails, fix the authored holder before running the field interaction tests.
+
+## Centre-reticle sample interaction
+
+- Aim the centre reticle at a visible field specimen from within its interaction range.
+- Confirm the sample prompt appears only while that specimen is targeted.
+- Press E and confirm its information card opens; close it and confirm movement/cursor state returns correctly.
+- Stand near a specimen while aiming at a BLACKWATER door, researcher or GREEN LAB station. Press E and confirm the sample does not open instead of the targeted interaction.
+- Repeat with the water bottle, plankton net, bio-scanner and water-quality meter selected; confirm the existing tool-specific rules remain intact.
+
