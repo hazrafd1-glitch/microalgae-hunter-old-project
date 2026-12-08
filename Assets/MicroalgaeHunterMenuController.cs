@@ -208,10 +208,19 @@ public class MicroalgaeHunterMenuController : MonoBehaviour
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("CONFIRM NEW EXPEDITION", buttonStyle))
             {
-                MicroscopeStation.BeginNewExpedition();
-                BlackwaterDirectorEncounter.ResetCampaignProgress();
-                confirmNewExpedition = false;
-                LoadFieldScene();
+                // Never erase the current expedition unless the destination scene
+                // is confirmed to be loadable from the active Build Settings.
+                if (!Application.CanStreamedLevelBeLoaded(FieldSceneName))
+                {
+                    sceneMessage = "New Expedition was not started. SarawakFieldScene is not available in Build Settings, so your current progress has been preserved.";
+                    confirmNewExpedition = false;
+                }
+                else
+                {
+                    MicroscopeStation.BeginNewExpedition();
+                    confirmNewExpedition = false;
+                    LoadFieldScene();
+                }
             }
             if (GUILayout.Button("CANCEL", buttonStyle))
                 confirmNewExpedition = false;
