@@ -617,3 +617,11 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] File the final field debrief, return to the director and confirm the evidence-review encounter unlocks.
 - [ ] Confirm the director can be secured non-lethally only after all three final evidence questions are answered correctly; incorrect answers remain retryable.
 - [ ] Restart after filing the debrief and confirm the gate remains correctly unlocked. Start a New Expedition and confirm the director gate is locked again.
+
+## One-click quick-start preflight
+
+- [ ] Run `Microalgae Hunter > Build > Build Complete Playable Demo` and confirm the field scene, player, four tools, six samples and MainMenu generation steps complete.
+- [ ] Confirm the quick-start automatically runs `Validate Playable Demo Setup` after MainMenu creation.
+- [ ] Review the Unity Console report for PASS, ERRORS and WARNINGS. Resolve all structural errors before entering Play Mode.
+- [ ] Confirm MainMenu remains the active scene after preflight and no duplicate menu camera or temporary field scene remains loaded.
+- [ ] Press Play, choose ENTER FIELD, then continue with the full runtime smoke test below. A clean preflight is not a runtime pass.
