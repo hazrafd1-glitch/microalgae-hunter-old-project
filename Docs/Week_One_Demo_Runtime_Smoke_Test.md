@@ -501,3 +501,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] In a disposable test profile only, replace the saved sampleIds JSON with invalid text; relaunch and confirm the field scene remains usable, a warning is logged, and the sample contract restarts at 0/3 rather than showing phantom progress.
 - [ ] Repeat the invalid-save test for wildlifeIds; confirm valid future observations can be recorded after recovery.
 - [ ] Start New Expedition after earning Research Credits; verify active contracts and expedition counters reset while the lifetime credit balance remains unchanged.
+
+## BLACKWATER rescue identity and story-gate integrity
+
+- [ ] Rescue each of the four authored researchers and verify the HUD advances exactly once per stable ID to 4/4.
+- [ ] Reload the field scene and verify all four rescued states restore without duplicate counts.
+- [ ] In a disposable test profile, add an unknown researcher ID to the rescue save; verify it does not increase the verified rescue count or unlock the director.
+- [ ] In a disposable legacy-save test, use an old display-name rescue entry and verify the matching scene researcher migrates it to the stable ID without losing legitimate progress.
+- [ ] Temporarily clear one required scene researcher ID in a test copy; verify that interaction does not count as a rescue and shows a clear setup warning.
+- [ ] Confirm the director remains locked until the field log is transmitted, all four verified researchers are rescued, and current-expedition GREEN LAB prerequisites are complete.
