@@ -16,7 +16,8 @@ public class SarawakWorldMap : MonoBehaviour
     private SarawakResearchBoatController boat;
     private GUIStyle titleStyle;
     private GUIStyle labelStyle;
-    private GUIStyle compassStyle;\n    private GUIStyle objectiveStyle;
+    private GUIStyle compassStyle;
+    private GUIStyle objectiveStyle;
 
     private void Start()
     {
@@ -162,7 +163,9 @@ public class SarawakWorldMap : MonoBehaviour
         labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold };
         labelStyle.normal.textColor = Color.white;
         compassStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 13, fontStyle = FontStyle.Bold };
-        compassStyle.normal.textColor = new Color(0.94f, 0.98f, 0.96f);\n        objectiveStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, wordWrap = true };\n        objectiveStyle.normal.textColor = new Color(0.92f, 0.96f, 0.92f);
+        compassStyle.normal.textColor = new Color(0.94f, 0.98f, 0.96f);
+        objectiveStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, wordWrap = true };
+        objectiveStyle.normal.textColor = new Color(0.92f, 0.96f, 0.92f);
     }
 
     private void OnGUI()
