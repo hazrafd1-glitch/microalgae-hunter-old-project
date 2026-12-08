@@ -257,6 +257,14 @@ public static class SarawakGameplaySetup
         {
             CollectAlgae sample = existingSamples[i];
             if (sample == null) continue;
+            // Interaction is a centre-screen raycast; every specimen needs a collider.
+            // Older generated samples had their primitive collider removed, making
+            // them impossible to target with the E interaction.
+            Collider existingCollider = sample.GetComponent<Collider>();
+            if (existingCollider == null)
+                Undo.AddComponent<SphereCollider>(sample.gameObject);
+            else
+                existingCollider.enabled = true;
             sample.sampleName = names[i];
             sample.habitatType = habitats[i];
             sample.habitatClue = clues[i];
@@ -376,8 +384,8 @@ public static class SarawakGameplaySetup
             sample.transform.position = position;
             sample.transform.localScale = Vector3.one * 0.9f;
             sample.GetComponent<Renderer>().sharedMaterial = markerMaterial;
-            Collider sampleCollider = sample.GetComponent<Collider>();
-            if (sampleCollider != null) Object.DestroyImmediate(sampleCollider);
+            // Keep the primitive SphereCollider: CollectAlgae uses a centre-screen
+            // raycast, so removing this collider makes the specimen uncollectable.
 
             // A slim ground halo makes specimens easier to spot in dense tropical
             // scenery without adding lights, particles, or runtime update scripts.
