@@ -1062,3 +1062,10 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - Right Mouse Button now also holds sprint, alongside Shift. Left Mouse Button remains the scanner pulse input.
 - The character roster still has no authored 3D face/body models or portrait assets in this change. The current generated field scene remains a first-person prototype; this commit does not claim a third-person cinematic upgrade or finished visual environment.
 - Static source checks passed 8/8 for the guards and input defaults. Unity compilation, Play Mode, camera feel, and frame-rate behaviour still require a local Editor test.
+
+
+## Authored riverbank environment dressing
+
+- The Sarawak field-scene generator now places the project's existing authored Oasis rock prefabs along both banks of the curved river spline. Rock placement samples the same terrain heightmap, varies rotation and scale deterministically, and groups generated instances under a dedicated root so a scene rebuild does not accumulate duplicates.
+- This replaces some of the visual reliance on primitive riverbank rocks with textured mesh assets already included in the repository. It does not add an external package or paid dependency.
+- Source-level verification only. Rebuild the field scene outside Play Mode and visually inspect rock contact with terrain, river clearance, collisions, sample approaches, and frame rate. Existing already-generated scenes are not retroactively changed until rebuilt.
