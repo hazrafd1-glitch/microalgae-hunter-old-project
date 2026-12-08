@@ -702,11 +702,11 @@ public static class SarawakFieldSceneBuilder
 
             float progress = i / (float)(samples.Count - 1);
             float mouthBlend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.90f, 1f, progress));
-            left.y = Mathf.Lerp(terrain.SampleHeight(left) + terrain.transform.position.y + waterLift,
+            left.y = Mathf.Lerp(terrain.SampleHeight(left) + waterLift,
                 estuarySeaLevel, mouthBlend);
-            centre.y = Mathf.Lerp(terrain.SampleHeight(centre) + terrain.transform.position.y + waterLift,
+            centre.y = Mathf.Lerp(terrain.SampleHeight(centre) + waterLift,
                 estuarySeaLevel, mouthBlend);
-            right.y = Mathf.Lerp(terrain.SampleHeight(right) + terrain.transform.position.y + waterLift,
+            right.y = Mathf.Lerp(terrain.SampleHeight(right) + waterLift,
                 estuarySeaLevel, mouthBlend);
 
             int v = i * 3;
@@ -854,8 +854,8 @@ public static class SarawakFieldSceneBuilder
             Vector3 centre = samples[i] + side * trailOffset;
             Vector3 left = centre + side * (trailWidth * 0.5f);
             Vector3 right = centre - side * (trailWidth * 0.5f);
-            left.y = terrain.SampleHeight(left) + terrain.transform.position.y + 0.22f;
-            right.y = terrain.SampleHeight(right) + terrain.transform.position.y + 0.22f;
+            left.y = terrain.SampleHeight(left) + 0.22f;
+            right.y = terrain.SampleHeight(right) + 0.22f;
 
             vertices[i * 2] = left;
             vertices[i * 2 + 1] = right;
@@ -938,7 +938,7 @@ public static class SarawakFieldSceneBuilder
             Vector3 side = new Vector3(-tangent.z, 0f, tangent.x);
             float progress = index / (float)(riverPath.Length - 1);
             Vector3 position = riverPath[index] + side * (GetRiverHalfWidth(progress) + 14f);
-            position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
+            position.y = terrain.SampleHeight(position);
             Quaternion facing = Quaternion.LookRotation(-side, Vector3.up);
 
             GameObject postLeft = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -1015,7 +1015,7 @@ public static class SarawakFieldSceneBuilder
                     float x = clusterCentre.x + Random.Range(-3.5f, 3.5f);
                     float z = clusterCentre.z + Random.Range(-3.5f, 3.5f);
                     Vector3 position = new Vector3(x, 0f, z);
-                    position.y = terrain.SampleHeight(position) + terrain.transform.position.y;
+                    position.y = terrain.SampleHeight(position);
 
                     GameObject rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     rock.name = "Riverbank Stone";
@@ -1060,8 +1060,8 @@ public static class SarawakFieldSceneBuilder
         Quaternion rotation = Quaternion.LookRotation(across, Vector3.up);
         Vector3 bankA = centre + across * 16f;
         Vector3 bankB = centre - across * 16f;
-        float bankHeightA = terrain.SampleHeight(bankA) + terrain.transform.position.y;
-        float bankHeightB = terrain.SampleHeight(bankB) + terrain.transform.position.y;
+        float bankHeightA = terrain.SampleHeight(bankA);
+        float bankHeightB = terrain.SampleHeight(bankB);
 
         GameObject bridge = new GameObject("Borneo Wooden River Bridge");
         bridge.transform.position = new Vector3(centre.x, Mathf.Max(bankHeightA, bankHeightB) + 0.05f, centre.z);
@@ -1109,7 +1109,7 @@ public static class SarawakFieldSceneBuilder
         for (int side = -1; side <= 1; side += 2)
         {
             Vector3 approach = centre + across * (side * 16f);
-            approach.y = terrain.SampleHeight(approach) + terrain.transform.position.y + 0.25f;
+            approach.y = terrain.SampleHeight(approach) + 0.25f;
             GameObject landing = GameObject.CreatePrimitive(PrimitiveType.Cube);
             landing.name = "Bridge Timber Landing";
             landing.transform.SetParent(bridge.transform);
@@ -1231,7 +1231,7 @@ public static class SarawakFieldSceneBuilder
         if (terrain == null) return;
 
         Vector3 position = new Vector3(23f, 0f, 7f);
-        position.y = terrain.SampleHeight(position) + terrain.transform.position.y + 0.05f;
+        position.y = terrain.SampleHeight(position) + 0.05f;
 
         GameObject vehicle = new GameObject("Sarawak Field 4x4");
         vehicle.transform.position = position;
@@ -1370,7 +1370,7 @@ public static class SarawakFieldSceneBuilder
         canopyMaterial = SaveMaterialAsset(canopyMaterial, "RiverSkiffCanopy.mat");
 
         Vector3 boatPosition = new Vector3(53f, 0f, 82f);
-        boatPosition.y = terrain.SampleHeight(boatPosition) + terrain.transform.position.y + 0.16f;
+        boatPosition.y = terrain.SampleHeight(boatPosition) + 0.16f;
         Vector3 riverDirection = new Vector3(-17f, 0f, 58f).normalized;
 
         GameObject boat = new GameObject("Sarawak River Research Skiff");
@@ -1442,7 +1442,7 @@ public static class SarawakFieldSceneBuilder
         cameraAnchor.localPosition = new Vector3(0f, 1.1f, 0f);
 
         Vector3 dockPosition = new Vector3(61f, 0f, 91f);
-        dockPosition.y = terrain.SampleHeight(dockPosition) + terrain.transform.position.y + 0.55f;
+        dockPosition.y = terrain.SampleHeight(dockPosition) + 0.55f;
         GameObject jetty = new GameObject("Sarawak River Research Jetty");
         jetty.transform.position = dockPosition;
 
@@ -1521,7 +1521,7 @@ public static class SarawakFieldSceneBuilder
         for (int i = 0; i < indices.Length; i++)
         {
             Vector3 position = riverPath[indices[i]];
-            position.y = terrain.SampleHeight(position) + terrain.transform.position.y + 0.35f;
+            position.y = terrain.SampleHeight(position) + 0.35f;
             GameObject station = new GameObject("River Transect " + (i + 1).ToString("00") + " - " + names[i]);
             station.transform.SetParent(root.transform, true);
             station.transform.position = position;
@@ -2342,7 +2342,7 @@ public static class SarawakFieldSceneBuilder
         Terrain terrain = Object.FindAnyObjectByType<Terrain>();
         if (terrain == null) return 0f;
         Vector3 sample = new Vector3(x, 0f, z);
-        return terrain.SampleHeight(sample) + terrain.transform.position.y;
+        return terrain.SampleHeight(sample);
     }
 
     private static Shader FindCompatibleShader()
