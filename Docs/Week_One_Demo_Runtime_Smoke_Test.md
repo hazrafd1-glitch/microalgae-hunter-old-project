@@ -677,3 +677,12 @@ Run this checklist in the Unity Editor after importing the latest branch and run
 - [ ] Press M to expand and close the map; confirm player, outpost, GREEN LAB, BLACKWATER, jetty and current objective markers are visible.
 - [ ] Walk or drive toward the edge of the world-map extent; confirm markers remain within the map frame and out-of-range locations are indicated at the edge.
 - [ ] Press F1 to open and close the objective checklist; confirm it does not cover the normal map/compass view when closed.
+
+
+## Expedition HUD and optional journal check
+
+- Start a new expedition and confirm the compact field map, compass and world clock do not overlap.
+- Press F1 to open Expedition Intel; confirm it lists distinct habitats sampled and does not tell the player that opening the Field Journal is mandatory.
+- Confirm the current objective and gold waypoint agree at each stage: specimen collection, GREEN LAB slide review, BLACKWATER evidence, researcher rescue, debrief and final encounter.
+- Confirm J (Field Journal) and K (Species Codex) remain optional reference screens and are not required merely to navigate the main mission.
+- Check the interface at 1280x720 and 1920x1080, including expanded map mode.
