@@ -1069,3 +1069,11 @@ Field specimen interaction now uses a short centre-screen camera raycast rather 
 - The Sarawak field-scene generator now places the project's existing authored Oasis rock prefabs along both banks of the curved river spline. Rock placement samples the same terrain heightmap, varies rotation and scale deterministically, and groups generated instances under a dedicated root so a scene rebuild does not accumulate duplicates.
 - This replaces some of the visual reliance on primitive riverbank rocks with textured mesh assets already included in the repository. It does not add an external package or paid dependency.
 - Source-level verification only. Rebuild the field scene outside Play Mode and visually inspect rock contact with terrain, river clearance, collisions, sample approaches, and frame rate. Existing already-generated scenes are not retroactively changed until rebuilt.
+
+
+## Rainforest terrain relief and cinematic lighting pass
+
+- Increased broad terrain height variation, secondary noise and edge rise to create more readable rolling relief while retaining the existing river channel and terrain footprint.
+- Tuned directional sunlight toward a warmer tropical morning, reduced ambient intensity slightly to retain shadow shape, increased reflection intensity and adjusted exponential mist density for more atmospheric depth.
+- The terrain and lighting values are authored in the field-scene builder; existing generated scenes must be rebuilt outside Play Mode to receive the changes.
+- Source checks confirm the intended values and that the river cut remains in the height calculation. Visual appearance, terrain walkability, facility clearings, shadows and performance still require Unity review.
