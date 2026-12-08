@@ -105,10 +105,24 @@ public class SarawakFieldCoordinator : MonoBehaviour
         destination.Clear();
         string json = PlayerPrefs.GetString(SavePrefix + key, "");
         if (string.IsNullOrEmpty(json)) return;
-        ProgressIdData data = JsonUtility.FromJson<ProgressIdData>(json);
-        if (data == null || data.ids == null) return;
-        for (int i = 0; i < data.ids.Length; i++)
-            if (!string.IsNullOrWhiteSpace(data.ids[i])) destination.Add(data.ids[i]);
+        try
+        {
+            ProgressIdData data = JsonUtility.FromJson<ProgressIdData>(json);
+            if (data == null || data.ids == null)
+                throw new System.FormatException("Saved progress ID list is empty or invalid.");
+
+            for (int i = 0; i < data.ids.Length; i++)
+                if (!string.IsNullOrWhiteSpace(data.ids[i]))
+                    destination.Add(data.ids[i].Trim());
+        }
+        catch (System.Exception exception)
+        {
+            // A damaged optional-contract list must not prevent the field scene
+            // from loading. Rebuild that list from valid future interactions.
+            destination.Clear();
+            Debug.LogWarning("Field contract save list '" + key +
+                "' could not be read and has been reset safely. " + exception.Message);
+        }
     }
 
     private static void SaveProgressIds(string key, HashSet<string> source)
@@ -137,10 +151,23 @@ public class SarawakFieldCoordinator : MonoBehaviour
         wildlifeRewardClaimed = PlayerPrefs.GetInt(SavePrefix + "wildlifeClaimed", 0) == 1;
         sampleRewardClaimed = PlayerPrefs.GetInt(SavePrefix + "sampleClaimed", 0) == 1;
         researchCredits = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "credits", 0));
-        expeditionSampleCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionSamples", 0));
-        expeditionWildlifeCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionWildlife", 0));
+        int savedSampleCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionSamples", 0));
+        int savedWildlifeCount = Mathf.Max(0, PlayerPrefs.GetInt(SavePrefix + "expeditionWildlife", 0));
         LoadProgressIds("sampleIds", recordedSampleIds);
         LoadProgressIds("wildlifeIds", recordedWildlifeIds);
+
+        // The unique ID sets are the authoritative record: they prevent duplicate
+        // credit for the same field action. Reconcile legacy counters against them
+        // so a stale/corrupt count cannot create phantom contract progress.
+        expeditionSampleCount = recordedSampleIds.Count;
+        expeditionWildlifeCount = recordedWildlifeIds.Count;
+        if (savedSampleCount != expeditionSampleCount ||
+            savedWildlifeCount != expeditionWildlifeCount)
+        {
+            Debug.LogWarning("Field contract counters did not match their saved unique-ID records. " +
+                "Progress counts have been reconciled to the verified ID lists.");
+            SaveProgress();
+        }
     }
 
     private static void SaveProgress()
