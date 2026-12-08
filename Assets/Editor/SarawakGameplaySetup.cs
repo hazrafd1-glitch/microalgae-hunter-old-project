@@ -13,6 +13,7 @@ public static class SarawakGameplaySetup
 {
     private const string PlayerName = "Sarawak Field Player";
     private const string SamplesName = "Sarawak Microalgae Field Samples";
+    public static bool LastSetupSucceeded { get; private set; }
 
     [MenuItem("Microalgae Hunter/Build/Set Sarawak as Startup Scene")]
     public static void SetSarawakAsStartupScene()
@@ -81,6 +82,7 @@ public static class SarawakGameplaySetup
     [MenuItem("Microalgae Hunter/Gameplay/Setup Playable FPS + Field Samples")]
     public static void SetupPlayableScene()
     {
+        LastSetupSucceeded = false;
         if (Object.FindFirstObjectByType<Terrain>() == null)
         {
             EditorUtility.DisplayDialog("Sarawak Gameplay Setup",
@@ -183,6 +185,7 @@ public static class SarawakGameplaySetup
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
         Undo.CollapseUndoOperations(undoGroup);
+        LastSetupSucceeded = true;
 
         EditorUtility.DisplayDialog("Sarawak Gameplay Ready",
             "Player, camera, scanner and field samples have been added. Press Play, click the Game view, then use WASD, mouse, Shift, Space, E and left-click.",
