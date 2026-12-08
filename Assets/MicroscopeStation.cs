@@ -473,6 +473,15 @@ public class MicroscopeStation : MonoBehaviour
 #endif
     }
 
+    private bool CancelPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
+#endif
+    }
+
     private void OpenPanel()
     {
         if (activeStation != null && activeStation != this)
