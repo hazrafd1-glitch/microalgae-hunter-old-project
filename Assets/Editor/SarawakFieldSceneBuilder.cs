@@ -458,7 +458,7 @@ public static class SarawakFieldSceneBuilder
                     float coastNoise = (Mathf.PerlinNoise(
                         worldX * 0.0105f + 31f, worldZ * 0.0105f + 17f) - 0.5f) * 22f;
                     float coastDistance = world.magnitude + coastNoise;
-                    float islandMask = 1f - Mathf.SmoothStep(286f, 348f, coastDistance);
+                    float islandMask = 1f - Mathf.SmoothStep(405f, 465f, coastDistance);
                     float baseHeight = 0.125f + broad + detail +
                         Mathf.Clamp01(edge * 5f) * 0.045f;
 
