@@ -36,7 +36,7 @@ public static class MicroalgaeVisualUpgrade
         Material gold = LoadOrCreateMaterial("Diatom Silica Gold", new Color(0.94f, 0.68f, 0.25f), new Color(0.65f, 0.30f, 0.04f));
         Material blue = LoadOrCreateMaterial("Cyanobacteria Blue Green", new Color(0.10f, 0.62f, 0.58f), new Color(0.02f, 0.38f, 0.36f));
         Material shell = LoadOrCreateMaterial("Microscopy Outer Membrane", new Color(0.45f, 0.92f, 0.77f, 0.24f), Color.clear);
-        Material[] palette = { green, teal, gold, blue, green, gold };
+        Material accent = LoadOrCreateMaterial("Microscopy Pigment Accent", new Color(0.94f, 0.78f, 0.28f), new Color(0.75f, 0.38f, 0.05f));
 
         GameObject oldRoot = GameObject.Find(RootName);
         if (oldRoot != null) Undo.DestroyObjectImmediate(oldRoot);
@@ -63,7 +63,7 @@ public static class MicroalgaeVisualUpgrade
 
             switch (i % 6)
             {
-                case 0: BuildCoccoidCell(model.transform, green, shell); break;
+                case 0: BuildCoccoidCell(model.transform, green, shell, accent); break;
                 case 1: BuildColonialCells(model.transform, teal, shell); break;
                 case 2: BuildFilament(model.transform, blue); break;
                 case 3: BuildDiatom(model.transform, gold); break;
@@ -84,12 +84,12 @@ public static class MicroalgaeVisualUpgrade
             "OK");
     }
 
-    private static void BuildCoccoidCell(Transform parent, Material body, Material membrane)
+    private static void BuildCoccoidCell(Transform parent, Material body, Material membrane, Material accent)
     {
         MakeSphere(parent, "Cell body", Vector3.zero, Vector3.one * 0.88f, body);
         MakeSphere(parent, "Outer membrane", Vector3.zero, Vector3.one * 1.02f, membrane);
         MakeSphere(parent, "Chloroplast region", new Vector3(0.12f, 0.08f, -0.12f), new Vector3(0.38f, 0.28f, 0.34f), body);
-        MakeSphere(parent, "Pyrenoid detail", new Vector3(-0.12f, -0.10f, 0.30f), Vector3.one * 0.12f, ColorMaterial(new Color(0.93f, 0.78f, 0.30f)));
+        MakeSphere(parent, "Pigment detail", new Vector3(-0.12f, -0.10f, 0.30f), Vector3.one * 0.12f, accent);
     }
 
     private static void BuildColonialCells(Transform parent, Material body, Material membrane)
@@ -117,7 +117,7 @@ public static class MicroalgaeVisualUpgrade
 
     private static void BuildDiatom(Transform parent, Material body)
     {
-        MakeCylinder(parent, "Silica frustule", Vector3.zero, new Vector3(0.42f, 0.55f, 0.42f), body, Quaternion.Euler(90f, 0f, 0f));
+        MakeCylinder(parent, "Silica frustule", Vector3.zero, new Vector3(0.42f, 0.55f, 0.42f), body, Quaternion.identity);
         MakeSphere(parent, "Frustule end A", new Vector3(0f, 0.55f, 0f), new Vector3(0.42f, 0.15f, 0.42f), body);
         MakeSphere(parent, "Frustule end B", new Vector3(0f, -0.55f, 0f), new Vector3(0.42f, 0.15f, 0.42f), body);
         for (int i = -3; i <= 3; i++)
@@ -130,7 +130,7 @@ public static class MicroalgaeVisualUpgrade
     private static void BuildFlagellate(Transform parent, Material body, Material flagella)
     {
         MakeSphere(parent, "Cell body", Vector3.zero, Vector3.one * 0.72f, body);
-        MakeSphere(parent, "Pigment body", new Vector3(0.12f, 0.08f, 0.18f), Vector3.one * 0.28f, ColorMaterial(new Color(0.90f, 0.45f, 0.20f)));
+        MakeSphere(parent, "Pigment body", new Vector3(0.12f, 0.08f, 0.18f), Vector3.one * 0.28f, flagella);
         for (int strand = 0; strand < 2; strand++)
         {
             Vector3 start = new Vector3(strand == 0 ? -0.16f : 0.16f, 0.28f, 0.1f);
@@ -185,6 +185,7 @@ public static class MicroalgaeVisualUpgrade
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
         Material m = new Material(shader);
         m.color = color;
         return m;
@@ -198,6 +199,7 @@ public static class MicroalgaeVisualUpgrade
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
         material = new Material(shader) { name = name, color = color };
         if (material.HasProperty("_EmissionColor") && emission.maxColorComponent > 0f)
         {
