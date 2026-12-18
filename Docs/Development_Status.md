@@ -13,6 +13,7 @@ This page distinguishes source-level implementation from features that still req
 - Generated field specimens now receive a slim emissive ground halo using the existing shared marker material. The halo has no collider or runtime animation, improving visibility with minimal gameplay overhead.
 - Optional editor-applied tropical daylight atmosphere preset with canopy-toned ambient light and inexpensive distance haze; no runtime foliage, particles or post-processing overhead.
 - Editor setup for a first-person player, camera, field kit and six habitat samples.
+- Editor-only phytoplankton visual upgrade adds six microscopy-inspired 3D morphology styles (coccoid cell, colonial cells, helical filament, diatom-like frustule, flagellate-inspired form and cell chain) to existing collectible sample markers while preserving their root collection colliders. These are educational morphology illustrations, not confirmed species identifications; scene generation and visual quality still require Unity Editor inspection.
 - Gameplay setup checks for actual CollectAlgae components rather than assuming every child under the sample root is a specimen, so decorative child objects do not prevent initial sample creation or shift profile assignment.
 - PC movement, menu, pause, rescue and tool switching.
 - Bottle/net sample collection, scanner-only observation and meter-only readout behaviour.
