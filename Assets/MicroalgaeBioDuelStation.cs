@@ -185,6 +185,8 @@ public class MicroalgaeBioDuelStation : MonoBehaviour
             GUILayout.Label("LEVEL: " + levels[selectedLevel] + "     ROUND: " + Mathf.Min(round + (challengeFinished ? 0 : 1), 3) + " / 3", bodyStyle);
             GUILayout.Label("YOUR TEAM: " + playerScore + "     RIVAL TEAM: " + rivalScore, titleStyle);
             DrawScoreBar();
+            GUILayout.Space(6);
+            if (round > 0) GUILayout.Label("LAST ROUND FEEDBACK: " + feedback, bodyStyle);
             GUILayout.Space(10);
 
             if (!challengeFinished)
