@@ -43,6 +43,18 @@ public class MicroalgaeSpeciesCodex : MonoBehaviour
         },
         new SpeciesProfile
         {
+            scientificName = "Arthrospira platensis (Spirulina)",
+            group = "Filamentous cyanobacterium | Cyanophyceae (photosynthetic prokaryote)",
+            habitat = "Commonly cultivated in controlled saline and alkaline systems; natural occurrence depends on local conditions.",
+            appearance = "Filamentous trichomes with a helical appearance in many cultures. Shape can vary, so appearance alone is not enough for identification.",
+            value = "Studied for protein-rich biomass and the blue phycobiliprotein C-phycocyanin, which is researched as a natural pigment and food ingredient.",
+            caution = "Spirulina is a common name used for Arthrospira products. Culture identity and quality must be verified; contamination and strain differences matter. Do not collect or consume an unknown wild bloom.",
+            reference = "Application of Arthrospira platensis for Medicinal Purposes and the Food Industry: A Review of the Literature (2023), DOI: 10.3390/life13030845.",
+            referenceUrl = "https://doi.org/10.3390/life13030845",
+            analysesRequired = 1
+        },
+        new SpeciesProfile
+        {
             scientificName = "Dunaliella salina",
             group = "Green microalga | Chlorophyta",
             habitat = "Saline and hypersaline waters; salt ponds are well-known cultivation settings.",
