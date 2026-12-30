@@ -17,6 +17,9 @@ public class MicroalgaeBioDuelStation : MonoBehaviour
 
     private Transform player;
     private bool panelOpen;
+    private float previousTimeScale = 1f;
+    private CursorLockMode previousCursorLock;
+    private bool previousCursorVisible;
     private int selectedSpecies;
     private int selectedLevel;
     private int round;
@@ -108,12 +111,44 @@ public class MicroalgaeBioDuelStation : MonoBehaviour
         bool nearby = Vector3.Distance(player.position, transform.position) <= interactionDistance;
         if (!nearby)
         {
-            panelOpen = false;
+            if (panelOpen) ClosePanel();
             return;
         }
 
-        if (InteractPressed()) panelOpen = !panelOpen;
-        if (panelOpen && EscapePressed()) panelOpen = false;
+        if (panelOpen)
+        {
+            if (EscapePressed()) ClosePanel();
+        }
+        else if (InteractPressed())
+        {
+            OpenPanel();
+        }
+    }
+
+    private void OpenPanel()
+    {
+        if (panelOpen) return;
+        previousTimeScale = Time.timeScale;
+        previousCursorLock = Cursor.lockState;
+        previousCursorVisible = Cursor.visible;
+        panelOpen = true;
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void ClosePanel()
+    {
+        if (!panelOpen) return;
+        panelOpen = false;
+        Time.timeScale = previousTimeScale;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
+    }
+
+    private void OnDisable()
+    {
+        if (panelOpen) ClosePanel();
     }
 
     private bool InteractPressed()
@@ -217,7 +252,7 @@ public class MicroalgaeBioDuelStation : MonoBehaviour
         }
 
         GUILayout.Space(8);
-        if (GUILayout.Button("CLOSE  [ESC]", GUILayout.Height(30f))) panelOpen = false;
+        if (GUILayout.Button("CLOSE  [ESC]", GUILayout.Height(30f))) ClosePanel();
         GUILayout.EndScrollView();
         GUILayout.EndArea();
     }
