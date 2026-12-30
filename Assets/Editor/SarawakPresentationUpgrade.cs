@@ -66,11 +66,48 @@ public static class SarawakPresentationUpgrade
         GameObject root = GameObject.Find(objectName);
         if (root == null) return 0;
 
-        Vector3 p = root.transform.position;
-        float ground = terrain.SampleHeight(new Vector3(p.x, p.y, p.z));
-        root.transform.position = new Vector3(p.x, ground, p.z);
+        // Use the actual foundation, not the parent object's origin.
+        // The generated buildings place their child blocks in world coordinates,
+        // so sampling the parent origin can produce a completely wrong height.
+        string foundationName = objectName.Contains("GREEN LAB")
+            ? "GreenLab Foundation"
+            : "Main Research Lab Foundation";
+
+        Transform foundation = FindChildRecursive(root.transform, foundationName);
+        if (foundation == null)
+        {
+            Debug.LogWarning("Presentation upgrade: foundation not found for " + objectName);
+            return 0;
+        }
+
+        Renderer foundationRenderer = foundation.GetComponent<Renderer>();
+        if (foundationRenderer == null)
+        {
+            Debug.LogWarning("Presentation upgrade: foundation renderer missing for " + objectName);
+            return 0;
+        }
+
+        Vector3 samplePoint = foundation.position;
+        float terrainY = terrain.SampleHeight(samplePoint) + terrain.transform.position.y;
+        float foundationBottom = foundationRenderer.bounds.min.y;
+        float offset = terrainY - foundationBottom;
+
+        root.transform.position += Vector3.up * offset;
         EditorUtility.SetDirty(root);
+        Debug.Log("Presentation upgrade grounded " + objectName +
+                  " using " + foundationName + " (vertical correction " + offset.ToString("F2") + " m).");
         return 1;
+    }
+
+    private static Transform FindChildRecursive(Transform parent, string childName)
+    {
+        if (parent.name == childName) return parent;
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform found = FindChildRecursive(parent.GetChild(i), childName);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static void CreateMarkerIfMissing(string objectName, Vector3 position,
