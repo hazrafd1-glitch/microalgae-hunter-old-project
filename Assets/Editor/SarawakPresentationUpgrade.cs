@@ -42,8 +42,10 @@ public static class SarawakPresentationUpgrade
             return;
 
         int aligned = 0;
-        aligned += GroundRoot("GREEN LAB - Sarawak Eco Research Centre", terrain);
-        aligned += GroundRoot("Sarawak Field Research Outpost", terrain);
+        aligned += GroundRootToTerrain("GREEN LAB - Sarawak Eco Research Centre", terrain);
+        aligned += GroundRootToTerrain("Sarawak Field Research Outpost", terrain);
+        aligned += GroundRootToTerrain("RESTRICTED - Blackwater Bio Experiment Facility", terrain);
+        aligned += GroundRootToTerrain("BLACKWATER - Lower Access Researcher Holding Bay", terrain);
 
         CreateMarkerIfMissing("WAYFINDING - GREEN LAB", new Vector3(92f, 0f, -82f),
             "GREEN LAB  /  MICROSCOPY + ANALYSIS", new Color(0.20f, 0.85f, 0.62f), terrain);
@@ -61,53 +63,34 @@ public static class SarawakPresentationUpgrade
             "OK");
     }
 
-    private static int GroundRoot(string objectName, Terrain terrain)
+    private static int GroundRootToTerrain(string objectName, Terrain terrain)
     {
         GameObject root = GameObject.Find(objectName);
         if (root == null) return 0;
 
-        // Use the actual foundation, not the parent object's origin.
-        // The generated buildings place their child blocks in world coordinates,
-        // so sampling the parent origin can produce a completely wrong height.
-        string foundationName = objectName.Contains("GREEN LAB")
-            ? "GreenLab Foundation"
-            : "Main Research Lab Foundation";
-
-        Transform foundation = FindChildRecursive(root.transform, foundationName);
-        if (foundation == null)
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+        if (renderers == null || renderers.Length == 0)
         {
-            Debug.LogWarning("Presentation upgrade: foundation not found for " + objectName);
+            Debug.LogWarning("Presentation upgrade: no renderers found under " + objectName);
             return 0;
         }
 
-        Renderer foundationRenderer = foundation.GetComponent<Renderer>();
-        if (foundationRenderer == null)
-        {
-            Debug.LogWarning("Presentation upgrade: foundation renderer missing for " + objectName);
-            return 0;
-        }
+        Bounds combined = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+            combined.Encapsulate(renderers[i].bounds);
 
-        Vector3 samplePoint = foundation.position;
-        float terrainY = terrain.SampleHeight(samplePoint) + terrain.transform.position.y;
-        float foundationBottom = foundationRenderer.bounds.min.y;
-        float offset = terrainY - foundationBottom;
+        // Sample the terrain beneath the building footprint, not the parent pivot.
+        Vector3 sample = combined.center;
+        sample.y = terrain.transform.position.y;
+        float terrainY = terrain.SampleHeight(sample) + terrain.transform.position.y;
+        float lowestBuildingPoint = combined.min.y;
+        float correction = terrainY - lowestBuildingPoint;
 
-        root.transform.position += Vector3.up * offset;
+        root.transform.position += Vector3.up * correction;
         EditorUtility.SetDirty(root);
         Debug.Log("Presentation upgrade grounded " + objectName +
-                  " using " + foundationName + " (vertical correction " + offset.ToString("F2") + " m).");
+                  " (vertical correction " + correction.ToString("F2") + " m).");
         return 1;
-    }
-
-    private static Transform FindChildRecursive(Transform parent, string childName)
-    {
-        if (parent.name == childName) return parent;
-        for (int i = 0; i < parent.childCount; i++)
-        {
-            Transform found = FindChildRecursive(parent.GetChild(i), childName);
-            if (found != null) return found;
-        }
-        return null;
     }
 
     private static void CreateMarkerIfMissing(string objectName, Vector3 position,
