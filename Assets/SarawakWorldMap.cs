@@ -234,6 +234,11 @@ public class SarawakWorldMap : MonoBehaviour
 
         Rect map = new Rect(x + 12f, y + 31f, width - 24f, height - 44f);
         GUI.Box(map, GUIContent.none);
+        // Fixed world orientation: map top is north (+Z), map right is east (+X).
+        GUI.Label(new Rect(map.center.x - 28f, map.yMin + 2f, 56f, 16f), "N  ↑", labelStyle);
+        GUI.Label(new Rect(map.center.x - 28f, map.yMax - 18f, 56f, 16f), "S  ↓", labelStyle);
+        GUI.Label(new Rect(map.xMin + 3f, map.center.y - 8f, 34f, 16f), "W ←", labelStyle);
+        GUI.Label(new Rect(map.xMax - 36f, map.center.y - 8f, 34f, 16f), "→ E", labelStyle);
         DrawMarker(map, new Vector3(0f, 0f, 35f), "FIELD OUTPOST", new Color(0.95f, 0.82f, 0.35f), expanded);
         DrawMarker(map, new Vector3(92f, 0f, -105f), "GREEN LAB", new Color(0.32f, 1f, 0.62f), expanded);
         DrawMarker(map, new Vector3(-145f, 0f, 170f), "BLACKWATER", new Color(1f, 0.42f, 0.32f), expanded);
@@ -247,11 +252,12 @@ public class SarawakWorldMap : MonoBehaviour
             DrawMarker(map, target, "NEXT", new Color(1f, 0.92f, 0.35f), true);
         }
         DrawMarker(map, player, "YOU", Color.white, expanded);
+        DrawPlayerHeading(map, player);
 
         if (expanded)
         {
             GUI.Label(new Rect(x + 14f, y + height - 29f, width - 28f, 22f),
-                hasTarget ? "NEXT  /  " + objective + "  •  Follow the gold waypoint." : objective, objectiveStyle);
+                hasTarget ? "NEXT  /  " + objective + "  •  Gold = destination | White = you | map top = North." : objective, objectiveStyle);
         }
 
         DrawCompass(player, hasTarget ? target : player, hasTarget ? objective : "EXPEDITION COMPLETE");
@@ -283,6 +289,31 @@ public class SarawakWorldMap : MonoBehaviour
         GUI.Label(new Rect(x + 46f, 36f, width - 58f, 16f),
             (distance < 1f ? "DESTINATION REACHED" : distance.ToString("0") + " m  •  turn toward the gold marker"),
             labelStyle);
+    }
+
+    private void DrawPlayerHeading(Rect map, Vector3 player)
+    {
+        Camera camera = GetComponentInChildren<Camera>();
+        if (camera == null) camera = Camera.main;
+        if (camera == null) return;
+
+        Vector3 heading = camera.transform.forward;
+        heading.y = 0f;
+        if (heading.sqrMagnitude < 0.001f) return;
+        Vector2 start = WorldToMap(map, player);
+        Vector2 end = WorldToMap(map, player + heading.normalized * 24f);
+        Vector2 delta = end - start;
+        float length = delta.magnitude;
+        if (length < 1f) return;
+
+        float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+        Color previous = GUI.color;
+        GUI.color = Color.white;
+        GUIUtility.RotateAroundPivot(angle, (start + end) * 0.5f);
+        GUI.DrawTexture(new Rect((start.x + end.x) * 0.5f - length * 0.5f,
+            (start.y + end.y) * 0.5f - 1.5f, length, 3f), Texture2D.whiteTexture);
+        GUIUtility.RotateAroundPivot(-angle, (start + end) * 0.5f);
+        GUI.color = previous;
     }
 
     private void DrawRouteLine(Rect map, Vector3 from, Vector3 to)
