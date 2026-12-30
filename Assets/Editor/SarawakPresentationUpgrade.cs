@@ -46,11 +46,11 @@ public static class SarawakPresentationUpgrade
         aligned += GroundRoot("Sarawak Field Research Outpost", terrain);
 
         CreateMarkerIfMissing("WAYFINDING - GREEN LAB", new Vector3(92f, 0f, -82f),
-            "GREEN LAB  /  MICROSCOPY + ANALYSIS", new Color(0.20f, 0.85f, 0.62f));
+            "GREEN LAB  /  MICROSCOPY + ANALYSIS", new Color(0.20f, 0.85f, 0.62f), terrain);
         CreateMarkerIfMissing("WAYFINDING - RIVER", new Vector3(26f, 0f, 6f),
-            "RIVER TRANSECT  /  FIELD SAMPLING", new Color(0.20f, 0.68f, 0.95f));
+            "RIVER TRANSECT  /  FIELD SAMPLING", new Color(0.20f, 0.68f, 0.95f), terrain);
         CreateMarkerIfMissing("WAYFINDING - FIELD OUTPOST", new Vector3(0f, 0f, 22f),
-            "FIELD OUTPOST  /  EXPEDITION START", new Color(0.92f, 0.72f, 0.30f));
+            "FIELD OUTPOST  /  EXPEDITION START", new Color(0.92f, 0.72f, 0.30f), terrain);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -74,11 +74,12 @@ public static class SarawakPresentationUpgrade
     }
 
     private static void CreateMarkerIfMissing(string objectName, Vector3 position,
-        string label, Color accent)
+        string label, Color accent, Terrain terrain)
     {
         if (GameObject.Find(objectName) != null) return;
 
         GameObject root = new GameObject(objectName);
+        position.y = terrain.SampleHeight(position);
         root.transform.position = position;
         GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         post.name = "Marker Post";
