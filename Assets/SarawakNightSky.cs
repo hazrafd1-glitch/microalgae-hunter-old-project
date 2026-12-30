@@ -6,8 +6,8 @@ using UnityEngine;
 /// </summary>
 public class SarawakNightSky : MonoBehaviour
 {
-    [Min(40)] public int starCount = 520;
-    [Min(80f)] public float starRadius = 340f;
+    [Min(40)] public int starCount = 360;
+    [Min(80f)] public float starRadius = 850f;
     public SarawakEnvironmentDirector environment;
 
     private ParticleSystem stars;
@@ -32,8 +32,10 @@ public class SarawakNightSky : MonoBehaviour
     {
         Camera cameraToFollow = Camera.main;
         if (cameraToFollow != null)
-            transform.SetPositionAndRotation(cameraToFollow.transform.position,
-                cameraToFollow.transform.rotation);
+            // Follow camera position only. Rotating the star sphere with the
+            // player makes every star sweep across the sky and can draw stars
+            // down over the tree line. World-space sky directions stay fixed.
+            transform.position = cameraToFollow.transform.position;
 
         float night = environment != null ? environment.NightFactor : 1f;
         UpdateStarVisibility(night);
@@ -52,7 +54,7 @@ public class SarawakNightSky : MonoBehaviour
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
         main.startLifetime = 100000f;
         main.startSpeed = 0f;
-        main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.75f);
         main.startColor = new Color(0.78f, 0.86f, 1f, 0f);
 
         var emission = stars.emission;
@@ -86,13 +88,13 @@ public class SarawakNightSky : MonoBehaviour
         {
             Vector3 direction = Random.onUnitSphere;
             // Keep most stars above the horizon; a few lower stars create depth.
-            if (direction.y < -0.12f) direction.y = Mathf.Abs(direction.y) * 0.35f;
+            if (direction.y < 0.10f) direction.y = Random.Range(0.10f, 0.42f);
             direction.Normalize();
             ParticleSystem.EmitParams emit = new ParticleSystem.EmitParams
             {
                 position = direction * starRadius,
                 startLifetime = 100000f,
-                startSize = Random.Range(0.8f, 1.8f),
+                startSize = Random.Range(0.35f, 0.75f),
                 startColor = new Color(0.78f, 0.86f, 1f, 0f)
             };
             stars.Emit(emit, 1);

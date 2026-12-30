@@ -1615,6 +1615,9 @@ public static class SarawakFieldSceneBuilder
             new Vector3(0f, 5.2f, 27.2f), new Color(0.78f, 0.90f, 0.82f), 4.5f, 19f);
         CreateAreaLight("Field Research Centre North Light",
             new Vector3(0f, 5.5f, 43f), new Color(0.62f, 0.78f, 0.72f), 3.2f, 15f);
+
+        // Enlarge the field centre while keeping its centre point in place.
+        ScaleGeneratedRootAroundPoint(camp.transform, new Vector3(0f, 0f, 35f), 1.45f);
     }
 
     private static void CreateBlock(Transform parent, string objectName, Vector3 position,
@@ -1668,6 +1671,56 @@ public static class SarawakFieldSceneBuilder
         CreateAreaLight("GreenLab Entrance Warm Exterior Light", centre + new Vector3(0f, 5.2f, 13.4f), new Color(0.78f, 0.88f, 0.76f), 2.8f, 15f);
         CreateAreaLight("GreenLab East Perimeter Light", centre + new Vector3(16f, 4.2f, 0f), new Color(0.42f, 0.72f, 0.78f), 2.2f, 12f);
         CreateAreaLight("GreenLab West Perimeter Light", centre + new Vector3(-16f, 4.2f, 0f), new Color(0.42f, 0.72f, 0.78f), 2.2f, 12f);
+
+        // Expand the explorable lab hall and its equipment without moving its site.
+        ScaleGeneratedRootAroundPoint(lab.transform, centre, 1.25f);
+    }
+
+    [MenuItem("Microalgae Hunter/Environment/Upgrade Lab Scale + Stable Night Sky")]
+    public static void UpgradeLabScaleAndNightSky()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            EditorUtility.DisplayDialog("Stop Play Mode", "Stop Play Mode before applying this upgrade.", "OK");
+            return;
+        }
+
+        Scene scene = SceneManager.GetActiveScene();
+        if (!scene.IsValid() || !scene.isLoaded || !scene.name.Contains("SarawakFieldScene"))
+        {
+            EditorUtility.DisplayDialog("Open Sarawak Field Scene",
+                "Open SarawakFieldScene.unity first. No scene was changed.", "OK");
+            return;
+        }
+
+        if (!EditorUtility.DisplayDialog("Upgrade Research Facilities",
+            "Rebuild and enlarge the generated Field Research Centre and GREEN LAB, then stabilise the night stars. Terrain, river, player, samples and missions are preserved.",
+            "Apply Upgrade", "Cancel")) return;
+
+        BuildResearchCamp();
+        BuildEcoLaboratory();
+
+        SarawakNightSky nightSky = Object.FindAnyObjectByType<SarawakNightSky>();
+        if (nightSky != null)
+        {
+            nightSky.starCount = 360;
+            nightSky.starRadius = 850f;
+            EditorUtility.SetDirty(nightSky);
+        }
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Research Facilities Updated",
+            "Field Research Centre enlarged by 45%, GREEN LAB enlarged by 25%, and fixed-star sky settings updated. Inspect in Play Mode.",
+            "OK");
+    }
+
+    private static void ScaleGeneratedRootAroundPoint(Transform root, Vector3 worldPivot, float factor)
+    {
+        if (root == null || factor <= 0f) return;
+        root.position = worldPivot + (root.position - worldPivot) * factor;
+        root.localScale = root.localScale * factor;
     }
 
     private static void BuildGreenLabArchitecture(Transform parent, Vector3 centre)
