@@ -143,6 +143,42 @@ public static class BioVerseCreatureSetup
             ". Your owned creature collection and saved progress were preserved.", "OK");
     }
 
+    [MenuItem("Microalgae Hunter/BioVerse/6. Enable Field Scan & Collection")]
+    public static void EnableFieldScanAndCollection()
+    {
+        const string rootName = "BioVerse 12 Creature Showcase";
+        const string catalogPath = "Assets/BioVerse/Data/BioVerseCreatureCatalog.asset";
+
+        GameObject root = GameObject.Find(rootName);
+        BioVerseCreatureCatalog catalog = AssetDatabase.LoadAssetAtPath<BioVerseCreatureCatalog>(catalogPath);
+        if (root == null || catalog == null)
+        {
+            EditorUtility.DisplayDialog("BioVerse Setup Needed",
+                "The creature showcase or catalog is missing. Keep your current scene and check that the 12 Creature Visual Showcase has been built.", "OK");
+            return;
+        }
+
+        int configured = 0;
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (!child.name.EndsWith("3D Preview")) continue;
+            string displayName = child.name.Replace(" 3D Preview", string.Empty);
+            BioVerseCreatureDefinition definition = catalog.creatures.Find(
+                item => item != null && item.displayName == displayName);
+            if (definition == null) continue;
+
+            BioVerseFieldScanTarget target = child.GetComponent<BioVerseFieldScanTarget>();
+            if (target == null) target = Undo.AddComponent<BioVerseFieldScanTarget>(child.gameObject);
+            Undo.RecordObject(target, "Configure BioVerse Field Scan");
+            target.speciesId = definition.id;
+            configured++;
+        }
+
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("Field Scan Enabled",
+            "Field scan is configured on " + configured + " creature previews. Approach a preview and press E or use the SCAN & COLLECT button.", "Great");
+    }
+
     private static void EnsureFolder(string parent, string child)
     {
         string path = parent + "/" + child;
