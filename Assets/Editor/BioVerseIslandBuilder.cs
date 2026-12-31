@@ -163,7 +163,13 @@ public static class BioVerseIslandBuilder
 
         // Player spawn, first-person camera and collection system.
         GameObject player = new GameObject("BioVerse Explorer");
-        player.transform.position = new Vector3(65f, 22f, 130f);
+        // Spawn in a clear opening and face the research station and island interior.
+        float spawnX = 12f;
+        float spawnZ = 145f;
+        float spawnY = data.GetInterpolatedHeight((spawnX + 260f) / 520f, (spawnZ + 260f) / 520f);
+        player.transform.position = new Vector3(spawnX, spawnY + 2f, spawnZ);
+        Vector3 labDirection = new Vector3(105f - spawnX, 0f, 70f - spawnZ);
+        player.transform.rotation = Quaternion.LookRotation(labDirection.normalized, Vector3.up);
         CharacterController character = player.AddComponent<CharacterController>();
         character.height = 1.8f;
         character.radius = 0.36f;
