@@ -15,7 +15,8 @@ public static class BioVerseIslandBuilder
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
 
-        EnsureFolder("Assets/BioVerse");
+        if (!AssetDatabase.IsValidFolder("Assets/BioVerse"))
+            AssetDatabase.CreateFolder("Assets", "BioVerse");
         EnsureFolder("Assets/BioVerse", "Scenes");
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
