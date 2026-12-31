@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public static class BioVerseCreatureShowcaseBuilder
@@ -70,7 +71,7 @@ public static class BioVerseCreatureShowcaseBuilder
             TextMesh label = new GameObject("Creature Label").AddComponent<TextMesh>();
             label.transform.SetParent(root.transform);
             label.transform.position = position + new Vector3(0f, 0.48f, -1.05f);
-            label.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            label.transform.rotation = Quaternion.identity;
             label.text = definition.displayName + "\n" + definition.scientificName;
             label.fontSize = 42;
             label.characterSize = 0.075f;
@@ -171,7 +172,7 @@ public static class BioVerseCreatureShowcaseBuilder
     private static void AddSpike(Transform parent, Material material, Vector3 position, Vector3 scale,
         float xRotation = 0f, float yRotation = 0f)
     {
-        GameObject spike = CreatePrimitive(parent, PrimitiveType.Cone, "Cell structure detail",
+        GameObject spike = CreatePrimitive(parent, PrimitiveType.Sphere, "Cell structure detail",
             position, scale, material);
         spike.transform.localRotation = Quaternion.Euler(xRotation, yRotation, 0f);
     }
