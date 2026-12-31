@@ -52,6 +52,53 @@ public static class BioVerseIslandBuilder
             heights[z, x] = height;
         }
         data.SetHeights(0, 0, heights);
+
+        // Generate and apply a natural tropical ground texture.
+        string terrainFolder = "Assets/BioVerse/Terrain";
+        if (!AssetDatabase.IsValidFolder(terrainFolder))
+            AssetDatabase.CreateFolder("Assets/BioVerse", "Terrain");
+        string texturePath = terrainFolder + "/BioVerse_Tropical_Ground.png";
+        if (!File.Exists(texturePath))
+        {
+            Texture2D groundTexture = new Texture2D(256, 256, TextureFormat.RGB24, false);
+            Color[] pixels = new Color[256 * 256];
+            for (int ty = 0; ty < 256; ty++)
+            for (int tx = 0; tx < 256; tx++)
+            {
+                float n = Mathf.PerlinNoise(tx * 0.035f, ty * 0.035f) * 0.10f
+                        + Mathf.PerlinNoise(tx * 0.11f + 40f, ty * 0.11f) * 0.035f;
+                float fleck = Random.Range(-0.018f, 0.018f);
+                pixels[ty * 256 + tx] = new Color(0.30f + n + fleck, 0.34f + n + fleck, 0.20f + n * 0.5f + fleck);
+            }
+            groundTexture.SetPixels(pixels);
+            groundTexture.Apply();
+            File.WriteAllBytes(texturePath, groundTexture.EncodeToPNG());
+            Object.DestroyImmediate(groundTexture);
+            AssetDatabase.Refresh();
+        }
+        Texture2D importedGround = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+        string layerPath = terrainFolder + "/BioVerse_Tropical_Ground.terrainlayer";
+        TerrainLayer groundLayer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(layerPath);
+        if (groundLayer == null)
+        {
+            groundLayer = new TerrainLayer();
+            groundLayer.diffuseTexture = importedGround;
+            groundLayer.tileSize = new Vector2(32f, 32f);
+            AssetDatabase.CreateAsset(groundLayer, layerPath);
+        }
+        else
+        {
+            groundLayer.diffuseTexture = importedGround;
+            groundLayer.tileSize = new Vector2(32f, 32f);
+            EditorUtility.SetDirty(groundLayer);
+        }
+        data.terrainLayers = new TerrainLayer[] { groundLayer };
+        float[,,] terrainPaint = new float[129, 129, 1];
+        for (int tz = 0; tz < 129; tz++)
+        for (int tx = 0; tx < 129; tx++)
+            terrainPaint[tz, tx, 0] = 1f;
+        data.SetAlphamaps(0, 0, terrainPaint);
+
         GameObject terrainObject = Terrain.CreateTerrainGameObject(data);
         terrainObject.name = "BioVerse Island Terrain";
         terrainObject.transform.position = new Vector3(-260f, 0f, -260f);
