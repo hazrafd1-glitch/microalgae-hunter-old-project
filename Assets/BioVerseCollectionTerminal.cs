@@ -47,9 +47,7 @@ public class BioVerseCollectionTerminal : MonoBehaviour
     {
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current == null) return false;
-        return toggleKey == KeyCode.B
-            ? Keyboard.current.bKey.wasPressedThisFrame
-            : Keyboard.current[toggleKey.ToString().ToLowerInvariant()].wasPressedThisFrame;
+        return toggleKey == KeyCode.B && Keyboard.current.bKey.wasPressedThisFrame;
 #else
         return Input.GetKeyDown(toggleKey);
 #endif
