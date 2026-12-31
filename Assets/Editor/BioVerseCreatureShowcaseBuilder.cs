@@ -86,6 +86,35 @@ public static class BioVerseCreatureShowcaseBuilder
             "Added up to 12 stylized 3D preview creatures beside the research lab. This is a visual showcase prototype; it does not replace the saved collection or yet implement capture and battle.", "Great");
     }
 
+    [MenuItem("Microalgae Hunter/BioVerse/5. Add Idle Motion to Existing Showcase")]
+    public static void AddIdleMotionToExistingShowcase()
+    {
+        GameObject root = GameObject.Find(RootName);
+        if (root == null)
+        {
+            EditorUtility.DisplayDialog("Showcase Not Found",
+                "Build the 12 Creature Visual Showcase first.", "OK");
+            return;
+        }
+
+        int added = 0;
+        BioVerseCreatureIdleMotion[] existing = root.GetComponentsInChildren<BioVerseCreatureIdleMotion>(true);
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (!child.name.EndsWith("3D Preview")) continue;
+            if (child.GetComponent<BioVerseCreatureIdleMotion>() == null)
+            {
+                Undo.AddComponent<BioVerseCreatureIdleMotion>(child.gameObject);
+                added++;
+            }
+        }
+
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("Creature Idle Motion Ready",
+            "Idle bobbing and gentle rotation were added to " + added +
+            " creature previews. Existing collection data was not changed.", "Great");
+    }
+
     private static void BuildBody(Transform parent, string id, Material body, Material accent)
     {
         if (id == "arthrospira-platensis")
