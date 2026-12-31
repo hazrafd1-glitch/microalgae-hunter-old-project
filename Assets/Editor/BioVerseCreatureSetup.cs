@@ -36,6 +36,12 @@ public static class BioVerseCreatureSetup
         }
         Undo.RecordObject(manager, "Assign BioVerse Creature Catalog");
         manager.catalog = catalog;
+        BioVerseCollectionTerminal terminal = manager.GetComponent<BioVerseCollectionTerminal>();
+        if (terminal == null)
+            terminal = Undo.AddComponent<BioVerseCollectionTerminal>(manager.gameObject);
+        Undo.RecordObject(terminal, "Assign BioVerse Collection Terminal");
+        terminal.collection = manager;
+        EditorUtility.SetDirty(terminal);
         EditorUtility.SetDirty(manager);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         Selection.activeObject = manager.gameObject;
