@@ -64,7 +64,7 @@ public static class BioVerseCreatureShowcaseBuilder
             GameObject creature = new GameObject(definition.displayName + " 3D Preview");
             creature.transform.SetParent(root.transform);
             creature.transform.localPosition = position + new Vector3(0f, 1.2f, 0f);
-            creature.AddComponent<BioVerseCreatureIdleMotion>();
+            // Idle animation is added in a separate pass after the visual showcase compiles.
             BuildBody(creature.transform, definition.id, bodyMat, accentMat);
             AddFace(creature.transform, darkMat, shineMat, bodyColor);
 
