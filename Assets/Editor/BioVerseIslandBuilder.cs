@@ -19,7 +19,6 @@ public static class BioVerseIslandBuilder
         EnsureFolder("Assets/BioVerse", "Scenes");
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        Material grass = MakeMaterial("BioVerse Island Green", new Color(0.16f, 0.34f, 0.19f));
         Material sand = MakeMaterial("BioVerse Shore Sand", new Color(0.78f, 0.67f, 0.43f));
         Material water = MakeMaterial("BioVerse Ocean Water", new Color(0.025f, 0.36f, 0.48f));
         Material riverMat = MakeMaterial("BioVerse River Water", new Color(0.10f, 0.62f, 0.68f));
@@ -43,13 +42,18 @@ public static class BioVerseIslandBuilder
             float hills = Mathf.PerlinNoise(x * 0.055f, z * 0.055f) * 0.09f +
                           Mathf.PerlinNoise(x * 0.018f + 20f, z * 0.018f) * 0.12f;
             float ridge = Mathf.Exp(-((nx + 0.18f) * (nx + 0.18f) * 5f + (nz - 0.12f) * (nz - 0.12f) * 3f)) * 0.24f;
-            heights[z, x] = Mathf.Clamp01(0.012f + island * (0.10f + hills + ridge));
+            float height = Mathf.Clamp01(0.012f + island * (0.10f + hills + ridge));
+            float worldX = (x / 128f - 0.5f) * 520f;
+            float worldZ = (z / 128f - 0.5f) * 520f;
+            float riverDistance = DistanceToRiver(worldX, worldZ);
+            if (riverDistance < 14f)
+                height = Mathf.Min(height, 0.035f + riverDistance * 0.0018f);
+            heights[z, x] = height;
         }
         data.SetHeights(0, 0, heights);
         GameObject terrainObject = Terrain.CreateTerrainGameObject(data);
         terrainObject.name = "BioVerse Island Terrain";
         terrainObject.transform.position = new Vector3(-260f, 0f, -260f);
-        terrainObject.GetComponent<Terrain>().materialTemplate = grass;
 
         CreateCube("Surrounding Tropical Ocean", new Vector3(0f, -1.8f, 0f),
             new Vector3(1800f, 2f, 1800f), water);
