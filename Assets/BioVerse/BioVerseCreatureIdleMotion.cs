@@ -2,16 +2,18 @@ using UnityEngine;
 
 public class BioVerseCreatureIdleMotion : MonoBehaviour
 {
+    [Header("Gentle idle movement")]
     public float bobHeight = 0.12f;
     public float bobSpeed = 1.4f;
     public float turnSpeed = 18f;
+
     private Vector3 startPosition;
     private float phase;
 
     private void Start()
     {
         startPosition = transform.localPosition;
-        phase = (GetInstanceID() & 1023) * 0.013f;
+        phase = Random.Range(0f, Mathf.PI * 2f);
     }
 
     private void Update()
