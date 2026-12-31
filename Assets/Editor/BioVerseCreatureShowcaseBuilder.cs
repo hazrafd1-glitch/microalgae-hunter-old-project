@@ -115,6 +115,53 @@ public static class BioVerseCreatureShowcaseBuilder
             " creature previews. Existing collection data was not changed.", "Great");
     }
 
+    [MenuItem("Microalgae Hunter/BioVerse/6. Enable Field Scan & Collection")]
+    public static void EnableFieldScanAndCollection()
+    {
+        GameObject root = GameObject.Find(RootName);
+        if (root == null)
+        {
+            EditorUtility.DisplayDialog("Showcase Not Found",
+                "Build the 12 Creature Visual Showcase first.", "OK");
+            return;
+        }
+
+        BioVerseCreatureCatalog catalog = AssetDatabase.LoadAssetAtPath<BioVerseCreatureCatalog>(CatalogPath);
+        if (catalog == null)
+        {
+            EditorUtility.DisplayDialog("Catalog Missing",
+                "The BioVerse creature catalog could not be found.", "OK");
+            return;
+        }
+
+        int configured = 0;
+        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (!child.name.EndsWith("3D Preview")) continue;
+
+            string displayName = child.name.Replace(" 3D Preview", string.Empty);
+            BioVerseCreatureDefinition definition = catalog.creatures.Find(
+                item => item != null && item.displayName == displayName);
+            if (definition == null) continue;
+
+            BioVerseFieldScanTarget target = child.GetComponent<BioVerseFieldScanTarget>();
+            if (target == null) target = Undo.AddComponent<BioVerseFieldScanTarget>(child.gameObject);
+            Undo.RecordObject(target, "Configure BioVerse Field Scan");
+            target.speciesId = definition.id;
+
+            SphereCollider scanCollider = child.GetComponent<SphereCollider>();
+            if (scanCollider == null) scanCollider = Undo.AddComponent<SphereCollider>(child.gameObject);
+            scanCollider.isTrigger = true;
+            scanCollider.center = new Vector3(0f, 0.1f, 0f);
+            scanCollider.radius = 1.8f;
+            configured++;
+        }
+
+        EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("Field Scan Enabled",
+            "Configured " + configured + " creature previews. Approach a creature and press E, or use the on-screen SCAN & COLLECT button. Each successful scan adds it to the existing saved collection.", "Great");
+    }
+
     private static void BuildBody(Transform parent, string id, Material body, Material accent)
     {
         if (id == "arthrospira-platensis")
