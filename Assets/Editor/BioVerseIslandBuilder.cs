@@ -216,6 +216,122 @@ public static class BioVerseIslandBuilder
         Debug.Log("BioVerse Island created at " + ScenePath);
     }
 
+    [MenuItem("Microalgae Hunter/BioVerse/1. Upgrade Existing Island Visuals")]
+    public static void UpgradeExistingIslandVisuals()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Stop Play Mode", "Stop Play Mode before upgrading the island visuals.", "OK");
+            return;
+        }
+
+        Terrain terrain = Object.FindFirstObjectByType<Terrain>();
+        if (terrain == null)
+        {
+            EditorUtility.DisplayDialog("BioVerse Island Not Found", "Open the saved BioVerseIsland scene first.", "OK");
+            return;
+        }
+
+        GameObject oldUpgrade = GameObject.Find("BioVerse Visual Upgrade");
+        if (oldUpgrade != null)
+            Object.DestroyImmediate(oldUpgrade);
+
+        GameObject root = new GameObject("BioVerse Visual Upgrade");
+        Undo.RegisterCreatedObjectUndo(root, "Upgrade BioVerse Island Visuals");
+
+        Material darkGlass = MakeMaterial("BioVerse Deep Teal Glass", new Color(0.035f, 0.24f, 0.29f));
+        Material trim = MakeMaterial("BioVerse Lab Silver Trim", new Color(0.48f, 0.58f, 0.59f));
+        Material brightGlass = MakeMaterial("BioVerse Lab Window Glass", new Color(0.22f, 0.72f, 0.78f));
+        Material pathMat = MakeMaterial("BioVerse Warm Stone Path", new Color(0.48f, 0.43f, 0.31f));
+        Material foliage = MakeMaterial("BioVerse Broadleaf Green", new Color(0.075f, 0.29f, 0.13f));
+        Material foliageLight = MakeMaterial("BioVerse Leaf Highlights", new Color(0.19f, 0.43f, 0.19f));
+
+        Vector3 lab = new Vector3(105f, 14.5f, 70f);
+        CreateDecorativeCube(root.transform, "Lab Front Canopy", lab + new Vector3(0f, 8.3f, -14f),
+            new Vector3(29f, 0.65f, 8f), darkGlass);
+        CreateDecorativeCube(root.transform, "Lab Entrance Walkway", lab + new Vector3(0f, -6.7f, -19f),
+            new Vector3(16f, 0.35f, 14f), pathMat);
+        for (int i = -2; i <= 2; i++)
+        {
+            CreateDecorativeCube(root.transform, "Lab Window Mullion", lab + new Vector3(i * 5.1f, 5.8f, -11.45f),
+                new Vector3(0.22f, 7.5f, 0.28f), trim);
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            CreateDecorativeCube(root.transform, "Lab Solar Panel", lab + new Vector3(-11f + i * 7.2f, 15.45f, 1f),
+                new Vector3(6.2f, 0.22f, 8.5f), darkGlass);
+        }
+        CreateDecorativeCube(root.transform, "BioResearch Entrance Sign", lab + new Vector3(0f, 10.5f, -11.65f),
+            new Vector3(15f, 1.6f, 0.45f), brightGlass);
+
+        // Add broadleaf clusters around the island while keeping the lab approach and river corridor clear.
+        Random.InitState(20270101);
+        int added = 0;
+        for (int attempt = 0; attempt < 650 && added < 42; attempt++)
+        {
+            float x = Random.Range(-210f, 210f);
+            float z = Random.Range(-210f, 210f);
+            if ((x * x) / (205f * 205f) + (z * z) / (195f * 195f) > 0.76f) continue;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(105f, 70f)) < 58f) continue;
+            if (DistanceToRiver(x, z) < 19f) continue;
+            float y = terrain.SampleHeight(new Vector3(x, 0f, z)) + terrain.transform.position.y;
+            float scale = Random.Range(0.85f, 1.45f);
+            CreateBroadleafCluster(root.transform, new Vector3(x, y, z), foliage, foliageLight, scale);
+            added++;
+        }
+
+        // A clear stone approach leads from the spawn area toward the research station.
+        Vector3[] pathPoints = {
+            new Vector3(12f, 0f, 145f), new Vector3(28f, 0f, 126f),
+            new Vector3(48f, 0f, 112f), new Vector3(72f, 0f, 96f),
+            new Vector3(92f, 0f, 80f)
+        };
+        for (int i = 0; i < pathPoints.Length - 1; i++)
+        {
+            Vector3 a = pathPoints[i], b = pathPoints[i + 1];
+            Vector3 mid = (a + b) * 0.5f;
+            mid.y = terrain.SampleHeight(mid) + terrain.transform.position.y + 0.18f;
+            Vector3 delta = b - a;
+            GameObject segment = CreateDecorativeCube(root.transform, "Research Trail Segment",
+                mid, new Vector3(5.5f, 0.3f, delta.magnitude + 1.5f), pathMat);
+            segment.transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+        }
+
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        EditorUtility.DisplayDialog("BioVerse Visual Upgrade Complete",
+            "Added lab detailing, a research approach path and broadleaf vegetation. Your player and collection objects were preserved.", "Continue");
+    }
+
+    private static GameObject CreateDecorativeCube(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(parent);
+        go.transform.position = position;
+        go.transform.localScale = scale;
+        go.GetComponent<Renderer>().sharedMaterial = material;
+        return go;
+    }
+
+    private static void CreateBroadleafCluster(Transform parent, Vector3 position, Material dark, Material light, float scale)
+    {
+        GameObject cluster = new GameObject("Tropical Broadleaf Cluster");
+        cluster.transform.SetParent(parent);
+        cluster.transform.position = position;
+        for (int i = 0; i < 5; i++)
+        {
+            float angle = i * Mathf.PI * 2f / 5f;
+            Vector3 offset = new Vector3(Mathf.Cos(angle) * 1.25f, 0.65f + (i % 2) * 0.25f, Mathf.Sin(angle) * 1.25f);
+            GameObject leaf = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            leaf.name = "Broadleaf Canopy";
+            leaf.transform.SetParent(cluster.transform);
+            leaf.transform.localPosition = offset * scale;
+            leaf.transform.localScale = new Vector3(2.3f, 1.15f, 1.8f) * scale;
+            leaf.GetComponent<Renderer>().sharedMaterial = (i % 2 == 0) ? dark : light;
+        }
+    }
+
     private static void CreateLab(Vector3 position, Material wall, Material glass, Material wood)
     {
         CreateCube("BioResearch Lab Main Building", position + new Vector3(0f, 6f, 0f),
