@@ -303,6 +303,107 @@ public static class BioVerseIslandBuilder
             "Added lab detailing, a research approach path and broadleaf vegetation. Your player and collection objects were preserved.", "Continue");
     }
 
+    [MenuItem("Microalgae Hunter/BioVerse/2. Upgrade BioResearch Lab Architecture")]
+    public static void UpgradeBioResearchLabArchitecture()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Stop Play Mode", "Stop Play Mode before upgrading the lab.", "OK");
+            return;
+        }
+
+        if (GameObject.Find("BioVerse Modern Lab Upgrade") != null)
+        {
+            EditorUtility.DisplayDialog("Already Applied", "The modern lab upgrade is already in this scene.", "OK");
+            return;
+        }
+
+        GameObject existingLab = GameObject.Find("BioResearch Lab Main Building");
+        if (existingLab == null)
+        {
+            EditorUtility.DisplayDialog("Lab Not Found", "Open the BioVerseIsland scene and make sure the original lab is present.", "OK");
+            return;
+        }
+
+        GameObject root = new GameObject("BioVerse Modern Lab Upgrade");
+        Undo.RegisterCreatedObjectUndo(root, "Upgrade BioResearch Lab Architecture");
+        Vector3 lab = new Vector3(105f, 14.5f, 70f);
+
+        Material graphite = MakeMaterial("BioVerse Lab Graphite", new Color(0.075f, 0.12f, 0.15f));
+        Material glass = MakeMaterial("BioVerse Lab Ocean Glass", new Color(0.10f, 0.48f, 0.57f));
+        Material pale = MakeMaterial("BioVerse Lab Pearl Panels", new Color(0.78f, 0.86f, 0.84f));
+        Material cyan = MakeMaterial("BioVerse Lab Cyan Accents", new Color(0.12f, 0.82f, 0.88f));
+        Material roof = MakeMaterial("BioVerse Lab Roof Finish", new Color(0.16f, 0.22f, 0.24f));
+
+        // Contemporary upper research wing, set over the existing blockout.
+        CreateDecorativeCube(root.transform, "Modern Upper Research Wing", lab + new Vector3(0f, 11.3f, 0.5f),
+            new Vector3(28f, 8f, 19f), pale);
+        CreateDecorativeCube(root.transform, "Upper Glass Curtain Wall", lab + new Vector3(0f, 11.3f, -9.25f),
+            new Vector3(25f, 6.4f, 0.24f), glass);
+        CreateDecorativeCube(root.transform, "Upper Floor Shadow Band", lab + new Vector3(0f, 7.15f, -11.55f),
+            new Vector3(34f, 0.65f, 1.0f), graphite);
+        CreateDecorativeCube(root.transform, "Floating Roof Canopy", lab + new Vector3(0f, 16.0f, 0.0f),
+            new Vector3(37f, 0.8f, 27f), roof);
+        CreateDecorativeCube(root.transform, "Roof Cyan Light Strip", lab + new Vector3(0f, 15.52f, -13.55f),
+            new Vector3(31f, 0.12f, 0.22f), cyan);
+
+        // Tall glass entrance lobby with clean structural fins.
+        CreateDecorativeCube(root.transform, "Entrance Lobby Glass", lab + new Vector3(0f, 3.7f, -11.82f),
+            new Vector3(13f, 7.0f, 0.22f), glass);
+        for (int i = -3; i <= 3; i++)
+        {
+            CreateDecorativeCube(root.transform, "Facade Vertical Fin", lab + new Vector3(i * 4.0f, 8.0f, -11.9f),
+                new Vector3(0.22f, 13.5f, 0.42f), graphite);
+        }
+        CreateDecorativeCube(root.transform, "Main Entrance Portal Left", lab + new Vector3(-7.4f, 4.2f, -12.25f),
+            new Vector3(0.55f, 8.4f, 0.7f), pale);
+        CreateDecorativeCube(root.transform, "Main Entrance Portal Right", lab + new Vector3(7.4f, 4.2f, -12.25f),
+            new Vector3(0.55f, 8.4f, 0.7f), pale);
+        CreateDecorativeCube(root.transform, "Entrance Header", lab + new Vector3(0f, 8.35f, -12.25f),
+            new Vector3(15.3f, 0.55f, 0.7f), pale);
+
+        // Side wings and rooftop equipment create a larger research-campus silhouette.
+        CreateDecorativeCube(root.transform, "East Research Wing", lab + new Vector3(23f, 4.4f, 2f),
+            new Vector3(13f, 8.8f, 20f), pale);
+        CreateDecorativeCube(root.transform, "East Wing Glass", lab + new Vector3(23f, 5.2f, -8.15f),
+            new Vector3(10.5f, 6.3f, 0.2f), glass);
+        CreateDecorativeCube(root.transform, "West Laboratory Wing", lab + new Vector3(-22f, 3.7f, 1f),
+            new Vector3(12f, 7.4f, 18f), pale);
+        for (int i = 0; i < 4; i++)
+        {
+            CreateDecorativeCube(root.transform, "Rooftop Solar Array", lab + new Vector3(-12f + i * 8f, 16.52f, 5f),
+                new Vector3(6.5f, 0.18f, 8f), glass);
+        }
+
+        // Readable sign and soft entrance lighting.
+        GameObject sign = new GameObject("BioResearch Lab Sign Text");
+        sign.transform.SetParent(root.transform);
+        sign.transform.position = lab + new Vector3(0f, 9.45f, -12.35f);
+        TextMesh textMesh = sign.AddComponent<TextMesh>();
+        textMesh.text = "BIORESEARCH  |  MICROALGAE";
+        textMesh.characterSize = 0.42f;
+        textMesh.fontSize = 64;
+        textMesh.anchor = TextAnchor.MiddleCenter;
+        textMesh.alignment = TextAlignment.Center;
+        textMesh.color = new Color(0.78f, 0.98f, 0.98f);
+        sign.transform.rotation = Quaternion.identity;
+
+        GameObject entryLightObject = new GameObject("BioResearch Entrance Lighting");
+        entryLightObject.transform.SetParent(root.transform);
+        entryLightObject.transform.position = lab + new Vector3(0f, 8.5f, -16f);
+        Light entryLight = entryLightObject.AddComponent<Light>();
+        entryLight.type = LightType.Point;
+        entryLight.color = new Color(0.25f, 0.82f, 0.92f);
+        entryLight.intensity = 3f;
+        entryLight.range = 22f;
+
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("BioResearch Lab Upgraded",
+            "Added a modern glass facade, upper research wing, side laboratories, rooftop solar arrays and entrance lighting. Existing island gameplay objects were preserved.", "Continue");
+    }
+
     private static GameObject CreateDecorativeCube(Transform parent, string name, Vector3 position, Vector3 scale, Material material)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
