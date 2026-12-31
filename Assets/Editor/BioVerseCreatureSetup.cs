@@ -74,6 +74,75 @@ public static class BioVerseCreatureSetup
             "Three starter creatures were added to the local save. Import the Meshy models to replace their preview visuals later.", "OK");
     }
 
+    [MenuItem("Microalgae Hunter/BioVerse/3. Sync 12 Starter Creature Profiles (Preserve Collection)")]
+    public static void SyncStarterRoster()
+    {
+        BioVerseCreatureCatalog catalog = AssetDatabase.LoadAssetAtPath<BioVerseCreatureCatalog>(CatalogPath);
+        if (catalog == null)
+        {
+            EditorUtility.DisplayDialog("Catalog Not Found",
+                "Run '1. Create Creature Catalog + Collection Manager' first.", "OK");
+            return;
+        }
+
+        if (catalog.creatures == null)
+            catalog.creatures = new System.Collections.Generic.List<BioVerseCreatureDefinition>();
+
+        System.Collections.Generic.List<BioVerseCreatureDefinition> defaults = CreateStarterRoster();
+        int added = 0;
+        int updated = 0;
+        foreach (BioVerseCreatureDefinition source in defaults)
+        {
+            BioVerseCreatureDefinition target = catalog.Find(source.id);
+            if (target == null)
+            {
+                catalog.creatures.Add(source);
+                added++;
+            }
+            else
+            {
+                target.scientificName = source.scientificName;
+                target.displayName = source.displayName;
+                target.group = source.group;
+                target.habitat = source.habitat;
+                target.researchFact = source.researchFact;
+                target.identificationNote = source.identificationNote;
+                target.battleRole = source.battleRole;
+                target.abilityName = source.abilityName;
+                target.visualDesign = source.visualDesign;
+                target.rarity = source.rarity;
+                updated++;
+            }
+        }
+
+        BioVerseCreatureCollection manager = Object.FindFirstObjectByType<BioVerseCreatureCollection>();
+        if (manager == null)
+        {
+            GameObject host = new GameObject("BioVerse Creature Collection");
+            Undo.RegisterCreatedObjectUndo(host, "Create BioVerse Creature Collection");
+            manager = Undo.AddComponent<BioVerseCreatureCollection>(host);
+        }
+        Undo.RecordObject(manager, "Assign Synced BioVerse Catalog");
+        manager.catalog = catalog;
+
+        BioVerseCollectionTerminal terminal = manager.GetComponent<BioVerseCollectionTerminal>();
+        if (terminal == null)
+            terminal = Undo.AddComponent<BioVerseCollectionTerminal>(manager.gameObject);
+        terminal.collection = manager;
+
+        EditorUtility.SetDirty(catalog);
+        EditorUtility.SetDirty(manager);
+        EditorUtility.SetDirty(terminal);
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        Selection.activeObject = catalog;
+        EditorGUIUtility.PingObject(catalog);
+
+        EditorUtility.DisplayDialog("BioVerse Roster Synced",
+            "12 starter profiles are now present. Added: " + added + ", updated: " + updated +
+            ". Your owned creature collection and saved progress were preserved.", "OK");
+    }
+
     private static void EnsureFolder(string parent, string child)
     {
         string path = parent + "/" + child;
