@@ -101,7 +101,11 @@ public static class BioVerse100SpeciesCatalogBuilder
                 battleRole = "To be designed",
                 abilityName = "To be designed",
                 visualDesign = "Creature design pending. Base its silhouette and structures on verified species morphology; game abilities and rarity are fictional.",
-                rarity = rarity
+                rarity = rarity,
+                strength = GetGameStrength(group),
+                weakness = GetGameWeakness(group),
+                signatureBehaviour = GetSignatureBehaviour(group),
+                abilityName = GetGameAbility(group)
             });
         }
 
@@ -139,6 +143,38 @@ public static class BioVerse100SpeciesCatalogBuilder
         if (index < 65) return "Primarily aquatic planktonic or benthic habitats; verify species-specific ecology.";
         if (index < 85) return "Marine, brackish or freshwater depending on lineage; verify species-specific ecology.";
         return "Aquatic habitats vary widely; verify species-specific ecology and bloom/toxin risks.";
+    }
+
+    private static string GetGameStrength(string group)
+    {
+        if (group.Contains("Diatoms")) return "Armoured precision archetype (gameplay trait inspired by silica frustule forms).";
+        if (group.Contains("Cyanobacteria")) return "Formation and sustained-support archetype.";
+        if (group.Contains("Green algae")) return "Adaptable growth and recovery archetype.";
+        return "Specialist mobility and energy archetype.";
+    }
+
+    private static string GetGameWeakness(string group)
+    {
+        if (group.Contains("Diatoms")) return "Lower mobility in the game balance model.";
+        if (group.Contains("Cyanobacteria")) return "Less effective at sudden burst damage in the game balance model.";
+        if (group.Contains("Green algae")) return "Moderate peak damage in the game balance model.";
+        return "Lower durability in the game balance model.";
+    }
+
+    private static string GetSignatureBehaviour(string group)
+    {
+        if (group.Contains("Diatoms")) return "Displays a patterned shell-like silhouette; final animation must follow species morphology references.";
+        if (group.Contains("Cyanobacteria")) return "May use a coordinated formation idle in the fictional companion presentation.";
+        if (group.Contains("Green algae")) return "Uses a gentle pulse and growth-themed idle; exact shape remains species-specific.";
+        return "Uses a specialist movement or light response only where the real taxon supports the inspiration.";
+    }
+
+    private static string GetGameAbility(string group)
+    {
+        if (group.Contains("Diatoms")) return "Frustule Guard (fictional)";
+        if (group.Contains("Cyanobacteria")) return "Colony Rhythm (fictional)";
+        if (group.Contains("Green algae")) return "Adaptive Bloom (fictional)";
+        return "Specialist Pulse (fictional)";
     }
 
     private static string GetRarity(int index)
