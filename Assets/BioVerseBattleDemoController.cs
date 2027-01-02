@@ -187,20 +187,28 @@ public class BioVerseBattleDemoController : MonoBehaviour
         BioVerseBattleEngine.BattleAction aiAction = BioVerseBattleAI.ChooseAction(battle, true);
         BioVerseBattleEngine.TurnResult result = BioVerseBattleEngine.ResolveTurn(battle, playerAction, aiAction);
         message = result.log;
-        if (result.status != BioVerseBattleEngine.BattleStatus.InProgress)
+        if (result.status != BioVerseBattleEngine.BattleStatus.InProgress && !rewardGranted)
         {
-            if (!rewardGranted && progression != null)
+            bool won = result.status == BioVerseBattleEngine.BattleStatus.PlayerOneWon;
+            bool draw = result.status == BioVerseBattleEngine.BattleStatus.Draw;
+            int xp = won ? 100 : draw ? 50 : 35;
+            int credits = won ? 50 : draw ? 20 : 15;
+            int creatureXp = won ? 60 : 25;
+
+            if (progression != null) progression.Award(xp, credits);
+            if (collection != null && battle.playerOne != null && battle.playerOne.fighters != null)
             {
-                bool won = result.status == BioVerseBattleEngine.BattleStatus.PlayerOneWon;
-                bool draw = result.status == BioVerseBattleEngine.BattleStatus.Draw;
-                int xp = won ? 100 : draw ? 50 : 35;
-                int credits = won ? 50 : draw ? 20 : 15;
-                progression.Award(xp, credits);
-                message = "Battle finished: " + result.status + " | +" + xp +
-                    " Research XP | +" + credits + " BioCredits";
-                rewardGranted = true;
+                for (int i = 0; i < battle.playerOne.fighters.Count; i++)
+                {
+                    BioVerseBattleEngine.Fighter fighter = battle.playerOne.fighters[i];
+                    if (fighter != null && !string.IsNullOrEmpty(fighter.instanceId))
+                        collection.AddExperience(fighter.instanceId, creatureXp);
+                }
             }
-            else message = "Battle finished: " + result.status;
+
+            message = "Battle finished: " + result.status + " | +" + xp +
+                " Research XP | +" + credits + " BioCredits | +" + creatureXp + " Creature XP each";
+            rewardGranted = true;
         }
     }
 
