@@ -21,3 +21,6 @@ The 100-species catalogue builder still creates review-marked placeholder profil
 - Game rarity is not scientific rarity or conservation status.
 - No companion is permanently lost because a player takes a break.
 - Milestones are permanent one-time rewards and do not require daily login.
+
+## Companion panel
+A lightweight in-game companion roster and care panel is provided in Assets/BioVerseCompanionPanel.cs. Attach it to the same GameObject as BioVerseCreatureCollection (or another active scene object; it searches for the collection). It displays each owned individual, bond, level, personality and care stats, and exposes care, training and bond actions. This is a first functional IMGUI panel, not the final polished UI art direction.
