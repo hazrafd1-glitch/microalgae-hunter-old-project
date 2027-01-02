@@ -68,12 +68,14 @@ public class BioVerseCreatureCollection : MonoBehaviour
     private const string SaveKey = "MicroalgaeHunter.BioVerse.CreatureCollection.v1";
     public BioVerseCreatureCatalog catalog;
     [SerializeField] private List<BioVerseOwnedCreature> ownedCreatures = new List<BioVerseOwnedCreature>();
+    [SerializeField] private List<string> discoveredSpeciesIds = new List<string>();
 
     [Serializable]
     private class SaveData
     {
         public int schemaVersion = 1;
         public List<BioVerseOwnedCreature> ownedCreatures = new List<BioVerseOwnedCreature>();
+        public List<string> discoveredSpeciesIds = new List<string>();
     }
 
     public IReadOnlyList<BioVerseOwnedCreature> OwnedCreatures { get { return ownedCreatures; } }
@@ -249,7 +251,7 @@ public class BioVerseCreatureCollection : MonoBehaviour
 
     public void Save()
     {
-        SaveData data = new SaveData { ownedCreatures = ownedCreatures };
+        SaveData data = new SaveData { ownedCreatures = ownedCreatures, discoveredSpeciesIds = discoveredSpeciesIds };
         PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
     }
