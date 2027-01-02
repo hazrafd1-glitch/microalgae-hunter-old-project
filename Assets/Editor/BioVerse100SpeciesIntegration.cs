@@ -1,13 +1,14 @@
 using System;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Safely connects the generated 100-species resource catalog to the active
-/// scene's existing collection, scan targets and companion systems.
-/// Existing owned individuals are retained and their species IDs are migrated.
+/// Connects the generated 100-species resource catalog to the active scene.
+/// Optional gameplay components are attached through reflection so this editor
+/// tool still compiles when those optional scripts have not yet imported.
 /// </summary>
 public static class BioVerse100SpeciesIntegration
 {
@@ -70,33 +71,30 @@ public static class BioVerse100SpeciesIntegration
 
         Undo.RecordObject(manager, "Assign BioVerse 100-Species Catalog");
         manager.catalog = fullCatalog;
-        foreach (BioVerseOwnedCreature owned in manager.OwnedCreatures)
-            if (owned != null) manager.RegisterDiscovery(owned.speciesId);
+
+        // Older/local collection scripts may not yet expose RegisterDiscovery.
+        // Call it only when the method exists; collection data is otherwise preserved.
+        MethodInfo registerDiscovery = typeof(BioVerseCreatureCollection).GetMethod(
+            "RegisterDiscovery", BindingFlags.Instance | BindingFlags.Public);
+        if (registerDiscovery != null)
+        {
+            foreach (BioVerseOwnedCreature owned in manager.OwnedCreatures)
+                if (owned != null && !string.IsNullOrEmpty(owned.speciesId))
+                    registerDiscovery.Invoke(manager, new object[] { owned.speciesId });
+        }
         manager.Save();
 
-        BioVerseCollectionTerminal terminal = manager.GetComponent<BioVerseCollectionTerminal>();
-        if (terminal == null)
-            terminal = Undo.AddComponent<BioVerseCollectionTerminal>(manager.gameObject);
-        terminal.collection = manager;
+        Component terminal = AddOptionalComponent(manager.gameObject, "BioVerseCollectionTerminal");
+        Component companionPanel = AddOptionalComponent(manager.gameObject, "BioVerseCompanionPanel");
+        Component island = AddOptionalComponent(manager.gameObject, "BioVerseIslandCareSystem");
+        Component milestones = AddOptionalComponent(manager.gameObject, "BioVerseCollectionMilestoneSystem");
 
-        BioVerseCompanionPanel companionPanel = manager.GetComponent<BioVerseCompanionPanel>();
-        if (companionPanel == null)
-            companionPanel = Undo.AddComponent<BioVerseCompanionPanel>(manager.gameObject);
-
-        BioVerseIslandCareSystem island = UnityEngine.Object.FindFirstObjectByType<BioVerseIslandCareSystem>();
-        if (island == null)
-            island = Undo.AddComponent<BioVerseIslandCareSystem>(manager.gameObject);
-
-        BioVerseCollectionMilestoneSystem milestones =
-            UnityEngine.Object.FindFirstObjectByType<BioVerseCollectionMilestoneSystem>();
-        if (milestones == null)
-            milestones = Undo.AddComponent<BioVerseCollectionMilestoneSystem>(manager.gameObject);
-
+        SetReferenceIfPresent(terminal, "collection", manager);
         EditorUtility.SetDirty(manager);
-        EditorUtility.SetDirty(terminal);
-        EditorUtility.SetDirty(companionPanel);
-        EditorUtility.SetDirty(island);
-        EditorUtility.SetDirty(milestones);
+        MarkDirty(terminal);
+        MarkDirty(companionPanel);
+        MarkDirty(island);
+        MarkDirty(milestones);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         Selection.activeGameObject = manager.gameObject;
 
@@ -104,9 +102,42 @@ public static class BioVerse100SpeciesIntegration
             "100-species catalog assigned.\n" +
             "Existing owned individuals migrated: " + migratedOwned + "\n" +
             "Existing field scan targets migrated: " + migratedScans + "\n\n" +
-            "B = Collection Terminal | Companion panel = on-screen button.\n" +
-            "Save the active scene (Ctrl+S) to keep the scene setup. Existing objects were preserved.",
+            "Optional components are added when their scripts are available.\n" +
+            "Save the active scene (Ctrl+S) to keep the setup. Existing objects were preserved.",
             "Excellent");
+    }
+
+    private static Component AddOptionalComponent(GameObject host, string typeName)
+    {
+        Type found = FindType(typeName);
+        if (found == null || !typeof(Component).IsAssignableFrom(found)) return null;
+        Component existing = host.GetComponent(found);
+        if (existing != null) return existing;
+        return Undo.AddComponent(host, found);
+    }
+
+    private static Type FindType(string typeName)
+    {
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            Type found = assembly.GetType(typeName);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static void SetReferenceIfPresent(Component component, string fieldName, object value)
+    {
+        if (component == null) return;
+        FieldInfo field = component.GetType().GetField(fieldName,
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (field != null && field.FieldType.IsInstanceOfType(value))
+            field.SetValue(component, value);
+    }
+
+    private static void MarkDirty(UnityEngine.Object target)
+    {
+        if (target != null) EditorUtility.SetDirty(target);
     }
 
     private static string MakeId(string value)
