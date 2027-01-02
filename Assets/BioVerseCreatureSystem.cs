@@ -288,14 +288,17 @@ public class BioVerseCreatureCollection : MonoBehaviour
             SaveData data = JsonUtility.FromJson<SaveData>(json);
             if (data != null && data.ownedCreatures != null)
             {
-                ownedCreatures = data.ownedCreatures;\n                discoveredSpeciesIds = data.discoveredSpeciesIds ?? new List<string>();
+                ownedCreatures = data.ownedCreatures;
+                discoveredSpeciesIds = data.discoveredSpeciesIds ?? new List<string>();
                 for (int i = 0; i < ownedCreatures.Count; i++)
                 {
                     BioVerseOwnedCreature item = ownedCreatures[i];
                     if (item == null) continue;
                     if (string.IsNullOrEmpty(item.instanceId)) item.instanceId = Guid.NewGuid().ToString("N");
                     if (string.IsNullOrEmpty(item.companionName)) item.companionName = "Companion " + (i + 1);
-                    if (item.bond < 0) item.bond = 0;\n                    if (!string.IsNullOrEmpty(item.speciesId) && !discoveredSpeciesIds.Contains(item.speciesId))\n                        discoveredSpeciesIds.Add(item.speciesId);
+                    if (item.bond < 0) item.bond = 0;
+                    if (!string.IsNullOrEmpty(item.speciesId) && !discoveredSpeciesIds.Contains(item.speciesId))
+                        discoveredSpeciesIds.Add(item.speciesId);
                 }
             }
         }
