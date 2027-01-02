@@ -26,6 +26,8 @@ public class BioVerseBattleDemoController : MonoBehaviour
 
     private void OnGUI()
     {
+        BioVerseVisualTheme.Apply();
+        BioVerseVisualTheme.DrawBackdrop();
         if (collection == null)
         {
             DrawPanel("BIOVERSE BIO-DUEL", "Creature collection not found. Assign the scene's BioVerseCreatureCollection in the Inspector.");
@@ -87,7 +89,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
 
     private void DrawTeamSelection()
     {
-        GUI.Box(new Rect(12, 12, 650, 520), "");
+        BioVerseVisualTheme.DrawPanel(new Rect(12, 12, 650, 520));
         GUI.Label(new Rect(28, 24, 610, 32), "<size=20><b>BIOVERSE BIO-DUEL — TEAM SELECT</b></size>");
         GUI.Label(new Rect(28, 62, 610, 28), "Select exactly 3 different owned creatures. Selected: " +
             selectedCreatureIds.Count + "/3");
@@ -253,7 +255,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
 
     private static void DrawPanel(string heading, string body)
     {
-        GUI.Box(new Rect(12, 12, 650, 235), "");
+        BioVerseVisualTheme.DrawPanel(new Rect(12, 12, 650, 235));
         GUI.Label(new Rect(24, 24, 620, 32), "<size=20><b>" + heading + "</b></size>");
         GUI.Label(new Rect(24, 62, 610, 175), "<size=13>" + body + "</size>");
     }
