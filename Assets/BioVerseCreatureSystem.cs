@@ -80,7 +80,29 @@ public class BioVerseCreatureCollection : MonoBehaviour
 
     public IReadOnlyList<BioVerseOwnedCreature> OwnedCreatures { get { return ownedCreatures; } }
 
-    private void Awake() { Load(); }
+    private void Awake()
+    {
+        if (catalog == null)
+            catalog = Resources.Load<BioVerseCreatureCatalog>("BioVerse100SpeciesCatalog");
+        Load();
+    }
+
+    public bool IsSpeciesDiscovered(string speciesId)
+    {
+        return !string.IsNullOrEmpty(speciesId) && discoveredSpeciesIds != null &&
+            discoveredSpeciesIds.Contains(speciesId);
+    }
+
+    public bool RegisterDiscovery(string speciesId)
+    {
+        BioVerseCreatureDefinition definition;
+        if (!TryGetDefinition(speciesId, out definition)) return false;
+        if (discoveredSpeciesIds == null) discoveredSpeciesIds = new List<string>();
+        if (IsSpeciesDiscovered(definition.id)) return false;
+        discoveredSpeciesIds.Add(definition.id);
+        Save();
+        return true;
+    }
 
     public bool TryGetDefinition(string speciesId, out BioVerseCreatureDefinition definition)
     {
@@ -266,14 +288,14 @@ public class BioVerseCreatureCollection : MonoBehaviour
             SaveData data = JsonUtility.FromJson<SaveData>(json);
             if (data != null && data.ownedCreatures != null)
             {
-                ownedCreatures = data.ownedCreatures;
+                ownedCreatures = data.ownedCreatures;\n                discoveredSpeciesIds = data.discoveredSpeciesIds ?? new List<string>();
                 for (int i = 0; i < ownedCreatures.Count; i++)
                 {
                     BioVerseOwnedCreature item = ownedCreatures[i];
                     if (item == null) continue;
                     if (string.IsNullOrEmpty(item.instanceId)) item.instanceId = Guid.NewGuid().ToString("N");
                     if (string.IsNullOrEmpty(item.companionName)) item.companionName = "Companion " + (i + 1);
-                    if (item.bond < 0) item.bond = 0;
+                    if (item.bond < 0) item.bond = 0;\n                    if (!string.IsNullOrEmpty(item.speciesId) && !discoveredSpeciesIds.Contains(item.speciesId))\n                        discoveredSpeciesIds.Add(item.speciesId);
                 }
             }
         }
