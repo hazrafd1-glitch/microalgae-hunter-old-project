@@ -98,13 +98,14 @@ public static class BioVerse100SpeciesCatalogBuilder
                 habitat = habitat,
                 researchFact = "RESEARCH REVIEW REQUIRED: add verified morphology, ecology and application information with a traceable scientific source before public release.",
                 identificationNote = "Educational reference only. Do not identify a field specimen from colour or appearance alone; use appropriate microscopy and further confirmation where needed.",
-                battleRole = "To be designed",
+                battleRole = GetGameRole(group),
                 abilityName = GetGameAbility(group),
                 visualDesign = "Creature design pending. Base its silhouette and structures on verified species morphology; game abilities and rarity are fictional.",
                 rarity = rarity,
                 strength = GetGameStrength(group),
                 weakness = GetGameWeakness(group),
                 signatureBehaviour = GetSignatureBehaviour(group),
+                realWorldApplication = "Species- and strain-specific research applications require source verification before educational release.",
             });
         }
 
@@ -166,6 +167,14 @@ public static class BioVerse100SpeciesCatalogBuilder
         if (group.Contains("Cyanobacteria")) return "May use a coordinated formation idle in the fictional companion presentation.";
         if (group.Contains("Green algae")) return "Uses a gentle pulse and growth-themed idle; exact shape remains species-specific.";
         return "Uses a specialist movement or light response only where the real taxon supports the inspiration.";
+    }
+
+    private static string GetGameRole(string group)
+    {
+        if (group.Contains("Diatoms")) return "Precision Defender (fictional)";
+        if (group.Contains("Cyanobacteria")) return "Formation Support (fictional)";
+        if (group.Contains("Green algae")) return "Adaptive Support (fictional)";
+        return "Specialist Controller (fictional)";
     }
 
     private static string GetGameAbility(string group)
