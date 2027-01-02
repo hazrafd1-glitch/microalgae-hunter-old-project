@@ -89,7 +89,13 @@ public class BioVerseMissionBoard : MonoBehaviour
             Close();
     }
 
-    private void Close()\n    {\n        visible = false;\n        if (wasCursorLocked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }\n    }\n\n    private BioVerseMissionProgress FindProgress(string missionId)
+    private void Close()
+    {
+        visible = false;
+        if (wasCursorLocked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+    }
+
+    private BioVerseMissionProgress FindProgress(string missionId)
     {
         IReadOnlyList<BioVerseMissionProgress> all = missionSystem.Progress;
         for (int i = 0; i < all.Count; i++)
