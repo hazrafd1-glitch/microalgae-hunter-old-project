@@ -9,15 +9,17 @@ using UnityEngine;
 public class BioVerseBattleDemoController : MonoBehaviour
 {
     public BioVerseCreatureCollection collection;
+    public BioVersePlayerProgression progression;
     public string playerId = "Player";
     public string opponentId = "BioVerse AI";
     private BioVerseBattleEngine.BattleState battle;
     private string message = "Prepare a team of three creatures to begin.";
-    private Vector2 scroll;
+    private bool rewardGranted;
 
     private void Awake()
     {
         if (collection == null) collection = FindFirstObjectByType<BioVerseCreatureCollection>();
+        if (progression == null) progression = FindFirstObjectByType<BioVersePlayerProgression>();
     }
 
     private void OnGUI()
@@ -28,10 +30,24 @@ public class BioVerseBattleDemoController : MonoBehaviour
             return;
         }
 
-        if (battle == null || battle.status != BioVerseBattleEngine.BattleStatus.InProgress)
+        if (battle == null)
         {
-            DrawPanel("BIOVERSE BIO-DUEL", "3 vs 3  |  Turn-based tactical creature battle\n\n" + message);
+            DrawPanel("BIOVERSE BIO-DUEL", "3 vs 3  |  Turn-based tactical creature battle\n\n" + message +
+                (progression != null ? "\n\nRESEARCH RANK " + progression.researchRank +
+                "   XP " + progression.researchXP + "   BIOCREDITS " + progression.bioCredits : ""));
             if (GUI.Button(new Rect(24, 112, 240, 42), "START 3v3 VS AI")) StartBattle();
+            return;
+        }
+
+        if (battle.status != BioVerseBattleEngine.BattleStatus.InProgress)
+        {
+            DrawPanel("BIOVERSE BIO-DUEL — " + battle.status,
+                "YOUR TEAM\n" + TeamText(battle.playerOne) +
+                "\n\nAI TEAM\n" + TeamText(battle.playerTwo) +
+                "\n\n" + message +
+                (progression != null ? "\n\nRESEARCH RANK " + progression.researchRank +
+                "   XP " + progression.researchXP + "   BIOCREDITS " + progression.bioCredits : ""));
+            if (GUI.Button(new Rect(24, 270, 240, 42), "BATTLE AGAIN")) battle = null;
             return;
         }
 
@@ -125,6 +141,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
             return;
         }
 
+        rewardGranted = false;
         if (!BioVerseBattleEngine.TryStart(playerTeam, aiTeam, 12345, out battle, out error))
         {
             message = error;
@@ -139,7 +156,34 @@ public class BioVerseBattleDemoController : MonoBehaviour
         var result = BioVerseBattleEngine.ResolveTurn(battle, playerAction, aiAction);
         message = result.log;
         if (result.status != BioVerseBattleEngine.BattleStatus.InProgress)
-            message = "Battle finished: " + result.status;
+        {
+            if (!rewardGranted && progression != null)
+            {
+                bool won = result.status == BioVerseBattleEngine.BattleStatus.PlayerOneWon;
+                bool draw = result.status == BioVerseBattleEngine.BattleStatus.Draw;
+                int xp = won ? 100 : draw ? 50 : 35;
+                int credits = won ? 50 : draw ? 20 : 15;
+                progression.Award(xp, credits);
+                message = "Battle finished: " + result.status + "  |  +" + xp +
+                    " Research XP  |  +" + credits + " BioCredits";
+                rewardGranted = true;
+            }
+            else message = "Battle finished: " + result.status;
+        }
+    }
+
+    private static string TeamText(BioVerseBattleEngine.Team team)
+    {
+        if (team == null || team.fighters == null) return "No team";
+        string output = "";
+        for (int i = 0; i < team.fighters.Count; i++)
+        {
+            var fighter = team.fighters[i];
+            if (fighter == null) continue;
+            output += (i + 1) + ". " + fighter.displayName + " — " +
+                (fighter.knockedOut ? "KNOCKED OUT" : "HP " + fighter.health + "/" + fighter.maxHealth) + "\n";
+        }
+        return output;
     }
 
     private static string FighterText(BioVerseBattleEngine.Fighter fighter)
