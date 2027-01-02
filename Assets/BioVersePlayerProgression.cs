@@ -10,6 +10,16 @@ public class BioVersePlayerProgression : MonoBehaviour
     public int bioCredits;
     public int researchRank = 1;
 
+    public int XPToNextRank
+    {
+        get { return researchRank >= 100 ? 0 : researchRank * 250; }
+    }
+
+    public float RankProgress
+    {
+        get { return researchRank >= 100 ? 1f : Mathf.Clamp01((float)researchXP / Mathf.Max(1, XPToNextRank)); }
+    }
+
     [Serializable]
     private class SaveData
     {
