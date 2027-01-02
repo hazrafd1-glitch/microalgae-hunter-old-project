@@ -52,16 +52,16 @@ public class BioVerseGameFlow : MonoBehaviour
         if (currentScreen == MenuScreen.MainMenu) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (currentScreen == Screen.Hidden) OpenPause();
+            if (currentScreen == MenuScreen.Hidden) OpenPause();
             else if (currentScreen == MenuScreen.Settings) currentScreen = previousScreen;
-            else if (currentScreen == Screen.Pause) Resume();
+            else if (currentScreen == MenuScreen.Pause) Resume();
         }
     }
 
     public void OpenMainMenu()
     {
         Time.timeScale = 1f;
-        currentScreen = Screen.MainMenu;
+        currentScreen = MenuScreen.MainMenu;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -70,14 +70,14 @@ public class BioVerseGameFlow : MonoBehaviour
     {
         wasCursorLocked = Cursor.lockState == CursorLockMode.Locked;
         Time.timeScale = 0f;
-        currentScreen = Screen.Pause;
+        currentScreen = MenuScreen.Pause;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
     public void Resume()
     {
-        currentScreen = Screen.Hidden;
+        currentScreen = MenuScreen.Hidden;
         Time.timeScale = 1f;
         if (wasCursorLocked)
         {
@@ -89,7 +89,7 @@ public class BioVerseGameFlow : MonoBehaviour
     private void OpenSettings()
     {
         previousScreen = currentScreen;
-        currentScreen = Screen.Settings;
+        currentScreen = MenuScreen.Settings;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -150,17 +150,17 @@ public class BioVerseGameFlow : MonoBehaviour
 
     private void OnGUI()
     {
-        if (currentScreen == Screen.Hidden) return;
+        if (currentScreen == MenuScreen.Hidden) return;
         GUI.depth = -100;
         float width = Mathf.Min(650f, Screen.width - 32f);
-        float height = currentScreen == Screen.Settings ? 610f : 390f;
+        float height = currentScreen == MenuScreen.Settings ? 610f : 390f;
         Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
         GUI.Box(panel, "");
         GUILayout.BeginArea(new Rect(panel.x + 24, panel.y + 18, panel.width - 48, panel.height - 36));
         GUILayout.Label("<size=25><b>BIOVERSE</b></size>");
         GUILayout.Space(8);
 
-        if (currentScreen == Screen.MainMenu)
+        if (currentScreen == MenuScreen.MainMenu)
         {
             GUILayout.Label("<size=16>EXPLORE • DISCOVER • CULTIVATE • BATTLE</size>");
             GUILayout.Space(28);
@@ -168,7 +168,7 @@ public class BioVerseGameFlow : MonoBehaviour
             if (GUILayout.Button("SETTINGS", GUILayout.Height(42))) OpenSettings();
             if (GUILayout.Button("QUIT GAME", GUILayout.Height(42))) Application.Quit();
         }
-        else if (currentScreen == Screen.Pause)
+        else if (currentScreen == MenuScreen.Pause)
         {
             GUILayout.Label("<size=18>GAME PAUSED</size>");
             GUILayout.Space(24);
@@ -229,7 +229,7 @@ public class BioVerseGameFlow : MonoBehaviour
         Time.timeScale = 1f;
         if (!string.IsNullOrEmpty(gameplayScene)) SceneManager.LoadScene(gameplayScene);
         else statusMessage = "Set the gameplay scene name in the Inspector.";
-        currentScreen = Screen.Hidden;
+        currentScreen = MenuScreen.Hidden;
     }
 
     private void LoadMainMenu()
@@ -237,7 +237,7 @@ public class BioVerseGameFlow : MonoBehaviour
         Time.timeScale = 1f;
         if (!string.IsNullOrEmpty(mainMenuScene)) SceneManager.LoadScene(mainMenuScene);
         else statusMessage = "Set the main menu scene name in the Inspector.";
-        currentScreen = Screen.Hidden;
+        currentScreen = MenuScreen.Hidden;
     }
 
     private void OnApplicationPause(bool paused) { if (paused) SaveSettings(); }
