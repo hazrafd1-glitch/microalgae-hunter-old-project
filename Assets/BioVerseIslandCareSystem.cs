@@ -91,6 +91,14 @@ public class BioVerseIslandCareSystem : MonoBehaviour
         return true;
     }
 
+    public bool TrySpendResearchCredits(int amount)
+    {
+        if (amount < 0 || state.researchCredits < amount) return false;
+        state.researchCredits -= amount;
+        Changed();
+        return true;
+    }
+
     public void AwardResearchCredits(int amount)
     {
         if (amount <= 0) return;
