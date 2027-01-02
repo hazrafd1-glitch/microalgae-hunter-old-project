@@ -21,6 +21,12 @@ public class BioVerseCreatureDefinition
     [Min(1)] public int evolutionRequiredLevel = 10;
     [Min(0)] public int evolutionResearchCredits;
     [Range(1f, 3f)] public float matureScale = 1.35f;
+    [Header("Species identity and gameplay balance")]
+    public string strength;
+    public string weakness;
+    public string signatureBehaviour;
+    [TextArea(2, 4)] public string realWorldApplication;
+    public string fictionalAbilityDisclaimer = "Gameplay ability is fictional and inspired by biology; it is not a real biological effect.";
 }
 
 [CreateAssetMenu(fileName = "BioVerseCreatureCatalog", menuName = "Microalgae Hunter/BioVerse Creature Catalog")]
@@ -45,6 +51,11 @@ public class BioVerseOwnedCreature
     public int experience;
     public string companionName;
     [Range(0, 100)] public int bond = 50;
+    public string temperament;
+    public string individualTrait;
+    public string preferredHabitat;
+    public int potential = 1;
+    public int careSessions;
     [Range(0, 100)] public int vitality = 100;
     [Range(0, 100)] public int nutrition = 100;
     [Range(0, 100)] public int cultureCondition = 100;
@@ -90,6 +101,12 @@ public class BioVerseCreatureCollection : MonoBehaviour
             speciesId = definition.id,
             level = 1,
             experience = 0,
+            companionName = MakeCompanionName(definition.displayName),
+            bond = 50,
+            temperament = Pick(new string[] { "Curious", "Gentle", "Playful", "Brave", "Calm", "Energetic" }),
+            individualTrait = Pick(new string[] { "Bright glow", "Rapid learner", "Steady grower", "Resilient", "Social", "Explorer" }),
+            preferredHabitat = definition.habitat,
+            potential = UnityEngine.Random.Range(1, 6),
             vitality = 100,
             nutrition = 100,
             cultureCondition = 100,
@@ -138,6 +155,32 @@ public class BioVerseCreatureCollection : MonoBehaviour
         return Mathf.Lerp(1f, Mathf.Max(1f, definition.matureScale), progress);
     }
 
+    private static string Pick(string[] options) { return options[UnityEngine.Random.Range(0, options.Length)]; }
+
+    private static string MakeCompanionName(string speciesName)
+    {
+        string[] names = { "Mika", "Nori", "Piko", "Lumi", "Kiko", "Auri", "Tavi", "Momo", "Zuri", "Bumi" };
+        return names[UnityEngine.Random.Range(0, names.Length)];
+    }
+
+    public bool RenameCompanion(string instanceId, string newName)
+    {
+        BioVerseOwnedCreature creature = FindOwned(instanceId);
+        if (creature == null || string.IsNullOrWhiteSpace(newName)) return false;
+        string cleanName = newName.Trim();
+        creature.companionName = cleanName.Substring(0, Mathf.Min(20, cleanName.Length));
+        Save();
+        return true;
+    }
+
+    public int CountUniqueSpecies()
+    {
+        HashSet<string> unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < ownedCreatures.Count; i++)
+            if (ownedCreatures[i] != null && !string.IsNullOrEmpty(ownedCreatures[i].speciesId)) unique.Add(ownedCreatures[i].speciesId);
+        return unique.Count;
+    }
+
     public bool AddBond(string instanceId, int amount)
     {
         BioVerseOwnedCreature creature = FindOwned(instanceId);
@@ -154,6 +197,22 @@ public class BioVerseCreatureCollection : MonoBehaviour
         creature.nutrition = Mathf.Clamp(creature.nutrition + nutritionChange, 0, 100);
         creature.cultureCondition = Mathf.Clamp(creature.cultureCondition + conditionChange, 0, 100);
         creature.vitality = Mathf.Clamp(creature.vitality + vitalityChange, 0, 100);
+        creature.careSessions++;
+        creature.bond = Mathf.Clamp(creature.bond + 2, 0, 100);
+        Save();
+        return true;
+    }
+
+    public bool TryEvolveWithIslandCredits(string instanceId, BioVerseIslandCareSystem island)
+    {
+        BioVerseOwnedCreature creature = FindOwned(instanceId);
+        BioVerseCreatureDefinition current;
+        if (island == null || creature == null || !TryGetDefinition(creature.speciesId, out current)) return false;
+        BioVerseCreatureDefinition next;
+        if (string.IsNullOrEmpty(current.nextEvolutionSpeciesId) || creature.level < current.evolutionRequiredLevel ||
+            creature.bond < 60 || !TryGetDefinition(current.nextEvolutionSpeciesId, out next)) return false;
+        if (!island.TrySpendResearchCredits(current.evolutionResearchCredits)) return false;
+        creature.speciesId = next.id;
         Save();
         return true;
     }
