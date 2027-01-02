@@ -171,7 +171,8 @@ public static class BioVerseBattleEngine
                 ApplyAction(state, state.playerOne, state.playerTwo, one, "Player 1");
         }
 
-        state.playerOne.Active?.GetType(); // Keep state inspection safe if a team was eliminated.
+        EnsureActiveFighter(state.playerOne);
+        EnsureActiveFighter(state.playerTwo);
         state.turn++;
         if (!state.playerOne.HasStandingFighter() && !state.playerTwo.HasStandingFighter())
             state.status = BattleStatus.Draw;
@@ -214,8 +215,27 @@ public static class BioVerseBattleEngine
         int damage = Mathf.Max(1, rawDamage - target.defence / 2);
         if (target.guarding) damage = Mathf.Max(1, damage / 2);
         target.health = Mathf.Max(0, target.health - damage);
-        if (target.health == 0) target.knockedOut = true;
+        if (target.health == 0)
+        {
+            target.knockedOut = true;
+            EnsureActiveFighter(opponent);
+        }
         active.energy = Mathf.Min(MaxEnergy, active.energy + 1);
+    }
+
+    private static void EnsureActiveFighter(Team team)
+    {
+        if (team == null || (team.Active != null && !team.Active.knockedOut && team.Active.health > 0)) return;
+        if (team == null || team.fighters == null) return;
+        for (int i = 0; i < team.fighters.Count; i++)
+        {
+            Fighter fighter = team.fighters[i];
+            if (fighter != null && !fighter.knockedOut && fighter.health > 0)
+            {
+                team.activeIndex = i;
+                return;
+            }
+        }
     }
 
     private static bool ValidTeam(Team team)
@@ -233,8 +253,11 @@ public static class BioVerseBattleEngine
         if (team == null || team.Active == null || action == null) return false;
         if (action.type == ActionType.Switch)
             return action.switchToIndex >= 0 && action.switchToIndex < team.fighters.Count &&
-                   action.switchToIndex != team.activeIndex && !team.fighters[action.switchToIndex].knockedOut;
-        return action.type != ActionType.Ability || (action.abilityIndex >= 0 && action.abilityIndex <= 3);
+                   action.switchToIndex != team.activeIndex && team.fighters[action.switchToIndex] != null &&
+                   !team.fighters[action.switchToIndex].knockedOut && team.fighters[action.switchToIndex].health > 0;
+        if (action.type == ActionType.Guard) return true;
+        if (action.type != ActionType.Ability || action.abilityIndex < 0 || action.abilityIndex > 3) return false;
+        return team.Active.energy >= action.abilityIndex;
     }
 
     private static Team CloneTeam(Team source)
