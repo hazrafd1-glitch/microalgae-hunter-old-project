@@ -196,6 +196,11 @@ public class BioVerseBattleDemoController : MonoBehaviour
             int creatureXp = won ? 60 : 25;
 
             if (progression != null) progression.Award(xp, credits);
+            if (won)
+            {
+                BioVerseMissionSystem missions = FindFirstObjectByType<BioVerseMissionSystem>();
+                if (missions != null) missions.Record(BioVerseMissionObjective.WinBattle);
+            }
             if (collection != null && battle.playerOne != null && battle.playerOne.fighters != null)
             {
                 for (int i = 0; i < battle.playerOne.fighters.Count; i++)
@@ -237,10 +242,13 @@ public class BioVerseBattleDemoController : MonoBehaviour
     private static string FighterText(BioVerseBattleEngine.Fighter fighter)
     {
         if (fighter == null) return "No active creature";
+        string effect = fighter.activeEffect == BioVerseBattleEngine.EffectType.None
+            ? "No status" : fighter.activeEffect + " (" + fighter.effectTurnsRemaining + " turns)";
         return fighter.displayName + "  Lv." + fighter.level +
             "\nHP " + fighter.health + "/" + fighter.maxHealth +
             "   Energy " + fighter.energy + "/" + BioVerseBattleEngine.MaxEnergy +
-            "\nATK " + fighter.attack + "  DEF " + fighter.defence + "  SPD " + fighter.speed;
+            "\nATK " + fighter.attack + "  DEF " + fighter.defence + "  SPD " + fighter.speed +
+            "\nSTATUS: " + effect;
     }
 
     private static void DrawPanel(string heading, string body)
