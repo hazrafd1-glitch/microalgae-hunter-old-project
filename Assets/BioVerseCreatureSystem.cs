@@ -93,6 +93,19 @@ public class BioVerseCreatureCollection : MonoBehaviour
             discoveredSpeciesIds.Contains(speciesId);
     }
 
+    /// <summary>Catalogue species already discovered. IDs left over from an older catalogue are not counted.</summary>
+    public int DiscoveredSpeciesCount
+    {
+        get
+        {
+            if (catalog == null) return 0;
+            int count = 0;
+            foreach (BioVerseCreatureDefinition definition in catalog.creatures)
+                if (definition != null && IsSpeciesDiscovered(definition.id)) count++;
+            return count;
+        }
+    }
+
     public bool RegisterDiscovery(string speciesId)
     {
         BioVerseCreatureDefinition definition;
