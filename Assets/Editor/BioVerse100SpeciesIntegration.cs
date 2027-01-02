@@ -70,6 +70,8 @@ public static class BioVerse100SpeciesIntegration
 
         Undo.RecordObject(manager, "Assign BioVerse 100-Species Catalog");
         manager.catalog = fullCatalog;
+        foreach (BioVerseOwnedCreature owned in manager.OwnedCreatures)
+            if (owned != null) manager.RegisterDiscovery(owned.speciesId);
         manager.Save();
 
         BioVerseCollectionTerminal terminal = manager.GetComponent<BioVerseCollectionTerminal>();
