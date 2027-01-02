@@ -93,6 +93,18 @@ public class BioVerseCreatureCollection : MonoBehaviour
         return creature;
     }
 
+    /// <summary>Changes an owned creature to a verified catalogue species ID while preserving its instance and progression.</summary>
+    public bool TryEvolveCreature(string instanceId, string nextSpeciesId)
+    {
+        BioVerseOwnedCreature creature = FindOwned(instanceId);
+        BioVerseCreatureDefinition nextDefinition;
+        if (creature == null || !TryGetDefinition(nextSpeciesId, out nextDefinition)) return false;
+        if (string.Equals(creature.speciesId, nextDefinition.id, StringComparison.OrdinalIgnoreCase)) return false;
+        creature.speciesId = nextDefinition.id;
+        Save();
+        return true;
+    }
+
     public bool CareCreature(string instanceId, int nutritionChange, int conditionChange, int vitalityChange)
     {
         BioVerseOwnedCreature creature = FindOwned(instanceId);
