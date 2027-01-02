@@ -42,6 +42,14 @@ public class BioVersePlayerProgression : MonoBehaviour
         Save();
     }
 
+    public bool TrySpendBioCredits(int amount)
+    {
+        if (amount < 0 || bioCredits < amount) return false;
+        bioCredits -= amount;
+        Save();
+        return true;
+    }
+
     public void Save()
     {
         var data = new SaveData { researchXP = researchXP, bioCredits = bioCredits, researchRank = researchRank };
