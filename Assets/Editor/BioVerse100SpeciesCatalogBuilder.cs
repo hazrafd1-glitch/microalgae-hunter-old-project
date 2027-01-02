@@ -99,13 +99,12 @@ public static class BioVerse100SpeciesCatalogBuilder
                 researchFact = "RESEARCH REVIEW REQUIRED: add verified morphology, ecology and application information with a traceable scientific source before public release.",
                 identificationNote = "Educational reference only. Do not identify a field specimen from colour or appearance alone; use appropriate microscopy and further confirmation where needed.",
                 battleRole = "To be designed",
-                abilityName = "To be designed",
+                abilityName = GetGameAbility(group),
                 visualDesign = "Creature design pending. Base its silhouette and structures on verified species morphology; game abilities and rarity are fictional.",
                 rarity = rarity,
                 strength = GetGameStrength(group),
                 weakness = GetGameWeakness(group),
-                signatureBehaviour = GetSignatureBehaviour(group),
-                abilityName = GetGameAbility(group)
+                signatureBehaviour = GetSignatureBehaviour(group)
             });
         }
 
