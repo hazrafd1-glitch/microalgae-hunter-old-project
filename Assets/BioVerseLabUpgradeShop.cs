@@ -88,6 +88,12 @@ public class BioVerseLabUpgradeShop : MonoBehaviour
             " | Culture capacity +" + upgradeSystem.CultureCapacityBonus +
             " | Research +" + (upgradeSystem.ResearchRewardBonus * 100f).ToString("0") + "%");
         if (GUI.Button(new Rect(panel.x + width - 115, panel.y + height - 38, 95, 28), "CLOSE"))
-            visible = false;
+            Close();
+    }
+
+    private void Close()
+    {
+        visible = false;
+        if (wasCursorLocked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
     }
 }
