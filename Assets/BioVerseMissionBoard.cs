@@ -41,6 +41,8 @@ public class BioVerseMissionBoard : MonoBehaviour
     private void OnGUI()
     {
         if (!visible) return;
+        BioVerseVisualTheme.Apply();
+        BioVerseVisualTheme.DrawBackdrop();
         if (missionSystem == null || missionSystem.catalog == null)
         {
             GUI.Box(new Rect(20, 20, 540, 150), "BIOVERSE RESEARCH MISSIONS");
@@ -49,7 +51,7 @@ public class BioVerseMissionBoard : MonoBehaviour
         }
 
         Rect panel = new Rect(20, 20, Mathf.Min(650, Screen.width - 40), Mathf.Min(620, Screen.height - 40));
-        GUI.Box(panel, "");
+        BioVerseVisualTheme.DrawPanel(panel);
         GUI.Label(new Rect(panel.x + 20, panel.y + 14, panel.width - 40, 34),
             "<size=20><b>RESEARCH MISSION BOARD</b></size>");
         GUI.Label(new Rect(panel.x + 20, panel.y + 48, panel.width - 40, 24), feedback);
