@@ -39,6 +39,8 @@ public class BioVerseLabUpgradeShop : MonoBehaviour
     private void OnGUI()
     {
         if (!visible) return;
+        BioVerseVisualTheme.Apply();
+        BioVerseVisualTheme.DrawBackdrop();
         if (upgradeSystem == null || upgradeSystem.catalog == null)
         {
             GUI.Box(new Rect(20, 20, 540, 150), "BIOVERSE LAB UPGRADES");
@@ -49,7 +51,7 @@ public class BioVerseLabUpgradeShop : MonoBehaviour
         float width = Mathf.Min(700, Screen.width - 40);
         float height = Mathf.Min(620, Screen.height - 40);
         Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
-        GUI.Box(panel, "");
+        BioVerseVisualTheme.DrawPanel(panel);
         GUI.Label(new Rect(panel.x + 20, panel.y + 14, width - 40, 32),
             "<size=20><b>LAB UPGRADE FACILITY</b></size>");
         GUI.Label(new Rect(panel.x + 20, panel.y + 48, width - 40, 24),
