@@ -60,7 +60,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
         float y = 270;
         GUI.Label(new Rect(24, y, 600, 26), "CHOOSE YOUR ACTION");
         y += 32;
-        string[] names = { "Basic Pulse (0)", "Toxin Burst (1)", "Photon Lance (2)", "Bloom Overdrive (3)" };
+        string[] names = { "Basic Pulse (0)", "Toxin Burst • Poison (1)", "Photon Lance • Slow (2)", "Bloom Overdrive • Burn (3)" };
         for (int i = 0; i < 4; i++)
         {
             int ability = i;
