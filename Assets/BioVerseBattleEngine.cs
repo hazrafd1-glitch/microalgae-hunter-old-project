@@ -14,6 +14,7 @@ public static class BioVerseBattleEngine
     public const int MaxEnergy = 5;
 
     public enum ActionType { Ability, Switch, Guard }
+    public enum EffectType { None, Poisoned, Slowed, Burning }
     public enum BattleStatus { Ready, InProgress, PlayerOneWon, PlayerTwoWon, Draw }
 
     [Serializable]
@@ -32,6 +33,10 @@ public static class BioVerseBattleEngine
         public int energy = StartingEnergy;
         public bool guarding;
         public bool knockedOut;
+        public EffectType activeEffect = EffectType.None;
+        public int effectTurnsRemaining;
+        public int effectDamagePerTurn;
+        public int speedBeforeEffect;
 
         public Fighter Copy()
         {
@@ -157,6 +162,18 @@ public static class BioVerseBattleEngine
         state.playerOne.Active.guarding = false;
         state.playerTwo.Active.guarding = false;
 
+        string statusLog = ProcessEffect(state.playerOne.Active);
+        statusLog += ProcessEffect(state.playerTwo.Active);
+        EnsureActiveFighter(state.playerOne);
+        EnsureActiveFighter(state.playerTwo);
+        if (!state.playerOne.HasStandingFighter() || !state.playerTwo.HasStandingFighter())
+        {
+            if (!state.playerOne.HasStandingFighter() && !state.playerTwo.HasStandingFighter()) state.status = BattleStatus.Draw;
+            else if (!state.playerTwo.HasStandingFighter()) state.status = BattleStatus.PlayerOneWon;
+            else state.status = BattleStatus.PlayerTwoWon;
+            return Result(state, string.IsNullOrEmpty(statusLog) ? "A creature was defeated by a status effect." : statusLog);
+        }
+
         bool oneFirst = state.playerOne.Active.speed >= state.playerTwo.Active.speed;
         if (oneFirst)
         {
@@ -181,7 +198,7 @@ public static class BioVerseBattleEngine
         else if (!state.playerOne.HasStandingFighter())
             state.status = BattleStatus.PlayerTwoWon;
 
-        return Result(state, "Turn resolved.");
+        return Result(state, string.IsNullOrEmpty(statusLog) ? "Turn resolved." : statusLog + " Turn resolved.");
     }
 
     private static void ApplyAction(BattleState state, Team actor, Team opponent, BattleAction action, string label)
@@ -215,12 +232,67 @@ public static class BioVerseBattleEngine
         int damage = Mathf.Max(1, rawDamage - target.defence / 2);
         if (target.guarding) damage = Mathf.Max(1, damage / 2);
         target.health = Mathf.Max(0, target.health - damage);
+
+        if (target.health > 0 && !target.guarding)
+        {
+            if (action.abilityIndex == 1) ApplyEffect(target, EffectType.Poisoned, 2, Mathf.Max(2, target.maxHealth / 20));
+            else if (action.abilityIndex == 2) ApplyEffect(target, EffectType.Slowed, 2, 0);
+            else if (action.abilityIndex == 3) ApplyEffect(target, EffectType.Burning, 2, Mathf.Max(3, target.maxHealth / 12));
+        }
+
         if (target.health == 0)
         {
             target.knockedOut = true;
             EnsureActiveFighter(opponent);
         }
         active.energy = Mathf.Min(MaxEnergy, active.energy + 1);
+    }
+
+    private static void ApplyEffect(Fighter target, EffectType effect, int turns, int damagePerTurn)
+    {
+        if (target == null || target.knockedOut) return;
+        if (effect == EffectType.Slowed && target.activeEffect != EffectType.Slowed)
+        {
+            target.speedBeforeEffect = target.speed;
+            target.speed = Mathf.Max(1, Mathf.RoundToInt(target.speed * 0.7f));
+        }
+        target.activeEffect = effect;
+        target.effectTurnsRemaining = Mathf.Max(target.effectTurnsRemaining, turns);
+        target.effectDamagePerTurn = Mathf.Max(target.effectDamagePerTurn, damagePerTurn);
+    }
+
+    private static string ProcessEffect(Fighter fighter)
+    {
+        if (fighter == null || fighter.knockedOut || fighter.activeEffect == EffectType.None ||
+            fighter.effectTurnsRemaining <= 0) return "";
+
+        string log = fighter.displayName + " is " + fighter.activeEffect + ". ";
+        if (fighter.activeEffect == EffectType.Poisoned || fighter.activeEffect == EffectType.Burning)
+        {
+            fighter.health = Mathf.Max(0, fighter.health - fighter.effectDamagePerTurn);
+            log += "Status damage: " + fighter.effectDamagePerTurn + ". ";
+            if (fighter.health <= 0)
+            {
+                fighter.knockedOut = true;
+                ClearEffect(fighter);
+                return log + fighter.displayName + " was defeated. ";
+            }
+        }
+
+        fighter.effectTurnsRemaining--;
+        if (fighter.effectTurnsRemaining <= 0) ClearEffect(fighter);
+        return log;
+    }
+
+    private static void ClearEffect(Fighter fighter)
+    {
+        if (fighter == null) return;
+        if (fighter.activeEffect == EffectType.Slowed && fighter.speedBeforeEffect > 0)
+            fighter.speed = fighter.speedBeforeEffect;
+        fighter.activeEffect = EffectType.None;
+        fighter.effectTurnsRemaining = 0;
+        fighter.effectDamagePerTurn = 0;
+        fighter.speedBeforeEffect = 0;
     }
 
     private static void EnsureActiveFighter(Team team)
