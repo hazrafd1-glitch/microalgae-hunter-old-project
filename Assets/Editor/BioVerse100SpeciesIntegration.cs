@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Connects the generated 100-species resource catalog to the active scene.
+/// v2: optional gameplay scripts are resolved by name at runtime, never compile-time.
 /// Optional gameplay components are attached through reflection so this editor
 /// tool still compiles when those optional scripts have not yet imported.
 /// </summary>
