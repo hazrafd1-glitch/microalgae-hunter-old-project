@@ -122,10 +122,14 @@ public class BioVerseMissionSystem : MonoBehaviour
             return false;
         }
 
+        BioVerseLabUpgradeSystem upgrades = FindFirstObjectByType<BioVerseLabUpgradeSystem>();
+        float researchBonus = upgrades != null ? upgrades.ResearchRewardBonus : 0f;
+        int awardedXP = Mathf.RoundToInt(mission.researchXPReward * (1f + researchBonus));
+
         entry.claimed = true;
-        progression.Award(mission.researchXPReward, mission.bioCreditsReward);
+        progression.Award(awardedXP, mission.bioCreditsReward);
         Save();
-        message = "Reward claimed: +" + mission.researchXPReward + " Research XP and +" +
+        message = "Reward claimed: +" + awardedXP + " Research XP and +" +
             mission.bioCreditsReward + " BioCredits.";
         return true;
     }
