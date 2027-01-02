@@ -8,6 +8,7 @@ public class BioVerseLabUpgradeShop : MonoBehaviour
     public BioVerseLabUpgradeSystem upgradeSystem;
     public KeyCode toggleKey = KeyCode.U;
     private bool visible;
+    private bool wasCursorLocked;
     private Vector2 scroll;
     private string feedback = "Press U to open the lab upgrade shop.";
 
@@ -20,8 +21,18 @@ public class BioVerseLabUpgradeShop : MonoBehaviour
     {
         if (Input.GetKeyDown(toggleKey))
         {
-            visible = !visible;
-            if (visible) Cursor.lockState = CursorLockMode.None;
+            if (!visible)
+            {
+                wasCursorLocked = Cursor.lockState == CursorLockMode.Locked;
+                visible = true;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else
+            {
+                visible = false;
+                if (wasCursorLocked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            }
         }
     }
 
