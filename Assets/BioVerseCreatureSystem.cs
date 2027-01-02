@@ -16,6 +16,11 @@ public class BioVerseCreatureDefinition
     public string abilityName;
     [TextArea(2, 5)] public string visualDesign;
     public string rarity = "Common";
+    [Header("Growth and evolution")]
+    public string nextEvolutionSpeciesId;
+    [Min(1)] public int evolutionRequiredLevel = 10;
+    [Min(0)] public int evolutionResearchCredits;
+    [Range(1f, 3f)] public float matureScale = 1.35f;
 }
 
 [CreateAssetMenu(fileName = "BioVerseCreatureCatalog", menuName = "Microalgae Hunter/BioVerse Creature Catalog")]
@@ -38,6 +43,8 @@ public class BioVerseOwnedCreature
     public string speciesId;
     public int level = 1;
     public int experience;
+    public string companionName;
+    [Range(0, 100)] public int bond = 50;
     [Range(0, 100)] public int vitality = 100;
     [Range(0, 100)] public int nutrition = 100;
     [Range(0, 100)] public int cultureCondition = 100;
@@ -103,6 +110,39 @@ public class BioVerseCreatureCollection : MonoBehaviour
         if (creature == null || !TryGetDefinition(nextSpeciesId, out nextDefinition)) return false;
         if (string.Equals(creature.speciesId, nextDefinition.id, StringComparison.OrdinalIgnoreCase)) return false;
         creature.speciesId = nextDefinition.id;
+        Save();
+        return true;
+    }
+
+    public bool TryEvolveCreatureWithRequirements(string instanceId, int availableResearchCredits, out int creditsToSpend)
+    {
+        creditsToSpend = 0;
+        BioVerseOwnedCreature creature = FindOwned(instanceId);
+        BioVerseCreatureDefinition current;
+        if (creature == null || !TryGetDefinition(creature.speciesId, out current)) return false;
+        if (string.IsNullOrEmpty(current.nextEvolutionSpeciesId) ||
+            creature.level < current.evolutionRequiredLevel ||
+            creature.bond < 60 ||
+            !TryGetDefinition(current.nextEvolutionSpeciesId, out _)) return false;
+        if (availableResearchCredits < current.evolutionResearchCredits) return false;
+        creditsToSpend = current.evolutionResearchCredits;
+        return TryEvolveCreature(instanceId, current.nextEvolutionSpeciesId);
+    }
+
+    public float GetGrowthScale(BioVerseOwnedCreature creature)
+    {
+        if (creature == null) return 1f;
+        BioVerseCreatureDefinition definition;
+        if (!TryGetDefinition(creature.speciesId, out definition)) return 1f;
+        float progress = Mathf.Clamp01((creature.level - 1) / 49f);
+        return Mathf.Lerp(1f, Mathf.Max(1f, definition.matureScale), progress);
+    }
+
+    public bool AddBond(string instanceId, int amount)
+    {
+        BioVerseOwnedCreature creature = FindOwned(instanceId);
+        if (creature == null || amount == 0) return false;
+        creature.bond = Mathf.Clamp(creature.bond + amount, 0, 100);
         Save();
         return true;
     }
