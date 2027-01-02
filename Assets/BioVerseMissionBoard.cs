@@ -86,10 +86,10 @@ public class BioVerseMissionBoard : MonoBehaviour
         }
         GUI.EndScrollView();
         if (GUI.Button(new Rect(panel.x + panel.width - 120, panel.y + panel.height - 34, 100, 26), "CLOSE"))
-            visible = false;
+            Close();
     }
 
-    private BioVerseMissionProgress FindProgress(string missionId)
+    private void Close()\n    {\n        visible = false;\n        if (wasCursorLocked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }\n    }\n\n    private BioVerseMissionProgress FindProgress(string missionId)
     {
         IReadOnlyList<BioVerseMissionProgress> all = missionSystem.Progress;
         for (int i = 0; i < all.Count; i++)
