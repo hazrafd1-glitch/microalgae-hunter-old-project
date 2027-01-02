@@ -2,9 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Drop-in prototype UI for testing a local 3v3 BioVerse battle.
-/// Add this component to an active scene object and assign the player's collection.
-/// The opponent team is generated from the first three catalogue entries for prototype testing.
+/// Local 3v3 BioVerse battle prototype with an actual player team-selection screen.
+/// Add to an active scene object and assign the creature collection.
 /// </summary>
 public class BioVerseBattleDemoController : MonoBehaviour
 {
@@ -12,9 +11,12 @@ public class BioVerseBattleDemoController : MonoBehaviour
     public BioVersePlayerProgression progression;
     public string playerId = "Player";
     public string opponentId = "BioVerse AI";
+
     private BioVerseBattleEngine.BattleState battle;
-    private string message = "Prepare a team of three creatures to begin.";
+    private readonly List<string> selectedCreatureIds = new List<string>();
+    private string message = "Choose three creatures for your Bio-Duel team.";
     private bool rewardGranted;
+    private Vector2 rosterScroll;
 
     private void Awake()
     {
@@ -32,10 +34,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
 
         if (battle == null)
         {
-            DrawPanel("BIOVERSE BIO-DUEL", "3 vs 3  |  Turn-based tactical creature battle\n\n" + message +
-                (progression != null ? "\n\nRESEARCH RANK " + progression.researchRank +
-                "   XP " + progression.researchXP + "   BIOCREDITS " + progression.bioCredits : ""));
-            if (GUI.Button(new Rect(24, 112, 240, 42), "START 3v3 VS AI")) StartBattle();
+            DrawTeamSelection();
             return;
         }
 
@@ -43,11 +42,13 @@ public class BioVerseBattleDemoController : MonoBehaviour
         {
             DrawPanel("BIOVERSE BIO-DUEL — " + battle.status,
                 "YOUR TEAM\n" + TeamText(battle.playerOne) +
-                "\n\nAI TEAM\n" + TeamText(battle.playerTwo) +
-                "\n\n" + message +
-                (progression != null ? "\n\nRESEARCH RANK " + progression.researchRank +
-                "   XP " + progression.researchXP + "   BIOCREDITS " + progression.bioCredits : ""));
-            if (GUI.Button(new Rect(24, 270, 240, 42), "BATTLE AGAIN")) battle = null;
+                "\nAI TEAM\n" + TeamText(battle.playerTwo) +
+                "\n" + message + ProgressText());
+            if (GUI.Button(new Rect(24, 270, 240, 42), "BACK TO TEAM SELECT"))
+            {
+                battle = null;
+                selectedCreatureIds.Clear();
+            }
             return;
         }
 
@@ -59,13 +60,14 @@ public class BioVerseBattleDemoController : MonoBehaviour
         float y = 270;
         GUI.Label(new Rect(24, y, 600, 26), "CHOOSE YOUR ACTION");
         y += 32;
+        string[] names = { "Basic Pulse (0)", "Toxin Burst (1)", "Photon Lance (2)", "Bloom Overdrive (3)" };
         for (int i = 0; i < 4; i++)
         {
             int ability = i;
-            string[] names = { "Basic Pulse (0)", "Toxin Burst (1)", "Photon Lance (2)", "Bloom Overdrive (3)" };
             if (GUI.Button(new Rect(24 + (i % 2) * 190, y + (i / 2) * 48, 180, 40), names[i]))
                 Submit(new BioVerseBattleEngine.BattleAction { type = BioVerseBattleEngine.ActionType.Ability, abilityIndex = ability });
         }
+
         if (GUI.Button(new Rect(24, y + 104, 180, 40), "GUARD + ENERGY"))
             Submit(new BioVerseBattleEngine.BattleAction { type = BioVerseBattleEngine.ActionType.Guard });
 
@@ -74,55 +76,85 @@ public class BioVerseBattleDemoController : MonoBehaviour
         for (int i = 0; i < battle.playerOne.fighters.Count; i++)
         {
             int index = i;
-            var fighter = battle.playerOne.fighters[i];
+            BioVerseBattleEngine.Fighter fighter = battle.playerOne.fighters[i];
             GUI.enabled = fighter != null && !fighter.knockedOut && i != battle.playerOne.activeIndex;
             if (GUI.Button(new Rect(24 + i * 190, switchY + 28, 180, 38),
                 "Switch to " + (fighter != null ? fighter.displayName : "Unavailable")))
                 Submit(new BioVerseBattleEngine.BattleAction { type = BioVerseBattleEngine.ActionType.Switch, switchToIndex = index });
         }
         GUI.enabled = true;
+    }
 
-        if (battle.status != BioVerseBattleEngine.BattleStatus.InProgress)
+    private void DrawTeamSelection()
+    {
+        GUI.Box(new Rect(12, 12, 650, 520), "");
+        GUI.Label(new Rect(28, 24, 610, 32), "<size=20><b>BIOVERSE BIO-DUEL — TEAM SELECT</b></size>");
+        GUI.Label(new Rect(28, 62, 610, 28), "Select exactly 3 different owned creatures. Selected: " +
+            selectedCreatureIds.Count + "/3");
+
+        var owned = collection.OwnedCreatures;
+        if (owned == null || owned.Count == 0)
         {
-            GUI.Label(new Rect(24, switchY + 80, 600, 30), "RESULT: " + battle.status);
-            if (GUI.Button(new Rect(24, switchY + 115, 180, 38), "BATTLE AGAIN")) battle = null;
+            GUI.Label(new Rect(28, 104, 600, 40), "Your collection is empty. Collect creatures before entering Bio-Duel.");
         }
+        else
+        {
+            rosterScroll = GUI.BeginScrollView(new Rect(28, 100, 610, 330), rosterScroll,
+                new Rect(0, 0, 570, Mathf.Max(330, owned.Count * 58)));
+            for (int i = 0; i < owned.Count; i++)
+            {
+                BioVerseOwnedCreature creature = owned[i];
+                if (creature == null || string.IsNullOrEmpty(creature.instanceId)) continue;
+                BioVerseCreatureDefinition definition;
+                string displayName = collection.TryGetDefinition(creature.speciesId, out definition)
+                    ? definition.displayName : creature.speciesId;
+                if (string.IsNullOrEmpty(displayName)) displayName = creature.speciesId;
+
+                bool selected = selectedCreatureIds.Contains(creature.instanceId);
+                string label = (selected ? "[SELECTED]  " : "[  SELECT  ]  ") +
+                    displayName + "  | Lv." + creature.level + " | " + creature.speciesId;
+                if (GUI.Button(new Rect(0, i * 58, 550, 48), label))
+                {
+                    if (selected) selectedCreatureIds.Remove(creature.instanceId);
+                    else if (selectedCreatureIds.Count < BioVerseBattleEngine.TeamSize)
+                        selectedCreatureIds.Add(creature.instanceId);
+                    else message = "Your team already has three creatures. Deselect one first.";
+                }
+            }
+            GUI.EndScrollView();
+        }
+
+        GUI.Label(new Rect(28, 440, 610, 28), message);
+        GUI.enabled = selectedCreatureIds.Count == BioVerseBattleEngine.TeamSize;
+        if (GUI.Button(new Rect(28, 476, 220, 38), "START 3v3 VS AI")) StartBattle();
+        GUI.enabled = true;
+        if (GUI.Button(new Rect(266, 476, 170, 38), "CLEAR TEAM")) selectedCreatureIds.Clear();
+        GUI.Label(new Rect(28, 570, 620, 35), ProgressText());
     }
 
     private void StartBattle()
     {
-        var owned = collection.OwnedCreatures;
-        if (owned == null || owned.Count < BioVerseBattleEngine.TeamSize)
-        {
-            message = "You need at least three collected creatures. Collect and add them to your collection first.";
-            return;
-        }
-
-        var playerIds = new List<string>();
-        for (int i = 0; i < owned.Count && playerIds.Count < BioVerseBattleEngine.TeamSize; i++)
-            if (owned[i] != null && !string.IsNullOrEmpty(owned[i].instanceId)) playerIds.Add(owned[i].instanceId);
-
         BioVerseBattleEngine.Team playerTeam;
         string error;
-        if (!BioVerseBattleTeamBuilder.TryBuildTeam(collection, playerId, playerIds, out playerTeam, out error))
+        if (!BioVerseBattleTeamBuilder.TryBuildTeam(collection, playerId, selectedCreatureIds, out playerTeam, out error))
         {
             message = error;
             return;
         }
 
-        BioVerseBattleEngine.Team aiTeam = new BioVerseBattleEngine.Team { playerId = opponentId };
         if (collection.catalog == null || collection.catalog.creatures == null)
         {
             message = "Assign a BioVerse creature catalogue before starting.";
             return;
         }
 
+        BioVerseBattleEngine.Team aiTeam = new BioVerseBattleEngine.Team { playerId = opponentId };
         int added = 0;
         for (int i = 0; i < collection.catalog.creatures.Count && added < BioVerseBattleEngine.TeamSize; i++)
         {
             BioVerseCreatureDefinition definition = collection.catalog.creatures[i];
             if (definition == null || string.IsNullOrEmpty(definition.id)) continue;
-            var dummy = new BioVerseOwnedCreature
+            BioVerseOwnedCreature dummy = new BioVerseOwnedCreature
             {
                 instanceId = "AI-" + definition.id,
                 speciesId = definition.id,
@@ -152,8 +184,8 @@ public class BioVerseBattleDemoController : MonoBehaviour
 
     private void Submit(BioVerseBattleEngine.BattleAction playerAction)
     {
-        var aiAction = BioVerseBattleAI.ChooseAction(battle, true);
-        var result = BioVerseBattleEngine.ResolveTurn(battle, playerAction, aiAction);
+        BioVerseBattleEngine.BattleAction aiAction = BioVerseBattleAI.ChooseAction(battle, true);
+        BioVerseBattleEngine.TurnResult result = BioVerseBattleEngine.ResolveTurn(battle, playerAction, aiAction);
         message = result.log;
         if (result.status != BioVerseBattleEngine.BattleStatus.InProgress)
         {
@@ -164,12 +196,20 @@ public class BioVerseBattleDemoController : MonoBehaviour
                 int xp = won ? 100 : draw ? 50 : 35;
                 int credits = won ? 50 : draw ? 20 : 15;
                 progression.Award(xp, credits);
-                message = "Battle finished: " + result.status + "  |  +" + xp +
-                    " Research XP  |  +" + credits + " BioCredits";
+                message = "Battle finished: " + result.status + " | +" + xp +
+                    " Research XP | +" + credits + " BioCredits";
                 rewardGranted = true;
             }
             else message = "Battle finished: " + result.status;
         }
+    }
+
+    private string ProgressText()
+    {
+        return progression != null
+            ? "RESEARCH RANK " + progression.researchRank + "   XP " + progression.researchXP +
+              "   BIOCREDITS " + progression.bioCredits
+            : "Progression component not assigned.";
     }
 
     private static string TeamText(BioVerseBattleEngine.Team team)
@@ -178,7 +218,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
         string output = "";
         for (int i = 0; i < team.fighters.Count; i++)
         {
-            var fighter = team.fighters[i];
+            BioVerseBattleEngine.Fighter fighter = team.fighters[i];
             if (fighter == null) continue;
             output += (i + 1) + ". " + fighter.displayName + " — " +
                 (fighter.knockedOut ? "KNOCKED OUT" : "HP " + fighter.health + "/" + fighter.maxHealth) + "\n";
@@ -197,8 +237,8 @@ public class BioVerseBattleDemoController : MonoBehaviour
 
     private static void DrawPanel(string heading, string body)
     {
-        GUI.Box(new Rect(12, 12, 590, 235), "");
-        GUI.Label(new Rect(24, 24, 560, 32), "<size=20><b>" + heading + "</b></size>");
-        GUI.Label(new Rect(24, 62, 555, 160), "<size=13>" + body + "</size>");
+        GUI.Box(new Rect(12, 12, 650, 235), "");
+        GUI.Label(new Rect(24, 24, 620, 32), "<size=20><b>" + heading + "</b></size>");
+        GUI.Label(new Rect(24, 62, 610, 175), "<size=13>" + body + "</size>");
     }
 }
