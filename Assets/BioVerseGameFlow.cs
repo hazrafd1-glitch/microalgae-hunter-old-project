@@ -21,9 +21,9 @@ public class BioVerseGameFlow : MonoBehaviour
     public static float MouseSensitivity { get; private set; } = 2f;
     public static bool InvertMouseY { get; private set; }
 
-    private enum Screen { Hidden, MainMenu, Pause, Settings }
-    private Screen currentScreen = Screen.Hidden;
-    private Screen previousScreen = Screen.Pause;
+    private enum MenuScreen { Hidden, MainMenu, Pause, Settings }
+    private MenuScreen currentScreen = MenuScreen.Hidden;
+    private MenuScreen previousScreen = MenuScreen.Pause;
     private float masterVolume = 1f;
     private float musicVolume = 0.7f;
     private float sfxVolume = 0.8f;
@@ -49,11 +49,11 @@ public class BioVerseGameFlow : MonoBehaviour
 
     private void Update()
     {
-        if (currentScreen == Screen.MainMenu) return;
+        if (currentScreen == MenuScreen.MainMenu) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (currentScreen == Screen.Hidden) OpenPause();
-            else if (currentScreen == Screen.Settings) currentScreen = previousScreen;
+            else if (currentScreen == MenuScreen.Settings) currentScreen = previousScreen;
             else if (currentScreen == Screen.Pause) Resume();
         }
     }
