@@ -144,7 +144,7 @@ public class BioVerseCollectionTerminal : MonoBehaviour
         GUI.Label(new Rect(ownedArea.x, contentTop, ownedArea.width, 28f),
             "YOUR COLLECTION  /  " + collection.OwnedCreatures.Count, heading);
 
-        float cardHeight = 116f;
+        float cardHeight = 140f;
         float rosterContentHeight = collection.catalog.creatures.Count * cardHeight;
         rosterScroll = GUI.BeginScrollView(rosterArea, rosterScroll,
             new Rect(0f, 0f, rosterArea.width - 18f, rosterContentHeight));
@@ -161,8 +161,10 @@ public class BioVerseCollectionTerminal : MonoBehaviour
                 definition.displayName + "  /  " + definition.rarity, heading);
             GUI.Label(new Rect(card.x + 10f, card.y + 32f, card.width - 20f, 20f),
                 definition.scientificName + "  •  " + definition.group, body);
-            GUI.Label(new Rect(card.x + 10f, card.y + 54f, card.width - 132f, 42f),
+            GUI.Label(new Rect(card.x + 10f, card.y + 54f, card.width - 132f, 38f),
                 definition.visualDesign, body);
+            GUI.Label(new Rect(card.x + 10f, card.y + 96f, card.width - 132f, 24f),
+                "ROLE: " + definition.battleRole + "  |  ABILITY: " + definition.abilityName, body);
 
             int ownedCount = collection.CountSpecies(definition.id);
             bool discovered = collection.IsSpeciesDiscovered(definition.id);
