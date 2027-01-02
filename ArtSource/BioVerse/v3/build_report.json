@@ -1,0 +1,86 @@
+[
+ {
+  "name": "BV_Arthrospira_1_Micro",
+  "nickname": "Spiri",
+  "meshes": 23,
+  "triangles": 14948,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Arthrospira_2_Developing",
+  "nickname": "Spiralo",
+  "meshes": 24,
+  "triangles": 22352,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Arthrospira_3_Mature",
+  "nickname": "Spiragon",
+  "meshes": 25,
+  "triangles": 37694,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Arthrospira_4_Legendary",
+  "nickname": "Helixarch",
+  "meshes": 44,
+  "triangles": 71646,
+  "within_budget": false
+ },
+ {
+  "name": "BV_Chlorella_1_Micro",
+  "nickname": "Chlorip",
+  "meshes": 25,
+  "triangles": 10504,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Chlorella_2_Developing",
+  "nickname": "Chloruff",
+  "meshes": 41,
+  "triangles": 30562,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Chlorella_3_Mature",
+  "nickname": "Chlorward",
+  "meshes": 56,
+  "triangles": 44380,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Chlorella_4_Legendary",
+  "nickname": "Chlorarch",
+  "meshes": 68,
+  "triangles": 72386,
+  "within_budget": false
+ },
+ {
+  "name": "BV_Haematococcus_1_Micro",
+  "nickname": "Haemi",
+  "meshes": 31,
+  "triangles": 9896,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Haematococcus_2_Developing",
+  "nickname": "Haemarin",
+  "meshes": 38,
+  "triangles": 13254,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Haematococcus_3_Mature",
+  "nickname": "Haemagard",
+  "meshes": 56,
+  "triangles": 27572,
+  "within_budget": true
+ },
+ {
+  "name": "BV_Haematococcus_4_Legendary",
+  "nickname": "Pyrehaem",
+  "meshes": 75,
+  "triangles": 65316,
+  "within_budget": true
+ }
+]
