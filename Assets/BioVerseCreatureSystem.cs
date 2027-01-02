@@ -116,6 +116,8 @@ public class BioVerseCreatureCollection : MonoBehaviour
         Save();
         BioVerseMissionSystem missions = FindFirstObjectByType<BioVerseMissionSystem>();
         if (missions != null) missions.Record(BioVerseMissionObjective.CollectCreature, definition.id);
+        BioVerseCollectionMilestoneSystem milestones = FindFirstObjectByType<BioVerseCollectionMilestoneSystem>();
+        if (milestones != null) milestones.CheckMilestones();
         return creature;
     }
 
@@ -260,7 +262,18 @@ public class BioVerseCreatureCollection : MonoBehaviour
         try
         {
             SaveData data = JsonUtility.FromJson<SaveData>(json);
-            if (data != null && data.ownedCreatures != null) ownedCreatures = data.ownedCreatures;
+            if (data != null && data.ownedCreatures != null)
+            {
+                ownedCreatures = data.ownedCreatures;
+                for (int i = 0; i < ownedCreatures.Count; i++)
+                {
+                    BioVerseOwnedCreature item = ownedCreatures[i];
+                    if (item == null) continue;
+                    if (string.IsNullOrEmpty(item.instanceId)) item.instanceId = Guid.NewGuid().ToString("N");
+                    if (string.IsNullOrEmpty(item.companionName)) item.companionName = "Companion " + (i + 1);
+                    if (item.bond < 0) item.bond = 0;
+                }
+            }
         }
         catch (Exception exception)
         {
