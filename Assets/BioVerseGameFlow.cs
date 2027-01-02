@@ -151,19 +151,22 @@ public class BioVerseGameFlow : MonoBehaviour
     private void OnGUI()
     {
         if (currentScreen == MenuScreen.Hidden) return;
+        BioVerseVisualTheme.Apply();
+        BioVerseVisualTheme.DrawBackdrop();
         GUI.depth = -100;
         float width = Mathf.Min(650f, Screen.width - 32f);
         float height = currentScreen == MenuScreen.Settings ? 610f : 390f;
         Rect panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
-        GUI.Box(panel, "");
+        BioVerseVisualTheme.DrawPanel(panel);
         GUILayout.BeginArea(new Rect(panel.x + 24, panel.y + 18, panel.width - 48, panel.height - 36));
-        GUILayout.Label("<size=25><b>BIOVERSE</b></size>");
-        GUILayout.Space(8);
+        GUILayout.Label("<size=27><b>BIOVERSE</b></size>", BioVerseVisualTheme.Title);
+        GUILayout.Label("THE MICROALGAE FRONTIER  /  RESEARCH • DISCOVERY • EVOLUTION", BioVerseVisualTheme.Subtitle);
+        GUILayout.Space(16);
 
         if (currentScreen == MenuScreen.MainMenu)
         {
-            GUILayout.Label("<size=16>EXPLORE • DISCOVER • CULTIVATE • BATTLE</size>");
-            GUILayout.Space(28);
+            GUILayout.Label("<size=16>EXPLORE • DISCOVER • CULTIVATE • BATTLE</size>", BioVerseVisualTheme.Body);
+            GUILayout.Space(34);
             if (GUILayout.Button("CONTINUE / PLAY", GUILayout.Height(48))) LoadGameplay();
             if (GUILayout.Button("SETTINGS", GUILayout.Height(42))) OpenSettings();
             if (GUILayout.Button("QUIT GAME", GUILayout.Height(42))) Application.Quit();
