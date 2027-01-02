@@ -102,6 +102,9 @@ public static class BioVerse100SpeciesCatalogBuilder
                 abilityName = GetGameAbility(group),
                 visualDesign = "Creature design pending. Base its silhouette and structures on verified species morphology; game abilities and rarity are fictional.",
                 rarity = rarity,
+                strength = GetGameStrength(group),
+                weakness = GetGameWeakness(group),
+                signatureBehaviour = GetSignatureBehaviour(group),
             });
         }
 
