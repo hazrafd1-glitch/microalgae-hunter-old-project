@@ -10,6 +10,7 @@ public class BioVerseMissionBoard : MonoBehaviour
     public BioVerseMissionSystem missionSystem;
     public KeyCode toggleKey = KeyCode.J;
     private bool visible;
+    private bool wasCursorLocked;
     private Vector2 scroll;
     private string feedback = "Press J to view research missions.";
 
@@ -22,9 +23,18 @@ public class BioVerseMissionBoard : MonoBehaviour
     {
         if (Input.GetKeyDown(toggleKey))
         {
-            visible = !visible;
-            Cursor.visible = visible || Cursor.lockState != CursorLockMode.Locked;
-            if (visible) Cursor.lockState = CursorLockMode.None;
+            if (!visible)
+            {
+                wasCursorLocked = Cursor.lockState == CursorLockMode.Locked;
+                visible = true;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else
+            {
+                visible = false;
+                if (wasCursorLocked) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            }
         }
     }
 
