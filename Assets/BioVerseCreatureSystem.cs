@@ -90,6 +90,8 @@ public class BioVerseCreatureCollection : MonoBehaviour
         };
         ownedCreatures.Add(creature);
         Save();
+        BioVerseMissionSystem missions = FindFirstObjectByType<BioVerseMissionSystem>();
+        if (missions != null) missions.Record(BioVerseMissionObjective.CollectCreature, definition.id);
         return creature;
     }
 
