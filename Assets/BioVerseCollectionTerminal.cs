@@ -140,7 +140,7 @@ public class BioVerseCollectionTerminal : MonoBehaviour
             width - leftWidth - 24f, height - 150f);
 
         GUI.Label(new Rect(rosterArea.x, contentTop, rosterArea.width, 28f),
-            "DISCOVERY ROSTER  /  " + collection.catalog.creatures.Count + " PROFILES", heading);
+            "DISCOVERY ROSTER  /  " + collection.DiscoveredSpeciesCount + " FOUND OF " + collection.catalog.creatures.Count, heading);
         GUI.Label(new Rect(ownedArea.x, contentTop, ownedArea.width, 28f),
             "YOUR COLLECTION  /  " + collection.OwnedCreatures.Count, heading);
 
@@ -165,14 +165,24 @@ public class BioVerseCollectionTerminal : MonoBehaviour
                 definition.visualDesign, body);
 
             int ownedCount = collection.CountSpecies(definition.id);
-            GUI.Label(new Rect(card.xMax - 116f, card.y + 34f, 105f, 22f),
+            bool discovered = collection.IsSpeciesDiscovered(definition.id);
+            GUI.Label(new Rect(card.xMax - 116f, card.y + 30f, 105f, 22f),
+                discovered ? "DISCOVERED" : "NOT FOUND", body);
+            GUI.Label(new Rect(card.xMax - 116f, card.y + 51f, 105f, 20f),
                 "Owned: " + ownedCount, body);
-            if (GUI.Button(new Rect(card.xMax - 116f, card.y + 62f, 105f, 30f), "ADD CREATURE"))
+            if (discovered)
             {
-                BioVerseOwnedCreature added = collection.AddCreature(definition.id);
-                statusMessage = added != null
-                    ? definition.displayName + " added to your collection."
-                    : "Could not add this creature. Check the catalog.";
+                if (GUI.Button(new Rect(card.xMax - 116f, card.y + 74f, 105f, 26f), "ADD AGAIN"))
+                {
+                    BioVerseOwnedCreature added = collection.AddCreature(definition.id);
+                    statusMessage = added != null
+                        ? definition.displayName + " added as a new individual."
+                        : "Could not add this creature. Check the catalog.";
+                }
+            }
+            else
+            {
+                GUI.Label(new Rect(card.xMax - 116f, card.y + 76f, 105f, 22f), "SCAN IN WORLD", body);
             }
         }
         GUI.EndScrollView();
@@ -219,6 +229,6 @@ public class BioVerseCollectionTerminal : MonoBehaviour
         GUI.Label(new Rect(panel.x + 22f, panel.yMax - 70f, width - 44f, 24f), statusMessage, body);
         GUI.color = oldColor;
         GUI.Label(new Rect(panel.x + 22f, panel.yMax - 40f, width - 44f, 22f),
-            "B / ESC  Close     •     CARE and TRAIN update your saved collection", body);
+            "B / ESC Close  •  Find species in the world first, then add more individuals here.", body);
     }
 }
