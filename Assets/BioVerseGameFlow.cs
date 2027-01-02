@@ -140,6 +140,11 @@ public class BioVerseGameFlow : MonoBehaviour
         PlayerPrefs.SetInt(Prefix + "Quality", qualityIndex);
         PlayerPrefs.Save();
         ApplySettings();
+        if (resolutions != null && resolutions.Length > 0)
+        {
+            Resolution selected = resolutions[Mathf.Clamp(resolutionIndex, 0, resolutions.Length - 1)];
+            Screen.SetResolution(selected.width, selected.height, fullscreen);
+        }
         statusMessage = "Settings saved.";
     }
 
