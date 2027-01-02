@@ -216,7 +216,7 @@ public class BioVerseBattleDemoController : MonoBehaviour
     {
         return progression != null
             ? "RESEARCH RANK " + progression.researchRank + "   XP " + progression.researchXP +
-              "   BIOCREDITS " + progression.bioCredits
+              "/" + progression.XPToNextRank + "   BIOCREDITS " + progression.bioCredits
             : "Progression component not assigned.";
     }
 
