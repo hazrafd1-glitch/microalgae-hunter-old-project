@@ -251,14 +251,17 @@ public static class BioVerseBattleEngine
     private static void ApplyEffect(Fighter target, EffectType effect, int turns, int damagePerTurn)
     {
         if (target == null || target.knockedOut) return;
+        if (target.activeEffect == EffectType.Slowed && effect != EffectType.Slowed && target.speedBeforeEffect > 0)
+            target.speed = target.speedBeforeEffect;
+
         if (effect == EffectType.Slowed && target.activeEffect != EffectType.Slowed)
         {
             target.speedBeforeEffect = target.speed;
             target.speed = Mathf.Max(1, Mathf.RoundToInt(target.speed * 0.7f));
         }
         target.activeEffect = effect;
-        target.effectTurnsRemaining = Mathf.Max(target.effectTurnsRemaining, turns);
-        target.effectDamagePerTurn = Mathf.Max(target.effectDamagePerTurn, damagePerTurn);
+        target.effectTurnsRemaining = turns;
+        target.effectDamagePerTurn = damagePerTurn;
     }
 
     private static string ProcessEffect(Fighter fighter)
